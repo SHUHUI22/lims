@@ -1,0 +1,217 @@
+import { useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
+import AuthLayout from '../components/layouts/AuthLayout';
+import { Link } from 'react-router-dom';
+import { resetPassword } from '../services/auth.api';
+import { useTranslation } from 'react-i18next';
+
+const ResetPassword = () => {
+   const { t } = useTranslation();
+
+   // ======================
+   // States
+   // ======================
+
+   const [showNewPassword, setShowNewPassword] = useState(false);
+   const [showConfirmNewPassword, setShowConfirmNewPassword] = useState(false);
+
+   const [newPassword, setNewPassword] = useState('');
+   const [confirmNewPassword, setConfirmNewPassword] = useState('');
+
+   const [newPasswordError, setNewPasswordError] = useState('');
+   const [confirmPasswordError, setConfirmPasswordError] = useState('');
+
+   const [successMessage, setSuccessMessage] = useState('');
+   const [errorMessage, setErrorMessage] = useState('');
+
+   const { token: pathToken } = useParams();
+   const [searchParams] = useSearchParams();
+
+   const navigate = useNavigate();
+
+   const token = pathToken || searchParams.get('token');
+
+   // ======================
+   // Password Validation
+   // ======================
+
+   const validatePassword = (value: string) => {
+      const regex = /^(?=.*[0-9])(?=.*[!@#$%^&*])[A-Za-z0-9!@#$%^&*]{8,}$/;
+
+      setNewPassword(value);
+
+      if (!regex.test(value)) {
+         setNewPasswordError('password_validation');
+      } else {
+         setNewPasswordError('');
+      }
+
+      // re-check confirm password
+      if (confirmNewPassword && value !== confirmNewPassword) {
+         setConfirmPasswordError('password_not_match');
+      } else {
+         setConfirmPasswordError('');
+      }
+   };
+
+   // ======================
+   // Confirm Password Validation
+   // ======================
+
+   const validateConfirmPassword = (value: string) => {
+      setConfirmNewPassword(value);
+
+      if (value !== newPassword) {
+         setConfirmPasswordError('password_not_match');
+      } else {
+         setConfirmPasswordError('');
+      }
+   };
+
+   // ======================
+   // Form Validation
+   // ======================
+
+   const isFormInvalid =
+      !newPassword || !confirmNewPassword || !!newPasswordError || !!confirmPasswordError;
+
+   // ======================
+   // Submit
+   // ======================
+
+   const handleSubmit = async (e: React.FormEvent) => {
+      e.preventDefault();
+
+      if (isFormInvalid) return;
+
+      try {
+         setErrorMessage('');
+         setSuccessMessage('');
+
+         const res = await resetPassword({
+            token,
+            newPassword: newPassword,
+         });
+
+         setSuccessMessage(res.data.code);
+
+         // clear form
+         setNewPassword('');
+         setConfirmNewPassword('');
+
+         // redirect after success
+         setTimeout(() => {
+            navigate('/login-external');
+         }, 3000);
+      } catch (err: any) {
+         setErrorMessage(err.response?.data?.code || 'invalid_or_expired_token');
+      }
+   };
+
+   return (
+      <AuthLayout>
+         <div className="bg-primary w-full py-3 center">
+            <h1 className="text-2xl font-bold text-center text-white">{t('reset_password')}</h1>
+         </div>
+
+         <div className="p-8">
+            {/* Success message */}
+            {successMessage && (
+               <div className="mb-4 rounded-lg bg-green-100 p-3 text-sm text-green-700">
+                  {t(successMessage)}
+               </div>
+            )}
+
+            {/* Error message */}
+            {errorMessage && (
+               <div className="mb-4 rounded-lg bg-red-100 p-3 text-sm text-red-700">
+                  {t(errorMessage)}
+               </div>
+            )}
+
+            {/* Form */}
+            <form onSubmit={handleSubmit} className="space-y-6">
+               {/* New Password */}
+               <div>
+                  <div className="relative">
+                     <input
+                        type={showNewPassword ? 'text' : 'password'}
+                        placeholder={t('new_password')}
+                        value={newPassword}
+                        onChange={(e) => validatePassword(e.target.value)}
+                        required
+                        className={`w-full bg-field rounded-lg p-3 pr-12 border ${
+                           newPasswordError ? 'border-red-500' : 'border-light-gray'
+                        }`}
+                     />
+
+                     <button
+                        type="button"
+                        onClick={() => setShowNewPassword(!showNewPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
+                     >
+                        {showNewPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                     </button>
+                  </div>
+
+                  {newPasswordError && (
+                     <p className="text-red-500 text-sm mt-1">{t(newPasswordError)}</p>
+                  )}
+               </div>
+
+               {/* Confirm new password */}
+               <div>
+                  <div className="relative">
+                     <input
+                        type={showConfirmNewPassword ? 'text' : 'password'}
+                        placeholder={t('confirm_new_password')}
+                        value={confirmNewPassword}
+                        onChange={(e) => validateConfirmPassword(e.target.value)}
+                        required
+                        className={`w-full bg-field rounded-lg p-3 pr-12 border ${
+                           confirmPasswordError ? 'border-red-500' : 'border-light-gray'
+                        }`}
+                     />
+
+                     <button
+                        type="button"
+                        onClick={() => setShowConfirmNewPassword(!showConfirmNewPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
+                     >
+                        {showConfirmNewPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                     </button>
+                  </div>
+
+                  {confirmPasswordError && (
+                     <p className="text-red-500 text-sm mt-1">{t(confirmPasswordError)}</p>
+                  )}
+               </div>
+
+               {/* Submit button */}
+               <button
+                  type="submit"
+                  className="
+                     w-full bg-primary text-white py-2 rounded-lg font-medium
+                     hover:bg-selected transition-all duration-200
+                     active:scale-95 cursor-pointer
+                  "
+               >
+                  {t('reset_password')}
+               </button>
+            </form>
+
+            {/* Login link */}
+            <p className="text-center text-md mt-6 text-secondary">
+               {t('remember_password')}{' '}
+               <Link to="/login-external" className="font-bold text-primary hover:underline">
+                  {t('login')}
+               </Link>
+            </p>
+            
+         </div>
+      </AuthLayout>
+   );
+};
+
+export default ResetPassword;

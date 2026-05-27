@@ -1,0 +1,227 @@
+import { useTranslation } from 'react-i18next';
+import AuthLayout from '../components/layouts/AuthLayout';
+import { Link } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
+import { useState } from 'react';
+import { registerUser } from '../services/auth.api';
+
+const Register = () => {
+   const { t } = useTranslation();
+
+    // ======================
+    // States
+    // ======================
+    const [name, setName] = useState('');
+    const [email, setEmail] = useState('');
+
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+    const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+
+    const [passwordError, setPasswordError] = useState('');
+    const [confirmPasswordError, setConfirmPasswordError] = useState('');
+
+    const [successMessage, setSuccessMessage] = useState('');
+    const [errorMessage, setErrorMessage] = useState('');
+
+    // ======================
+    // Password Validation
+    // ======================
+    const validatePassword = (value: string) => {
+        const regex = /^(?=.*[0-9])(?=.*[!@#$%^&*])[A-Za-z0-9!@#$%^&*]{8,}$/;
+
+        setPassword(value);
+
+        if (!regex.test(value)) {
+            setPasswordError('password_validation');
+        } else {
+            setPasswordError('');
+        }
+
+        if (confirmPassword && value !== confirmPassword) {
+            setConfirmPasswordError('password_not_match');
+        } else {
+            setConfirmPasswordError('');
+        }
+    };
+
+    // ======================
+    // Confirm Password Validation
+    // ======================
+    const validateConfirmPassword = (value: string) => {
+        setConfirmPassword(value);
+
+        if (value !== password) {
+            setConfirmPasswordError('password_not_match');
+        } else {
+            setConfirmPasswordError('');
+        }
+    };
+
+    // ======================
+    // Form Validation
+    // ======================
+    const isFormInvalid = !password || !confirmPassword || !!passwordError || !!confirmPasswordError;
+
+    // ======================
+    // Submit
+    // ======================
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+
+        if (isFormInvalid) return;
+
+        try {
+            setErrorMessage('');
+            setSuccessMessage('');
+
+            const res = await registerUser({
+                full_name: name,
+                email: email,
+                password: password,
+            });
+
+            setSuccessMessage(res.data.code);
+
+            setName('');
+            setEmail('');
+            setPassword('');
+            setConfirmPassword('');
+        } catch (err: any) {
+            setErrorMessage(err.response?.data?.code || t('register_failed'));
+        }
+    };
+
+   return (
+      <AuthLayout>
+         <div className="bg-primary w-full py-3 center">
+            <h1 className="text-2xl font-bold text-center text-white">{t('register')}</h1>
+         </div>
+
+         <div className="p-8">
+            {/* Success message */}
+            {successMessage && (
+               <div className="mb-4 rounded-lg bg-green-100 p-3 text-sm text-green-700">
+                  {t(successMessage)}
+               </div>
+            )}
+
+            {/* Error message */}
+            {errorMessage && (
+               <div className="mb-4 rounded-lg bg-red-100 p-3 text-sm text-red-700">
+                  {t(errorMessage)}
+               </div>
+            )}
+
+            {/* Form */}
+            <form onSubmit={handleSubmit} className="space-y-6">
+               {/* Name */}
+               <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  placeholder={t('full_name')}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                  className="w-full bg-field rounded-lg p-3 border border-light-gray"
+               />
+
+               {/* Email */}
+               <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder={t('email')}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  className="w-full bg-field rounded-lg p-3 border border-light-gray"
+               />
+
+               {/* Password */}
+               <div>
+                  <div className="relative">
+                     <input
+                        id="password"
+                        name="password"
+                        type={showPassword ? 'text' : 'password'}
+                        placeholder={t('password')}
+                        value={password}
+                        onChange={(e) => validatePassword(e.target.value)}
+                        required
+                        className={`w-full bg-field rounded-lg p-3 pr-12 border ${
+                           passwordError ? 'border-red-500' : 'border-light-gray'
+                        }`}
+                     />
+
+                     <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
+                     >
+                        {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                     </button>
+                  </div>
+
+                  {passwordError && <p className="text-red-500 text-sm mt-1">{t(passwordError)}</p>}
+               </div>
+
+               {/* Confirm Password */}
+               <div>
+                  <div className="relative">
+                     <input
+                        id="confirmPassword"
+                        name="confirmPassword"
+                        type={showConfirmPassword ? 'text' : 'password'}
+                        placeholder={t('confirm_password')}
+                        value={confirmPassword}
+                        onChange={(e) => validateConfirmPassword(e.target.value)}
+                        required
+                        className={`w-full bg-field rounded-lg p-3 pr-12 border ${
+                           confirmPasswordError ? 'border-red-500' : 'border-light-gray'
+                        }`}
+                     />
+
+                     <button
+                        type="button"
+                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
+                     >
+                        {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                     </button>
+                  </div>
+
+                  {confirmPasswordError && (
+                     <p className="text-red-500 text-sm mt-1">{t(confirmPasswordError)}</p>
+                  )}
+               </div>
+
+               {/* Submit button */}
+               <button
+                  type="submit"
+                  className="
+                    w-full bg-primary text-white py-2 rounded-lg font-medium
+                    hover:bg-selected transition-all duration-200
+                    active:scale-95 cursor-pointer
+                "
+               >
+                  {t('register')}
+               </button>
+            </form>
+
+            {/* Login link */}
+            <p className="text-center text-md mt-6 text-secondary">
+               {t('have_account')}{' '}
+               <Link to="/login-external" className="font-bold text-primary hover:underline">
+                  {t('login')}
+               </Link>
+            </p>
+         </div>
+      </AuthLayout>
+   );
+};
+
+export default Register;

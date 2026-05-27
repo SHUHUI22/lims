@@ -1,0 +1,65 @@
+import { useTranslation } from 'react-i18next';
+import AuthLayout from '../components/layouts/AuthLayout';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { getToken } from '../services/auth.storage';
+
+const Login = () => {
+   const { t } = useTranslation();
+   const navigate = useNavigate();
+   const [searchParams] = useSearchParams();
+   const [errorMessage, setErrorMessage] = useState('');
+
+   useEffect(() => {
+      if (getToken()) {
+         navigate('/dashboard', { replace: true });
+         return;
+      }
+
+      const ssoError = searchParams.get('error');
+      setErrorMessage(ssoError || '');
+   }, [navigate, searchParams]);
+
+   const handleSSOLogin = () => {
+      window.location.href = 'http://localhost:3000/auth/google';
+   };
+
+   return (
+      <AuthLayout>
+         <div className="p-8">
+            <h1 className="text-2xl font-bold text-center text-secondary mb-6">{t('login')}</h1>
+            
+            {errorMessage && (
+               <div className="mb-4 rounded-lg bg-red-100 p-3 text-sm text-red-700">
+                  {t(errorMessage)}
+               </div>
+            )}
+
+            <button
+               className="w-full bg-primary py-2 rounded-lg font-medium text-white hover:bg-selected transition-all duration-200 active:scale-95"
+               onClick={handleSSOLogin}
+            >
+               {t('um_user')}
+            </button>
+
+            <div className="my-6 font-bold text-center text-secondary">{t('or')}</div>
+
+            <button
+               className="w-full bg-primary py-2 rounded-lg font-medium text-white hover:bg-selected transition-all duration-200 active:scale-95"
+               onClick={() => navigate('/login-external')}
+            >
+               {t('public_user')}
+            </button>
+
+            <p className="text-center text-md mt-6 text-secondary">
+               {t('no_account')}{' '}
+               <Link to="/register" className="font-bold text-primary hover:underline">
+                  {t('register_here')}
+               </Link>
+            </p>
+         </div>
+      </AuthLayout>
+   );
+};
+
+export default Login;
