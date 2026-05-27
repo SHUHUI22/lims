@@ -1,10 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 
-import {
-   LogOut,
-   Menu,
-} from 'lucide-react';
+import { LogOut, Menu } from 'lucide-react';
 
 import { clearAuthSession, getUser } from '../services/auth.storage';
 import { getMenusForRole, type MenuItem } from '../config/navigation';
@@ -66,7 +63,7 @@ export default function Sidebar() {
                   >
                      {menu.icon}
 
-                       {!collapsed && <span>{t(menu.labelKey)}</span>}
+                     {!collapsed && <span>{t(menu.labelKey)}</span>}
                   </Link>
                );
             })}

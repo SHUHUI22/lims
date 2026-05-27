@@ -15,7 +15,6 @@ export default function Topbar() {
 
          {/* Right controls: notification + language switcher + profile icon */}
          <div className="flex items-center gap-7">
-
             <LanguageSwitcher />
 
             {/* Notification icon */}

@@ -208,7 +208,6 @@ const ResetPassword = () => {
                   {t('login')}
                </Link>
             </p>
-            
          </div>
       </AuthLayout>
    );

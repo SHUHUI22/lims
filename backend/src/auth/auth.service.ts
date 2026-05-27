@@ -193,7 +193,7 @@ export class AuthService {
          return res.redirect(`${frontendUrl}/login?error=sso_login_failed`);
       }
 
-         if (!req.user.isAllowedLogin) {
+      if (!req.user.isAllowedLogin) {
          return res.redirect(`${frontendUrl}/login?error=not_um_user`);
       }
 
@@ -226,7 +226,7 @@ export class AuthService {
             return res.redirect(`${frontendUrl}/login?error=role_not_found`);
          }
 
-         // Lookup default faculty and department 
+         // Lookup default faculty and department
          const defaultFaculty = await this.prisma.faculty.findUnique({
             where: {
                faculty_name: 'Faculty of Computer Science and Information Technology',
@@ -290,26 +290,26 @@ export class AuthService {
          };
       }
 
-         if (email === adminSeedConfig.labAdminEmail) {
-            return {
-               role: 'LAB_ADMIN',
-               id: 'LAB001',
-            };
-         }
+      if (email === adminSeedConfig.labAdminEmail) {
+         return {
+            role: 'LAB_ADMIN',
+            id: 'LAB001',
+         };
+      }
 
-         if (email === adminSeedConfig.ptjAdminEmail) {
-            return {
-               role: 'PTJ_ADMIN',
-               id: 'PTJ001',
-            };
-         }
+      if (email === adminSeedConfig.ptjAdminEmail) {
+         return {
+            role: 'PTJ_ADMIN',
+            id: 'PTJ001',
+         };
+      }
 
-         if (email === adminSeedConfig.superAdminEmail) {
-            return {
-               role: 'SUPER_ADMIN',
-               id: 'SUPER001',
-            };
-         }
+      if (email === adminSeedConfig.superAdminEmail) {
+         return {
+            role: 'SUPER_ADMIN',
+            id: 'SUPER001',
+         };
+      }
 
       return null;
    }

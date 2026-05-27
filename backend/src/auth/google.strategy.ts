@@ -22,7 +22,9 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
 
       const isAllowedLogin =
          !!email &&
-         (email.endsWith('@siswa.um.edu.my') || email.endsWith('@um.edu.my') || allowedSsoEmails.has(email.toLowerCase()));
+         (email.endsWith('@siswa.um.edu.my') ||
+            email.endsWith('@um.edu.my') ||
+            allowedSsoEmails.has(email.toLowerCase()));
 
       return {
          email,

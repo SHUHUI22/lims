@@ -8,91 +8,91 @@ import { registerUser } from '../services/auth.api';
 const Register = () => {
    const { t } = useTranslation();
 
-    // ======================
-    // States
-    // ======================
-    const [name, setName] = useState('');
-    const [email, setEmail] = useState('');
+   // ======================
+   // States
+   // ======================
+   const [name, setName] = useState('');
+   const [email, setEmail] = useState('');
 
-    const [showPassword, setShowPassword] = useState(false);
-    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+   const [showPassword, setShowPassword] = useState(false);
+   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-    const [password, setPassword] = useState('');
-    const [confirmPassword, setConfirmPassword] = useState('');
+   const [password, setPassword] = useState('');
+   const [confirmPassword, setConfirmPassword] = useState('');
 
-    const [passwordError, setPasswordError] = useState('');
-    const [confirmPasswordError, setConfirmPasswordError] = useState('');
+   const [passwordError, setPasswordError] = useState('');
+   const [confirmPasswordError, setConfirmPasswordError] = useState('');
 
-    const [successMessage, setSuccessMessage] = useState('');
-    const [errorMessage, setErrorMessage] = useState('');
+   const [successMessage, setSuccessMessage] = useState('');
+   const [errorMessage, setErrorMessage] = useState('');
 
-    // ======================
-    // Password Validation
-    // ======================
-    const validatePassword = (value: string) => {
-        const regex = /^(?=.*[0-9])(?=.*[!@#$%^&*])[A-Za-z0-9!@#$%^&*]{8,}$/;
+   // ======================
+   // Password Validation
+   // ======================
+   const validatePassword = (value: string) => {
+      const regex = /^(?=.*[0-9])(?=.*[!@#$%^&*])[A-Za-z0-9!@#$%^&*]{8,}$/;
 
-        setPassword(value);
+      setPassword(value);
 
-        if (!regex.test(value)) {
-            setPasswordError('password_validation');
-        } else {
-            setPasswordError('');
-        }
+      if (!regex.test(value)) {
+         setPasswordError('password_validation');
+      } else {
+         setPasswordError('');
+      }
 
-        if (confirmPassword && value !== confirmPassword) {
-            setConfirmPasswordError('password_not_match');
-        } else {
-            setConfirmPasswordError('');
-        }
-    };
+      if (confirmPassword && value !== confirmPassword) {
+         setConfirmPasswordError('password_not_match');
+      } else {
+         setConfirmPasswordError('');
+      }
+   };
 
-    // ======================
-    // Confirm Password Validation
-    // ======================
-    const validateConfirmPassword = (value: string) => {
-        setConfirmPassword(value);
+   // ======================
+   // Confirm Password Validation
+   // ======================
+   const validateConfirmPassword = (value: string) => {
+      setConfirmPassword(value);
 
-        if (value !== password) {
-            setConfirmPasswordError('password_not_match');
-        } else {
-            setConfirmPasswordError('');
-        }
-    };
+      if (value !== password) {
+         setConfirmPasswordError('password_not_match');
+      } else {
+         setConfirmPasswordError('');
+      }
+   };
 
-    // ======================
-    // Form Validation
-    // ======================
-    const isFormInvalid = !password || !confirmPassword || !!passwordError || !!confirmPasswordError;
+   // ======================
+   // Form Validation
+   // ======================
+   const isFormInvalid = !password || !confirmPassword || !!passwordError || !!confirmPasswordError;
 
-    // ======================
-    // Submit
-    // ======================
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
+   // ======================
+   // Submit
+   // ======================
+   const handleSubmit = async (e: React.FormEvent) => {
+      e.preventDefault();
 
-        if (isFormInvalid) return;
+      if (isFormInvalid) return;
 
-        try {
-            setErrorMessage('');
-            setSuccessMessage('');
+      try {
+         setErrorMessage('');
+         setSuccessMessage('');
 
-            const res = await registerUser({
-                full_name: name,
-                email: email,
-                password: password,
-            });
+         const res = await registerUser({
+            full_name: name,
+            email: email,
+            password: password,
+         });
 
-            setSuccessMessage(res.data.code);
+         setSuccessMessage(res.data.code);
 
-            setName('');
-            setEmail('');
-            setPassword('');
-            setConfirmPassword('');
-        } catch (err: any) {
-            setErrorMessage(err.response?.data?.code || t('register_failed'));
-        }
-    };
+         setName('');
+         setEmail('');
+         setPassword('');
+         setConfirmPassword('');
+      } catch (err: any) {
+         setErrorMessage(err.response?.data?.code || t('register_failed'));
+      }
+   };
 
    return (
       <AuthLayout>

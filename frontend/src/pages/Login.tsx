@@ -28,7 +28,7 @@ const Login = () => {
       <AuthLayout>
          <div className="p-8">
             <h1 className="text-2xl font-bold text-center text-secondary mb-6">{t('login')}</h1>
-            
+
             {errorMessage && (
                <div className="mb-4 rounded-lg bg-red-100 p-3 text-sm text-red-700">
                   {t(errorMessage)}
