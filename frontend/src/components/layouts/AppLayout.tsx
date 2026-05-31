@@ -17,7 +17,7 @@ export default function AppLayout() {
          <div className="flex min-h-screen flex-1 flex-col overflow-hidden">
             <Topbar />
 
-            <div className="flex-1 overflow-y-auto p-8">
+            <div className="flex-1 overflow-y-auto px-8 py-4">
                <Outlet />
             </div>
          </div>

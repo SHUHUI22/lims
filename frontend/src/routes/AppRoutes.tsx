@@ -12,6 +12,11 @@ import MyBookings from '../pages/MyBookings';
 import CreditOverview from '../pages/CreditOverview';
 import Result from '../pages/Result';
 import Profile from '../pages/Profile';
+import ManageLabs from '../pages/ManageLabs';
+import EquipmentManagement from '../pages/EquipmentManagement';
+import AddEquipment from '../pages/AddEquipment';
+import EditEquipment from '../pages/EditEquipment';
+import EquipmentDetails from '../pages/EquipmentDetails';
 import AppLayout from '../components/layouts/AppLayout';
 import { getToken, getUser, type AuthRole } from '../services/auth.storage';
 import {
@@ -62,7 +67,13 @@ const AppRoutes = () => {
                   <Route path="/dashboard" element={<Dashboard />} />
                </Route>
 
-               <Route element={<RoleGate allowedRoles={[...STUDENT_AND_STAFF_ROLES, ...EXTERNAL_USER_ROLES]} />}>
+               <Route
+                  element={
+                     <RoleGate
+                        allowedRoles={[...STUDENT_AND_STAFF_ROLES, ...EXTERNAL_USER_ROLES]}
+                     />
+                  }
+               >
                   <Route path="/book-equipment" element={<BookEquipment />} />
                   <Route path="/my-bookings" element={<MyBookings />} />
                   <Route path="/result" element={<Result />} />
@@ -72,39 +83,78 @@ const AppRoutes = () => {
                   <Route path="/credit-overview" element={<CreditOverview />} />
                </Route>
 
-               <Route element={<RoleGate allowedRoles={[...LAB_ADMIN_ROLES, ...SUPER_ADMIN_ROLES]} />}>
+               <Route
+                  element={<RoleGate allowedRoles={[...LAB_ADMIN_ROLES, ...SUPER_ADMIN_ROLES]} />}
+               >
                   <Route
                      path="/booking-applications"
-                     element={<div className="rounded-2xl bg-white p-8 shadow-sm">Booking Application Management</div>}
+                     element={
+                        <div className="rounded-2xl bg-white p-8 shadow-sm">
+                           Booking Application Management
+                        </div>
+                     }
                   />
+                  <Route path="/equipment-management" element={<EquipmentManagement />} />
+                  <Route path="/equipment-management/add" element={<AddEquipment />} />
+                  <Route path="/equipment-management/:equipmentId" element={<EquipmentDetails />} />
                   <Route
-                     path="/equipment-management"
-                     element={<div className="rounded-2xl bg-white p-8 shadow-sm">Equipment Management</div>}
+                     path="/equipment-management/:equipmentId/edit"
+                     element={<EditEquipment />}
                   />
                   <Route
                      path="/result-management"
-                     element={<div className="rounded-2xl bg-white p-8 shadow-sm">Result Management</div>}
+                     element={
+                        <div className="rounded-2xl bg-white p-8 shadow-sm">Result Management</div>
+                     }
                   />
                </Route>
 
-               <Route element={<RoleGate allowedRoles={[...LAB_ADMIN_ROLES, ...PTJ_ADMIN_ROLES, ...SUPER_ADMIN_ROLES]} />}>
-                  <Route path="/reports" element={<div className="rounded-2xl bg-white p-8 shadow-sm">Reports</div>} />
+               <Route
+                  element={
+                     <RoleGate
+                        allowedRoles={[
+                           ...LAB_ADMIN_ROLES,
+                           ...PTJ_ADMIN_ROLES,
+                           ...SUPER_ADMIN_ROLES,
+                        ]}
+                     />
+                  }
+               >
+                  <Route
+                     path="/reports"
+                     element={<div className="rounded-2xl bg-white p-8 shadow-sm">Reports</div>}
+                  />
                </Route>
 
-               <Route element={<RoleGate allowedRoles={[...PTJ_ADMIN_ROLES, ...SUPER_ADMIN_ROLES]} />}>
+               <Route
+                  element={<RoleGate allowedRoles={[...PTJ_ADMIN_ROLES, ...SUPER_ADMIN_ROLES]} />}
+               >
                   <Route
                      path="/credit-applications"
-                     element={<div className="rounded-2xl bg-white p-8 shadow-sm">Credit Application Management</div>}
+                     element={
+                        <div className="rounded-2xl bg-white p-8 shadow-sm">
+                           Credit Application Management
+                        </div>
+                     }
                   />
                </Route>
 
                <Route element={<RoleGate allowedRoles={SUPER_ADMIN_ROLES} />}>
                   <Route
                      path="/credit-configuration"
-                     element={<div className="rounded-2xl bg-white p-8 shadow-sm">Credit Configuration</div>}
+                     element={
+                        <div className="rounded-2xl bg-white p-8 shadow-sm">
+                           Credit Configuration
+                        </div>
+                     }
                   />
-                  <Route path="/manage-labs" element={<div className="rounded-2xl bg-white p-8 shadow-sm">Manage Labs</div>} />
-                  <Route path="/user-management" element={<div className="rounded-2xl bg-white p-8 shadow-sm">User Management</div>} />
+                  <Route path="/manage-labs" element={<ManageLabs />} />
+                  <Route
+                     path="/user-management"
+                     element={
+                        <div className="rounded-2xl bg-white p-8 shadow-sm">User Management</div>
+                     }
+                  />
                </Route>
             </Route>
          </Routes>

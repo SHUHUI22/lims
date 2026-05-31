@@ -19,10 +19,12 @@ export interface AuthUser {
 const TOKEN_KEY = 'token';
 const USER_KEY = 'auth_user';
 
-export const getToken = () => localStorage.getItem(TOKEN_KEY);
+const authStorage = sessionStorage;
+
+export const getToken = () => authStorage.getItem(TOKEN_KEY);
 
 export const getUser = (): AuthUser | null => {
-   const rawUser = localStorage.getItem(USER_KEY);
+   const rawUser = authStorage.getItem(USER_KEY);
 
    if (!rawUser) {
       return null;
@@ -37,28 +39,28 @@ export const getUser = (): AuthUser | null => {
 };
 
 export const setAuthSession = (token: string, user?: AuthUser | null) => {
-   localStorage.setItem(TOKEN_KEY, token);
+   authStorage.setItem(TOKEN_KEY, token);
 
    if (user) {
       // Converts object → string
-      localStorage.setItem(USER_KEY, JSON.stringify(user));
+      authStorage.setItem(USER_KEY, JSON.stringify(user));
    } else {
-      localStorage.removeItem(USER_KEY);
+      authStorage.removeItem(USER_KEY);
    }
 };
 
 export const setAuthUser = (user: AuthUser | null) => {
    if (user) {
-      localStorage.setItem(USER_KEY, JSON.stringify(user));
+      authStorage.setItem(USER_KEY, JSON.stringify(user));
       return;
    }
 
-   localStorage.removeItem(USER_KEY);
+   authStorage.removeItem(USER_KEY);
 };
 
 export const clearAuthSession = () => {
-   localStorage.removeItem(TOKEN_KEY);
-   localStorage.removeItem(USER_KEY);
+   authStorage.removeItem(TOKEN_KEY);
+   authStorage.removeItem(USER_KEY);
 };
 
 export const logout = () => {

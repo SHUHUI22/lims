@@ -95,7 +95,7 @@ const Profile = () => {
       <div>
          <div className="mb-8">
             <h1 className="text-3xl font-bold text-primary">{t('profile_title')}</h1>
-            <p className="mt-2 text-primary">{t('profile_description')}</p>
+            <p className="mt-2 text-secondary">{t('profile_description')}</p>
          </div>
 
          <form onSubmit={handleSubmit} className="grid gap-6 lg:grid-cols-[1.3fr_0.7fr]">

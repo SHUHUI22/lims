@@ -1,0 +1,81 @@
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { toDateString } from './date.utils';
+
+@Injectable()
+export class CalibrationService {
+   constructor(private prisma: PrismaService) {}
+
+   private getCalibrationStatus(nextCalibrationDate: Date | string): 'VALID' | 'EXPIRED' {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const nextCal = new Date(nextCalibrationDate);
+      nextCal.setHours(0, 0, 0, 0);
+      return nextCal.getTime() >= today.getTime() ? 'VALID' : 'EXPIRED';
+   }
+
+   async getHistory(equipmentId: string) {
+      const history = await this.prisma.calibrationRecord.findMany({
+         where: { equipment_id: equipmentId },
+         orderBy: { date: 'desc' },
+      });
+
+      return history.map((item) => ({
+         ...item,
+         status: this.getCalibrationStatus(item.next_calibration),
+         date: toDateString(item.date),
+         next_calibration: toDateString(item.next_calibration),
+      }));
+   }
+
+   async createRecord(equipmentId: string, body: any) {
+      const status = this.getCalibrationStatus(body.next_calibration);
+      const record = await this.prisma.calibrationRecord.create({
+         data: {
+            equipment_id: equipmentId,
+            date: new Date(body.date),
+            calibrated_by: body.calibrated_by,
+            certificate_no: body.certificate_no,
+            next_calibration: new Date(body.next_calibration),
+            status: status,
+            file_url: body.file_url || null,
+         },
+      });
+
+      return {
+         ...record,
+         date: toDateString(record.date),
+         next_calibration: toDateString(record.next_calibration),
+      };
+   }
+
+   async updateRecord(id: string, body: any) {
+      const status = body.next_calibration
+         ? this.getCalibrationStatus(body.next_calibration)
+         : undefined;
+      const record = await this.prisma.calibrationRecord.update({
+         where: { calibration_id: id },
+         data: {
+            date: body.date ? new Date(body.date) : undefined,
+            calibrated_by: body.calibrated_by,
+            certificate_no: body.certificate_no,
+            next_calibration: body.next_calibration ? new Date(body.next_calibration) : undefined,
+            status: status,
+            file_url: body.file_url,
+         },
+      });
+
+      return {
+         ...record,
+         date: toDateString(record.date),
+         next_calibration: toDateString(record.next_calibration),
+      };
+   }
+
+   async deleteRecord(id: string) {
+      await this.prisma.calibrationRecord.delete({
+         where: { calibration_id: id },
+      });
+      return { success: true };
+   }
+}

@@ -1,0 +1,887 @@
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ChevronLeft, Image as ImageIcon, Upload, QrCode } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { getAvailableLabs } from '../../services/manage.labs';
+import ImagePreviewModal from '../ImagePreviewModal';
+
+export type EquipmentFormValues = {
+   equipment_name: string;
+   tag_number: string;
+   category: string;
+   lab_location: string;
+   status: 'ACTIVE' | 'MAINTENANCE' | 'CALIBRATION' | 'IN_BREAKDOWN';
+   purchase_date: string;
+   purchase_value: string;
+   serial_number: string;
+   max_hours_slot: string;
+   rate_hour_internal: string;
+   rate_hour_external: string;
+   responsible_staff: string;
+   responsible_staff_id?: string | null;
+   item_description: string;
+   image_file?: File | null;
+   image_url?: string | null;
+   qr_url?: string | null;
+};
+
+type EquipmentFormProps = {
+   mode: 'add' | 'edit' | 'view';
+   initialValues?: Partial<EquipmentFormValues>;
+   onSubmit?: (values: EquipmentFormValues) => void | Promise<void>;
+   onBack?: () => void;
+   onEdit?: () => void;
+   onGenerateQr?: () => void | Promise<void>;
+   isSubmitting?: boolean;
+   isGeneratingQr?: boolean;
+};
+
+type LabAdminOption = {
+   user_id: string;
+   full_name: string;
+   email: string;
+};
+
+type SelectableLabOption = {
+   lab_id: string;
+   lab_name: string;
+   label: string;
+   admins?: LabAdminOption[];
+};
+
+type DropdownItem = {
+   key: string;
+   label: ReactNode;
+   isSecondary?: boolean;
+   onSelect: () => void;
+};
+
+type DropdownFieldProps = {
+   displayValue: ReactNode;
+   placeholder: ReactNode;
+   isOpen: boolean;
+   disabled?: boolean;
+   onToggle: () => void;
+   items: DropdownItem[];
+};
+
+function DropdownField({
+   displayValue,
+   placeholder,
+   isOpen,
+   disabled = false,
+   onToggle,
+   items,
+}: DropdownFieldProps) {
+   return (
+      <div className="relative">
+         <button
+            type="button"
+            onClick={onToggle}
+            disabled={disabled}
+            className={`${controlClassName} flex items-center justify-between text-left`}
+         >
+            <span>{displayValue || placeholder}</span>
+            <svg className="ml-2 h-4 w-4 text-secondary" viewBox="0 0 20 20" fill="currentColor">
+               <path
+                  fillRule="evenodd"
+                  d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.24a.75.75 0 01-1.06 0L5.21 8.29a.75.75 0 01.02-1.08z"
+                  clipRule="evenodd"
+               />
+            </svg>
+         </button>
+         {isOpen && (
+            <ul className="absolute z-50 mt-2 max-h-56 w-full overflow-auto rounded-md border bg-white py-1 shadow-lg">
+               {items.map((item) => (
+                  <li key={item.key}>
+                     <button
+                        type="button"
+                        className={`w-full px-4 py-2 text-left text-sm ${
+                           item.isSecondary ? 'text-secondary' : 'hover:bg-field'
+                        }`}
+                        onClick={item.onSelect}
+                     >
+                        {item.label}
+                     </button>
+                  </li>
+               ))}
+            </ul>
+         )}
+      </div>
+   );
+}
+
+const defaultValues: EquipmentFormValues = {
+   equipment_name: '',
+   tag_number: '',
+   category: '',
+   lab_location: '',
+   status: 'ACTIVE',
+   purchase_date: '',
+   purchase_value: '',
+   serial_number: '',
+   max_hours_slot: '',
+   rate_hour_internal: '',
+   rate_hour_external: '',
+   responsible_staff: '',
+   responsible_staff_id: null,
+   item_description: '',
+   image_file: null,
+   image_url: null,
+   qr_url: null,
+};
+
+const statusOptions: EquipmentFormValues['status'][] = [
+   'ACTIVE',
+   'MAINTENANCE',
+   'CALIBRATION',
+   'IN_BREAKDOWN',
+];
+
+const controlClassName =
+   'w-full rounded-xl border border-light-gray bg-field px-4 py-3 outline-none text-primary';
+
+const backendOrigin = 'http://localhost:3000';
+
+const resolveAssetUrl = (value?: string | null) => {
+   if (!value) return '';
+   return value.startsWith('http://') || value.startsWith('https://')
+      ? value
+      : `${backendOrigin}${value}`;
+};
+
+export default function EquipmentForm({
+   mode,
+   initialValues,
+   onSubmit,
+   onBack,
+   onEdit,
+   onGenerateQr,
+   isSubmitting = false,
+   isGeneratingQr = false,
+}: EquipmentFormProps) {
+   const { t } = useTranslation();
+   const [activeTab, setActiveTab] = useState<'basic' | 'additional'>('basic');
+   const [formValues, setFormValues] = useState<EquipmentFormValues>({
+      ...defaultValues,
+      ...initialValues,
+   });
+   const [imagePreview, setImagePreview] = useState('');
+   const [qrPreview, setQrPreview] = useState('');
+   const [showImagePreview, setShowImagePreview] = useState(false);
+   const [showQrPreview, setShowQrPreview] = useState(false);
+   const imageInputRef = useRef<HTMLInputElement | null>(null);
+   const [labs, setLabs] = useState<SelectableLabOption[]>([]);
+   const [labsLoading, setLabsLoading] = useState(false);
+   const [labAdmins, setLabAdmins] = useState<LabAdminOption[]>([]);
+   const [labAdminsLoading, setLabAdminsLoading] = useState(false);
+   const [labDropdownOpen, setLabDropdownOpen] = useState(false);
+   const [picDropdownOpen, setPicDropdownOpen] = useState(false);
+   const [statusDropdownOpen, setStatusDropdownOpen] = useState(false);
+   const formRef = useRef<HTMLFormElement | null>(null);
+
+   const isRequiredFieldsComplete =
+      formValues.equipment_name.trim() !== '' &&
+      formValues.tag_number.trim() !== '' &&
+      formValues.category.trim() !== '' &&
+      Boolean(formValues.lab_location) &&
+      formValues.status.trim() !== '' &&
+      formValues.purchase_date.trim() !== '' &&
+      formValues.purchase_value.trim() !== '' &&
+      formValues.serial_number.trim() !== '' &&
+      formValues.max_hours_slot.trim() !== '' &&
+      formValues.rate_hour_internal.trim() !== '' &&
+      formValues.rate_hour_external.trim() !== '' &&
+      (formValues.responsible_staff_id ? true : formValues.responsible_staff.trim() !== '') &&
+      formValues.item_description.trim() !== '';
+
+   const isReadOnly = mode === 'view';
+
+   const title = useMemo(() => {
+      if (mode === 'add') {
+         return t('add_equipment_title');
+      }
+
+      if (mode === 'edit') {
+         return t('edit_equipment_title');
+      }
+
+      return t('view_equipment_title');
+   }, [mode, t]);
+
+   useEffect(() => {
+      // only initialize from initialValues when it's a non-empty object
+      if (initialValues && Object.keys(initialValues).length > 0) {
+         setFormValues({
+            ...defaultValues,
+            ...initialValues,
+         });
+      }
+   }, [initialValues]);
+
+   useEffect(() => {
+      setQrPreview(resolveAssetUrl(initialValues?.qr_url));
+      setImagePreview(resolveAssetUrl(initialValues?.image_url));
+   }, [initialValues]);
+
+   useEffect(() => {
+      if (formValues.image_file) {
+         const objectUrl = URL.createObjectURL(formValues.image_file);
+         setImagePreview(objectUrl);
+
+         return () => URL.revokeObjectURL(objectUrl);
+      }
+
+      if (!initialValues?.image_url) {
+         setImagePreview('');
+      }
+      return undefined;
+   }, [formValues.image_file]);
+
+   useEffect(() => {
+      let mounted = true;
+
+      const loadLabs = async () => {
+         try {
+            setLabsLoading(true);
+            const resp = await getAvailableLabs();
+            if (!mounted) return;
+            setLabs(
+               (resp.data || []).map((lab) => ({
+                  ...lab,
+                  label: `${lab.lab_name}${lab.location ? ` - ${lab.location}` : ''}`,
+               }))
+            );
+         } catch (err) {
+            setLabs([]);
+         } finally {
+            setLabsLoading(false);
+         }
+      };
+
+      void loadLabs();
+
+      return () => {
+         mounted = false;
+      };
+   }, []);
+
+   useEffect(() => {
+      let mounted = true;
+
+      const loadLabAdmins = async () => {
+         if (!labs.length) {
+            return;
+         }
+
+         const selectedLab = labs.find((lab) => lab.lab_id === formValues.lab_location);
+
+         if (!selectedLab) {
+            setLabAdmins([]);
+            setFormValues((current) => ({
+               ...current,
+               responsible_staff: '',
+               responsible_staff_id: null,
+            }));
+            return;
+         }
+
+         try {
+            setLabAdminsLoading(true);
+            if (!mounted) return;
+
+            setLabAdmins(selectedLab.admins ?? []);
+         } catch (err) {
+            setLabAdmins([]);
+         } finally {
+            setLabAdminsLoading(false);
+         }
+      };
+
+      void loadLabAdmins();
+
+      return () => {
+         mounted = false;
+      };
+   }, [labs, formValues.lab_location]);
+
+   // when labAdmins are loaded, if we have an existing responsible_staff name, set the corresponding id
+   useEffect(() => {
+      if (!labAdmins.length) return;
+      if (formValues.responsible_staff && !formValues.responsible_staff_id) {
+         const match = labAdmins.find((a) => a.full_name === formValues.responsible_staff);
+         if (match) {
+            setFormValues((current) => ({ ...current, responsible_staff_id: match.user_id }));
+         }
+      }
+   }, [labAdmins]);
+
+   // when labs are loaded, convert any lab_name in formValues to lab_id for controlled select
+   useEffect(() => {
+      if (!labs.length) return;
+      const currentLab = formValues.lab_location;
+      if (!currentLab) return;
+
+      // if currentLab matches a lab_id, keep it
+      if (labs.some((l) => l.lab_id === currentLab)) return;
+
+      // otherwise if it matches a lab_name, convert to id
+      const byName = labs.find((l) => l.lab_name === currentLab);
+      if (byName) {
+         setFormValues((current) => ({ ...current, lab_location: byName.lab_id }));
+      }
+   }, [labs]);
+
+   useEffect(() => {
+      if (!labAdmins.length || !formValues.responsible_staff) {
+         return;
+      }
+
+      const stillValid = labAdmins.some(
+         (admin) => admin.full_name === formValues.responsible_staff
+      );
+      if (!stillValid) {
+         setFormValues((current) => ({
+            ...current,
+            responsible_staff: '',
+         }));
+      }
+   }, [labAdmins, formValues.responsible_staff]);
+
+   const resetPicSelection = () => {
+      setFormValues((current) => ({
+         ...current,
+         responsible_staff: '',
+         responsible_staff_id: null,
+      }));
+   };
+
+   const selectLab = (labId: string) => {
+      setFormValues((current) => ({
+         ...current,
+         lab_location: labId,
+         responsible_staff: '',
+         responsible_staff_id: null,
+      }));
+      setLabDropdownOpen(false);
+   };
+
+   const selectPic = (admin: LabAdminOption | null) => {
+      setFormValues((current) => ({
+         ...current,
+         responsible_staff: admin?.full_name ?? '',
+         responsible_staff_id: admin?.user_id ?? null,
+      }));
+      setPicDropdownOpen(false);
+   };
+
+   const updateField = (field: keyof EquipmentFormValues, value: string) => {
+      setFormValues((current) => ({
+         ...current,
+         [field]: value,
+      }));
+   };
+
+   const handleImageChange = (file: File | null) => {
+      setFormValues((current) => ({
+         ...current,
+         image_file: file,
+      }));
+   };
+
+   const handleSave = () => {
+      if (isReadOnly || !onSubmit) {
+         return;
+      }
+
+      // convert internal lab_id back to lab_name for API consumers
+      const lab = labs.find((l) => l.lab_id === formValues.lab_location);
+      const out = {
+         ...formValues,
+         lab_location: lab ? lab.lab_name : formValues.lab_location,
+      } as EquipmentFormValues;
+
+      void onSubmit(out);
+   };
+
+   return (
+      <div className="flex h-full flex-col space-y-6 mb-6">
+         <div className="flex items-center gap-3">
+            <button
+               type="button"
+               onClick={onBack}
+               className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95"
+            >
+               <ChevronLeft size={20} />
+            </button>
+            <h1 className="text-3xl font-bold text-primary">{title}</h1>
+         </div>
+
+         <div className="flex flex-1 flex-col rounded-2xl border border-light-gray bg-white shadow-sm">
+            <div className="flex border-b border-light-gray px-6">
+               <button
+                  type="button"
+                  onClick={() => setActiveTab('basic')}
+                  className={`border-b-2 px-3 py-3 text-sm font-semibold ${
+                     activeTab === 'basic'
+                        ? 'border-primary text-primary'
+                        : 'border-transparent text-secondary'
+                  }`}
+               >
+                  {t('basic_information')}
+               </button>
+               <button
+                  type="button"
+                  onClick={() => setActiveTab('additional')}
+                  className={`border-b-2 px-3 py-3 text-sm font-semibold ${
+                     activeTab === 'additional'
+                        ? 'border-primary text-primary'
+                        : 'border-transparent text-secondary'
+                  }`}
+               >
+                  {t('additional_information')}
+               </button>
+            </div>
+
+            <form
+               className="flex flex-1 flex-col"
+               ref={formRef}
+               onSubmit={(e) => {
+                  // let browser perform constraint validation first; if invalid, report and stop
+                  if (!formRef.current?.checkValidity()) {
+                     e.preventDefault();
+                     formRef.current?.reportValidity();
+                     return;
+                  }
+
+                  e.preventDefault();
+
+                  if (isReadOnly) return;
+
+                  handleSave();
+               }}
+            >
+               {activeTab === 'basic' && (
+                  <div className="flex flex-1 flex-col gap-6 p-6">
+                     <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(320px,0.9fr)]">
+                        <div className="rounded-2xl border border-light-gray bg-white p-6 shadow-sm">
+                           <div className="grid gap-6 md:grid-cols-2">
+                              <label className="block md:col-span-2">
+                                 <span className="mb-2 block text-sm font-medium text-secondary">
+                                    {t('equipment_name')}
+                                 </span>
+                                 <input
+                                    value={formValues.equipment_name}
+                                    onChange={(event) =>
+                                       updateField('equipment_name', event.target.value)
+                                    }
+                                    required
+                                    disabled={isReadOnly}
+                                    placeholder="e.g. Nanodrop"
+                                    className={controlClassName}
+                                 />
+                              </label>
+
+                              <label className="block">
+                                 <span className="mb-2 block text-sm font-medium text-secondary">
+                                    {t('tag_number')}
+                                 </span>
+                                 <input
+                                    value={formValues.tag_number}
+                                    onChange={(event) =>
+                                       updateField('tag_number', event.target.value)
+                                    }
+                                    name="tag_number"
+                                    required
+                                    disabled={isReadOnly}
+                                    placeholder="e.g. UM-LAB-001"
+                                    className={controlClassName}
+                                 />
+                              </label>
+
+                              <label className="block">
+                                 <span className="mb-2 block text-sm font-medium text-secondary">
+                                    {t('category')}
+                                 </span>
+                                 <input
+                                    value={formValues.category}
+                                    onChange={(event) =>
+                                       updateField('category', event.target.value)
+                                    }
+                                    name="category"
+                                    required
+                                    disabled={isReadOnly}
+                                    placeholder="e.g. Imaging"
+                                    className={controlClassName}
+                                 />
+                              </label>
+
+                              <label className="block">
+                                 <span className="mb-2 block text-sm font-medium text-secondary">
+                                    {t('status')}
+                                 </span>
+                                 <DropdownField
+                                    displayValue={formValues.status}
+                                    placeholder={t('status')}
+                                    isOpen={statusDropdownOpen}
+                                    disabled={isReadOnly}
+                                    onToggle={() => setStatusDropdownOpen((s) => !s)}
+                                    items={statusOptions.map((status) => ({
+                                       key: status,
+                                       label: status,
+                                       onSelect: () => {
+                                          updateField('status', status);
+                                          setStatusDropdownOpen(false);
+                                       },
+                                    }))}
+                                 />
+                              </label>
+
+                              <label className="block md:col-span-2">
+                                 <span className="mb-2 block text-sm font-medium text-secondary">
+                                    {t('lab_location')}
+                                 </span>
+                                 {labsLoading ? (
+                                    <div className="text-sm text-secondary">
+                                       {t('loading_labs')}
+                                    </div>
+                                 ) : labs.length === 0 ? (
+                                    <div className="text-sm text-secondary">
+                                       {t('no_labs_found')}
+                                    </div>
+                                 ) : (
+                                    <DropdownField
+                                       displayValue={
+                                          labs.find((l) => l.lab_id === formValues.lab_location)
+                                             ?.label
+                                       }
+                                       placeholder={t('select_lab')}
+                                       isOpen={labDropdownOpen}
+                                       disabled={isReadOnly}
+                                       onToggle={() => setLabDropdownOpen((s) => !s)}
+                                       items={[
+                                          {
+                                             key: 'empty',
+                                             label: t('select_lab'),
+                                             isSecondary: true,
+                                             onSelect: () => selectLab(''),
+                                          },
+                                          ...labs.map((lab) => ({
+                                             key: lab.lab_id,
+                                             label: lab.label,
+                                             onSelect: () => selectLab(lab.lab_id),
+                                          })),
+                                       ]}
+                                    />
+                                 )}
+                              </label>
+
+                              <label className="block md:col-span-2">
+                                 <span className="mb-2 block text-sm font-medium text-secondary">
+                                    {t('responsible_staff')}
+                                 </span>
+                                 {formValues.lab_location ? (
+                                    labAdminsLoading ? (
+                                       <div className="text-sm text-secondary">
+                                          {t('searching')}
+                                       </div>
+                                    ) : labAdmins.length === 0 ? (
+                                       <div className="text-sm text-secondary">
+                                          {t('no_lab_admins_assigned')}
+                                       </div>
+                                    ) : (
+                                       <DropdownField
+                                          displayValue={formValues.responsible_staff}
+                                          placeholder={t('select_pic')}
+                                          isOpen={picDropdownOpen}
+                                          disabled={isReadOnly}
+                                          onToggle={() => setPicDropdownOpen((s) => !s)}
+                                          items={[
+                                             {
+                                                key: 'empty',
+                                                label: t('select_pic'),
+                                                isSecondary: true,
+                                                onSelect: () => resetPicSelection(),
+                                             },
+                                             ...labAdmins.map((admin) => ({
+                                                key: admin.user_id,
+                                                label: (
+                                                   <>
+                                                      {admin.full_name}
+                                                      {admin.email ? ` - ${admin.email}` : ''}
+                                                   </>
+                                                ),
+                                                onSelect: () => selectPic(admin),
+                                             })),
+                                          ]}
+                                       />
+                                    )
+                                 ) : (
+                                    <div className="rounded-xl border border-dashed border-light-gray bg-field px-4 py-3 text-sm text-secondary">
+                                       {t('select_lab_first')}
+                                    </div>
+                                 )}
+                              </label>
+                           </div>
+                        </div>
+
+                        <div className="space-y-6">
+                           <section className="space-y-4 rounded-2xl border border-light-gray bg-white p-5 shadow-sm">
+                              <h3 className="text-sm font-semibold uppercase tracking-wide text-primary">
+                                 {t('image')}
+                              </h3>
+
+                              <div className="flex items-center gap-15 rounded-2xl border border-light-gray bg-field p-4">
+                                 <button
+                                    type="button"
+                                    onClick={() => setShowImagePreview(Boolean(imagePreview))}
+                                    disabled={!imagePreview}
+                                    className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-xl border border-light-gray bg-white transition hover:border-primary hover:shadow-md active:scale-95 disabled:cursor-default disabled:hover:border-light-gray disabled:hover:shadow-none cursor-zoom-in"
+                                    aria-label={
+                                       imagePreview
+                                          ? 'Preview equipment image'
+                                          : 'No image available'
+                                    }
+                                 >
+                                    {imagePreview ? (
+                                       <img
+                                          src={imagePreview}
+                                          alt="Equipment preview"
+                                          className="h-full w-full object-fill"
+                                       />
+                                    ) : (
+                                       <ImageIcon size={32} className="text-secondary" />
+                                    )}
+                                 </button>
+                                 <button
+                                    type="button"
+                                    disabled={isReadOnly}
+                                    onClick={() => imageInputRef.current?.click()}
+                                    className="inline-flex items-center gap-2 rounded-xl border border-light-gray bg-white px-4 py-3 text-sm text-primary cursor-pointer"
+                                 >
+                                    <Upload size={16} />
+                                    {t('upload_image')}
+                                 </button>
+                                 <input
+                                    ref={imageInputRef}
+                                    type="file"
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={(event) =>
+                                       handleImageChange(event.target.files?.[0] ?? null)
+                                    }
+                                    disabled={isReadOnly}
+                                 />
+                              </div>
+                           </section>
+
+                           <section className="space-y-4 rounded-2xl border border-light-gray bg-white p-5 shadow-sm">
+                              <h3 className="text-sm font-semibold uppercase tracking-wide text-primary">
+                                 {t('qr_information')}
+                              </h3>
+
+                              <p className="text-sm text-secondary">{t('qr_message')}</p>
+
+                              <div className="flex items-center gap-15 rounded-2xl border border-light-gray bg-field p-4">
+                                 <button
+                                    type="button"
+                                    onClick={() => setShowQrPreview(Boolean(qrPreview))}
+                                    disabled={!qrPreview}
+                                    className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-sm border border-light-gray bg-white transition hover:border-primary hover:shadow-md active:scale-95 disabled:cursor-default disabled:hover:border-light-gray disabled:hover:shadow-none cursor-zoom-in"
+                                    aria-label={
+                                       qrPreview ? 'Preview QR code' : 'No QR code available'
+                                    }
+                                 >
+                                    {qrPreview ? (
+                                       <img
+                                          src={qrPreview}
+                                          alt="QR preview"
+                                          className="h-full w-full object-fill"
+                                       />
+                                    ) : (
+                                       <QrCode size={32} className="text-secondary" />
+                                    )}
+                                 </button>
+                                 <button
+                                    type="button"
+                                    disabled={
+                                       isReadOnly ||
+                                       mode === 'add' ||
+                                       !onGenerateQr ||
+                                       isGeneratingQr
+                                    }
+                                    onClick={() => {
+                                       void onGenerateQr?.();
+                                    }}
+                                    className="rounded-xl bg-primary px-5 py-3 text-sm font-medium text-white hover:bg-selected disabled:cursor-not-allowed disabled:bg-light-gray disabled:text-secondary disabled:hover:bg-light-gray cursor-pointer"
+                                 >
+                                    {t('generate_new_qr')}
+                                 </button>
+                              </div>
+                           </section>
+                        </div>
+                     </div>
+                  </div>
+               )}
+
+               <ImagePreviewModal
+                  open={showImagePreview}
+                  src={imagePreview}
+                  alt="Equipment preview"
+                  title={t('image') || 'Image preview'}
+                  onClose={() => setShowImagePreview(false)}
+               />
+
+               <ImagePreviewModal
+                  open={showQrPreview}
+                  src={qrPreview}
+                  alt="QR preview"
+                  title={t('qr_information') || 'QR preview'}
+                  onClose={() => setShowQrPreview(false)}
+               />
+
+               {activeTab === 'additional' && (
+                  <div className="flex flex-1 flex-col space-y-4 p-6">
+                     <div className="grid gap-4 md:grid-cols-2">
+                        <label className="block">
+                           <span className="mb-2 block text-sm font-medium text-secondary">
+                              {t('purchase_date')}
+                           </span>
+                           <input
+                              type="date"
+                              value={formValues.purchase_date}
+                              onChange={(event) => updateField('purchase_date', event.target.value)}
+                              disabled={isReadOnly}
+                              name="purchase_date"
+                              required
+                              className={controlClassName}
+                           />
+                        </label>
+
+                        <label className="block">
+                           <span className="mb-2 block text-sm font-medium text-secondary">
+                              {t('purchase_value_rm')}
+                           </span>
+                           <input
+                              value={formValues.purchase_value}
+                              onChange={(event) =>
+                                 updateField('purchase_value', event.target.value)
+                              }
+                              disabled={isReadOnly}
+                              name="purchase_value"
+                              required
+                              placeholder="e.g. 3500.00"
+                              className={controlClassName}
+                           />
+                        </label>
+
+                        <label className="block">
+                           <span className="mb-2 block text-sm font-medium text-secondary">
+                              {t('serial_number')}
+                           </span>
+                           <input
+                              value={formValues.serial_number}
+                              onChange={(event) => updateField('serial_number', event.target.value)}
+                              disabled={isReadOnly}
+                              name="serial_number"
+                              required
+                              placeholder="e.g. 0011223344"
+                              className={controlClassName}
+                           />
+                        </label>
+
+                        <label className="block">
+                           <span className="mb-2 block text-sm font-medium text-secondary">
+                              {t('max_hours_slot_hours')}
+                           </span>
+                           <input
+                              value={formValues.max_hours_slot}
+                              onChange={(event) =>
+                                 updateField('max_hours_slot', event.target.value)
+                              }
+                              disabled={isReadOnly}
+                              name="max_hours_slot"
+                              required
+                              placeholder="e.g. 5"
+                              className={controlClassName}
+                           />
+                        </label>
+
+                        <label className="block">
+                           <span className="mb-2 block text-sm font-medium text-secondary">
+                              {t('rate_hour_internal')}
+                           </span>
+                           <input
+                              value={formValues.rate_hour_internal}
+                              onChange={(event) =>
+                                 updateField('rate_hour_internal', event.target.value)
+                              }
+                              disabled={isReadOnly}
+                              name="rate_hour_internal"
+                              required
+                              placeholder="e.g. 50.00"
+                              className={controlClassName}
+                           />
+                        </label>
+
+                        <label className="block">
+                           <span className="mb-2 block text-sm font-medium text-secondary">
+                              {t('rate_hour_external')}
+                           </span>
+                           <input
+                              value={formValues.rate_hour_external}
+                              onChange={(event) =>
+                                 updateField('rate_hour_external', event.target.value)
+                              }
+                              disabled={isReadOnly}
+                              name="rate_hour_external"
+                              required
+                              placeholder="e.g. 80.00"
+                              className={controlClassName}
+                           />
+                        </label>
+                     </div>
+
+                     <label className="block">
+                        <span className="mb-2 block text-sm font-medium text-secondary">
+                           {t('item_description')}
+                        </span>
+                        <textarea
+                           value={formValues.item_description}
+                           onChange={(event) => updateField('item_description', event.target.value)}
+                           disabled={isReadOnly}
+                           rows={5}
+                           name="item_description"
+                           required
+                           placeholder={t('item_description_placeholder')}
+                           className={controlClassName}
+                        />
+                     </label>
+                  </div>
+               )}
+
+               <div className="px-6 py-4 flex justify-end gap-3">
+                  {mode === 'view' && (
+                     <button
+                        type="button"
+                        onClick={onEdit}
+                        className="rounded-xl bg-primary px-8 py-2 font-semibold text-white transition hover:bg-selected"
+                     >
+                        {t('edit')}
+                     </button>
+                  )}
+
+                  {mode !== 'view' && (
+                     <button
+                        type="submit"
+                        disabled={isSubmitting || !isRequiredFieldsComplete}
+                        className="rounded-xl bg-primary px-8 py-2 font-semibold text-white transition hover:bg-selected active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary disabled:active:scale-100 cursor-pointer"
+                     >
+                        {isSubmitting ? t('saving') : t('save_changes')}
+                     </button>
+                  )}
+               </div>
+            </form>
+         </div>
+      </div>
+   );
+}

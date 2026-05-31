@@ -1,0 +1,348 @@
+import {
+   BadRequestException,
+   ForbiddenException,
+   Injectable,
+   NotFoundException,
+} from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+
+@Injectable()
+export class ManageLabsService {
+   constructor(private prisma: PrismaService) {}
+
+   // Trim user-provided text fields before validation/storage
+   private normalizeText(value: string) {
+      return value.trim();
+   }
+
+   // Reusable include object for Prisma queries to fetch faculty and equipment counts
+   private labInclude = {
+      faculty: true,
+      _count: {
+         select: {
+            equipments: true,
+         },
+      },
+   };
+
+   // Helper to assert a faculty exists; throws NotFoundException when absent
+   private async ensureFacultyExists(faculty_id: string) {
+      const faculty = await this.prisma.faculty.findUnique({ where: { faculty_id } });
+
+      if (!faculty) {
+         throw new NotFoundException({ code: 'faculty_not_found' });
+      }
+
+      return faculty;
+   }
+
+   // Map a raw Prisma laboratory object to the API lab summary shape used by the frontend
+   private toLabSummary(lab: any) {
+      return {
+         lab_id: lab.lab_id,
+         faculty_id: lab.faculty_id,
+         faculty_name: lab.faculty.faculty_name,
+         lab_name: lab.lab_name,
+         location: lab.location,
+         equipment_count: lab._count.equipments,
+      };
+   }
+
+   async getFaculties() {
+      return this.prisma.faculty.findMany({
+         select: {
+            faculty_id: true,
+            faculty_name: true,
+         },
+         orderBy: {
+            faculty_name: 'asc',
+         },
+      });
+   }
+
+   async getLabs(opts?: { page?: number; pageSize?: number; q?: string }) {
+      const page = opts?.page && opts.page > 0 ? opts.page : 1;
+      const pageSize = opts?.pageSize && opts.pageSize > 0 ? opts.pageSize : 20;
+
+      const where: any = {};
+      if (opts?.q) {
+         where.lab_name = { contains: opts.q, mode: 'insensitive' };
+      }
+
+      const total = await this.prisma.laboratory.count({ where });
+
+      const labs = await this.prisma.laboratory.findMany({
+         where,
+         include: this.labInclude,
+         orderBy: {
+            lab_name: 'asc',
+         },
+         skip: (page - 1) * pageSize,
+         take: pageSize,
+      });
+
+      return {
+         data: labs.map((lab) => this.toLabSummary(lab)),
+         total,
+         page,
+         pageSize,
+      };
+   }
+
+   async createLab(body: { faculty_id: string; lab_name: string; location: string }) {
+      const labName = this.normalizeText(body.lab_name || '');
+      const location = this.normalizeText(body.location || '');
+
+      if (!body.faculty_id) {
+         throw new BadRequestException({ code: 'faculty_id_required' });
+      }
+      if (!labName) {
+         throw new BadRequestException({ code: 'lab_name_required' });
+      }
+
+      if (!location) {
+         throw new BadRequestException({ code: 'location_required' });
+      }
+
+      await this.ensureFacultyExists(body.faculty_id);
+
+      const lab = await this.prisma.laboratory.create({
+         data: {
+            faculty_id: body.faculty_id,
+            lab_name: labName,
+            location,
+         },
+         include: this.labInclude,
+      });
+
+      return {
+         code: 'lab_created',
+         lab: this.toLabSummary(lab),
+      };
+   }
+
+   async updateLab(
+      labId: string,
+      body: { faculty_id?: string; lab_name?: string; location?: string }
+   ) {
+      const existingLab = await this.prisma.laboratory.findUnique({ where: { lab_id: labId } });
+
+      if (!existingLab) {
+         throw new NotFoundException({ code: 'no_labs_found' });
+      }
+
+      const data: {
+         faculty_id?: string;
+         lab_name?: string;
+         location?: string;
+      } = {};
+
+      if (body.faculty_id !== undefined) {
+         if (!body.faculty_id) {
+            throw new BadRequestException({ code: 'faculty_id_required' });
+         }
+
+         await this.ensureFacultyExists(body.faculty_id);
+
+         data.faculty_id = body.faculty_id;
+      }
+
+      if (body.lab_name !== undefined) {
+         const labName = this.normalizeText(body.lab_name);
+
+         if (!labName) {
+            throw new BadRequestException({ code: 'lab_name_required' });
+         }
+
+         data.lab_name = labName;
+      }
+
+      if (body.location !== undefined) {
+         const location = this.normalizeText(body.location);
+
+         if (!location) {
+            throw new BadRequestException({ code: 'location_required' });
+         }
+
+         data.location = location;
+      }
+
+      if (Object.keys(data).length === 0) {
+         throw new BadRequestException({ code: 'no_fields_to_update' });
+      }
+
+      const updatedLab = await this.prisma.laboratory.update({
+         where: { lab_id: labId },
+         data,
+         include: this.labInclude,
+      });
+
+      return {
+         code: 'lab_updated',
+         lab: this.toLabSummary(updatedLab),
+      };
+   }
+
+   async deleteLab(labId: string) {
+      const lab = await this.prisma.laboratory.findUnique({
+         where: { lab_id: labId },
+         include: {
+            _count: {
+               select: {
+                  equipments: true,
+               },
+            },
+         },
+      });
+
+      if (!lab) {
+         throw new NotFoundException({ code: 'no_labs_found' });
+      }
+
+      if (lab._count.equipments > 0) {
+         throw new BadRequestException({ code: 'lab_has_equipment' });
+      }
+
+      await this.prisma.$transaction([
+         this.prisma.labAdmin.deleteMany({
+            where: { lab_id: labId },
+         }),
+         this.prisma.laboratory.delete({
+            where: { lab_id: labId },
+         }),
+      ]);
+
+      return {
+         code: 'lab_deleted',
+      };
+   }
+
+   // LabAdmin management
+   async assignLabAdmin(labId: string, userId: string) {
+      const lab = await this.prisma.laboratory.findUnique({ where: { lab_id: labId } });
+      if (!lab) {
+         throw new NotFoundException({ code: 'no_labs_found' });
+      }
+
+      const iu = await this.prisma.internalUser.findUnique({ where: { user_id: userId } });
+      if (!iu) {
+         throw new NotFoundException({ code: 'user_not_found' });
+      }
+
+      try {
+         return await this.prisma.labAdmin.create({ data: { lab_id: labId, user_id: userId } });
+      } catch (err: any) {
+         if (err?.code === 'P2002') {
+            throw new BadRequestException({ code: 'already_assigned' });
+         }
+         throw err;
+      }
+   }
+
+   async unassignLabAdmin(labId: string, userId: string) {
+      return this.prisma.labAdmin.delete({
+         where: { lab_id_user_id: { lab_id: labId, user_id: userId } },
+      });
+   }
+
+   async listLabAdmins(labId: string) {
+      return this.prisma.labAdmin.findMany({
+         where: { lab_id: labId },
+         include: { user: { include: { user: true } } },
+      });
+   }
+
+   async listLabAdminsForUser(user: { user_id?: string; role?: string }, labId: string) {
+      if (!user?.role) {
+         throw new ForbiddenException({ code: 'forbidden' });
+      }
+
+      if (user.role !== 'SUPER_ADMIN') {
+         const allowed = await this.isUserLabAdmin(user.user_id ?? '', labId);
+         if (!allowed) {
+            throw new ForbiddenException({ code: 'forbidden' });
+         }
+      }
+
+      return this.listLabAdmins(labId);
+   }
+
+   async isUserLabAdmin(userId: string, labId: string) {
+      const row = await this.prisma.labAdmin.findUnique({
+         where: { lab_id_user_id: { lab_id: labId, user_id: userId } },
+      });
+      return !!row;
+   }
+
+   // Return a list of labs visible to a given user.
+   // - SUPER_ADMIN: all labs
+   // - LAB_ADMIN: only labs where the user is assigned as lab admin
+   // - others: empty list
+   async getLabsForUser(user: { user_id?: string; role?: string }) {
+      if (!user) return [];
+
+      if (user.role === 'SUPER_ADMIN') {
+         const labs = await this.prisma.laboratory.findMany({
+            include: {
+               ...this.labInclude,
+               lab_admins: {
+                  include: {
+                     user: {
+                        include: {
+                           user: true,
+                        },
+                     },
+                  },
+               },
+            },
+            orderBy: { lab_name: 'asc' },
+         });
+
+         return labs.map((lab) => ({
+            ...this.toLabSummary(lab),
+            admins: lab.lab_admins.map((admin) => ({
+               user_id: admin.user_id,
+               full_name: admin.user.user.full_name,
+               email: admin.user.user.email,
+            })),
+         }));
+      }
+
+      if (user.role === 'LAB_ADMIN') {
+         // find labs where this user is assigned as lab admin
+         const rows = await this.prisma.laboratory.findMany({
+            where: {
+               lab_admins: {
+                  some: {
+                     user_id: user.user_id,
+                  },
+               },
+            },
+            include: {
+               ...this.labInclude,
+               lab_admins: {
+                  include: {
+                     user: {
+                        include: {
+                           user: true,
+                        },
+                     },
+                  },
+               },
+            },
+            orderBy: { lab_name: 'asc' },
+         });
+
+         return rows.map((lab) => ({
+            ...this.toLabSummary(lab),
+            admins: lab.lab_admins.map((admin) => ({
+               user_id: admin.user_id,
+               full_name: admin.user.user.full_name,
+               email: admin.user.user.email,
+            })),
+         }));
+      }
+
+      return [];
+   }
+}

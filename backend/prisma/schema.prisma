@@ -33,18 +33,19 @@ model User {
 }
 
 model Faculty {
-  faculty_id   Int    @id @default(autoincrement())
+  faculty_id   String @id @default(uuid())
   faculty_name String @unique
 
   departments  Department[]
   users        InternalUser[]
+  laboratories Laboratory[]
 }
 
 model Department {
-  department_id   Int    @id @default(autoincrement())
+  department_id   String @id @default(uuid())
   department_name String @unique
 
-  faculty_id      Int?
+  faculty_id      String?
   faculty          Faculty? @relation(fields: [faculty_id], references: [faculty_id])
 
   users            InternalUser[]
@@ -53,13 +54,15 @@ model Department {
 model InternalUser {
   user_id             String @id
 
-  department_id       Int?
-  faculty_id          Int?
+  department_id       String?
+  faculty_id          String?
 
   matric_or_staff_id  String @unique
 
   department Department? @relation(fields: [department_id], references: [department_id])
   faculty   Faculty?   @relation(fields: [faculty_id], references: [faculty_id])
+
+  lab_admins LabAdmin[]
 
   user User @relation(fields: [user_id], references: [user_id])
 }
@@ -70,4 +73,116 @@ model ExternalUser {
   password_hash  String
 
   user User @relation(fields: [user_id], references: [user_id])
+}
+
+model Laboratory {
+  lab_id       String   @id @default(uuid())
+
+  faculty_id   String
+  faculty      Faculty  @relation(fields: [faculty_id], references: [faculty_id])
+
+  lab_name      String
+  location      String
+
+  equipments    Equipment[]
+  lab_admins    LabAdmin[]
+}
+
+enum EquipmentStatus {
+  ACTIVE
+  MAINTENANCE
+  CALIBRATION
+  IN_BREAKDOWN
+}
+
+model Equipment {
+  equipment_id             String   @id @default(uuid())
+
+  lab_id                   String
+  lab                      Laboratory @relation(fields: [lab_id], references: [lab_id])
+
+  tag_number               String
+  category                 String
+  equipment_name           String
+  status                   EquipmentStatus @default(ACTIVE)
+  purchase_date            DateTime?
+  purchase_value           Decimal? @db.Decimal(10, 2)
+  serial_number            String?
+  image_url                String?
+  qr_url                   String?
+  description              String?
+  rate_per_hour_internal   Decimal? @db.Decimal(10, 2)
+  rate_per_hour_external   Decimal? @db.Decimal(10, 2)
+  max_hours_per_booking    Int?
+  pic_name                 String?
+  pic_email                String?
+
+  usage_logs               EquipmentUsageLog[]
+  maintenance_records      MaintenanceRecord[]
+  calibration_records      CalibrationRecord[]
+  breakdown_records        BreakdownRecord[]
+  blocked_schedules        BlockedSchedule[]
+}
+
+model EquipmentUsageLog {
+  log_id       String    @id @default(uuid())
+  equipment_id String
+  equipment    Equipment @relation(fields: [equipment_id], references: [equipment_id], onDelete: Cascade)
+  booking_ref  String
+  user_name    String
+  date         DateTime
+  duration     String
+}
+
+model MaintenanceRecord {
+  maintenance_id String    @id @default(uuid())
+  equipment_id   String
+  equipment      Equipment @relation(fields: [equipment_id], references: [equipment_id], onDelete: Cascade)
+  date           DateTime
+  type           String    // "PREVENTIVE" or "CORRECTIVE"
+  performed_by   String
+  description    String
+  status         String    // "COMPLETED" or "SCHEDULED"
+}
+
+model CalibrationRecord {
+  calibration_id   String    @id @default(uuid())
+  equipment_id     String
+  equipment        Equipment @relation(fields: [equipment_id], references: [equipment_id], onDelete: Cascade)
+  date             DateTime
+  calibrated_by    String
+  certificate_no   String
+  next_calibration DateTime
+  status           String    // "VALID" or "EXPIRED"
+  file_url         String?
+}
+
+model BreakdownRecord {
+  breakdown_id String    @id @default(uuid())
+  equipment_id String
+  equipment    Equipment @relation(fields: [equipment_id], references: [equipment_id], onDelete: Cascade)
+  date_reported DateTime
+  issue        String
+  action_taken String?
+  resolved_date DateTime?
+  status       String    // "RESOLVED" or "PENDING"
+}
+
+model BlockedSchedule {
+  block_id     String    @id @default(uuid())
+  equipment_id String
+  equipment    Equipment @relation(fields: [equipment_id], references: [equipment_id], onDelete: Cascade)
+  start_time   DateTime
+  end_time     DateTime
+  reason       String?
+}
+
+model LabAdmin {
+  lab_id  String
+  user_id String
+
+  lab  Laboratory  @relation(fields: [lab_id], references: [lab_id])
+  user InternalUser @relation(fields: [user_id], references: [user_id])
+
+  @@id([lab_id, user_id])
 }

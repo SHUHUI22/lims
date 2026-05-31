@@ -1,0 +1,52 @@
+import { X } from 'lucide-react';
+
+type ImagePreviewModalProps = {
+   open: boolean;
+   src: string;
+   alt: string;
+   title: string;
+   onClose: () => void;
+};
+
+export default function ImagePreviewModal({
+   open,
+   src,
+   alt,
+   title,
+   onClose,
+}: ImagePreviewModalProps) {
+   if (!open) return null;
+
+   return (
+      <div
+         className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 px-4"
+         role="presentation"
+         onClick={onClose}
+      >
+         <div
+            className="relative w-full max-w-2xl rounded-2xl bg-white p-4 shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            aria-label={title}
+            onClick={(event) => event.stopPropagation()}
+         >
+            <div className="mb-3 flex items-center justify-between gap-4">
+               <h3 className="text-lg font-semibold text-primary">{title}</h3>
+
+               <button
+                  type="button"
+                  onClick={onClose}
+                  className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-red active:scale-95 cursor-pointer"
+                  aria-label={title}
+               >
+                  <X size={18} />
+               </button>
+            </div>
+
+            <div className="flex min-h-[14rem] items-center justify-center overflow-hidden rounded-2xl border border-light-gray bg-field p-3">
+               <img src={src} alt={alt} className="max-h-[60vh] w-auto max-w-full object-contain" />
+            </div>
+         </div>
+      </div>
+   );
+}
