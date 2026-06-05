@@ -1,0 +1,25 @@
+import { Controller, Get, Patch, Param, Req, UseGuards } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
+import { NotificationService } from './notification.service';
+
+@Controller('notifications')
+@UseGuards(AuthGuard('jwt'))
+export class NotificationController {
+   constructor(private notificationService: NotificationService) {}
+
+   @Get()
+   async getNotifications(@Req() req: any) {
+      return this.notificationService.getNotifications(req.user.user_id);
+   }
+
+   @Patch('read-all')
+   async markAllAsRead(@Req() req: any) {
+      await this.notificationService.markAllAsRead(req.user.user_id);
+      return { success: true };
+   }
+
+   @Patch(':id/read')
+   async markAsRead(@Req() req: any, @Param('id') id: string) {
+      return this.notificationService.markAsRead(id, req.user.user_id);
+   }
+}

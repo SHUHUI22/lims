@@ -76,6 +76,7 @@ export const menuByRole: Record<AuthRole, MenuItem[]> = {
    ],
    SUPER_ADMIN: [
       { labelKey: 'menu_dashboard', path: '/dashboard', icon: <LayoutDashboard size={20} /> },
+      { labelKey: 'menu_booking_applications', path: '/booking-applications', icon: <ClipboardCheck size={20} /> },
       { labelKey: 'menu_credit_configuration', path: '/credit-configuration', icon: <Layers3 size={20} /> },
       { labelKey: 'menu_credit_applications', path: '/credit-applications', icon: <CreditCard size={20} /> },
       { labelKey: 'menu_manage_labs', path: '/manage-labs', icon: <Building2 size={20} /> },

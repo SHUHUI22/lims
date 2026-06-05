@@ -30,6 +30,7 @@ model User {
 
   internal_user  InternalUser?
   external_user  ExternalUser?
+  bookings       Booking[]
 }
 
 model Faculty {
@@ -122,6 +123,7 @@ model Equipment {
   calibration_records      CalibrationRecord[]
   breakdown_records        BreakdownRecord[]
   blocked_schedules        BlockedSchedule[]
+  bookings                 Booking[]
 }
 
 model EquipmentUsageLog {
@@ -185,4 +187,48 @@ model LabAdmin {
   user InternalUser @relation(fields: [user_id], references: [user_id])
 
   @@id([lab_id, user_id])
+}
+
+enum BookingStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum BookingMethod {
+  CREDIT
+  PAYMENT_PROOF
+}
+
+model Booking {
+  booking_id              String        @id @default(uuid())
+  user_id                 String
+  user                    User          @relation(fields: [user_id], references: [user_id])
+  equipment_id            String
+  equipment               Equipment     @relation(fields: [equipment_id], references: [equipment_id], onDelete: Cascade)
+  date                    DateTime      @db.Date
+  start_time              DateTime
+  end_time                DateTime
+  cost                    Decimal       @db.Decimal(10, 2)
+  booking_method          BookingMethod
+  payment_proof_url       String?
+  supporting_document_url String?
+  project_title           String
+  supervisor              String
+  status                  BookingStatus @default(PENDING)
+  submitted_at            DateTime      @db.Timestamptz @default(now())
+  approved_at             DateTime?     @db.Timestamptz
+  rejected_at             DateTime?     @db.Timestamptz
+  cancelled_at            DateTime?     @db.Timestamptz
+  remark                  String?
+}
+
+model Notification {
+  notification_id String   @id @default(uuid())
+  user_id         String
+  message         String
+  type            String   @default("BOOKING")
+  is_read         Boolean  @default(false)
+  created_at      DateTime @default(now())
 }

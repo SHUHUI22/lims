@@ -1,13 +1,1003 @@
-const BookEquipment = () => {
-   return (
-      <div>
-         <h1 className="text-3xl font-bold text-blue-950">Book Equipment</h1>
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import { getUser } from '../services/auth.storage';
+import {
+   getEquipmentForBooking,
+   getCredits,
+   getEquipmentAvailability,
+   createBooking,
+   type CreditDetails,
+   type AvailabilityResponse,
+} from '../services/booking';
+import { formatDate } from '../utils/dateUtils';
+import { Search, MapPin, Calendar, Clock, ChevronLeft, ArrowRight as NavArrowRight, FileText } from 'lucide-react';
+import ImagePreviewModal from '../components/ImagePreviewModal';
+import { resolveAssetUrl } from '../services/auth.api';
+import StatusModal from '../components/StatusModal';
 
-         <div className="mt-8 rounded-2xl bg-white p-6 shadow">
-            Booking form and equipment selection will go here.
-         </div>
-      </div>
-   );
+const STUDENT_AND_STAFF_ROLES = ['UG_STUDENT', 'PG_COURSEWORK_STUDENT', 'PG_RESEARCH_STUDENT', 'STAFF'];
+const TIME_SLOTS = [
+   '08:00', '08:30', '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
+   '12:00', '12:30', '13:00', '13:30', '14:00', '14:30',
+   '15:00', '15:30', '16:00', '16:30', '17:00'
+];
+
+const formatTimeWithAmPm = (timeStr: string) => {
+   if (!timeStr) return '';
+   const [hStr, mStr] = timeStr.split(':');
+   let h = Number(hStr);
+   const ampm = h >= 12 ? 'PM' : 'AM';
+   h = h % 12;
+   if (h === 0) h = 12;
+   const hFormatted = h.toString().padStart(2, '0');
+   return `${hFormatted}:${mStr} ${ampm}`;
 };
 
-export default BookEquipment;
+type SelectedSlot = {
+   date: Date;
+   startIndex: number;
+   endIndex: number;
+};
+
+export default function BookEquipment() {
+   const { t } = useTranslation();
+   const navigate = useNavigate();
+
+   const user = getUser();
+   const isInternal = user?.role
+      ? STUDENT_AND_STAFF_ROLES.includes(user.role) || user.role === 'LAB_ADMIN' || user.role === 'SUPER_ADMIN'
+      : false;
+
+   const [step, setStep] = useState(0);
+   const [equipments, setEquipments] = useState<any[]>([]);
+   const [loading, setLoading] = useState(true);
+   const [searchQuery, setSearchQuery] = useState('');
+   const [selectedLocation, setSelectedLocation] = useState('');
+   const [locations, setLocations] = useState<string[]>([]);
+   const [credits, setCredits] = useState<CreditDetails | null>(null);
+   const [selectedEquipment, setSelectedEquipment] = useState<any>(null);
+   const [currentWeekStart, setCurrentWeekStart] = useState<Date>(() => {
+      const today = new Date();
+      const day = today.getDay();
+      const diff = today.getDate() - day + (day === 0 ? -6 : 1);
+      return new Date(today.setDate(diff));
+   });
+   const [selectedSlot, setSelectedSlot] = useState<SelectedSlot | null>(null);
+   const [availability, setAvailability] = useState<AvailabilityResponse | null>(null);
+   const [showImagePreview, setShowImagePreview] = useState(false);
+   const [projectTitle, setProjectTitle] = useState('');
+   const [supervisor, setSupervisor] = useState('');
+   const [bookingMethod, setBookingMethod] = useState<'CREDIT' | 'PAYMENT_PROOF'>('CREDIT');
+   const [agreedTerms, setAgreedTerms] = useState(false);
+   const [paymentProof, setPaymentProof] = useState<File | null>(null);
+   const [supportingDoc, setSupportingDoc] = useState<File | null>(null);
+   const [formError, setFormError] = useState('');
+   const [submitting, setSubmitting] = useState(false);
+   const [statusModal, setStatusModal] = useState<{
+      open: boolean;
+      type: 'success' | 'error';
+      title: string;
+      message: string;
+   } | null>(null);
+
+   const weekDays = Array.from({ length: 5 }, (_, i) => {
+      const d = new Date(currentWeekStart);
+      d.setDate(d.getDate() + i);
+      return d;
+   });
+
+   const loadEquipmentsAndCredits = async () => {
+      setLoading(true);
+      try {
+         const eqRes = await getEquipmentForBooking();
+         setEquipments(eqRes.data);
+         // Extract locations
+         const locs = Array.from(new Set(eqRes.data.map((eq) => eq.lab_location).filter(Boolean)));
+         setLocations(locs as string[]);
+
+         if (isInternal) {
+            const crRes = await getCredits();
+            setCredits(crRes.data);
+            setBookingMethod('CREDIT');
+         } else {
+            setBookingMethod('PAYMENT_PROOF');
+         }
+      } catch (err) {
+         console.error('Failed to load listing or credits', err);
+      } finally {
+         setLoading(false);
+      }
+   };
+
+   useEffect(() => {
+      loadEquipmentsAndCredits();
+   }, []);
+
+   const loadAvailability = async () => {
+      if (!selectedEquipment) return;
+      const pad = (n: number) => n.toString().padStart(2, '0');
+      const startStr = `${weekDays[0].getFullYear()}-${pad(weekDays[0].getMonth() + 1)}-${pad(weekDays[0].getDate())}`;
+      const endStr = `${weekDays[4].getFullYear()}-${pad(weekDays[4].getMonth() + 1)}-${pad(weekDays[4].getDate())}`;
+      try {
+         const res = await getEquipmentAvailability(selectedEquipment.equipment_id, startStr, endStr);
+         setAvailability(res.data);
+      } catch (err) {
+         console.error('Failed to load availability', err);
+      }
+   };
+
+   useEffect(() => {
+      if (step === 1 && selectedEquipment) {
+         loadAvailability();
+      }
+   }, [step, selectedEquipment, currentWeekStart]);
+
+   // Step 0 Filter
+   const filteredEquipments = equipments.filter((eq) => {
+      const matchesSearch = eq.equipment_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+         eq.category.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesLoc = selectedLocation ? eq.lab_location === selectedLocation : true;
+      return matchesSearch && matchesLoc;
+   });
+
+   // Week navigation
+   const handlePrevWeek = () => {
+      const next = new Date(currentWeekStart);
+      next.setDate(next.getDate() - 7);
+      setCurrentWeekStart(next);
+      setSelectedSlot(null);
+   };
+
+   const handleNextWeek = () => {
+      const next = new Date(currentWeekStart);
+      next.setDate(next.getDate() + 7);
+      setCurrentWeekStart(next);
+      setSelectedSlot(null);
+   };
+
+   const getSlotStatus = (day: Date, slotIdx: number) => {
+      if (!availability) return 'LOADING';
+
+      const slotStart = new Date(day);
+      const [sh, sm] = TIME_SLOTS[slotIdx].split(':');
+      slotStart.setHours(Number(sh), Number(sm), 0, 0);
+
+      const slotEnd = new Date(day);
+      const [eh, em] = TIME_SLOTS[slotIdx + 1].split(':');
+      slotEnd.setHours(Number(eh), Number(em), 0, 0);
+
+      // Check overlap with bookings
+      const overlapsBooking = availability.bookings.some((b) => {
+         const bStart = new Date(b.start_time);
+         return slotStart < new Date(b.end_time) && slotEnd > bStart;
+      });
+
+      const overlapsBlocked = availability.blockedSchedules.some((b) => {
+         const bStart = new Date(b.start_time);
+         return slotStart < new Date(b.end_time) && slotEnd > bStart;
+      });
+
+      if (overlapsBooking || overlapsBlocked) return 'UNAVAILABLE';
+      if (slotStart < new Date()) return 'PAST';
+      return 'AVAILABLE';
+   };
+
+   const handleSlotClick = (day: Date, slotIdx: number) => {
+      if (getSlotStatus(day, slotIdx) !== 'AVAILABLE') return;
+
+      if (!selectedSlot || selectedSlot.date.toDateString() !== day.toDateString()) {
+         setSelectedSlot({ date: day, startIndex: slotIdx, endIndex: slotIdx + 1 });
+         return;
+      }
+
+      if (slotIdx === selectedSlot.startIndex) {
+         setSelectedSlot(null);
+      } else if (slotIdx < selectedSlot.startIndex) {
+         // Clicked a slot before start -> make it the new start
+         setSelectedSlot({
+            date: day,
+            startIndex: slotIdx,
+            endIndex: selectedSlot.endIndex,
+         });
+      } else {
+         // Clicked slot after start -> make it the new end, checking block limit and overlaps
+         const maxHours = selectedEquipment.max_hours_slot ? Number(selectedEquipment.max_hours_slot) : 24;
+         const durationHours = (slotIdx + 1 - selectedSlot.startIndex) * 0.5;
+
+         if (durationHours > maxHours) {
+            setStatusModal({
+               open: true,
+               type: 'error',
+               title: t('booking_failed_title'),
+               message: t('max_hours_limit_err', { max: maxHours }),
+            });
+            return;
+         }
+
+         // Check if there are any unavailable slots in between
+         for (let i = selectedSlot.startIndex; i <= slotIdx; i++) {
+            if (getSlotStatus(day, i) !== 'AVAILABLE') {
+               setStatusModal({
+                  open: true,
+                  type: 'error',
+                  title: t('booking_failed_title'),
+                  message: t('range_contains_unavailable_err'),
+               });
+               return;
+            }
+         }
+
+         setSelectedSlot({
+            date: day,
+            startIndex: selectedSlot.startIndex,
+            endIndex: slotIdx + 1,
+         });
+      }
+   };
+
+   // Time formatting for selected slots
+   const getSelectedTimeRangeStr = () => {
+      if (!selectedSlot) return '';
+      const startStr = TIME_SLOTS[selectedSlot.startIndex];
+      const endStr = TIME_SLOTS[selectedSlot.endIndex];
+      return `${formatTimeWithAmPm(startStr)} - ${formatTimeWithAmPm(endStr)}`;
+   };
+
+   const getSelectedHours = () => {
+      if (!selectedSlot) return 0;
+      return (selectedSlot.endIndex - selectedSlot.startIndex) * 0.5;
+   };
+
+   const getRatePerHour = () => {
+      if (!selectedEquipment) return 0;
+      return isInternal
+         ? Number(selectedEquipment.rate_hour_internal ?? 0)
+         : Number(selectedEquipment.rate_hour_external ?? 0);
+   };
+
+   const getBookingCost = () => {
+      return getSelectedHours() * getRatePerHour();
+   };
+
+   // Step transitions
+   const handleNextToStep2 = () => {
+      if (!selectedSlot) return;
+      setFormError('');
+      // Check credit sufficiency
+      if (isInternal && credits) {
+         const cost = getBookingCost();
+         if (credits.remaining_credit < cost) {
+            setBookingMethod('PAYMENT_PROOF'); // force payment proof
+         } else {
+            setBookingMethod('CREDIT');
+         }
+      }
+      setStep(2);
+   };
+
+   // Final Booking Submission
+   const handleBookNowSubmit = async (e: React.FormEvent) => {
+      e.preventDefault();
+      if (!agreedTerms) {
+         setFormError(t('agree_terms_err'));
+         return;
+      }
+      if (!projectTitle.trim() || (isInternal && !supervisor.trim())) {
+         setFormError(t('project_title_supervisor_req_err'));
+         return;
+      }
+      if (bookingMethod === 'PAYMENT_PROOF' && !paymentProof) {
+         setFormError(t('payment_receipt_req_err'));
+         return;
+      }
+
+      setSubmitting(true);
+      setFormError('');
+
+      // Build date / times
+      const day = selectedSlot!.date;
+      const startSlotStr = TIME_SLOTS[selectedSlot!.startIndex];
+      const endSlotStr = TIME_SLOTS[selectedSlot!.endIndex];
+
+      const start = new Date(day);
+      const [sh, sm] = startSlotStr.split(':');
+      start.setHours(Number(sh), Number(sm), 0, 0);
+
+      const end = new Date(day);
+      const [eh, em] = endSlotStr.split(':');
+      end.setHours(Number(eh), Number(em), 0, 0);
+
+      const pad = (n: number) => n.toString().padStart(2, '0');
+      const dateStr = `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
+
+      const formData = new FormData();
+      formData.append('equipment_id', selectedEquipment.equipment_id);
+      formData.append('date', dateStr);
+      formData.append('start_time', start.toISOString());
+      formData.append('end_time', end.toISOString());
+      formData.append('booking_method', bookingMethod);
+      formData.append('project_title', projectTitle);
+      formData.append('supervisor', isInternal ? supervisor : 'External');
+
+      if (paymentProof) {
+         formData.append('payment_proof', paymentProof);
+      }
+      if (supportingDoc) {
+         formData.append('supporting_document', supportingDoc);
+      }
+
+      try {
+         await createBooking(formData);
+         setStatusModal({
+            open: true,
+            type: 'success',
+            title: t('booking_success_title'),
+            message: t('booking_success_message'),
+         });
+      } catch (err: any) {
+         const code = err.response?.data?.code || err.response?.data?.message || 'error';
+         setFormError(`${t('booking_failed_message')}: ${code}`);
+         setStatusModal({
+            open: true,
+            type: 'error',
+            title: t('booking_failed_title'),
+            message: `${t('booking_failed_message')}: ${code}`,
+         });
+      } finally {
+         setSubmitting(false);
+      }
+   };
+
+   if (loading) {
+      return (
+         <div className="flex h-64 items-center justify-center rounded-2xl bg-white shadow-sm">
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
+         </div>
+      );
+   }
+
+   // Equipment Selection Listing
+   if (step === 0) {
+      return (
+         <div className="flex flex-col gap-6 h-[calc(100vh-105px)] min-h-0">
+            {/* Header */}
+            <div>
+               <h1 className="text-3xl font-bold text-primary">{t('menu_book_equipment')}</h1>
+               <p className="mt-1 text-secondary">
+                  {t('book_equipment_description')}
+               </p>
+            </div>
+
+            {/* Filter Panel */}
+            <div className="flex flex-col md:flex-row md:items-center gap-4 shrink-0">
+               {/* Search */}
+               <div className="flex-1 relative">
+                  <span className="absolute inset-y-0 left-0 pl-4 flex items-center text-secondary">
+                     <Search size={18} />
+                  </span>
+                  <input
+                     type="text"
+                     placeholder={t('search_equipment')}
+                     value={searchQuery}
+                     onChange={(e) => setSearchQuery(e.target.value)}
+                     className="w-full rounded-xl border border-light-gray bg-white pl-11 pr-4 py-3 text-primary focus:border-primary focus:outline-none transition"
+                  />
+               </div>
+
+               {/* Location Dropdown */}
+               <div className="w-full md:w-64">
+                  <select
+                     value={selectedLocation}
+                     onChange={(e) => setSelectedLocation(e.target.value)}
+                     className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-sm text-primary shadow-xs focus:border-primary focus:outline-none transition cursor-pointer"
+                  >
+                     <option value="">{t('all_locations')}</option>
+                     {locations.map((loc) => (
+                        <option key={loc} value={loc}>
+                           {loc}
+                        </option>
+                     ))}
+                  </select>
+               </div>
+            </div>
+
+            {/* Equipment Grid */}
+            {filteredEquipments.length === 0 ? (
+               <div className="flex h-64 flex-col items-center justify-center rounded-2xl bg-white shadow-sm text-secondary">
+                  <p className="text-lg">{t('no_equipment_found')}</p>
+               </div>
+            ) : (
+               <div className="calendar-scrollbar flex-1 overflow-y-auto min-h-0 pr-1 py-1">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 content-start">
+                     {filteredEquipments.map((equipment) => {
+                        const disabled = equipment.status !== 'ACTIVE';
+                        const rate = isInternal ? equipment.rate_hour_internal : equipment.rate_hour_external;
+
+                        const getStatusBadgeClass = (status: string) => {
+                           switch (status) {
+                              case 'ACTIVE': return 'bg-light-green text-green border-green';
+                              case 'MAINTENANCE': return 'bg-light-yellow text-yellow border-yellow';
+                              case 'CALIBRATION': return 'bg-light-orange text-orange border-orange';
+                              case 'IN_BREAKDOWN': return 'bg-light-red text-red border-red';
+                              default: return 'bg-field text-secondary border-light-gray';
+                           }
+                        };
+
+                        return (
+                           <div key={equipment.equipment_id} className="bg-white rounded-2xl shadow-sm border border-light-gray overflow-hidden flex flex-col hover:shadow-lg transition">
+                              <div className="h-60 bg-field relative shrink-0">
+                                 {equipment.image_url ? (
+                                    <img
+                                       src={`http://localhost:3000${equipment.image_url}`}
+                                       alt={equipment.equipment_name}
+                                       className="w-full h-full object-cover"
+                                    />
+                                 ) : (
+                                    <div className="w-full h-full flex items-center justify-center text-secondary">
+                                       <FileText size={48} />
+                                    </div>
+                                 )}
+                                 <span className={`absolute top-3 right-3 text-xs font-bold tracking-wider uppercase px-2 py-1 rounded border ${getStatusBadgeClass(equipment.status)}`}>
+                                    {equipment.status.replace('_', ' ')}
+                                 </span>
+                              </div>
+                              <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                                 <div>
+                                    <h3 className="font-bold text-lg text-primary line-clamp-1">{equipment.equipment_name}</h3>
+                                    <div className="flex items-center gap-1.5 text-sm text-secondary font-semibold mt-1">
+                                       <MapPin size={14} className="shrink-0" />
+                                       <span className="line-clamp-1">{equipment.lab_name} @ {equipment.lab_location}</span>
+                                    </div>
+                                 </div>
+                                 <div className="flex items-center justify-between pt-4">
+                                    <div>
+                                       <div className="text-xs text-secondary font-semibold uppercase">{t('rate')}</div>
+                                       <div className="font-bold text-primary">RM {Number(rate || 0).toFixed(2)} <span className="text-xs text-secondary font-medium">/ {t('hours').toUpperCase()}</span></div>
+                                    </div>
+                                    <button
+                                       onClick={() => {
+                                          if (!disabled) {
+                                             setSelectedEquipment(equipment);
+                                             setSelectedSlot(null);
+                                             setStep(1);
+                                          }
+                                       }}
+                                       disabled={disabled}
+                                       className={`px-6 py-2 rounded-lg font-bold text-sm transition-all ${disabled ? 'bg-light-gray text-secondary cursor-not-allowed' : 'bg-primary text-white hover:bg-selected active:scale-95 cursor-pointer'}`}
+                                    >
+                                       {t('book')}
+                                    </button>
+                                 </div>
+                              </div>
+                           </div>
+                        );
+                     })}
+                  </div>
+               </div>
+            )}
+            <StatusModal
+               open={!!statusModal?.open}
+               type={statusModal?.type || 'success'}
+               title={statusModal?.title || ''}
+               message={statusModal?.message || ''}
+               onClose={() => {
+                  const wasSuccess = statusModal?.type === 'success';
+                  setStatusModal(null);
+                  if (wasSuccess) {
+                     navigate('/my-bookings');
+                  }
+               }}
+            />
+         </div>
+      );
+   }
+
+   if (step === 1) {
+      const rate = isInternal ? selectedEquipment.rate_hour_internal : selectedEquipment.rate_hour_external;
+      const weekLabel = `${weekDays[0].toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()} - ${weekDays[4].toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()}`;
+
+      return (
+         <div className="flex flex-col gap-6 h-[calc(100vh-105px)] min-h-0">
+            {/* Header */}
+            <div className="flex items-center gap-4 shrink-0">
+               <button
+                  onClick={() => setStep(0)}
+                  className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer"
+               >
+                  <ChevronLeft size={20} />
+               </button>
+               <div>
+                  <h1 className="text-3xl font-bold text-primary mb-1">{t('step_1_title')}</h1>
+                  <p className="text-sm text-secondary">{t('step_1_desc')}</p>
+               </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1 min-h-0">
+               {/* Left Panel: Equipment Info */}
+               <div className="bg-white rounded-2xl p-5 shadow-sm border border-light-gray flex flex-col h-full">
+                  <div className="flex flex-1 flex-col space-y-4">
+                     {selectedEquipment.image_url ? (
+                        <button
+                           type="button"
+                           onClick={() => setShowImagePreview(!!selectedEquipment.image_url)}
+                           disabled={!selectedEquipment.image_url}
+                           className="w-full h-60 overflow-hidden rounded-xl border border-light-gray bg-field flex items-center justify-center transition hover:border-primary hover:shadow-md active:scale-95 disabled:cursor-default disabled:hover:border-light-gray disabled:hover:shadow-none cursor-zoom-in"
+                           aria-label={selectedEquipment.image_url ? `${selectedEquipment.equipment_name} image preview` : 'No image available'}
+                        >
+                           <img
+                              src={resolveAssetUrl(selectedEquipment.image_url)}
+                              alt={selectedEquipment.equipment_name}
+                              className="w-full h-full object-cover"
+                           />
+                        </button>
+                     ) : (
+                        <div className="w-full h-60 bg-field rounded-xl flex items-center justify-center text-secondary">
+                           <FileText size={48} />
+                        </div>
+                     )}
+
+                     <div>
+                        <h2 className="text-xl font-bold text-primary">{selectedEquipment.equipment_name}</h2>
+                        <div className="flex items-center gap-1 text-sm text-secondary font-semibold mt-1">
+                           <MapPin size={13} />
+                           <span>{selectedEquipment.lab_name} @ {selectedEquipment.lab_location}</span>
+                        </div>
+                     </div>
+
+                     <div className="grid grid-cols-2 gap-3 py-2">
+                        <div className="bg-field p-2.5 rounded-lg text-center">
+                           <div className="text-xs text-secondary font-bold uppercase">{t('rate')}</div>
+                           <div className="font-bold text-primary text-sm mt-0.5">RM {Number(rate || 0).toFixed(2)} / {t('hours').toUpperCase()}</div>
+                        </div>
+                        <div className="bg-field p-2.5 rounded-lg text-center">
+                           <div className="text-xs text-secondary font-bold uppercase">{t('max_hours_slot')}</div>
+                           <div className="font-bold text-primary text-sm mt-1">
+                              {selectedEquipment.max_hours_slot ? t('hours_max', { hours: selectedEquipment.max_hours_slot }) : t('no_limit')}
+                           </div>
+                        </div>
+                     </div>
+
+                     <div className="flex-1 flex flex-col">
+                        <h3 className="text-sm font-bold text-secondary mb-2">{t('item_description')}</h3>
+
+                        <div className="calendar-scrollbar flex-1 min-h-48 text-xs text-secondary font-mono overflow-y-auto bg-field p-3 rounded-lg border border-light-gray leading-relaxed">
+                           {selectedEquipment.item_description || t('no_description_available')}
+                        </div>
+                     </div>
+                  </div>
+
+                  {selectedEquipment.pic_name && (
+                     <div className="pt-3 mt-2 flex items-center gap-3">
+                        <div className="h-10 w-10 bg-field rounded-full flex items-center justify-center text-primary font-bold">
+                           {selectedEquipment.pic_name.charAt(0)}
+                        </div>
+                        <div className="text-xs">
+                           <div className="font-bold text-primary">{selectedEquipment.pic_name}</div>
+                           <div className="text-secondary mt-0.5">{selectedEquipment.pic_email}</div>
+                        </div>
+                     </div>
+                  )}
+               </div>
+
+               {/* Right Panel: Calendar Grid */}
+               <div className="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-light-gray flex flex-col justify-between min-h-0 h-full">
+                  <div className="flex-1 flex flex-col min-h-0 mb-4">
+                     {/* Calendar Week Nav */}
+                     <div className="flex items-center justify-between mb-4 shrink-0 gap-3">
+                        <button
+                           onClick={handlePrevWeek}
+                           className="inline-flex w-fit flex-nowrap items-center gap-1.5 whitespace-nowrap px-3 py-1.5 border border-light-gray rounded-lg bg-primary text-sm text-white hover:bg-selected cursor-pointer font-semibold active:scale-95"
+                        >
+                           <ChevronLeft size={14} className="shrink-0" />
+                           <span>{t('prev_week')}</span>
+                        </button>
+
+                        <span className="text-sm font-bold text-primary bg-field px-4 py-1.5 rounded-lg border border-light-gray text-center">
+                           {weekLabel}
+                        </span>
+
+                        <button
+                           onClick={handleNextWeek}
+                           className="inline-flex w-fit flex-nowrap items-center gap-1.5 whitespace-nowrap px-3 py-1.5 border border-light-gray rounded-lg bg-primary text-sm text-white hover:bg-selected cursor-pointer font-semibold active:scale-95"
+                        >
+                           <span>{t('next_week')}</span>
+                           <NavArrowRight size={14} className="shrink-0" />
+                        </button>
+                     </div>
+
+                     {/* Calendar Grid */}
+                     <div className="border border-light-gray rounded-xl overflow-hidden flex-1 min-h-0 overflow-y-auto calendar-scrollbar">
+                        {/* Day Headers */}
+                        <div className="sticky top-0 z-10 grid grid-cols-6 border-b border-light-gray bg-field text-center font-bold text-sm text-secondary">
+                           <div className="py-2.5 border-r border-light-gray bg-field flex items-center justify-center">
+                              <Clock size={16} />
+                           </div>
+                           {weekDays.map((day, dIdx) => {
+                              const isSelected = selectedSlot && selectedSlot.date.toDateString() === day.toDateString();
+                              const dayNum = day.getDate();
+                              const dayName = day.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
+                              return (
+                                 <div
+                                    key={dIdx}
+                                    className={`py-2.5 border-r border-light-gray last:border-0 bg-field ${isSelected ? 'bg-primary/5' : ''}`}
+                                 >
+                                    <div className="text-xs text-primary font-bold">{dayNum}</div>
+                                    <div className="text-xs uppercase mt-0.5">{dayName}</div>
+                                 </div>
+                              );
+                           })}
+                        </div>
+
+                        {/* Time Rows */}
+                        <div className="divide-y divide-light-gray">
+                           {Array.from({ length: TIME_SLOTS.length - 1 }).map((_, slotIdx) => {
+                              const slotLabel = TIME_SLOTS[slotIdx];
+                              return (
+                                 <div key={slotIdx} className="grid grid-cols-6 text-center text-xs">
+                                    <div className="py-2 bg-field border-r border-light-gray text-secondary font-bold flex items-center justify-center">
+                                       {formatTimeWithAmPm(slotLabel)}
+                                    </div>
+                                    {weekDays.map((day, dIdx) => {
+                                       const status = getSlotStatus(day, slotIdx);
+                                       const isSelected = selectedSlot &&
+                                          selectedSlot.date.toDateString() === day.toDateString() &&
+                                          slotIdx >= selectedSlot.startIndex &&
+                                          slotIdx < selectedSlot.endIndex;
+
+                                       let cellBg = 'bg-white hover:bg-field cursor-pointer';
+                                       let label = '';
+
+                                       if (isSelected) {
+                                          cellBg = 'bg-light-green text-green font-bold cursor-pointer';
+                                          label = t('selected');
+                                       } else if (status === 'UNAVAILABLE') {
+                                          cellBg = 'bg-light-gray text-secondary font-bold cursor-not-allowed';
+                                          label = t('unavailable');
+                                       } else if (status === 'PAST') {
+                                          cellBg = 'bg-slate-50 cursor-not-allowed';
+                                          label = '';
+                                       }
+
+                                       const disabled = status !== 'AVAILABLE' && !isSelected;
+
+                                       return (
+                                          <button
+                                             key={dIdx}
+                                             type="button"
+                                             disabled={disabled}
+                                             onClick={() => handleSlotClick(day, slotIdx)}
+                                             className={`py-2 border-r border-light-gray last:border-0 h-full w-full block transition-all ${cellBg}`}
+                                          >
+                                             {label}
+                                          </button>
+                                       );
+                                    })}
+                                 </div>
+                              );
+                           })}
+                        </div>
+                     </div>
+                  </div>
+
+                  {/* Legend */}
+                  <div className="flex flex-wrap gap-4 mt-1 text-xs font-bold justify-center shrink-0">
+                     <div className="flex items-center gap-1.5">
+                        <span className="w-6 h-4 rounded border border-light-gray bg-white inline-block shrink-0" />
+                        <span className="text-secondary">{t('available')}</span>
+                     </div>
+                     <div className="flex items-center gap-1.5">
+                        <span className="w-6 h-4 rounded bg-light-gray border border-light-gray inline-block shrink-0" />
+                        <span className="text-secondary">{t('unavailable')}</span>
+                     </div>
+                     <div className="flex items-center gap-1.5">
+                        <span className="w-6 h-4 rounded bg-light-green inline-block shrink-0" />
+                        <span className="text-secondary">{t('selected')}</span>
+                     </div>
+                  </div>
+
+                  {/* Selected Slot Action Bar */}
+                  <div className="mt-4 bg-primary rounded-xl px-5 py-3 text-white flex flex-col md:flex-row md:items-center justify-between gap-4 shrink-0">
+                     <div className="flex items-center gap-4">
+                        <div className="p-3 bg-selected rounded-lg">
+                           <Calendar size={24} />
+                        </div>
+                        <div>
+                           <div className="text-sm text-light-gray font-semibold">{t('selected_schedule')}</div>
+                           {selectedSlot ? (
+                              <div className="font-bold text-yellow mt-1">
+                                 {formatDate(selectedSlot.date.toISOString())} @ {getSelectedTimeRangeStr()}
+                              </div>
+                           ) : (
+                              <div className="text-sm font-semibold text-yellow mt-1">{t('select_slot_prompt')}</div>
+                           )}
+                        </div>
+                     </div>
+                     <button
+                        onClick={handleNextToStep2}
+                        disabled={!selectedSlot}
+                        className={`px-8 py-3 rounded-lg font-bold text-sm tracking-wide transition bg-yellow text-primary ${selectedSlot ? 'hover:bg-light-yellow active:scale-95 cursor-pointer' : 'opacity-50 cursor-not-allowed'}`}
+                     >
+                        {t('next_step')} &gt;
+                     </button>
+                  </div>
+               </div>
+            </div>
+
+            <StatusModal
+               open={!!statusModal?.open}
+               type={statusModal?.type || 'success'}
+               title={statusModal?.title || ''}
+               message={statusModal?.message || ''}
+               onClose={() => {
+                  const wasSuccess = statusModal?.type === 'success';
+                  setStatusModal(null);
+                  if (wasSuccess) {
+                     navigate('/my-bookings');
+                  }
+               }}
+            />
+
+            <ImagePreviewModal
+               open={showImagePreview}
+               src={resolveAssetUrl(selectedEquipment?.image_url)}
+               alt={selectedEquipment?.equipment_name || ''}
+               title={t('image') || 'Image preview'}
+               onClose={() => setShowImagePreview(false)}
+            />
+         </div>
+      );
+   }
+
+   // ==========================================
+   // RENDER STEP 2: Confirm Booking
+   // ==========================================
+   const totalCost = getBookingCost();
+   const isCreditSufficient = credits ? credits.remaining_credit >= totalCost : false;
+
+   return (
+      <div className="flex flex-col gap-6 h-[calc(100vh-105px)] min-h-0">
+         {/* Header */}
+         <div className="flex items-center gap-4 shrink-0">
+            <button
+               onClick={() => setStep(1)}
+               className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer"
+            >
+               <ChevronLeft size={20} />
+            </button>
+            <div>
+               <h1 className="text-3xl font-bold text-primary mb-1">{t('step_2_title')}</h1>
+               <p className="text-sm text-secondary">{t('step_2_desc')}</p>
+            </div>
+         </div>
+
+         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1 min-h-0">
+            {/* Left Panel: Summary Info */}
+            <div className="bg-white rounded-2xl p-5 shadow-sm border border-light-gray flex flex-col justify-between h-full">
+               <div>
+                  <h3 className="font-bold text-primary text-lg border-b border-light-gray pb-3">{t('booking_summary')}</h3>
+
+                  <div className="space-y-3 mt-4">
+                     <div>
+                        <span className="block text-sm text-secondary font-semibold">{t('equipment')}</span>
+                        <span className="font-bold text-lg text-primary">{selectedEquipment.equipment_name}</span>
+                     </div>
+                     <div>
+                        <span className="block text-sm text-secondary font-semibold">{t('location')}</span>
+                        <span className="font-bold text-primary">{selectedEquipment.lab_name}</span>
+                     </div>
+                     <div>
+                        <span className="block text-sm text-secondary font-semibold">{t('date')}</span>
+                        <span className="font-bold text-primary">{formatDate(selectedSlot!.date.toISOString())}</span>
+                     </div>
+                     <div>
+                        <span className="block text-sm text-secondary font-semibold">{t('time_slot')}</span>
+                        <span className="font-bold text-primary">{getSelectedTimeRangeStr()}</span>
+                     </div>
+                     <div>
+                        <span className="block text-sm text-secondary font-semibold">{t('duration')}</span>
+                        <span className="font-bold text-primary">{getSelectedHours()} {t('hours')}</span>
+                     </div>
+                  </div>
+               </div>
+
+               <div className="border-t border-light-gray pt-4 mt-6">
+                  <div>
+                     <div className="text-sm text-secondary font-semibold">{t('total_amount')}</div>
+                     <div className="text-2xl font-bold text-primary">RM {totalCost.toFixed(2)}</div>
+                  </div>
+               </div>
+            </div>
+
+            {/* Right Panel: Form */}
+            <div className="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-light-gray h-full min-h-0">
+               <form onSubmit={handleBookNowSubmit} className="space-y-6 h-full flex flex-col justify-between min-h-0">
+                  <div className="space-y-6 flex-1 overflow-y-auto pr-1">
+                     {formError && (
+                        <div className="bg-red/10 text-red text-sm font-semibold p-4 rounded-xl">
+                           {formError}
+                        </div>
+                     )}
+
+                     {/* Research Metadata */}
+                     <div className={isInternal ? "grid grid-cols-1 md:grid-cols-2 gap-6" : "grid grid-cols-1 gap-6"}>
+                        <div>
+                           <label className="block text-sm font-semibold text-secondary mb-2">
+                              {t('research_title_req')}
+                           </label>
+                           <input
+                              required
+                              type="text"
+                              value={projectTitle}
+                              onChange={(e) => setProjectTitle(e.target.value)}
+                              placeholder="e.g. Project ABC"
+                              className="w-full rounded-lg border border-light-gray bg-field px-4 py-2.5 text-sm text-primary focus:border-primary focus:outline-none"
+                           />
+                        </div>
+                        {isInternal && (
+                           <div>
+                              <label className="block text-sm font-semibold text-secondary mb-2">
+                                 {t('supervisor_req')}
+                              </label>
+                              <input
+                                 required
+                                 type="text"
+                                 value={supervisor}
+                                 onChange={(e) => setSupervisor(e.target.value)}
+                                 placeholder="e.g. Prof. Dr. Ahmad"
+                                 className="w-full rounded-lg border border-light-gray bg-field px-4 py-2.5 text-sm text-primary focus:border-primary focus:outline-none"
+                              />
+                           </div>
+                        )}
+                     </div>
+
+                     {/* Supporting Document */}
+                     <div>
+                        <label className="block text-sm font-semibold text-secondary mb-2">
+                           {t('supporting_document_opt')}
+                        </label>
+                        <div className="border border-dashed border-light-gray rounded-xl p-4 bg-field flex items-center justify-between hover:border-primary transition">
+                           <span className="text-sm text-secondary truncate max-w-md">
+                              {supportingDoc ? supportingDoc.name : t('select_supporting_document')}
+                           </span>
+                           <label className="bg-primary text-white text-sm font-bold px-4 py-2 rounded-lg cursor-pointer hover:bg-selected transition active:scale-95">
+                              {t('browse')}
+                              <input
+                                 type="file"
+                                 className="hidden"
+                                 onChange={(e) => {
+                                    if (e.target.files && e.target.files.length > 0) {
+                                       setSupportingDoc(e.target.files[0]);
+                                    }
+                                 }}
+                              />
+                           </label>
+                        </div>
+                     </div>
+
+                     {/* Payment Method */}
+                     <div className="space-y-4">
+                        <h4 className="text-sm font-semibold text-secondary">{t('payment_method')}</h4>
+                        {isInternal && credits && (
+                           <div className="bg-field p-4 rounded-xl border border-light-gray">
+                              <div className="flex justify-between items-center mb-1.5">
+                                 <span className="text-xs text-secondary font-bold">{t('lims_credit_balance')}</span>
+                                 <span className={`text-xs font-bold px-1.5 py-0.5 rounded ${isCreditSufficient ? 'bg-light-green text-green border border-green' : 'bg-light-red text-red border border-red'}`}>
+                                    {t(isCreditSufficient ? 'sufficient' : 'insufficient')}
+                                 </span>
+                              </div>
+                              <div className="w-full bg-light-gray rounded-full h-2 overflow-hidden mb-1.5">
+                                 <div
+                                    className={`h-full rounded-full ${isCreditSufficient ? 'bg-green' : 'bg-red'}`}
+                                    style={{ width: `${Math.min((credits.remaining_credit / credits.credit_balance) * 100, 100)}%` }}
+                                 />
+                              </div>
+                              <div className="flex justify-between text-xs text-secondary">
+                                 <span>RM {credits.remaining_credit.toFixed(2)} {t('remaining')}</span>
+                                 <span>{t('out_of')} RM {credits.credit_balance.toFixed(2)}</span>
+                              </div>
+                           </div>
+                        )}
+
+                        <div className="flex gap-4">
+                           {isInternal && (
+                              <button
+                                 type="button"
+                                 onClick={() => setBookingMethod('CREDIT')}
+                                 disabled={!isCreditSufficient}
+                                 className={`flex-1 py-2.5 rounded-lg border font-bold text-sm cursor-pointer active:scale-95 ${bookingMethod === 'CREDIT' ? 'bg-primary text-white border-light-gray' : isCreditSufficient ? 'bg-white text-primary border-light-gray hover:bg-light-gray' : 'opacity-50 cursor-not-allowed'}`}
+                              >
+                                 {t('credit')}
+                              </button>
+                           )}
+                           <button
+                              type="button"
+                              onClick={() => setBookingMethod('PAYMENT_PROOF')}
+                              className={`flex-1 py-2.5 rounded-lg border font-bold text-sm cursor-pointer active:scale-95 ${bookingMethod === 'PAYMENT_PROOF' ? 'bg-primary text-white border-light-gray' : 'bg-white text-primary border-light-gray hover:bg-light-gray'}`}
+                           >
+                              {t('upload_payment_receipt')}
+                           </button>
+                        </div>
+
+                        {bookingMethod === 'PAYMENT_PROOF' && (
+                           <div className="space-y-2">
+                              <label className="block text-sm font-semibold text-secondary mb-2">
+                                 {t('payment_receipt_req')}
+                              </label>
+                              <div className="border border-dashed border-light-gray rounded-xl p-4 bg-field flex items-center justify-between hover:border-primary transition">
+                                 <span className="text-sm text-secondary truncate max-w-md">
+                                    {paymentProof ? paymentProof.name : t('select_receipt_file')}
+                                 </span>
+                                 <label className="bg-primary text-white text-sm font-bold px-4 py-2 rounded-lg cursor-pointer hover:bg-selected transition active:scale-95">
+                                    {t('browse')}
+                                    <input
+                                       type="file"
+                                       className="hidden"
+                                       onChange={(e) => {
+                                          if (e.target.files && e.target.files.length > 0) {
+                                             setPaymentProof(e.target.files[0]);
+                                          }
+                                       }}
+                                    />
+                                 </label>
+                              </div>
+                           </div>
+                        )}
+                     </div>
+
+                     {/* Terms Checkbox */}
+                     <div className="flex items-center gap-2 border-t border-light-gray pt-6">
+                        <input
+                           required
+                           type="checkbox"
+                           id="agree-terms"
+                           checked={agreedTerms}
+                           onChange={(e) => setAgreedTerms(e.target.checked)}
+                           className="mt-0.5 h-4 w-4 rounded border-light-gray text-primary focus:ring-primary cursor-pointer"
+                        />
+                        <label
+                           htmlFor="agree-terms"
+                           className="text-xs text-secondary font-semibold select-none cursor-pointer"
+                        >
+                           {t('certify_terms')}
+                        </label>
+                     </div>
+                  </div>
+
+                  {/* Form Actions */}
+                  <div className="flex justify-end gap-3 border-t border-light-gray pt-6">
+                     <button
+                        type="button"
+                        onClick={() => setStep(1)}
+                        className="px-6 py-2 border border-light-gray text-secondary hover:text-primary hover:bg-light-gray font-bold rounded-lg cursor-pointer transition active:scale-95"
+                     >
+                        {t('back')}
+                     </button>
+                     <button
+                        type="submit"
+                        disabled={submitting}
+                        className="px-8 py-2 border border-yellow bg-yellow text-primary hover:bg-light-yellow font-bold rounded-lg cursor-pointer transition disabled:opacity-50 active:scale-95"
+                     >
+                        {submitting ? t('submitting') : t('book_now')}
+                     </button>
+                  </div>
+               </form>
+            </div>
+         </div>
+
+         <StatusModal
+            open={!!statusModal?.open}
+            type={statusModal?.type || 'success'}
+            title={statusModal?.title || ''}
+            message={statusModal?.message || ''}
+            onClose={() => {
+               const wasSuccess = statusModal?.type === 'success';
+               setStatusModal(null);
+               if (wasSuccess) {
+                  navigate('/my-bookings');
+               }
+            }}
+         />
+      </div>
+   );
+}

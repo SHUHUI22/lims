@@ -1,0 +1,100 @@
+import api from './auth.api';
+import type { EquipmentRow } from './equipment.management';
+
+export type BookingStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
+export type BookingMethod = 'CREDIT' | 'PAYMENT_PROOF';
+
+export type BookingRow = {
+   booking_id: string;
+   user_id: string;
+   equipment_id: string;
+   date: string;
+   start_time: string;
+   end_time: string;
+   cost: string;
+   booking_method: BookingMethod;
+   payment_proof_url: string | null;
+   supporting_document_url: string | null;
+   project_title: string;
+   supervisor: string;
+   status: BookingStatus;
+   submitted_at: string;
+   approved_at: string | null;
+   rejected_at: string | null;
+   cancelled_at: string | null;
+   remark: string | null;
+   equipment: EquipmentRow & {
+      max_hours_slot: number | null;
+      rate_hour_internal: string | null;
+      rate_hour_external: string | null;
+      item_description: string | null;
+      image_url: string | null;
+      lab_location: string | null;
+      pic_email?: string | null;
+      lab?: {
+         lab_id: string;
+         lab_name: string;
+         location: string;
+      };
+   };
+   user?: {
+      full_name: string;
+      email: string;
+      contact_number: string | null;
+      role: {
+         role_name: string;
+      };
+   };
+ };
+
+export type CreditDetails = {
+   credit_balance: number;
+   remaining_credit: number;
+};
+
+export type AvailabilityResponse = {
+   bookings: Array<{ start_time: string; end_time: string; status: string }>;
+   blockedSchedules: Array<{ start_time: string; end_time: string; reason: string | null }>;
+};
+
+export const getEquipmentForBooking = () => {
+   return api.get<any[]>('/equipment-booking/equipment');
+};
+
+export const getCredits = () => {
+   return api.get<CreditDetails>('/equipment-booking/credits');
+};
+
+export const getEquipmentAvailability = (equipmentId: string, startDate: string, endDate: string) => {
+   return api.get<AvailabilityResponse>(`/equipment-booking/${equipmentId}/availability`, {
+      params: { start_date: startDate, end_date: endDate },
+   });
+};
+
+export const createBooking = (formData: FormData) => {
+   return api.post('/equipment-booking', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+   });
+};
+
+export const modifyBooking = (bookingId: string, formData: FormData) => {
+   return api.patch(`/equipment-booking/${bookingId}`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+   });
+};
+
+export const cancelBooking = (bookingId: string) => {
+   return api.post(`/equipment-booking/${bookingId}/cancel`);
+};
+
+export const getMyHistory = () => {
+   return api.get<BookingRow[]>('/equipment-booking/my-history');
+};
+
+export const getAdminApplications = () => {
+   return api.get<BookingRow[]>('/equipment-booking/admin/applications');
+};
+
+export const decideBooking = (bookingId: string, action: 'APPROVE' | 'REJECT', remark?: string) => {
+   return api.post(`/equipment-booking/${bookingId}/decide`, { action, remark });
+};

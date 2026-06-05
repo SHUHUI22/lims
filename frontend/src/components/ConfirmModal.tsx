@@ -1,54 +1,64 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { AlertCircle } from 'lucide-react';
 
 type ConfirmModalProps = {
    open: boolean;
-   title?: string;
+   title?: React.ReactNode;
    message?: React.ReactNode;
    confirmLabel?: string;
    cancelLabel?: string;
    loading?: boolean;
-   onCancel: () => void;
    onConfirm: () => void;
+   onCancel: () => void;
 };
 
 export default function ConfirmModal({
    open,
-   title = 'Confirm',
+   title,
    message,
-   confirmLabel = 'Confirm',
-   cancelLabel = 'Cancel',
+   confirmLabel,
+   cancelLabel,
    loading = false,
-   onCancel,
    onConfirm,
+   onCancel,
 }: ConfirmModalProps) {
+   const { t } = useTranslation();
    if (!open) return null;
 
    return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 px-4">
-         <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-            <div className="mb-4">
-               <h3 className="text-lg font-semibold text-primary">{title}</h3>
+      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
+         <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-2xl relative text-center flex flex-col items-center gap-4 animate-in fade-in zoom-in-95 duration-200">
+            <div className="h-16 w-16 bg-light-yellow text-yellow rounded-full flex items-center justify-center">
+               <AlertCircle size={36} />
             </div>
 
-            {message && <div className="mb-6">{message}</div>}
+            <h3 className="text-xl font-bold text-primary">
+               {title || t('confirm')}
+            </h3>
+            
+            {message && (
+               <div className="text-sm text-secondary font-medium px-2">
+                  {message}
+               </div>
+            )}
 
-            <div className="flex justify-end gap-3">
+            <div className="flex gap-3 w-full mt-2">
                <button
                   type="button"
                   onClick={onCancel}
                   disabled={loading}
-                  className="rounded-xl bg-red border border-light-gray px-4 py-3 text-sm text-white font-medium transition hover:bg-red-max active:scale-95 cursor-pointer"
+                  className="flex-1 py-2.5 border border-light-gray text-secondary hover:text-primary hover:bg-light-gray font-bold rounded-xl text-sm cursor-pointer transition active:scale-95 disabled:opacity-50"
                >
-                  {cancelLabel}
+                  {cancelLabel || t('close')}
                </button>
-
                <button
                   type="button"
                   onClick={onConfirm}
                   disabled={loading}
-                  className="rounded-xl bg-primary px-4 py-3 text-sm font-medium text-white transition hover:bg-selected active:scale-95 cursor-pointer"
+                  className="flex-1 py-2.5 bg-primary text-white hover:bg-selected font-bold rounded-xl shadow-md hover:shadow-lg transition active:scale-95 cursor-pointer text-sm disabled:opacity-50"
                >
-                  {loading ? `${confirmLabel}...` : confirmLabel}
+                  {loading ? `${confirmLabel || t('confirm')}...` : (confirmLabel || t('confirm'))}
                </button>
             </div>
          </div>

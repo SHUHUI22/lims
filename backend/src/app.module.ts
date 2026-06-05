@@ -8,6 +8,9 @@ import { ProfileModule } from './profile/profile.module';
 import { ManageLabsModule } from './manage-labs/manage-labs.module';
 import { PeopleDirectoryModule } from './people-directory/people-directory.module';
 import { EquipmentHistoryModule } from './equipment-history/equipment-history.module';
+import { BookingModule } from './booking/booking.module';
+import { DashboardModule } from './dashboard/dashboard.module';
+import { NotificationModule } from './notification/notification.module';
 
 @Module({
    imports: [
@@ -18,8 +21,12 @@ import { EquipmentHistoryModule } from './equipment-history/equipment-history.mo
       EquipmentManagementModule,
       PeopleDirectoryModule,
       EquipmentHistoryModule,
+      BookingModule,
+      DashboardModule,
+      NotificationModule,
    ],
    controllers: [AppController],
    providers: [AppService],
 })
 export class AppModule {}
+

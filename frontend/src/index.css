@@ -7,9 +7,157 @@
    --color-light-gray: #e0e0e0;
    --color-field: #f5f5f5;
    --color-selected: #0d47a1;
+   --color-light-yellow: #fff9c4;
    --color-yellow: #d4af37;
+   --color-light-red: #ffebee;
    --color-red: #f44336;
    --color-red-max: #b71c1c;
    --color-green: #2e7d32;
+   --color-light-green: #c8e6c9;
+   --color-light-orange: #fff3e0;
    --color-orange: #f57c00;
+   --color-light-purple: #d1c4e9;
+   --color-purple: #673ab7;
+   --color-light-indigo: #c5cae9;
+   --color-indigo: #5c6bc0;
+}
+
+.calendar-scrollbar {
+   scrollbar-width: thin;
+   scrollbar-color: #0d47a1 #f5f5f5;
+}
+
+.calendar-scrollbar::-webkit-scrollbar {
+   width: 10px;
+   height: 10px;
+}
+
+.calendar-scrollbar::-webkit-scrollbar-track {
+   background: #f5f5f5;
+   border-radius: 9999px;
+}
+
+.calendar-scrollbar::-webkit-scrollbar-thumb {
+   background: linear-gradient(180deg, #0d47a1 0%, #5c6bc0 100%);
+   border-radius: 9999px;
+   border: 2px solid #f5f5f5;
+}
+
+.calendar-scrollbar::-webkit-scrollbar-thumb:hover {
+   background: linear-gradient(180deg, #003366 0%, #0d47a1 100%);
+}
+
+@keyframes dashboardFadeIn {
+   from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+   }
+   to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+   }
+}
+
+.chart-fade-in {
+   opacity: 0;
+   animation: dashboardFadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.delay-75 {
+   animation-delay: 75ms;
+}
+
+.delay-150 {
+   animation-delay: 150ms;
+}
+
+.delay-225 {
+   animation-delay: 225ms;
+}
+
+@keyframes drawLine {
+   from {
+      stroke-dashoffset: 1000;
+   }
+   to {
+      stroke-dashoffset: 0;
+   }
+}
+
+.animate-line-draw {
+   stroke-dasharray: 1000;
+   stroke-dashoffset: 1000;
+   animation: drawLine 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes fadeInArea {
+   from {
+      opacity: 0;
+   }
+   to {
+      opacity: 0.1;
+   }
+}
+
+.animate-area-fade {
+   opacity: 0;
+   animation: fadeInArea 1s cubic-bezier(0.22, 1, 0.36, 1) 0.5s forwards;
+}
+
+@keyframes scaleInPoint {
+   from {
+      transform: scale(0);
+      opacity: 0;
+   }
+   to {
+      transform: scale(1);
+      opacity: 1;
+   }
+}
+
+.animate-point-scale {
+   animation: scaleInPoint 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes donutFadeIn {
+   from {
+      opacity: 0;
+      transform: scale(0.85) rotate(-120deg);
+   }
+   to {
+      opacity: 1;
+      transform: scale(1) rotate(-90deg);
+   }
+}
+
+.animate-donut {
+   transform-origin: center;
+   animation: donutFadeIn 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes growBar {
+   from {
+      height: 0;
+      y: 95px;
+   }
+}
+
+.animate-bar-grow {
+   animation: growBar 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes dropdownFadeIn {
+   from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+   }
+   to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+   }
+}
+
+.animate-dropdown-fade-in {
+   transform-origin: top right;
+   animation: dropdownFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
