@@ -36,7 +36,7 @@ const Login = () => {
             )}
 
             <button
-               className="w-full bg-primary py-2 rounded-lg font-medium text-white hover:bg-selected transition-all duration-200 active:scale-95"
+               className="w-full bg-primary py-2 rounded-lg font-medium text-white hover:bg-selected transition-all duration-200 active:scale-95 cursor-pointer"
                onClick={handleSSOLogin}
             >
                {t('um_user')}
@@ -45,7 +45,7 @@ const Login = () => {
             <div className="my-6 font-bold text-center text-secondary">{t('or')}</div>
 
             <button
-               className="w-full bg-primary py-2 rounded-lg font-medium text-white hover:bg-selected transition-all duration-200 active:scale-95"
+               className="w-full bg-primary py-2 rounded-lg font-medium text-white hover:bg-selected transition-all duration-200 active:scale-95 cursor-pointer"
                onClick={() => navigate('/login-external')}
             >
                {t('public_user')}

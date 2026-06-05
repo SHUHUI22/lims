@@ -10,6 +10,7 @@ import Dashboard from '../pages/Dashboard';
 import BookEquipment from '../pages/BookEquipment';
 import MyBookings from '../pages/MyBookings';
 import CreditOverview from '../pages/CreditOverview';
+import BookingApplications from '../pages/BookingApplications';
 import Result from '../pages/Result';
 import Profile from '../pages/Profile';
 import ManageLabs from '../pages/ManageLabs';
@@ -86,14 +87,7 @@ const AppRoutes = () => {
                <Route
                   element={<RoleGate allowedRoles={[...LAB_ADMIN_ROLES, ...SUPER_ADMIN_ROLES]} />}
                >
-                  <Route
-                     path="/booking-applications"
-                     element={
-                        <div className="rounded-2xl bg-white p-8 shadow-sm">
-                           Booking Application Management
-                        </div>
-                     }
-                  />
+                  <Route path="/booking-applications" element={<BookingApplications />} />
                   <Route path="/equipment-management" element={<EquipmentManagement />} />
                   <Route path="/equipment-management/add" element={<AddEquipment />} />
                   <Route path="/equipment-management/:equipmentId" element={<EquipmentDetails />} />

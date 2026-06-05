@@ -1,10 +1,17 @@
 import axios from 'axios';
 import { getToken } from './auth.storage';
 
-const API = 'http://localhost:3000';
+export const backendOrigin = 'http://localhost:3000';
+
+export const resolveAssetUrl = (value?: string | null) => {
+   if (!value) return '';
+   return value.startsWith('http://') || value.startsWith('https://')
+      ? value
+      : `${backendOrigin}${value}`;
+};
 
 const api = axios.create({
-   baseURL: API,
+   baseURL: backendOrigin,
 });
 
 // attach token automatically
