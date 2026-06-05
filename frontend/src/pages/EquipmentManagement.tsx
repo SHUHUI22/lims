@@ -30,13 +30,13 @@ export default function EquipmentManagement() {
    const getStatusBadgeStyle = (status: string) => {
       switch (status) {
          case 'ACTIVE':
-            return 'bg-emerald-50 text-green border-green';
+            return 'bg-light-green text-green border-green';
          case 'MAINTENANCE':
-            return 'bg-yellow-50 text-yellow border-yellow';
+            return 'bg-light-yellow text-yellow border-yellow';
          case 'CALIBRATION':
-            return 'bg-amber-50 text-orange border-orange';
+            return 'bg-light-orange text-orange border-orange';
          case 'IN_BREAKDOWN':
-            return 'bg-red-50 text-red border-red';
+            return 'bg-light-red text-red border-red';
          default:
             return 'bg-field text-secondary border-light-gray';
       }
@@ -184,14 +184,14 @@ export default function EquipmentManagement() {
                   {paginatedEquipmentRows.map((equipment) => (
                      <tr
                         key={equipment.equipment_id}
-                        className="bg-white text-primary hover:bg-gray-50 border-b last:border-b-0 border-light-gray"
+                        className="hover:bg-slate-50/50 transition border-b last:border-b-0 border-light-gray"
                      >
-                        <td className="px-6 py-3 font-medium text-primary">
+                        <td className="px-6 py-3 text-primary font-semibold">
                            {equipment.equipment_name}
                         </td>
-                        <td className="px-6 py-3">{equipment.category}</td>
-                        {isSuperAdmin && <td className="px-6 py-3">{equipment.lab_name}</td>}
-                        <td className="px-6 py-3">{equipment.pic_name || '-'}</td>
+                        <td className="px-6 py-3 text-primary font-semibold">{equipment.category}</td>
+                        {isSuperAdmin && <td className="px-6 py-3 text-primary font-semibold">{equipment.lab_name}</td>}
+                        <td className="px-6 py-3 text-primary font-semibold">{equipment.pic_name || '-'}</td>
                         <td className="px-6 py-3">
                            <span
                               className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${getStatusBadgeStyle(equipment.status)}`}

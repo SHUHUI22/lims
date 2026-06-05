@@ -206,11 +206,18 @@ export class EquipmentManagementService {
       let picEmail: string | null = null;
       const normalizedPicName = this.normalizeText(body.responsible_staff);
       if (normalizedPicName) {
-         const picUser = await this.prisma.user.findFirst({
-            where: { full_name: { equals: normalizedPicName, mode: 'insensitive' } },
-         });
-         if (picUser) {
-            picEmail = picUser.email;
+         const names = normalizedPicName.split(',').map((n) => n.trim()).filter(Boolean);
+         const picEmails: string[] = [];
+         for (const name of names) {
+            const picUser = await this.prisma.user.findFirst({
+               where: { full_name: { equals: name, mode: 'insensitive' } },
+            });
+            if (picUser) {
+               picEmails.push(picUser.email);
+            }
+         }
+         if (picEmails.length > 0) {
+            picEmail = picEmails.join(', ');
          }
       }
 
@@ -318,11 +325,18 @@ export class EquipmentManagementService {
       let picEmail: string | null = null;
       const normalizedPicName = this.normalizeText(body.responsible_staff);
       if (normalizedPicName) {
-         const picUser = await this.prisma.user.findFirst({
-            where: { full_name: { equals: normalizedPicName, mode: 'insensitive' } },
-         });
-         if (picUser) {
-            picEmail = picUser.email;
+         const names = normalizedPicName.split(',').map((n) => n.trim()).filter(Boolean);
+         const picEmails: string[] = [];
+         for (const name of names) {
+            const picUser = await this.prisma.user.findFirst({
+               where: { full_name: { equals: name, mode: 'insensitive' } },
+            });
+            if (picUser) {
+               picEmails.push(picUser.email);
+            }
+         }
+         if (picEmails.length > 0) {
+            picEmail = picEmails.join(', ');
          }
       }
 

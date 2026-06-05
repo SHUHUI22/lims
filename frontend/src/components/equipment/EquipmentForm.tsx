@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeft, Image as ImageIcon, Upload, QrCode } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { getAvailableLabs } from '../../services/manage.labs';
+import { resolveAssetUrl } from '../../services/auth.api';
 import ImagePreviewModal from '../ImagePreviewModal';
 
 export type EquipmentFormValues = {
@@ -95,9 +96,8 @@ function DropdownField({
                   <li key={item.key}>
                      <button
                         type="button"
-                        className={`w-full px-4 py-2 text-left text-sm ${
-                           item.isSecondary ? 'text-secondary' : 'hover:bg-field'
-                        }`}
+                        className={`w-full px-4 py-2 text-left text-sm ${item.isSecondary ? 'text-secondary' : 'hover:bg-field'
+                           }`}
                         onClick={item.onSelect}
                      >
                         {item.label}
@@ -139,15 +139,6 @@ const statusOptions: EquipmentFormValues['status'][] = [
 
 const controlClassName =
    'w-full rounded-xl border border-light-gray bg-field px-4 py-3 outline-none text-primary';
-
-const backendOrigin = 'http://localhost:3000';
-
-const resolveAssetUrl = (value?: string | null) => {
-   if (!value) return '';
-   return value.startsWith('http://') || value.startsWith('https://')
-      ? value
-      : `${backendOrigin}${value}`;
-};
 
 export default function EquipmentForm({
    mode,
@@ -308,9 +299,16 @@ export default function EquipmentForm({
    useEffect(() => {
       if (!labAdmins.length) return;
       if (formValues.responsible_staff && !formValues.responsible_staff_id) {
-         const match = labAdmins.find((a) => a.full_name === formValues.responsible_staff);
-         if (match) {
-            setFormValues((current) => ({ ...current, responsible_staff_id: match.user_id }));
+         const names = formValues.responsible_staff.split(',').map((n) => n.trim()).filter(Boolean);
+         const matchedIds: string[] = [];
+         for (const name of names) {
+            const match = labAdmins.find((a) => a.full_name === name);
+            if (match) {
+               matchedIds.push(match.user_id);
+            }
+         }
+         if (matchedIds.length > 0) {
+            setFormValues((current) => ({ ...current, responsible_staff_id: matchedIds.join(',') }));
          }
       }
    }, [labAdmins]);
@@ -336,13 +334,27 @@ export default function EquipmentForm({
          return;
       }
 
-      const stillValid = labAdmins.some(
-         (admin) => admin.full_name === formValues.responsible_staff
-      );
-      if (!stillValid) {
+      const names = formValues.responsible_staff.split(',').map((n) => n.trim()).filter(Boolean);
+      const ids = formValues.responsible_staff_id
+         ? formValues.responsible_staff_id.split(',').map((id) => id.trim()).filter(Boolean)
+         : [];
+
+      const validNames: string[] = [];
+      const validIds: string[] = [];
+
+      names.forEach((name) => {
+         const admin = labAdmins.find((a) => a.full_name === name);
+         if (admin) {
+            validNames.push(name);
+            validIds.push(admin.user_id);
+         }
+      });
+
+      if (validNames.length !== names.length) {
          setFormValues((current) => ({
             ...current,
-            responsible_staff: '',
+            responsible_staff: validNames.join(', '),
+            responsible_staff_id: validIds.length > 0 ? validIds.join(',') : null,
          }));
       }
    }, [labAdmins, formValues.responsible_staff]);
@@ -366,12 +378,34 @@ export default function EquipmentForm({
    };
 
    const selectPic = (admin: LabAdminOption | null) => {
+      if (!admin) {
+         resetPicSelection();
+         return;
+      }
+      const currentNames = formValues.responsible_staff
+         ? formValues.responsible_staff.split(',').map((n) => n.trim()).filter(Boolean)
+         : [];
+      const currentIds = formValues.responsible_staff_id
+         ? formValues.responsible_staff_id.split(',').map((id) => id.trim()).filter(Boolean)
+         : [];
+
+      const nameIdx = currentNames.indexOf(admin.full_name);
+      if (nameIdx > -1) {
+         currentNames.splice(nameIdx, 1);
+         const idIdx = currentIds.indexOf(admin.user_id);
+         if (idIdx > -1) {
+            currentIds.splice(idIdx, 1);
+         }
+      } else {
+         currentNames.push(admin.full_name);
+         currentIds.push(admin.user_id);
+      }
+
       setFormValues((current) => ({
          ...current,
-         responsible_staff: admin?.full_name ?? '',
-         responsible_staff_id: admin?.user_id ?? null,
+         responsible_staff: currentNames.join(', '),
+         responsible_staff_id: currentIds.length > 0 ? currentIds.join(',') : null,
       }));
-      setPicDropdownOpen(false);
    };
 
    const updateField = (field: keyof EquipmentFormValues, value: string) => {
@@ -421,22 +455,20 @@ export default function EquipmentForm({
                <button
                   type="button"
                   onClick={() => setActiveTab('basic')}
-                  className={`border-b-2 px-3 py-3 text-sm font-semibold ${
-                     activeTab === 'basic'
-                        ? 'border-primary text-primary'
-                        : 'border-transparent text-secondary'
-                  }`}
+                  className={`border-b-2 px-3 py-3 text-sm font-semibold cursor-pointer ${activeTab === 'basic'
+                     ? 'border-primary text-primary'
+                     : 'border-transparent text-secondary'
+                     }`}
                >
                   {t('basic_information')}
                </button>
                <button
                   type="button"
                   onClick={() => setActiveTab('additional')}
-                  className={`border-b-2 px-3 py-3 text-sm font-semibold ${
-                     activeTab === 'additional'
-                        ? 'border-primary text-primary'
-                        : 'border-transparent text-secondary'
-                  }`}
+                  className={`border-b-2 px-3 py-3 text-sm font-semibold cursor-pointer ${activeTab === 'additional'
+                     ? 'border-primary text-primary'
+                     : 'border-transparent text-secondary'
+                     }`}
                >
                   {t('additional_information')}
                </button>
@@ -602,16 +634,26 @@ export default function EquipmentForm({
                                                 isSecondary: true,
                                                 onSelect: () => resetPicSelection(),
                                              },
-                                             ...labAdmins.map((admin) => ({
-                                                key: admin.user_id,
-                                                label: (
-                                                   <>
-                                                      {admin.full_name}
-                                                      {admin.email ? ` - ${admin.email}` : ''}
-                                                   </>
-                                                ),
-                                                onSelect: () => selectPic(admin),
-                                             })),
+                                             ...labAdmins.map((admin) => {
+                                                const isSelected = formValues.responsible_staff
+                                                   ? formValues.responsible_staff.split(',').map((n) => n.trim()).includes(admin.full_name)
+                                                   : false;
+                                                return {
+                                                   key: admin.user_id,
+                                                   label: (
+                                                      <div className="flex items-center justify-between w-full font-semibold">
+                                                         <span>
+                                                            {admin.full_name}
+                                                            {admin.email ? ` - ${admin.email}` : ''}
+                                                         </span>
+                                                         {isSelected && (
+                                                            <span className="text-primary font-bold text-sm ml-2">✓</span>
+                                                         )}
+                                                      </div>
+                                                   ),
+                                                   onSelect: () => selectPic(admin),
+                                                };
+                                             }),
                                           ]}
                                        />
                                     )
@@ -646,7 +688,7 @@ export default function EquipmentForm({
                                        <img
                                           src={imagePreview}
                                           alt="Equipment preview"
-                                          className="h-full w-full object-fill"
+                                          className="h-full w-full object-cover"
                                        />
                                     ) : (
                                        <ImageIcon size={32} className="text-secondary" />

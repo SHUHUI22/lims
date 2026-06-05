@@ -422,15 +422,15 @@ export default function ManageLabs() {
                   {labs.map((lab) => (
                      <tr
                         key={lab.lab_id}
-                        className="bg-white text-primary hover:bg-gray-50 border-b last:border-b-0 border-light-gray"
+                        className="hover:bg-slate-50/50 transition border-b last:border-b-0 border-light-gray"
                      >
-                        <td className="px-6 py-3 font-medium text-primary">{lab.lab_name}</td>
+                        <td className="px-6 py-3 text-primary font-semibold">{lab.lab_name}</td>
 
-                        <td className="px-6 py-3">{lab.faculty_name}</td>
+                        <td className="px-6 py-3 text-primary font-semibold">{lab.faculty_name}</td>
 
-                        <td className="px-6 py-3">{lab.location}</td>
+                        <td className="px-6 py-3 text-primary font-semibold">{lab.location}</td>
 
-                        <td className="px-6 py-3">{lab.equipment_count}</td>
+                        <td className="px-6 py-3 text-primary font-semibold">{lab.equipment_count}</td>
 
                         <td className="px-6 py-3">
                            <div className="flex justify-end gap-2">
@@ -496,7 +496,7 @@ export default function ManageLabs() {
 
          {isCreateOpen && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 px-4">
-               <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
+               <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl max-h-[95vh] overflow-y-auto calendar-scrollbar">
                   <div className="flex items-start justify-between gap-4">
                      <div>
                         <h3 className="text-2xl font-semibold text-primary">
@@ -648,7 +648,7 @@ export default function ManageLabs() {
                               </button>
                            </div>
 
-                           <div className="mt-2 max-h-40 overflow-auto">
+                           <div className="mt-2 max-h-40 overflow-auto calendar-scrollbar">
                               {searchLoading && (
                                  <div className="text-secondary py-2">{t('searching')}</div>
                               )}
@@ -672,13 +672,13 @@ export default function ManageLabs() {
                         </div>
                      </div>
 
-                     <div className="flex justify-end gap-3 pt-2">
+                     <div className="flex justify-end gap-2.5 pt-2">
                         <button
                            type="button"
                            onClick={closeCreateDialog}
-                           className="rounded-xl bg-red border border-light-gray px-4 py-3 text-sm text-white font-medium transition hover:bg-red-max active:scale-95 cursor-pointer"
+                           className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95"
                         >
-                           {t('cancel')}
+                           {t('close')}
                         </button>
 
                         <button

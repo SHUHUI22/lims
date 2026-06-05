@@ -13,9 +13,9 @@ export default function ModalFooter({ onCancel, submitLabel = 'save_changes' }: 
          <button
             type="button"
             onClick={onCancel}
-            className="rounded-xl border border-light-gray bg-red px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-max active:scale-95 cursor-pointer"
+            className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95"
          >
-            {t('cancel')}
+            {t('close')}
          </button>
          <button
             type="submit"

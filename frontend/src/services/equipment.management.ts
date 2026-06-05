@@ -180,17 +180,35 @@ export const getEquipmentCalibrationHistory = (equipmentId: string) => {
    return api.get<CalibrationHistory[]>(`/equipment-management/${equipmentId}/calibration-history`);
 };
 
+const buildCalibrationFormData = (data: any): FormData => {
+   const formData = new FormData();
+   Object.entries(data).forEach(([key, value]) => {
+      if (value === undefined || key === 'file') return;
+      if (value === null) {
+         formData.append(key, '');
+      } else {
+         formData.append(key, value as string);
+      }
+   });
+   if (data.file) {
+      formData.append('file', data.file);
+   }
+   return formData;
+};
+
 export const createEquipmentCalibration = (equipmentId: string, data: any) => {
    return api.post<CalibrationHistory>(
       `/equipment-management/${equipmentId}/calibration-history`,
-      data
+      buildCalibrationFormData(data),
+      { headers: { 'Content-Type': 'multipart/form-data' } }
    );
 };
 
 export const updateEquipmentCalibration = (equipmentId: string, id: string, data: any) => {
    return api.patch<CalibrationHistory>(
       `/equipment-management/${equipmentId}/calibration-history/${id}`,
-      data
+      buildCalibrationFormData(data),
+      { headers: { 'Content-Type': 'multipart/form-data' } }
    );
 };
 

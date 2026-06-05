@@ -255,7 +255,7 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
                            </td>
                            <td className="px-6 py-4">
                               <span
-                                 className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold border ${record.status === 'RESOLVED' ? 'bg-emerald-50 border-green text-green' : 'bg-red-50 border-red text-red'}`}
+                                 className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold border ${record.status === 'RESOLVED' ? 'bg-light-green border-green text-green' : 'bg-light-red border-red text-red'}`}
                               >
                                  {record.status === 'RESOLVED' ? t('resolved') : t('pending')}
                               </span>

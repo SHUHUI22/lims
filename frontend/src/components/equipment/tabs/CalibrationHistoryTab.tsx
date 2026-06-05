@@ -9,6 +9,7 @@ import {
 } from '../../../services/equipment.management';
 import { formatDate, filterByDateRange, downloadCsv } from '../../../utils/dateUtils';
 import { Plus, Trash2, Edit3, ExternalLink } from 'lucide-react';
+import { resolveAssetUrl } from '../../../services/auth.api';
 import TabLoadingSpinner from './shared/TabLoadingSpinner';
 import TabError from './shared/TabError';
 import DateRangeFilter from './shared/DateRangeFilter';
@@ -41,6 +42,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
    const [formCertificateNo, setFormCertificateNo] = useState('');
    const [formNextCalibration, setFormNextCalibration] = useState('');
    const [formFileName, setFormFileName] = useState('');
+   const [certificateFile, setCertificateFile] = useState<File | null>(null);
 
    // Delete confirmation states
    const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
@@ -96,6 +98,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
          new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
       );
       setFormFileName('');
+      setCertificateFile(null);
       setShowModal(true);
    };
 
@@ -106,6 +109,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
       setFormCertificateNo(record.certificate_no);
       setFormNextCalibration(record.next_calibration);
       setFormFileName(record.file_url ? 'certificate.pdf' : '');
+      setCertificateFile(null);
       setShowModal(true);
    };
 
@@ -130,15 +134,13 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
    const handleFormSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
       try {
-         const mockFileUrl = formFileName
-            ? '/uploads/equipment/certificates/uploaded-cert.pdf'
-            : null;
          const payload = {
             date: formDate,
             calibrated_by: formCalibratedBy,
             certificate_no: formCertificateNo,
             next_calibration: formNextCalibration,
-            file_url: mockFileUrl,
+            file_url: formFileName ? (editingRecord?.file_url || null) : null,
+            file: certificateFile,
          };
 
          if (editingRecord) {
@@ -231,7 +233,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
                            <td className="px-6 py-4">
                               {record.file_url ? (
                                  <a
-                                    href={record.file_url}
+                                    href={resolveAssetUrl(record.file_url)}
                                     target="_blank"
                                     rel="noreferrer"
                                     className="inline-flex items-center gap-1 font-mono text-primary hover:text-selected hover:underline"
@@ -250,7 +252,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
                            </td>
                            <td className="px-6 py-4">
                               <span
-                                 className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold border ${record.status === 'VALID' ? 'bg-emerald-50 border-green text-green' : 'bg-red-50 border-red text-red'}`}
+                                 className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold border ${record.status === 'VALID' ? 'bg-light-green border-green text-green' : 'bg-light-red border-red text-red'}`}
                               >
                                  {t(record.status === 'VALID' ? 'valid' : 'expired')}
                               </span>
@@ -350,17 +352,53 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
                            className="w-full rounded-xl border border-light-gray bg-field px-4 py-2.5 outline-none text-primary"
                         />
                      </label>
-                     <label className="block">
-                        <span className="block text-sm font-semibold text-secondary mb-1">
-                           {t('upload_certificate_file')}
-                        </span>
-                        <input
-                           type="file"
-                           accept=".pdf,.png,.jpg,.jpeg"
-                           onChange={(e) => setFormFileName(e.target.files?.[0]?.name || '')}
-                           className="w-full text-xs text-secondary file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-field file:text-primary hover:file:bg-light-gray cursor-pointer"
-                        />
-                     </label>
+                     <div className="space-y-1.5">
+                        <label className="block">
+                           <span className="block text-sm font-semibold text-secondary mb-1">
+                              {t('upload_certificate_file')}
+                           </span>
+                           <input
+                              type="file"
+                              accept=".pdf,.png,.jpg,.jpeg"
+                              onChange={(e) => {
+                                 const file = e.target.files?.[0] || null;
+                                 setCertificateFile(file);
+                                 setFormFileName(file?.name || '');
+                              }}
+                              className="w-full text-xs text-secondary file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-field file:text-primary hover:file:bg-light-gray cursor-pointer"
+                           />
+                        </label>
+                        {editingRecord && editingRecord.file_url && formFileName === 'certificate.pdf' && (
+                           <div className="flex items-center justify-between rounded-xl bg-field px-3 py-2 text-xs border border-light-gray animate-fadeIn">
+                              <div className="flex items-center gap-1.5 text-primary min-w-0">
+                                 <span className="text-secondary font-medium shrink-0">{t('existing_file')}:</span>
+                                 <span className="truncate font-mono">{editingRecord.file_url.split('/').pop()}</span>
+                              </div>
+                              <div className="flex items-center gap-2 shrink-0 ml-2">
+                                 <a
+                                    href={resolveAssetUrl(editingRecord.file_url)}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="text-primary hover:text-selected hover:underline font-semibold flex items-center gap-0.5"
+                                 >
+                                    {t('preview')}
+                                    <ExternalLink size={14} />
+                                 </a>
+                                 <button
+                                    type="button"
+                                    onClick={() => {
+                                       setFormFileName('');
+                                       setCertificateFile(null);
+                                    }}
+                                    className="text-red hover:text-red-max p-0.5 rounded transition hover:bg-light-red cursor-pointer"
+                                    title={t('remove') || 'Remove'}
+                                 >
+                                    <Trash2 size={14} />
+                                 </button>
+                              </div>
+                           </div>
+                        )}
+                     </div>
                   </div>
                   <ModalFooter onCancel={() => setShowModal(false)} />
                </form>

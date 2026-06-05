@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronLeft, Edit, Trash2, Download, MapPin, ImageIcon, QrCode } from 'lucide-react';
 import ConfirmModal from '../components/ConfirmModal';
 import ImagePreviewModal from '../components/ImagePreviewModal';
+import { resolveAssetUrl } from '../services/auth.api';
 import {
    getEquipmentById,
    deleteEquipment,
@@ -15,15 +16,6 @@ import MaintenanceHistoryTab from '../components/equipment/tabs/MaintenanceHisto
 import CalibrationHistoryTab from '../components/equipment/tabs/CalibrationHistoryTab';
 import BreakdownHistoryTab from '../components/equipment/tabs/BreakdownHistoryTab';
 import BlockedSchedulesTab from '../components/equipment/tabs/BlockedSchedulesTab';
-
-const backendOrigin = 'http://localhost:3000';
-
-const resolveAssetUrl = (value?: string | null) => {
-   if (!value) return '';
-   return value.startsWith('http://') || value.startsWith('https://')
-      ? value
-      : `${backendOrigin}${value}`;
-};
 
 export default function EquipmentDetails() {
    const { t } = useTranslation();
@@ -112,13 +104,13 @@ export default function EquipmentDetails() {
       if (!equipment) return '';
       switch (equipment.status) {
          case 'ACTIVE':
-            return 'bg-emerald-50 text-green border-green';
+            return 'bg-light-green text-green border-green';
          case 'MAINTENANCE':
-            return 'bg-yellow-50 text-yellow border-yellow';
+            return 'bg-light-yellow text-yellow border-yellow';
          case 'CALIBRATION':
-            return 'bg-amber-50 text-orange border-orange';
+            return 'bg-light-orange text-orange border-orange';
          case 'IN_BREAKDOWN':
-            return 'bg-red-50 text-red border-red';
+            return 'bg-light-red text-red border-red';
          default:
             return 'bg-field text-secondary border-light-gray';
       }
@@ -240,7 +232,7 @@ export default function EquipmentDetails() {
                   </div>
 
                   {/* Location label */}
-                  <div className="flex items-center justify-center sm:justify-start gap-2 text-md text-secondary">
+                  <div className="flex items-center justify-center sm:justify-start gap-2 text-md text-secondary font-bold">
                      <MapPin size={18} className="shrink-0" />
                      <span>{formattedLocation}</span>
                   </div>
@@ -285,66 +277,60 @@ export default function EquipmentDetails() {
                <button
                   type="button"
                   onClick={() => setActiveTab('overview')}
-                  className={`border-b-2 px-4 py-4 text-sm font-semibold transition cursor-pointer ${
-                     activeTab === 'overview'
+                  className={`border-b-2 px-4 py-4 text-sm font-semibold transition cursor-pointer ${activeTab === 'overview'
                         ? 'border-primary text-primary'
                         : 'border-transparent text-secondary hover:text-primary'
-                  }`}
+                     }`}
                >
                   {t('overview') || 'Overview'}
                </button>
                <button
                   type="button"
                   onClick={() => setActiveTab('availability')}
-                  className={`border-b-2 px-4 py-4 text-sm font-semibold transition cursor-pointer ${
-                     activeTab === 'availability'
+                  className={`border-b-2 px-4 py-4 text-sm font-semibold transition cursor-pointer ${activeTab === 'availability'
                         ? 'border-primary text-primary'
                         : 'border-transparent text-secondary hover:text-primary'
-                  }`}
+                     }`}
                >
                   {t('manage_availability') || 'Manage Availability'}
                </button>
                <button
                   type="button"
                   onClick={() => setActiveTab('usage')}
-                  className={`border-b-2 px-4 py-4 text-sm font-semibold transition cursor-pointer ${
-                     activeTab === 'usage'
+                  className={`border-b-2 px-4 py-4 text-sm font-semibold transition cursor-pointer ${activeTab === 'usage'
                         ? 'border-primary text-primary'
                         : 'border-transparent text-secondary hover:text-primary'
-                  }`}
+                     }`}
                >
                   {t('usage_logs') || 'Usage Logs'}
                </button>
                <button
                   type="button"
                   onClick={() => setActiveTab('maintenance')}
-                  className={`border-b-2 px-4 py-4 text-sm font-semibold transition cursor-pointer ${
-                     activeTab === 'maintenance'
+                  className={`border-b-2 px-4 py-4 text-sm font-semibold transition cursor-pointer ${activeTab === 'maintenance'
                         ? 'border-primary text-primary'
                         : 'border-transparent text-secondary hover:text-primary'
-                  }`}
+                     }`}
                >
                   {t('maintenance_history') || 'Maintenance'}
                </button>
                <button
                   type="button"
                   onClick={() => setActiveTab('calibration')}
-                  className={`border-b-2 px-4 py-4 text-sm font-semibold transition cursor-pointer ${
-                     activeTab === 'calibration'
+                  className={`border-b-2 px-4 py-4 text-sm font-semibold transition cursor-pointer ${activeTab === 'calibration'
                         ? 'border-primary text-primary'
                         : 'border-transparent text-secondary hover:text-primary'
-                  }`}
+                     }`}
                >
                   {t('calibration_history') || 'Calibration'}
                </button>
                <button
                   type="button"
                   onClick={() => setActiveTab('breakdown')}
-                  className={`border-b-2 px-4 py-4 text-sm font-semibold transition cursor-pointer ${
-                     activeTab === 'breakdown'
+                  className={`border-b-2 px-4 py-4 text-sm font-semibold transition cursor-pointer ${activeTab === 'breakdown'
                         ? 'border-primary text-primary'
                         : 'border-transparent text-secondary hover:text-primary'
-                  }`}
+                     }`}
                >
                   {t('breakdown_history') || 'Breakdowns'}
                </button>

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { formatDate } from '../../../utils/dateUtils';
 import {
    Tag,
    Layers,
@@ -39,21 +40,6 @@ export default function OverviewTab({ equipment }: OverviewTabProps) {
          style: 'currency',
          currency: 'MYR',
       }).format(num);
-   };
-
-   const formatDate = (val?: string | null) => {
-      if (!val) return '-';
-      try {
-         const date = new Date(val);
-         if (isNaN(date.getTime())) return val;
-         return date.toLocaleDateString('en-MY', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
-         });
-      } catch {
-         return val;
-      }
    };
 
    const details = [

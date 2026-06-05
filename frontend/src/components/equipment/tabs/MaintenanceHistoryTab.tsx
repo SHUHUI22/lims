@@ -224,7 +224,7 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
                            </td>
                            <td className="px-6 py-4 whitespace-nowrap">
                               <span
-                                 className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold border ${record.type === 'PREVENTIVE' ? 'bg-blue-50 border-selected text-selected' : 'bg-orange-50 border-orange text-orange'}`}
+                                 className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold border ${record.type === 'PREVENTIVE' ? 'bg-blue-50 border-selected text-selected' : 'bg-light-orange border-orange text-orange'}`}
                               >
                                  {record.type === 'PREVENTIVE' ? t('preventive') : t('corrective')}
                               </span>
@@ -233,7 +233,7 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
                            <td className="px-6 py-4 max-w-xs truncate">{record.description}</td>
                            <td className="px-6 py-4">
                               <span
-                                 className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold border ${record.status === 'COMPLETED' ? 'bg-emerald-50 border-green text-green' : 'bg-yellow-50 border-yellow text-yellow'}`}
+                                 className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold border ${record.status === 'COMPLETED' ? 'bg-light-green border-green text-green' : 'bg-light-yellow border-yellow text-yellow'}`}
                               >
                                  {record.status === 'COMPLETED' ? t('completed') : t('scheduled')}
                               </span>

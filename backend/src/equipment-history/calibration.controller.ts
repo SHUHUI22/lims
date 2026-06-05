@@ -8,9 +8,29 @@ import {
    Param,
    ParseUUIDPipe,
    UseGuards,
+   UseInterceptors,
+   UploadedFile,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { CalibrationService } from './calibration.service';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
+import { mkdirSync } from 'fs';
+import { extname, join } from 'path';
+
+const uploadInterceptorOptions = {
+   storage: diskStorage({
+      destination: (_req: any, _file: any, callback: any) => {
+         const uploadDir = join(process.cwd(), 'uploads', 'equipment', 'certificates');
+         mkdirSync(uploadDir, { recursive: true });
+         callback(null, uploadDir);
+      },
+      filename: (_req: any, file: any, callback: any) => {
+         const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+         callback(null, `${uniqueSuffix}${extname(file.originalname)}`);
+      },
+   }),
+};
 
 @Controller('equipment-management/:equipmentId/calibration-history')
 @UseGuards(AuthGuard('jwt'))
@@ -23,13 +43,23 @@ export class CalibrationController {
    }
 
    @Post()
-   createRecord(@Param('equipmentId', ParseUUIDPipe) equipmentId: string, @Body() body: any) {
-      return this.service.createRecord(equipmentId, body);
+   @UseInterceptors(FileInterceptor('file', uploadInterceptorOptions))
+   createRecord(
+      @Param('equipmentId', ParseUUIDPipe) equipmentId: string,
+      @Body() body: any,
+      @UploadedFile() file?: any
+   ) {
+      return this.service.createRecord(equipmentId, body, file);
    }
 
    @Patch(':id')
-   updateRecord(@Param('id', ParseUUIDPipe) id: string, @Body() body: any) {
-      return this.service.updateRecord(id, body);
+   @UseInterceptors(FileInterceptor('file', uploadInterceptorOptions))
+   updateRecord(
+      @Param('id', ParseUUIDPipe) id: string,
+      @Body() body: any,
+      @UploadedFile() file?: any
+   ) {
+      return this.service.updateRecord(id, body, file);
    }
 
    @Delete(':id')

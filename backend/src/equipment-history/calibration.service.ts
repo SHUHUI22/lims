@@ -28,8 +28,12 @@ export class CalibrationService {
       }));
    }
 
-   async createRecord(equipmentId: string, body: any) {
+    async createRecord(equipmentId: string, body: any, file?: any) {
       const status = this.getCalibrationStatus(body.next_calibration);
+      const fileUrl = file
+         ? `/uploads/equipment/certificates/${file.filename}`
+         : (body.file_url || null);
+
       const record = await this.prisma.calibrationRecord.create({
          data: {
             equipment_id: equipmentId,
@@ -38,7 +42,7 @@ export class CalibrationService {
             certificate_no: body.certificate_no,
             next_calibration: new Date(body.next_calibration),
             status: status,
-            file_url: body.file_url || null,
+            file_url: fileUrl,
          },
       });
 
@@ -49,10 +53,18 @@ export class CalibrationService {
       };
    }
 
-   async updateRecord(id: string, body: any) {
+   async updateRecord(id: string, body: any, file?: any) {
       const status = body.next_calibration
          ? this.getCalibrationStatus(body.next_calibration)
          : undefined;
+
+      let fileUrl: string | null | undefined = undefined;
+      if (file) {
+         fileUrl = `/uploads/equipment/certificates/${file.filename}`;
+      } else if (body.file_url !== undefined) {
+         fileUrl = body.file_url || null;
+      }
+
       const record = await this.prisma.calibrationRecord.update({
          where: { calibration_id: id },
          data: {
@@ -61,7 +73,7 @@ export class CalibrationService {
             certificate_no: body.certificate_no,
             next_calibration: body.next_calibration ? new Date(body.next_calibration) : undefined,
             status: status,
-            file_url: body.file_url,
+            file_url: fileUrl,
          },
       });
 
