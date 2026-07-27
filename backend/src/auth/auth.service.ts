@@ -127,20 +127,36 @@ export class AuthService {
       // 4. Send email
       await this.mailerService.sendMail({
          to: user.email,
-         subject: 'LIMS Password Reset',
+         subject: 'LIMS Password Reset Request',
          html: `
-         <h2>LIMS Password Reset</h2>
-
-         <p>Click the link below to reset your password:</p>
-         
-         <p>
-            <a href="${resetUrl}" target="_blank">
-               👉 Reset Password
-            </a>
-         </p>
-
-         <p>This link expires in 15 minutes.</p>
-      `,
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+               <div style="background-color: #0d47a1; padding: 24px; text-align: center;">
+                  <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 700; letter-spacing: 0.5px;">LIMS Password Reset</h1>
+                  <p style="color: #ffca28; margin: 5px 0 0 0; font-size: 14px; font-weight: 600;">Research Facility Centre</p>
+               </div>
+               <div style="padding: 30px; background-color: #ffffff; color: #333333; line-height: 1.6;">
+                  <p style="font-size: 16px; margin-top: 0;">Hello <strong>${user.full_name}</strong>,</p>
+                  <p style="font-size: 15px; margin: 20px 0;">
+                     We received a request to reset the password for your LIMS account. Click the button below to set a new password:
+                  </p>
+                  <div style="margin: 25px 0; text-align: center;">
+                     <a href="${resetUrl}" target="_blank" style="background-color: #0d47a1; color: #ffffff; text-decoration: none; padding: 12px 24px; font-weight: bold; border-radius: 6px; display: inline-block; transition: background-color 0.2s;">
+                        Reset Password
+                     </a>
+                  </div>
+                  <p style="font-size: 14px; color: #e53935; font-weight: 600; margin-top: 20px;">
+                     * Note: This password reset link will expire in 15 minutes.
+                  </p>
+                  <p style="font-size: 13px; color: #666666; margin-bottom: 0;">
+                     If you did not request a password reset, you can safely ignore this email. Your password will remain unchanged.
+                  </p>
+               </div>
+               <div style="background-color: #f5f5f5; padding: 15px; text-align: center; border-top: 1px solid #e0e0e0; font-size: 12px; color: #777777;">
+                  <p style="margin: 0;">This is an automated message from the Laboratory Information Management System (LIMS).</p>
+                  <p style="margin: 5px 0 0 0;">Please do not reply directly to this email.</p>
+               </div>
+            </div>
+         `,
       });
 
       return {
