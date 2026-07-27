@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { getUser } from '../services/auth.storage';
 import {
    getEquipmentForBooking,
@@ -43,6 +43,7 @@ type SelectedSlot = {
 export default function BookEquipment() {
    const { t } = useTranslation();
    const navigate = useNavigate();
+   const location = useLocation();
 
    const user = getUser();
    const isInternal = user?.role
@@ -53,8 +54,8 @@ export default function BookEquipment() {
    const [equipments, setEquipments] = useState<any[]>([]);
    const [loading, setLoading] = useState(true);
    const [searchQuery, setSearchQuery] = useState('');
-   const [selectedLocation, setSelectedLocation] = useState('');
-   const [locations, setLocations] = useState<string[]>([]);
+   const [selectedLabId, setSelectedLabId] = useState('');
+   const [labs, setLabs] = useState<Array<{ lab_id: string; lab_name: string }>>([]);
    const [credits, setCredits] = useState<CreditDetails | null>(null);
    const [selectedEquipment, setSelectedEquipment] = useState<any>(null);
    const [currentWeekStart, setCurrentWeekStart] = useState<Date>(() => {
@@ -92,9 +93,18 @@ export default function BookEquipment() {
       try {
          const eqRes = await getEquipmentForBooking();
          setEquipments(eqRes.data);
-         // Extract locations
-         const locs = Array.from(new Set(eqRes.data.map((eq) => eq.lab_location).filter(Boolean)));
-         setLocations(locs as string[]);
+         // Extract unique labs
+         const labMap = new Map<string, string>();
+         eqRes.data.forEach((eq: any) => {
+            if (eq.lab_id && eq.lab_name) {
+               labMap.set(eq.lab_id, eq.lab_name);
+            }
+         });
+         const extractedLabs = Array.from(labMap.entries()).map(([lab_id, lab_name]) => ({
+            lab_id,
+            lab_name,
+         })).sort((a, b) => a.lab_name.localeCompare(b.lab_name));
+         setLabs(extractedLabs);
 
          if (isInternal) {
             const crRes = await getCredits();
@@ -102,6 +112,19 @@ export default function BookEquipment() {
             setBookingMethod('CREDIT');
          } else {
             setBookingMethod('PAYMENT_PROOF');
+         }
+
+         // Auto-select equipment from navigation state if present
+         const stateEqId = location.state?.equipmentId;
+         if (stateEqId) {
+            const matchedEq = eqRes.data.find((e: any) => e.equipment_id === stateEqId);
+            if (matchedEq && matchedEq.status === 'ACTIVE') {
+               setSelectedEquipment(matchedEq);
+               setSelectedSlot(null);
+               setStep(1);
+               // Clear state so it doesn't trigger on reload
+               navigate(location.pathname, { replace: true, state: {} });
+            }
          }
       } catch (err) {
          console.error('Failed to load listing or credits', err);
@@ -137,8 +160,8 @@ export default function BookEquipment() {
    const filteredEquipments = equipments.filter((eq) => {
       const matchesSearch = eq.equipment_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
          eq.category.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesLoc = selectedLocation ? eq.lab_location === selectedLocation : true;
-      return matchesSearch && matchesLoc;
+      const matchesLab = selectedLabId ? eq.lab_id === selectedLabId : true;
+      return matchesSearch && matchesLab;
    });
 
    // Week navigation
@@ -194,7 +217,33 @@ export default function BookEquipment() {
       if (slotIdx === selectedSlot.startIndex) {
          setSelectedSlot(null);
       } else if (slotIdx < selectedSlot.startIndex) {
-         // Clicked a slot before start -> make it the new start
+         // Clicked a slot before start -> make it the new start, checking block limit and overlaps
+         const maxHours = selectedEquipment.max_hours_slot ? Number(selectedEquipment.max_hours_slot) : 24;
+         const durationHours = (selectedSlot.endIndex - slotIdx) * 0.5;
+
+         if (durationHours > maxHours) {
+            setStatusModal({
+               open: true,
+               type: 'error',
+               title: t('booking_failed_title'),
+               message: t('max_hours_limit_err', { max: maxHours }),
+            });
+            return;
+         }
+
+         // Check if there are any unavailable slots in between
+         for (let i = slotIdx; i < selectedSlot.startIndex; i++) {
+            if (getSlotStatus(day, i) !== 'AVAILABLE') {
+               setStatusModal({
+                  open: true,
+                  type: 'error',
+                  title: t('booking_failed_title'),
+                  message: t('range_contains_unavailable_err'),
+               });
+               return;
+            }
+         }
+
          setSelectedSlot({
             date: day,
             startIndex: slotIdx,
@@ -385,17 +434,17 @@ export default function BookEquipment() {
                   />
                </div>
 
-               {/* Location Dropdown */}
+               {/* Lab Dropdown */}
                <div className="w-full md:w-64">
                   <select
-                     value={selectedLocation}
-                     onChange={(e) => setSelectedLocation(e.target.value)}
+                     value={selectedLabId}
+                     onChange={(e) => setSelectedLabId(e.target.value)}
                      className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-sm text-primary shadow-xs focus:border-primary focus:outline-none transition cursor-pointer"
                   >
-                     <option value="">{t('all_locations')}</option>
-                     {locations.map((loc) => (
-                        <option key={loc} value={loc}>
-                           {loc}
+                     <option value="">{t('all_labs')}</option>
+                     {labs.map((lab) => (
+                        <option key={lab.lab_id} value={lab.lab_id}>
+                           {lab.lab_name}
                         </option>
                      ))}
                   </select>
