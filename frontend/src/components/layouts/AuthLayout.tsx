@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import logo from '../../assets/logo.png';
 import LanguageSwitcher from '../LanguageSwitcher';
 
@@ -13,7 +14,10 @@ const AuthLayout = ({ children }: Props) => {
             <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-3 md:gap-4">
                <div />
 
-               <div className="flex items-center justify-center gap-3 md:gap-4">
+               <Link
+                  to="/login"
+                  className="flex items-center justify-center gap-3 md:gap-4 hover:opacity-90 transition-opacity"
+               >
                   <img
                      src={logo}
                      alt="UM Logo"
@@ -28,7 +32,7 @@ const AuthLayout = ({ children }: Props) => {
                         Research Facility Centre (RFaC)
                      </p>
                   </div>
-               </div>
+               </Link>
 
                <div className="justify-self-end self-center">
                   <LanguageSwitcher />

@@ -91,16 +91,8 @@ const AppRoutes = () => {
                   <Route path="/equipment-management" element={<EquipmentManagement />} />
                   <Route path="/equipment-management/add" element={<AddEquipment />} />
                   <Route path="/equipment-management/:equipmentId" element={<EquipmentDetails />} />
-                  <Route
-                     path="/equipment-management/:equipmentId/edit"
-                     element={<EditEquipment />}
-                  />
-                  <Route
-                     path="/result-management"
-                     element={
-                        <div className="rounded-2xl bg-white p-8 shadow-sm">Result Management</div>
-                     }
-                  />
+                  <Route path="/equipment-management/:equipmentId/edit" element={<EditEquipment />} />
+                  <Route path="/result-management" element={<div className="rounded-2xl bg-white p-8 shadow-sm">Result Management</div>} />
                </Route>
 
                <Route

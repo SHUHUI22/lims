@@ -55,7 +55,7 @@ export default function BookingApplications() {
          setBookings(response.data);
          setError('');
       } catch (err: any) {
-         setError(t('unable_to_load_equipment'));
+         setError(t('unable_to_load_bookings'));
       } finally {
          setLoading(false);
       }
