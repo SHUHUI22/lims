@@ -59,6 +59,15 @@ export class DashboardService {
       let pendingResultUploads = 0;
       let activeLabName = '';
       let activeLabLocation = '';
+      let userEmail = '';
+
+      if (isLabAdmin) {
+         const dbUser = await this.prisma.user.findUnique({
+            where: { user_id: user.user_id },
+            select: { email: true },
+         });
+         userEmail = dbUser?.email || '';
+      }
 
       if (isSuperOrPtj && !targetLabId) {
          // Global Super Admin View
@@ -77,7 +86,12 @@ export class DashboardService {
          }
 
          const pendingWhere: any = { status: BookingStatus.PENDING };
-         if (activeLabIds.length > 0) {
+         if (isLabAdmin) {
+            pendingWhere.equipment = {
+               lab_id: { in: activeLabIds },
+               pic_email: { contains: userEmail, mode: 'insensitive' },
+            };
+         } else if (activeLabIds.length > 0) {
             pendingWhere.equipment = { lab_id: { in: activeLabIds } };
          }
          pendingBookings = await this.prisma.booking.count({ where: pendingWhere });
@@ -87,7 +101,12 @@ export class DashboardService {
             status: BookingStatus.APPROVED,
             end_time: { lt: new Date() },
          };
-         if (activeLabIds.length > 0) {
+         if (isLabAdmin) {
+            completedWhere.equipment = {
+               lab_id: { in: activeLabIds },
+               pic_email: { contains: userEmail, mode: 'insensitive' },
+            };
+         } else if (activeLabIds.length > 0) {
             completedWhere.equipment = { lab_id: { in: activeLabIds } };
          }
          const pastBookingsCount = await this.prisma.booking.count({ where: completedWhere });
