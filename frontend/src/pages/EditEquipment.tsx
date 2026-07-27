@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import EquipmentForm, { type EquipmentFormValues } from '../components/equipment/EquipmentForm';
+import StatusModal from '../components/StatusModal';
 import {
    getEquipmentById,
    regenerateEquipmentQr,
@@ -9,10 +11,17 @@ import {
 
 export default function EditEquipment() {
    const navigate = useNavigate();
+   const { t } = useTranslation();
    const { equipmentId } = useParams();
    const [isGeneratingQr, setIsGeneratingQr] = useState(false);
    const [initialValues, setInitialValues] = useState<Partial<EquipmentFormValues> | undefined>();
    const [loading, setLoading] = useState(true);
+   const [statusModal, setStatusModal] = useState<{
+      open: boolean;
+      type: 'success' | 'error';
+      title: string;
+      message: string;
+   } | null>(null);
 
    useEffect(() => {
       let mounted = true;
@@ -106,6 +115,13 @@ export default function EditEquipment() {
                  }
                : undefined
          );
+      } catch (err: any) {
+         setStatusModal({
+            open: true,
+            type: 'error',
+            title: t('qr_generation_failed_title'),
+            message: t('qr_generation_failed'),
+         });
       } finally {
          setIsGeneratingQr(false);
       }
@@ -123,6 +139,16 @@ export default function EditEquipment() {
                onSubmit={handleSubmit}
                onGenerateQr={handleGenerateQr}
                isGeneratingQr={isGeneratingQr}
+            />
+         )}
+
+         {statusModal && (
+            <StatusModal
+               open={statusModal.open}
+               type={statusModal.type}
+               title={statusModal.title}
+               message={statusModal.message}
+               onClose={() => setStatusModal(null)}
             />
          )}
       </div>

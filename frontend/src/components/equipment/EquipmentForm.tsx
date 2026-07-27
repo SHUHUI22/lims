@@ -335,9 +335,6 @@ export default function EquipmentForm({
       }
 
       const names = formValues.responsible_staff.split(',').map((n) => n.trim()).filter(Boolean);
-      const ids = formValues.responsible_staff_id
-         ? formValues.responsible_staff_id.split(',').map((id) => id.trim()).filter(Boolean)
-         : [];
 
       const validNames: string[] = [];
       const validIds: string[] = [];
@@ -891,7 +888,7 @@ export default function EquipmentForm({
                            value={formValues.item_description}
                            onChange={(event) => updateField('item_description', event.target.value)}
                            disabled={isReadOnly}
-                           rows={5}
+                           rows={8}
                            name="item_description"
                            required
                            placeholder={t('item_description_placeholder')}
