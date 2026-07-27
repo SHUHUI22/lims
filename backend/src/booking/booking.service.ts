@@ -152,6 +152,10 @@ export class BookingService {
       const reqStart = new Date(body.start_time);
       const reqEnd = new Date(body.end_time);
 
+      if (reqStart < new Date()) {
+         throw new BadRequestException({ code: 'booking_time_in_past' });
+      }
+
       if (reqEnd <= reqStart) {
          throw new BadRequestException({ code: 'invalid_time_range' });
       }
@@ -315,8 +319,16 @@ export class BookingService {
          throw new BadRequestException({ code: 'cannot_modify_booking' });
       }
 
+      if (booking.start_time < new Date()) {
+         throw new BadRequestException({ code: 'cannot_modify_past_booking' });
+      }
+
       const reqStart = new Date(body.start_time);
       const reqEnd = new Date(body.end_time);
+
+      if (reqStart < new Date()) {
+         throw new BadRequestException({ code: 'booking_time_in_past' });
+      }
 
       if (reqEnd <= reqStart) {
          throw new BadRequestException({ code: 'invalid_time_range' });

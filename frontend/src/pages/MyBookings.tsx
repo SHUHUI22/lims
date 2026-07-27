@@ -121,7 +121,7 @@ export default function MyBookings() {
          setBookings(res.data);
          setError('');
       } catch (err: any) {
-         setError(t('unable_to_load_equipment'));
+         setError(t('unable_to_load_bookings'));
       } finally {
          setLoading(false);
       }
@@ -183,6 +183,11 @@ export default function MyBookings() {
       const limit = new Date();
       limit.setDate(limit.getDate() + 3);
       return start >= limit;
+   };
+
+   // Check if scheduled session has not passed yet to allow modification
+   const canModifyRejected = (startTimeStr: string) => {
+      return new Date(startTimeStr) >= new Date();
    };
 
    const handleContactPic = () => {
@@ -1305,7 +1310,7 @@ export default function MyBookings() {
                            </button>
                         )}
 
-                        {selectedBooking.status === 'REJECTED' && (
+                        {selectedBooking.status === 'REJECTED' && canModifyRejected(selectedBooking.start_time) && (
                            <button
                               type="button"
                               onClick={handleModalModify}
