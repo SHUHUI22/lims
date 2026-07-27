@@ -50,7 +50,9 @@ export default function Sidebar() {
          {/* Menu */}
          <div className="flex-1 space-y-2 overflow-y-auto p-2">
             {menus.map((menu) => {
-               const isActive = location.pathname === menu.path;
+               const isActive =
+                  location.pathname === menu.path ||
+                  (menu.path !== '/' && location.pathname.startsWith(menu.path + '/'));
 
                return (
                   <Link
