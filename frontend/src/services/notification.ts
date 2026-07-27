@@ -20,3 +20,11 @@ export const markNotificationAsRead = (id: string) => {
 export const markAllNotificationsAsRead = () => {
    return api.patch<{ success: boolean }>('/notifications/read-all');
 };
+
+export const deleteNotification = (id: string) => {
+   return api.delete<{ success: boolean }>(`/notifications/${id}`);
+};
+
+export const clearAllNotifications = () => {
+   return api.delete<{ success: boolean }>('/notifications/clear-all');
+};

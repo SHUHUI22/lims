@@ -1,5 +1,5 @@
-import { User, Bell, Check, Inbox } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { User, Bell, Check, Inbox, Trash2 } from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import logo from '../assets/logo.png';
@@ -9,6 +9,8 @@ import {
    getNotifications,
    markNotificationAsRead,
    markAllNotificationsAsRead,
+   deleteNotification,
+   clearAllNotifications,
 } from '../services/notification';
 import type { NotificationRow } from '../services/notification';
 
@@ -44,6 +46,7 @@ function translateNotificationMessage(message: string, currentLang: string): str
 
 export default function Topbar() {
    const navigate = useNavigate();
+   const location = useLocation();
    const { t, i18n } = useTranslation();
    const currentLang = i18n.language;
 
@@ -116,6 +119,29 @@ export default function Topbar() {
       }
    };
 
+   const handleDeleteNotification = async (id: string) => {
+      try {
+         await deleteNotification(id);
+         const removed = notifications.find((n) => n.notification_id === id);
+         setNotifications((prev) => prev.filter((n) => n.notification_id !== id));
+         if (removed && !removed.is_read) {
+            setUnreadCount((prev) => Math.max(prev - 1, 0));
+         }
+      } catch (error) {
+         console.error('Failed to delete notification:', error);
+      }
+   };
+
+   const handleClearAll = async () => {
+      try {
+         await clearAllNotifications();
+         setNotifications([]);
+         setUnreadCount(0);
+      } catch (error) {
+         console.error('Failed to clear notifications:', error);
+      }
+   };
+
    function formatNotificationTime(dateStr: string): string {
       const date = new Date(dateStr);
       const now = new Date();
@@ -184,15 +210,26 @@ export default function Topbar() {
                   >
                      <div className="flex items-center justify-between border-b border-light-gray px-4 py-3 bg-light-indigo">
                         <span className="font-bold text-primary text-base">{t('notifications')}</span>
-                        {unreadCount > 0 && (
-                           <button
-                              onClick={handleMarkAllAsRead}
-                              className="text-xs font-semibold text-selected hover:text-primary transition-colors flex items-center gap-1 cursor-pointer"
-                           >
-                              <Check size={14} />
-                              {t('mark_all_read')}
-                           </button>
-                        )}
+                        <div className="flex items-center gap-3">
+                           {unreadCount > 0 && (
+                              <button
+                                 onClick={handleMarkAllAsRead}
+                                 className="text-xs font-semibold text-selected hover:text-primary transition-colors flex items-center gap-1 cursor-pointer"
+                              >
+                                 <Check size={14} />
+                                 {t('mark_all_read')}
+                              </button>
+                           )}
+                           {notifications.length > 0 && (
+                              <button
+                                 onClick={handleClearAll}
+                                 className="text-xs font-semibold text-red hover:text-red-max transition-colors flex items-center gap-1 cursor-pointer"
+                              >
+                                 <Trash2 size={14} />
+                                 {t('clear_all')}
+                              </button>
+                           )}
+                        </div>
                      </div>
 
                      <div className="calendar-scrollbar max-h-[360px] overflow-y-auto bg-white divide-y divide-light-gray">
@@ -232,6 +269,17 @@ export default function Topbar() {
                                        {formatNotificationTime(item.created_at)}
                                     </span>
                                  </div>
+
+                                 <button
+                                    onClick={(e) => {
+                                       e.stopPropagation();
+                                       handleDeleteNotification(item.notification_id);
+                                    }}
+                                    className="text-secondary hover:text-red p-1 rounded-lg hover:bg-light-gray/50 transition-colors flex-shrink-0 cursor-pointer self-center"
+                                    title={t('delete')}
+                                 >
+                                    <Trash2 size={14} />
+                                 </button>
                               </div>
                            ))
                         )}
@@ -244,7 +292,9 @@ export default function Topbar() {
 
             <button
                onClick={() => navigate('/profile')}
-               className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white hover:bg-selected transition-all duration-200 active:scale-95 cursor-pointer"
+               className={`flex h-10 w-10 items-center justify-center rounded-full transition-all duration-200 active:scale-95 cursor-pointer ${
+                  location.pathname === '/profile' ? 'bg-selected text-white' : 'bg-primary text-white hover:bg-selected'
+               }`}
             >
                <User size={20} />
             </button>
