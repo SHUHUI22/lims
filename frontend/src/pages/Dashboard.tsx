@@ -386,6 +386,14 @@ const Dashboard = () => {
    const [credits, setCredits] = useState<CreditDetails | null>(null);
    const [loading, setLoading] = useState(true);
    const [error, setError] = useState('');
+   const [currentTime, setCurrentTime] = useState(new Date());
+
+   useEffect(() => {
+      const timer = setInterval(() => {
+         setCurrentTime(new Date());
+      }, 10000); // update every 10 seconds
+      return () => clearInterval(timer);
+   }, []);
 
    // Admin states
    const [adminStats, setAdminStats] = useState<DashboardStats | null>(null);
@@ -442,9 +450,16 @@ const Dashboard = () => {
       fetchData();
    }, [isAdmin, showCredits, selectedLab]);
 
-   const getRelativeTimeString = (targetDateStr: string) => {
+   const getRelativeTimeString = (targetDateStr: string, endDateStr?: string) => {
       const targetDate = new Date(targetDateStr);
       const now = new Date();
+
+      if (endDateStr) {
+         const endDate = new Date(endDateStr);
+         if (now >= targetDate && now <= endDate) {
+            return t('ongoing');
+         }
+      }
 
       // Calculate difference in local calendar days
       const targetMidnight = new Date(
@@ -891,7 +906,7 @@ const Dashboard = () => {
       );
    }
 
-   const now = new Date();
+   const now = currentTime;
 
    // 1. Upcoming session calculations
    const upcoming = bookings
@@ -901,7 +916,7 @@ const Dashboard = () => {
 
    // 2. Recent Bookings calculations
    const recentTransactions = [...bookings]
-      .sort((a, b) => new Date(b.start_time).getTime() - new Date(a.start_time).getTime())
+      .sort((a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime())
       .slice(0, 3);
 
    // 3. Frequently Booked Equipment calculations
@@ -1057,7 +1072,7 @@ const Dashboard = () => {
 
                                  <div className="text-right">
                                     <span className="text-sm font-extrabold text-selected">
-                                       {getRelativeTimeString(nextSession.start_time)}
+                                        {getRelativeTimeString(nextSession.start_time, nextSession.end_time)}
                                     </span>
                                  </div>
                               </div>
@@ -1107,20 +1122,21 @@ const Dashboard = () => {
                                        key={tx.booking_id}
                                        className="py-2.5 first:pt-0 last:pb-0 flex items-start justify-between gap-4 group px-1 rounded-lg transition"
                                     >
-                                       <div className="min-w-0 space-y-0.5">
+                                       <div className="min-w-0 space-y-1 flex-1">
                                           <h4 className="text-sm font-bold text-primary leading-tight truncate group-hover:text-selected transition-colors">
                                              {tx.equipment?.equipment_name}
                                           </h4>
-                                          <div className="flex items-center gap-2 text-xs text-secondary font-medium">
-                                             <span>{formatDate(tx.start_time)}</span>
-                                             <span>•</span>
-                                             <span className="flex items-center gap-1 uppercase">
-                                                <CircleDollarSign
-                                                   size={12}
-                                                   className="text-secondary shrink-0"
-                                                />{' '}
-                                                {isCredit ? t('lims_credit') : t('payment_proof')}
-                                             </span>
+                                          <div className="flex items-center gap-2 text-xs text-secondary font-semibold">
+                                             <span>{t('submitted_on', { date: formatDate(tx.submitted_at) })}</span>
+                                             <span className="text-secondary">•</span>
+                                             <span>{t('scheduled_for', { date: formatDate(tx.start_time) })}</span>
+                                          </div>
+                                          <div className="flex items-center gap-1 text-[10px] font-bold text-secondary uppercase bg-field w-fit px-1.5 py-0.5 rounded border border-light-gray">
+                                             <CircleDollarSign
+                                                size={10}
+                                                className="text-secondary shrink-0"
+                                             />
+                                             {isCredit ? t('lims_credit') : t('payment_proof')}
                                           </div>
                                        </div>
 
@@ -1181,7 +1197,10 @@ const Dashboard = () => {
                                     key={eq.equipment_id}
                                     className="py-4 first:pt-0 last:pb-0 flex items-center justify-between gap-6 hover:bg-slate-50/50 rounded-xl px-2 transition group flex-1"
                                  >
-                                    <div className="flex items-center gap-4 min-w-0 flex-1">
+                                    <div
+                                       className="flex items-center gap-4 min-w-0 flex-1 cursor-pointer"
+                                       onClick={() => navigate('/book-equipment', { state: { equipmentId: eq.equipment_id } })}
+                                    >
                                        {eq.image_url ? (
                                           <img
                                              src={resolveAssetUrl(eq.image_url)}
@@ -1220,7 +1239,7 @@ const Dashboard = () => {
                                              : t('no_booking_history')}
                                        </span>
                                        <button
-                                          onClick={() => navigate('/book-equipment')}
+                                          onClick={() => navigate('/book-equipment', { state: { equipmentId: eq.equipment_id } })}
                                           className="px-3.5 py-2 rounded-lg bg-primary hover:bg-selected text-white text-sm font-bold transition flex items-center gap-1.5 active:scale-95 cursor-pointer shadow-sm"
                                        >
                                           {t('book_again')} <ArrowRight size={12} />
