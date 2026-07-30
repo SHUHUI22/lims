@@ -20,7 +20,7 @@ export default function BookingApplications() {
    const [bookings, setBookings] = useState<BookingRow[]>([]);
    const [loading, setLoading] = useState(true);
    const [error, setError] = useState('');
-   const [filterStatus, setFilterStatus] = useState<'PENDING' | 'APPROVED' | 'REJECTED' | 'ALL'>('PENDING');
+   const [filterStatus, setFilterStatus] = useState<'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'EXPIRED' | 'ALL'>('PENDING');
    const [page, setPage] = useState(1);
    const [searchQuery, setSearchQuery] = useState('');
 
@@ -164,7 +164,7 @@ export default function BookingApplications() {
    const total = filteredBookings.length;
    const paginatedBookings = filteredBookings.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-   const handleTabChange = (status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'ALL') => {
+   const handleTabChange = (status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'EXPIRED' | 'ALL') => {
       setFilterStatus(status);
       setPage(1);
    };
@@ -200,7 +200,7 @@ export default function BookingApplications() {
                <div className="p-6 border-b border-light-gray flex flex-col md:flex-row md:items-center justify-between gap-4">
                   {/* Tabs */}
                   <div className="flex border-b border-light-gray">
-                     {(['PENDING', 'APPROVED', 'REJECTED', 'ALL'] as const).map((status) => (
+                     {(['PENDING', 'APPROVED', 'REJECTED', 'CANCELLED', 'EXPIRED', 'ALL'] as const).map((status) => (
                         <button
                            key={status}
                            onClick={() => handleTabChange(status)}
@@ -210,7 +210,17 @@ export default function BookingApplications() {
                                  : 'border-transparent text-secondary hover:text-primary'
                            }`}
                         >
-                           {status === 'ALL' ? t('tab_all') : t(status === 'PENDING' ? 'pending' : status === 'APPROVED' ? 'status_approved' : 'status_rejected')}
+                           {status === 'ALL'
+                              ? t('tab_all')
+                              : status === 'PENDING'
+                              ? t('pending')
+                              : status === 'APPROVED'
+                              ? t('status_approved')
+                              : status === 'REJECTED'
+                              ? t('status_rejected')
+                              : status === 'CANCELLED'
+                              ? t('status_cancelled')
+                              : t('expired')}
                            {bookings.filter((b) => status === 'ALL' || b.status === status).length > 0 && (
                               <span className={`ml-2 px-2 py-0.5 text-xs rounded-full ${
                                  status === 'PENDING'
@@ -219,6 +229,10 @@ export default function BookingApplications() {
                                     ? 'bg-green/20 text-green'
                                     : status === 'REJECTED'
                                     ? 'bg-red/20 text-red'
+                                    : status === 'CANCELLED'
+                                    ? 'bg-orange/20 text-orange'
+                                    : status === 'EXPIRED'
+                                    ? 'bg-light-brown text-brown border-brown'
                                     : 'bg-slate-200 text-slate-700'
                               }`}>
                                  {bookings.filter((b) => status === 'ALL' || b.status === status).length}
@@ -278,6 +292,8 @@ export default function BookingApplications() {
                                           return 'bg-light-red text-red border-red';
                                        case 'CANCELLED':
                                           return 'bg-light-orange text-orange border-orange';
+                                       case 'EXPIRED':
+                                          return 'bg-light-brown text-brown border-brown';
                                        case 'PENDING':
                                        default:
                                           return 'bg-light-yellow text-yellow border-yellow';
@@ -524,6 +540,7 @@ export default function BookingApplications() {
                                  detailBooking.status === 'APPROVED' ? 'bg-light-green text-green' :
                                  detailBooking.status === 'REJECTED' ? 'bg-light-red text-red' :
                                  detailBooking.status === 'CANCELLED' ? 'bg-light-orange text-orange' :
+                                 detailBooking.status === 'EXPIRED' ? 'bg-light-brown text-brown border-brown' :
                                  'bg-light-yellow text-yellow border-yellow'
                               }`}>
                                  {t('status_' + detailBooking.status.toLowerCase())}
@@ -546,13 +563,18 @@ export default function BookingApplications() {
                                     {t('cancelled_at')}: {formatDatetime(detailBooking.cancelled_at)}
                                  </span>
                               )}
+                              {detailBooking.status === 'EXPIRED' && detailBooking.expired_at && (
+                                 <span className="text-xs text-primary font-medium border-l border-yellow pl-3">
+                                    {t('expired_at')}: {formatDatetime(detailBooking.expired_at)}
+                                 </span>
+                              )}
                            </div>
                         </div>
 
-                        {detailBooking.status === 'REJECTED' && detailBooking.remark && (
-                           <div className="p-3 bg-light-red rounded-lg border border-red text-sm text-red-max">
-                              <strong className="block mb-1">{t('rejection_remarks')}:</strong>
-                              {detailBooking.remark}
+                        {(detailBooking.status === 'REJECTED' || detailBooking.status === 'EXPIRED') && (detailBooking.remark || detailBooking.status === 'EXPIRED') && (
+                           <div className={`p-3 rounded-lg border text-sm ${detailBooking.status === 'EXPIRED' ? 'bg-slate-50 border-slate-200 text-slate-700' : 'bg-light-red border-red text-red-max'}`}>
+                              <strong className="block mb-1">{t('remark')}:</strong>
+                              {detailBooking.remark || t('booking_expired_remark')}
                            </div>
                         )}
                      </div>

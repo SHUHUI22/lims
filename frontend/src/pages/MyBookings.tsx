@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import StatusModal from '../components/StatusModal';
 import ConfirmModal from '../components/ConfirmModal';
 import {
@@ -64,6 +65,7 @@ type ModifyWizardState = {
 
 export default function MyBookings() {
    const { t } = useTranslation();
+   const navigate = useNavigate();
    const currentUser = getUser();
    const isInternal = currentUser?.role ? STUDENT_AND_STAFF_ROLES.includes(currentUser.role) || currentUser.role === 'LAB_ADMIN' || currentUser.role === 'SUPER_ADMIN' : false;
 
@@ -95,7 +97,7 @@ export default function MyBookings() {
       onConfirm: () => void;
    } | null>(null);
 
-   const [filterStatus, setFilterStatus] = useState<'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'ALL'>('PENDING');
+   const [filterStatus, setFilterStatus] = useState<'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'EXPIRED' | 'ALL'>('PENDING');
    const [searchQuery, setSearchQuery] = useState('');
 
    const isOriginalBookingSlot = (day: Date, slotIdx: number) => {
@@ -546,9 +548,15 @@ export default function MyBookings() {
      const total = filteredBookings.length;
      const paginatedBookings = filteredBookings.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-      const handleTabChange = (status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'ALL') => {
+      const handleTabChange = (status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'EXPIRED' | 'ALL') => {
          setFilterStatus(status);
          setPage(1);
+      };
+
+      const handleBookAgain = () => {
+         if (!selectedBooking) return;
+         navigate('/book-equipment', { state: { bookingToRepeat: selectedBooking } });
+         setSelectedBooking(null);
       };
 
    return (
@@ -584,7 +592,7 @@ export default function MyBookings() {
                <div className="p-6 border-b border-light-gray flex flex-col md:flex-row md:items-center justify-between gap-4">
                   {/* Tabs */}
                   <div className="flex border-b border-light-gray">
-                     {(['PENDING', 'APPROVED', 'REJECTED', 'CANCELLED', 'ALL'] as const).map((status) => (
+                     {(['PENDING', 'APPROVED', 'REJECTED', 'CANCELLED', 'EXPIRED', 'ALL'] as const).map((status) => (
                         <button
                            key={status}
                            onClick={() => handleTabChange(status)}
@@ -602,7 +610,9 @@ export default function MyBookings() {
                               ? t('status_approved')
                               : status === 'REJECTED'
                               ? t('status_rejected')
-                              : t('status_cancelled')}
+                              : status === 'CANCELLED'
+                              ? t('status_cancelled')
+                              : t('expired')}
                            {bookings.filter((b) => status === 'ALL' || b.status === status).length > 0 && (
                               <span className={`ml-2 px-2 py-0.5 text-xs rounded-full ${
                                  status === 'PENDING'
@@ -613,6 +623,8 @@ export default function MyBookings() {
                                     ? 'bg-red/20 text-red'
                                     : status === 'CANCELLED'
                                     ? 'bg-orange/20 text-orange'
+                                    : status === 'EXPIRED'
+                                    ? 'bg-brown/20 text-brown'
                                     : 'bg-slate-200 text-slate-700'
                               }`}>
                                  {bookings.filter((b) => status === 'ALL' || b.status === status).length}
@@ -670,6 +682,8 @@ export default function MyBookings() {
                                     return 'bg-light-red text-red border-red';
                                  case 'CANCELLED':
                                     return 'bg-light-orange text-orange border-orange';
+                                 case 'EXPIRED':
+                                    return 'bg-light-brown text-brown border-brown';
                                  case 'PENDING':
                                  default:
                                     return 'bg-light-yellow text-yellow border-yellow';
@@ -1264,7 +1278,7 @@ export default function MyBookings() {
                            <div className="flex flex-wrap items-center gap-3 mt-1.5">
                               <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold uppercase ${selectedBooking.status === 'APPROVED' ? 'bg-light-green text-green' :
                                  selectedBooking.status === 'REJECTED' ? 'bg-light-red text-red' :
-                                    selectedBooking.status === 'CANCELLED' ? 'bg-light-orange text-orange' :
+                                    selectedBooking.status === 'CANCELLED' ? 'bg-light-orange text-orange' : selectedBooking.status === 'EXPIRED' ? 'bg-light-brown text-brown border-brown' :
                                        'bg-light-yellow text-yellow border-yellow'
                                  }`}>
                                  {t('status_' + selectedBooking.status.toLowerCase())}
@@ -1287,13 +1301,18 @@ export default function MyBookings() {
                                     {t('cancelled_at')}: {formatDatetime(selectedBooking.cancelled_at)}
                                  </span>
                               )}
+                              {selectedBooking.status === 'EXPIRED' && selectedBooking.expired_at && (
+                                 <span className="text-xs text-primary font-medium border-l border-yellow pl-3">
+                                    {t('expired_at')}: {formatDatetime(selectedBooking.expired_at)}
+                                 </span>
+                              )}
                            </div>
                         </div>
 
-                        {selectedBooking.status === 'REJECTED' && selectedBooking.remark && (
-                           <div className="p-3 bg-light-red rounded-lg border border-red text-sm text-red-max">
-                              <strong className="block mb-1">{t('rejection_remarks')}:</strong>
-                              {selectedBooking.remark}
+                        {(selectedBooking.status === 'REJECTED' || selectedBooking.status === 'EXPIRED') && (selectedBooking.remark || selectedBooking.status === 'EXPIRED') && (
+                           <div className={`p-3 rounded-lg border text-sm ${selectedBooking.status === 'EXPIRED' ? 'bg-slate-50 border-slate-200 text-slate-700' : 'bg-light-red border-red text-red-max'}`}>
+                              <strong className="block mb-1">{t('remark')}:</strong>
+                              {selectedBooking.remark || t('booking_expired_remark')}
                            </div>
                         )}
                      </div>
@@ -1307,6 +1326,16 @@ export default function MyBookings() {
                               className="px-4 py-2 border border-light-gray bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer flex items-center gap-1.5 active:scale-95 transition"
                            >
                               <Mail size={14} /> {t('contact_pic')}
+                           </button>
+                        )}
+
+                        {selectedBooking.status === 'EXPIRED' && (
+                           <button
+                              type="button"
+                              onClick={handleBookAgain}
+                              className="px-4 py-2 bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer flex items-center gap-1.5 active:scale-95 transition"
+                           >
+                              {t('book_again')}
                            </button>
                         )}
 

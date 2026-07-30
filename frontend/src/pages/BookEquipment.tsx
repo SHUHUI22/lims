@@ -34,6 +34,23 @@ const formatTimeWithAmPm = (timeStr: string) => {
    return `${hFormatted}:${mStr} ${ampm}`;
 };
 
+const getFileNameFromUrl = (value?: string | null) => {
+   if (!value) return '';
+   const fileName = value.split('/').pop() || '';
+   return fileName ? decodeURIComponent(fileName) : '';
+};
+
+const fileUrlToFile = async (url: string) => {
+   const response = await fetch(`http://localhost:3000${url}`);
+   if (!response.ok) {
+      throw new Error(`Failed to load file from ${url}`);
+   }
+   const blob = await response.blob();
+   return new File([blob], getFileNameFromUrl(url) || 'attachment', {
+      type: blob.type || 'application/octet-stream',
+   });
+};
+
 type SelectedSlot = {
    date: Date;
    startIndex: number;
@@ -70,6 +87,7 @@ export default function BookEquipment() {
    const [projectTitle, setProjectTitle] = useState('');
    const [supervisor, setSupervisor] = useState('');
    const [bookingMethod, setBookingMethod] = useState<'CREDIT' | 'PAYMENT_PROOF'>('CREDIT');
+   const [repeatBookingPrefersPaymentProof, setRepeatBookingPrefersPaymentProof] = useState(false);
    const [agreedTerms, setAgreedTerms] = useState(false);
    const [paymentProof, setPaymentProof] = useState<File | null>(null);
    const [supportingDoc, setSupportingDoc] = useState<File | null>(null);
@@ -110,17 +128,48 @@ export default function BookEquipment() {
             const crRes = await getCredits();
             setCredits(crRes.data);
             setBookingMethod('CREDIT');
+               setRepeatBookingPrefersPaymentProof(false);
          } else {
             setBookingMethod('PAYMENT_PROOF');
+               setRepeatBookingPrefersPaymentProof(false);
          }
 
          // Auto-select equipment from navigation state if present
          const stateEqId = location.state?.equipmentId;
-         if (stateEqId) {
-            const matchedEq = eqRes.data.find((e: any) => e.equipment_id === stateEqId);
-            if (matchedEq && matchedEq.status === 'ACTIVE') {
-               setSelectedEquipment(matchedEq);
+         const repeatBooking = location.state?.bookingToRepeat;
+         const repeatEquipmentId = repeatBooking?.equipment_id || stateEqId;
+         if (repeatEquipmentId) {
+            const matchedEq = eqRes.data.find((e: any) => e.equipment_id === repeatEquipmentId);
+            const equipmentSource = matchedEq || repeatBooking?.equipment;
+            if (equipmentSource && equipmentSource.status === 'ACTIVE') {
+               setSelectedEquipment(equipmentSource);
                setSelectedSlot(null);
+               setProjectTitle(repeatBooking?.project_title || '');
+               setSupervisor(repeatBooking?.supervisor || '');
+               const shouldUsePaymentProof = !!repeatBooking?.payment_proof_url || repeatBooking?.booking_method === 'PAYMENT_PROOF';
+               setRepeatBookingPrefersPaymentProof(shouldUsePaymentProof);
+               setBookingMethod(shouldUsePaymentProof ? 'PAYMENT_PROOF' : (repeatBooking?.booking_method || (isInternal ? 'CREDIT' : 'PAYMENT_PROOF')));
+
+               if (repeatBooking?.supporting_document_url) {
+                  try {
+                     setSupportingDoc(await fileUrlToFile(repeatBooking.supporting_document_url));
+                  } catch (fileErr) {
+                     console.error('Failed to restore supporting document', fileErr);
+                     setSupportingDoc(null);
+                  }
+               }
+
+               if (repeatBooking?.booking_method === 'PAYMENT_PROOF' && repeatBooking?.payment_proof_url) {
+                  try {
+                     setPaymentProof(await fileUrlToFile(repeatBooking.payment_proof_url));
+                  } catch (fileErr) {
+                     console.error('Failed to restore payment proof', fileErr);
+                     setPaymentProof(null);
+                  }
+               } else {
+                  setPaymentProof(null);
+               }
+
                setStep(1);
                // Clear state so it doesn't trigger on reload
                navigate(location.pathname, { replace: true, state: {} });
@@ -314,7 +363,7 @@ export default function BookEquipment() {
       if (!selectedSlot) return;
       setFormError('');
       // Check credit sufficiency
-      if (isInternal && credits) {
+      if (isInternal && credits && !repeatBookingPrefersPaymentProof) {
          const cost = getBookingCost();
          if (credits.remaining_credit < cost) {
             setBookingMethod('PAYMENT_PROOF'); // force payment proof

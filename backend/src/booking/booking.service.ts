@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, ForbiddenException, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
 import { BookingStatus, BookingMethod, Prisma } from '@prisma/client';
@@ -8,13 +8,30 @@ import { existsSync, rmSync } from 'fs';
 import { NotificationService } from '../notification/notification.service';
 
 const STUDENT_AND_STAFF_ROLES = ['UG_STUDENT', 'PG_COURSEWORK_STUDENT', 'PG_RESEARCH_STUDENT', 'STAFF'];
+const EXPIRED_BOOKING_REMARK = 'Booking session passed before approval.';
 
 @Injectable()
-export class BookingService {
+export class BookingService implements OnModuleInit, OnModuleDestroy {
+   private expirySweepTimer: ReturnType<typeof setInterval> | null = null;
+
    constructor(
       private prisma: PrismaService,
       private notificationService: NotificationService,
    ) {}
+
+   async onModuleInit() {
+      await this.expireStalePendingBookings();
+      this.expirySweepTimer = setInterval(() => {
+         void this.expireStalePendingBookings();
+      }, 60 * 1000);
+   }
+
+   onModuleDestroy() {
+      if (this.expirySweepTimer) {
+         clearInterval(this.expirySweepTimer);
+         this.expirySweepTimer = null;
+      }
+   }
 
    private mapEquipment(equipment: any) {
       return {
@@ -59,11 +76,43 @@ export class BookingService {
 
    // 2. Fetch credit details
    async getUserCreditDetails(userId: string) {
+      await this.expireStalePendingBookings();
       const remainingCredit = await this.getUserRemainingCredit(userId);
       return {
          credit_balance: 500.0,
          remaining_credit: remainingCredit,
       };
+   }
+
+   private async expireStalePendingBookings() {
+      const now = new Date();
+      const staleBookings = await this.prisma.booking.findMany({
+         where: {
+            status: BookingStatus.PENDING,
+            end_time: { lt: now },
+         },
+         select: {
+            booking_id: true,
+            end_time: true,
+         },
+      });
+
+      if (staleBookings.length === 0) {
+         return;
+      }
+
+      await Promise.all(
+         staleBookings.map((booking) =>
+            this.prisma.booking.update({
+               where: { booking_id: booking.booking_id },
+               data: {
+                  status: BookingStatus.EXPIRED,
+                  expired_at: booking.end_time,
+                  remark: EXPIRED_BOOKING_REMARK,
+               },
+            })
+         )
+      );
    }
 
    // Helper: calculate remaining credits dynamically
@@ -84,6 +133,7 @@ export class BookingService {
 
    // 3. Get equipment availability
    async getEquipmentAvailability(equipmentId: string, startDateStr: string, endDateStr: string) {
+      await this.expireStalePendingBookings();
       const start = new Date(startDateStr);
       start.setHours(0, 0, 0, 0);
       const end = new Date(endDateStr);
@@ -261,6 +311,7 @@ export class BookingService {
 
    // Helper: assert slot is available
    private async assertAvailability(equipmentId: string, start: Date, end: Date, excludeBookingId?: string) {
+      await this.expireStalePendingBookings();
       const overlapWhere: any = {
          equipment_id: equipmentId,
          status: {
@@ -453,6 +504,7 @@ export class BookingService {
 
    // 6. Cancel booking
    async cancelBooking(user: any, bookingId: string) {
+      await this.expireStalePendingBookings();
       const booking = await this.prisma.booking.findUnique({
          where: { booking_id: bookingId },
       });
@@ -473,6 +525,8 @@ export class BookingService {
          if (booking.start_time < minCancelTime) {
             throw new BadRequestException({ code: 'cancellation_too_late' });
          }
+      } else if (booking.status === BookingStatus.EXPIRED) {
+         throw new BadRequestException({ code: 'booking_expired' });
       }
 
       const cancelled = await this.prisma.booking.update({
@@ -523,6 +577,7 @@ export class BookingService {
 
    // 7. Get user booking history
    async getUserBookingHistory(user: any) {
+      await this.expireStalePendingBookings();
       const bookings = await this.prisma.booking.findMany({
          where: { user_id: user.user_id },
          include: {
@@ -545,6 +600,8 @@ export class BookingService {
       if (user.role !== 'SUPER_ADMIN' && user.role !== 'LAB_ADMIN') {
          throw new ForbiddenException({ code: 'forbidden' });
       }
+
+      await this.expireStalePendingBookings();
 
       const whereClause: any = {};
 
@@ -578,7 +635,12 @@ export class BookingService {
       }
 
       const bookings = await this.prisma.booking.findMany({
-         where: whereClause,
+         where: {
+            ...whereClause,
+            status: {
+               in: [BookingStatus.PENDING, BookingStatus.APPROVED, BookingStatus.REJECTED, BookingStatus.CANCELLED, BookingStatus.EXPIRED],
+            },
+         },
          include: {
             user: {
                select: {
@@ -611,6 +673,8 @@ export class BookingService {
       if (user.role !== 'SUPER_ADMIN' && user.role !== 'LAB_ADMIN') {
          throw new ForbiddenException({ code: 'forbidden' });
       }
+
+      await this.expireStalePendingBookings();
 
       const booking = await this.prisma.booking.findUnique({
          where: { booking_id: bookingId },
