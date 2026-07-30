@@ -11,6 +11,7 @@ import { EquipmentHistoryModule } from './equipment-history/equipment-history.mo
 import { BookingModule } from './booking/booking.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { NotificationModule } from './notification/notification.module';
+import { CreditConfigModule } from './credit-config/credit-config.module';
 
 @Module({
    imports: [
@@ -24,9 +25,11 @@ import { NotificationModule } from './notification/notification.module';
       BookingModule,
       DashboardModule,
       NotificationModule,
+      CreditConfigModule,
    ],
    controllers: [AppController],
    providers: [AppService],
 })
 export class AppModule {}
+
 

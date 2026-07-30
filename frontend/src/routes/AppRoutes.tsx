@@ -14,6 +14,7 @@ import BookingApplications from '../pages/BookingApplications';
 import Result from '../pages/Result';
 import Profile from '../pages/Profile';
 import ManageLabs from '../pages/ManageLabs';
+import CreditConfiguration from '../pages/CreditConfiguration';
 import EquipmentManagement from '../pages/EquipmentManagement';
 import AddEquipment from '../pages/AddEquipment';
 import EditEquipment from '../pages/EditEquipment';
@@ -128,11 +129,7 @@ const AppRoutes = () => {
                <Route element={<RoleGate allowedRoles={SUPER_ADMIN_ROLES} />}>
                   <Route
                      path="/credit-configuration"
-                     element={
-                        <div className="rounded-2xl bg-white p-8 shadow-sm">
-                           Credit Configuration
-                        </div>
-                     }
+                     element={<CreditConfiguration />}
                   />
                   <Route path="/manage-labs" element={<ManageLabs />} />
                   <Route

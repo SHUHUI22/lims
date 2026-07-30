@@ -194,6 +194,7 @@ enum BookingStatus {
   APPROVED
   REJECTED
   CANCELLED
+  EXPIRED
 }
 
 enum BookingMethod {
@@ -221,6 +222,7 @@ model Booking {
   approved_at             DateTime?     @db.Timestamptz
   rejected_at             DateTime?     @db.Timestamptz
   cancelled_at            DateTime?     @db.Timestamptz
+  expired_at              DateTime?     @db.Timestamptz
   remark                  String?
 }
 
@@ -231,4 +233,26 @@ model Notification {
   type            String   @default("BOOKING")
   is_read         Boolean  @default(false)
   created_at      DateTime @default(now())
+}
+
+model CreditRule {
+  config_id           String  @id @default(uuid())
+  user_category       String  @unique // e.g. 'UG_STUDENT', 'PG_COURSEWORK_STUDENT', 'PG_RESEARCH_STUDENT', 'STAFF'
+  max_credit_limit    Decimal @db.Decimal(10, 2)
+  validity_type       String  // 'semester' | 'academic_year' | 'study_period'
+  max_application     Int     // cap WITHIN each period (per semester/year)
+  max_lifetime_grants Int?    // total cap across the whole study period, nullable
+
+  @@map("credit_rules")
+}
+
+model AcademicPeriod {
+  period_id   String   @id @default(uuid())
+  period_name String
+  period_type String   // 'SEMESTER' | 'ACADEMIC_YEAR'
+  start_date  DateTime @db.Date
+  end_date    DateTime @db.Date
+  status      String   // 'UPCOMING' | 'ACTIVE' | 'PASSED'
+
+  @@map("academic_periods")
 }
