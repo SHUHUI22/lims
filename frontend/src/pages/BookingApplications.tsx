@@ -210,17 +210,19 @@ export default function BookingApplications() {
                                  : 'border-transparent text-secondary hover:text-primary'
                            }`}
                         >
-                           {status === 'ALL'
-                              ? t('tab_all')
-                              : status === 'PENDING'
-                              ? t('pending')
-                              : status === 'APPROVED'
-                              ? t('status_approved')
-                              : status === 'REJECTED'
-                              ? t('status_rejected')
-                              : status === 'CANCELLED'
-                              ? t('status_cancelled')
-                              : t('expired')}
+                           {String(
+                              status === 'ALL'
+                                 ? t('tab_all')
+                                 : status === 'PENDING'
+                                 ? t('pending')
+                                 : status === 'APPROVED'
+                                 ? t('status_approved')
+                                 : status === 'REJECTED'
+                                 ? t('status_rejected')
+                                 : status === 'CANCELLED'
+                                 ? t('status_cancelled')
+                                 : t('expired')
+                           ).toLocaleUpperCase()}
                            {bookings.filter((b) => status === 'ALL' || b.status === status).length > 0 && (
                               <span className={`ml-2 px-2 py-0.5 text-xs rounded-full ${
                                  status === 'PENDING'
@@ -324,7 +326,7 @@ export default function BookingApplications() {
                                        </td>
                                        <td className="px-6 py-4">
                                           <span className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-bold w-max uppercase ${getStatusBadgeStyle(b.status)}`}>
-                                             {t('status_' + b.status.toLowerCase())}
+                                             {String(t('status_' + b.status.toLowerCase())).toLocaleUpperCase()}
                                           </span>
                                        </td>
                                        <td className="px-6 py-4">

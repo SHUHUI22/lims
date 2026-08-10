@@ -602,17 +602,19 @@ export default function MyBookings() {
                                  : 'border-transparent text-secondary hover:text-primary'
                            }`}
                         >
-                           {status === 'ALL'
-                              ? t('tab_all')
-                              : status === 'PENDING'
-                              ? t('pending')
-                              : status === 'APPROVED'
-                              ? t('status_approved')
-                              : status === 'REJECTED'
-                              ? t('status_rejected')
-                              : status === 'CANCELLED'
-                              ? t('status_cancelled')
-                              : t('expired')}
+                           {String(
+                              status === 'ALL'
+                                 ? t('tab_all')
+                                 : status === 'PENDING'
+                                 ? t('pending')
+                                 : status === 'APPROVED'
+                                 ? t('status_approved')
+                                 : status === 'REJECTED'
+                                 ? t('status_rejected')
+                                 : status === 'CANCELLED'
+                                 ? t('status_cancelled')
+                                 : t('expired')
+                           ).toLocaleUpperCase()}
                            {bookings.filter((b) => status === 'ALL' || b.status === status).length > 0 && (
                               <span className={`ml-2 px-2 py-0.5 text-xs rounded-full ${
                                  status === 'PENDING'
@@ -714,7 +716,7 @@ export default function MyBookings() {
                                  <td className="px-6 py-4">
                                     <div className="flex flex-col gap-1">
                                        <span className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-bold w-max uppercase ${getStatusBadgeStyle(b.status)}`}>
-                                          {t('status_' + b.status.toLowerCase())}
+                                          {String(t('status_' + b.status.toLowerCase())).toLocaleUpperCase()}
                                        </span>
                                     </div>
                                  </td>
@@ -1026,7 +1028,7 @@ export default function MyBookings() {
                            <div className="space-y-4">
                               <h4 className="text-sm font-semibold text-secondary">{t('payment_method')}</h4>
 
-                              {isInternal && modifyState.credits && (
+                              {isInternal && modifyState.credits && modifyState.bookingMethod !== 'PAYMENT_PROOF' && (
                                  <div className="bg-field p-4 rounded-xl border border-light-gray">
                                     <div className="flex justify-between items-center mb-1.5">
                                        <span className="text-xs text-secondary font-bold">{t('lims_credit_balance')}</span>
