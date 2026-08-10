@@ -10,6 +10,7 @@ import {
    type CreditDetails,
    type AvailabilityResponse,
 } from '../services/booking';
+import { getAvailableLabs } from '../services/manage.labs';
 import { formatDate } from '../utils/dateUtils';
 import { Search, MapPin, Calendar, Clock, ChevronLeft, ArrowRight as NavArrowRight, FileText } from 'lucide-react';
 import ImagePreviewModal from '../components/ImagePreviewModal';
@@ -111,18 +112,11 @@ export default function BookEquipment() {
       try {
          const eqRes = await getEquipmentForBooking();
          setEquipments(eqRes.data);
-         // Extract unique labs
-         const labMap = new Map<string, string>();
-         eqRes.data.forEach((eq: any) => {
-            if (eq.lab_id && eq.lab_name) {
-               labMap.set(eq.lab_id, eq.lab_name);
-            }
-         });
-         const extractedLabs = Array.from(labMap.entries()).map(([lab_id, lab_name]) => ({
-            lab_id,
-            lab_name,
-         })).sort((a, b) => a.lab_name.localeCompare(b.lab_name));
-         setLabs(extractedLabs);
+
+         // Fetch all available labs in the system
+         const labsRes = await getAvailableLabs();
+         const sortedLabs = (labsRes.data || []).sort((a, b) => a.lab_name.localeCompare(b.lab_name));
+         setLabs(sortedLabs);
 
          if (isInternal) {
             const crRes = await getCredits();
@@ -972,11 +966,10 @@ export default function BookEquipment() {
                            </label>
                         </div>
                      </div>
-
                      {/* Payment Method */}
                      <div className="space-y-4">
                         <h4 className="text-sm font-semibold text-secondary">{t('payment_method')}</h4>
-                        {isInternal && credits && (
+                        {isInternal && credits && bookingMethod !== 'PAYMENT_PROOF' && (
                            <div className="bg-field p-4 rounded-xl border border-light-gray">
                               <div className="flex justify-between items-center mb-1.5">
                                  <span className="text-xs text-secondary font-bold">{t('lims_credit_balance')}</span>

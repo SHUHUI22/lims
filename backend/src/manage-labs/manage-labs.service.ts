@@ -275,38 +275,10 @@ export class ManageLabsService {
    }
 
    // Return a list of labs visible to a given user.
-   // - SUPER_ADMIN: all labs
    // - LAB_ADMIN: only labs where the user is assigned as lab admin
-   // - others: empty list
+   // - others (SUPER_ADMIN, PTJ_ADMIN, students, staff, external users): all labs
    async getLabsForUser(user: { user_id?: string; role?: string }) {
       if (!user) return [];
-
-      if (user.role === 'SUPER_ADMIN') {
-         const labs = await this.prisma.laboratory.findMany({
-            include: {
-               ...this.labInclude,
-               lab_admins: {
-                  include: {
-                     user: {
-                        include: {
-                           user: true,
-                        },
-                     },
-                  },
-               },
-            },
-            orderBy: { lab_name: 'asc' },
-         });
-
-         return labs.map((lab) => ({
-            ...this.toLabSummary(lab),
-            admins: lab.lab_admins.map((admin) => ({
-               user_id: admin.user_id,
-               full_name: admin.user.user.full_name,
-               email: admin.user.user.email,
-            })),
-         }));
-      }
 
       if (user.role === 'LAB_ADMIN') {
          // find labs where this user is assigned as lab admin
@@ -343,6 +315,29 @@ export class ManageLabsService {
          }));
       }
 
-      return [];
+      const labs = await this.prisma.laboratory.findMany({
+         include: {
+            ...this.labInclude,
+            lab_admins: {
+               include: {
+                  user: {
+                     include: {
+                        user: true,
+                     },
+                  },
+               },
+            },
+         },
+         orderBy: { lab_name: 'asc' },
+      });
+
+      return labs.map((lab) => ({
+         ...this.toLabSummary(lab),
+         admins: lab.lab_admins.map((admin) => ({
+            user_id: admin.user_id,
+            full_name: admin.user.user.full_name,
+            email: admin.user.user.email,
+         })),
+      }));
    }
 }
