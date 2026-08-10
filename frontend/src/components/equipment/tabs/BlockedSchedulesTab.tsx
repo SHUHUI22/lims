@@ -125,10 +125,10 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
    const loadCalendarAvailability = async () => {
       setCalendarAvailabilityLoading(true);
       const mon = calendarWeekStart;
-      const startWeekStr = mon.toISOString().split('T')[0];
-      const endWeekStr = new Date(mon.getTime() + 4 * 24 * 60 * 60 * 1000)
-         .toISOString()
-         .split('T')[0];
+      const pad = (n: number) => n.toString().padStart(2, '0');
+      const startWeekStr = `${mon.getFullYear()}-${pad(mon.getMonth() + 1)}-${pad(mon.getDate())}`;
+      const endWeekDate = new Date(mon.getTime() + 4 * 24 * 60 * 60 * 1000);
+      const endWeekStr = `${endWeekDate.getFullYear()}-${pad(endWeekDate.getMonth() + 1)}-${pad(endWeekDate.getDate())}`;
       try {
          const res = await getEquipmentAvailability(equipmentId, startWeekStr, endWeekStr);
          setCalendarAvailability(res.data);
