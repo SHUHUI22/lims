@@ -130,6 +130,7 @@ export class DashboardService {
          where: {
             equipment: activeLabIds.length > 0 ? { lab_id: { in: activeLabIds } } : undefined,
             start_time: { gte: startOfYear, lte: endOfYear },
+            status: BookingStatus.APPROVED,
          },
          select: {
             start_time: true,
@@ -142,12 +143,10 @@ export class DashboardService {
       monthlyBookings.forEach((b) => {
          const m = b.start_time.getMonth(); // 0 to 11
          monthlyUsage[m] += 1;
-         if (b.status === BookingStatus.APPROVED) {
-            if (b.booking_method === 'CREDIT') {
-               monthlyRevenueCredit[m] += Number(b.cost);
-            } else {
-               monthlyRevenueCash[m] += Number(b.cost);
-            }
+         if (b.booking_method === 'CREDIT') {
+            monthlyRevenueCredit[m] += Number(b.cost);
+         } else {
+            monthlyRevenueCash[m] += Number(b.cost);
          }
       });
 
@@ -172,6 +171,7 @@ export class DashboardService {
          where: {
             equipment: activeLabIds.length > 0 ? { lab_id: { in: activeLabIds } } : undefined,
             start_time: { gte: monday, lte: sunday },
+            status: BookingStatus.APPROVED,
          },
          select: {
             start_time: true,
@@ -186,12 +186,10 @@ export class DashboardService {
          // Map to: Monday=0, Tuesday=1 ... Sunday=6
          const dayIndex = (b.start_time.getDay() + 6) % 7;
          weeklyUsage[dayIndex] += 1;
-         if (b.status === BookingStatus.APPROVED) {
-            if (b.booking_method === 'CREDIT') {
-               weeklyRevenueCredit[dayIndex] += Number(b.cost);
-            } else {
-               weeklyRevenueCash[dayIndex] += Number(b.cost);
-            }
+         if (b.booking_method === 'CREDIT') {
+            weeklyRevenueCredit[dayIndex] += Number(b.cost);
+         } else {
+            weeklyRevenueCash[dayIndex] += Number(b.cost);
          }
       });
 
@@ -211,9 +209,12 @@ export class DashboardService {
       };
 
       // 4. Compute User Type Distribution (Strictly DB data, Weekly & Monthly)
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+
       const userTypeDistribution = {
          weekly: await this.getUserDistribution(activeLabIds, monday, sunday),
-         monthly: await this.getUserDistribution(activeLabIds, startOfYear, endOfYear),
+         monthly: await this.getUserDistribution(activeLabIds, startOfMonth, endOfMonth),
       };
 
       // 5. Compute Equipment Health Breakdown (Strictly DB data)
@@ -313,7 +314,9 @@ export class DashboardService {
       }
 
       // Filtered by bookings in a date range or lab
-      const whereClause: any = {};
+      const whereClause: any = {
+         status: BookingStatus.APPROVED,
+      };
       if (activeLabIds.length > 0) {
          whereClause.equipment = { lab_id: { in: activeLabIds } };
       }
