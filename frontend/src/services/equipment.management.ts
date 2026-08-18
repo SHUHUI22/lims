@@ -1,5 +1,12 @@
 import api from './auth.api';
 
+export type EquipmentProcessingSlot = {
+   slot_id?: string;
+   start_time: string;
+   end_time: string;
+   max_sample_capacity: number;
+};
+
 export type EquipmentRow = {
    equipment_id: string;
    equipment_name: string;
@@ -8,6 +15,12 @@ export type EquipmentRow = {
    status: string;
    lab_id: string;
    lab_name: string;
+   charging_type?: 'TIME' | 'SAMPLE';
+   max_samples_per_day?: number | null;
+   avg_duration_per_sample?: string | null;
+   rate_sample_internal?: string | null;
+   rate_sample_external?: string | null;
+   processing_slots?: EquipmentProcessingSlot[];
 };
 
 export type EquipmentQrResponse = {
@@ -43,12 +56,18 @@ export type EquipmentDetailResponse = {
       max_hours_slot: number | null;
       rate_hour_internal: string | null;
       rate_hour_external: string | null;
+      charging_type?: 'TIME' | 'SAMPLE';
+      max_samples_per_day?: number | null;
+      avg_duration_per_sample?: string | null;
+      rate_sample_internal?: string | null;
+      rate_sample_external?: string | null;
       item_description: string | null;
       image_url: string | null;
       qr_url: string | null;
       lab_id: string;
       lab_name: string;
       lab_location: string | null;
+      processing_slots?: EquipmentProcessingSlot[];
    };
 };
 
@@ -64,9 +83,15 @@ export type CreateEquipmentPayload = {
    max_hours_slot?: string;
    rate_hour_internal?: string;
    rate_hour_external?: string;
+   charging_type?: 'TIME' | 'SAMPLE';
+   max_samples_per_day?: string;
+   avg_duration_per_sample?: string;
+   rate_sample_internal?: string;
+   rate_sample_external?: string;
    responsible_staff?: string;
    item_description?: string;
    image_file?: File | null;
+   processing_slots?: string;
 };
 
 export const getEquipmentList = () => {

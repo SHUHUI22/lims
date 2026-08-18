@@ -40,12 +40,23 @@ export class EquipmentManagementService {
          max_hours_slot: equipment.max_hours_per_booking,
          rate_hour_internal: equipment.rate_per_hour_internal,
          rate_hour_external: equipment.rate_per_hour_external,
+         charging_type: equipment.charging_type,
+         max_samples_per_day: equipment.max_samples_per_day,
+         avg_duration_per_sample: equipment.avg_duration_per_sample,
+         rate_sample_internal: equipment.rate_per_sample_internal,
+         rate_sample_external: equipment.rate_per_sample_external,
          item_description: equipment.description,
          image_url: equipment.image_url,
          qr_url: equipment.qr_url,
          lab_id: equipment.lab.lab_id,
          lab_name: equipment.lab.lab_name,
          lab_location: equipment.lab.location,
+         processing_slots: equipment.processing_slots?.map((ps: any) => ({
+            slot_id: ps.slot_id,
+            start_time: ps.start_time,
+            end_time: ps.end_time,
+            max_sample_capacity: ps.max_sample_capacity,
+         })) || [],
       };
    }
 
@@ -148,6 +159,7 @@ export class EquipmentManagementService {
                   location: true,
                },
             },
+            processing_slots: true,
          },
          orderBy: {
             equipment_name: 'asc',
@@ -174,6 +186,7 @@ export class EquipmentManagementService {
                   },
                },
             },
+            processing_slots: true,
          },
       });
 
@@ -232,19 +245,41 @@ export class EquipmentManagementService {
             purchase_value: body.purchase_value ? new Prisma.Decimal(body.purchase_value) : null,
             serial_number: this.normalizeText(body.serial_number) || null,
             description: this.normalizeText(body.item_description) || null,
-            rate_per_hour_internal: body.rate_hour_internal
+            charging_type: body.charging_type ?? 'TIME',
+            rate_per_hour_internal: (body.charging_type !== 'SAMPLE' && body.rate_hour_internal)
                ? new Prisma.Decimal(body.rate_hour_internal)
                : null,
-            rate_per_hour_external: body.rate_hour_external
+            rate_per_hour_external: (body.charging_type !== 'SAMPLE' && body.rate_hour_external)
                ? new Prisma.Decimal(body.rate_hour_external)
                : null,
-            max_hours_per_booking: body.max_hours_slot
+            max_hours_per_booking: (body.charging_type !== 'SAMPLE' && body.max_hours_slot)
                ? Number.parseInt(body.max_hours_slot, 10)
+               : null,
+            max_samples_per_day: (body.charging_type === 'SAMPLE' && body.max_samples_per_day)
+               ? Number.parseInt(body.max_samples_per_day, 10)
+               : null,
+            avg_duration_per_sample: (body.charging_type === 'SAMPLE' && body.avg_duration_per_sample)
+               ? new Prisma.Decimal(body.avg_duration_per_sample)
+               : null,
+            rate_per_sample_internal: (body.charging_type === 'SAMPLE' && body.rate_sample_internal)
+               ? new Prisma.Decimal(body.rate_sample_internal)
+               : null,
+            rate_per_sample_external: (body.charging_type === 'SAMPLE' && body.rate_sample_external)
+               ? new Prisma.Decimal(body.rate_sample_external)
                : null,
             pic_name: normalizedPicName || null,
             pic_email: picEmail,
             image_url: imageUrl,
             qr_url: null,
+            processing_slots: (body.charging_type === 'SAMPLE' && body.processing_slots)
+               ? {
+                    create: JSON.parse(body.processing_slots).map((s: any) => ({
+                       start_time: s.start_time,
+                       end_time: s.end_time,
+                       max_sample_capacity: Number.parseInt(s.max_sample_capacity, 10),
+                    })),
+                 }
+               : undefined,
          },
          include: {
             lab: {
@@ -254,6 +289,7 @@ export class EquipmentManagementService {
                   location: true,
                },
             },
+            processing_slots: true,
          },
       });
 
@@ -274,6 +310,7 @@ export class EquipmentManagementService {
                   location: true,
                },
             },
+            processing_slots: true,
          },
       });
 
@@ -340,6 +377,11 @@ export class EquipmentManagementService {
          }
       }
 
+      // Delete existing processing slots first
+      await this.prisma.equipmentProcessingSlot.deleteMany({
+         where: { equipment_id: equipmentId },
+      });
+
       const updatedEquipment = await this.prisma.equipment.update({
          where: { equipment_id: equipmentId },
          data: {
@@ -352,18 +394,40 @@ export class EquipmentManagementService {
             purchase_value: body.purchase_value ? new Prisma.Decimal(body.purchase_value) : null,
             serial_number: this.normalizeText(body.serial_number) || null,
             description: this.normalizeText(body.item_description) || null,
-            rate_per_hour_internal: body.rate_hour_internal
+            charging_type: body.charging_type ?? 'TIME',
+            rate_per_hour_internal: (body.charging_type !== 'SAMPLE' && body.rate_hour_internal)
                ? new Prisma.Decimal(body.rate_hour_internal)
                : null,
-            rate_per_hour_external: body.rate_hour_external
+            rate_per_hour_external: (body.charging_type !== 'SAMPLE' && body.rate_hour_external)
                ? new Prisma.Decimal(body.rate_hour_external)
                : null,
-            max_hours_per_booking: body.max_hours_slot
+            max_hours_per_booking: (body.charging_type !== 'SAMPLE' && body.max_hours_slot)
                ? Number.parseInt(body.max_hours_slot, 10)
+               : null,
+            max_samples_per_day: (body.charging_type === 'SAMPLE' && body.max_samples_per_day)
+               ? Number.parseInt(body.max_samples_per_day, 10)
+               : null,
+            avg_duration_per_sample: (body.charging_type === 'SAMPLE' && body.avg_duration_per_sample)
+               ? new Prisma.Decimal(body.avg_duration_per_sample)
+               : null,
+            rate_per_sample_internal: (body.charging_type === 'SAMPLE' && body.rate_sample_internal)
+               ? new Prisma.Decimal(body.rate_sample_internal)
+               : null,
+            rate_per_sample_external: (body.charging_type === 'SAMPLE' && body.rate_sample_external)
+               ? new Prisma.Decimal(body.rate_sample_external)
                : null,
             pic_name: normalizedPicName || null,
             pic_email: picEmail,
             image_url: nextImageUrl,
+            processing_slots: (body.charging_type === 'SAMPLE' && body.processing_slots)
+               ? {
+                    create: JSON.parse(body.processing_slots).map((s: any) => ({
+                       start_time: s.start_time,
+                       end_time: s.end_time,
+                       max_sample_capacity: Number.parseInt(s.max_sample_capacity, 10),
+                    })),
+                 }
+               : undefined,
          },
          include: {
             lab: {
@@ -373,6 +437,7 @@ export class EquipmentManagementService {
                   location: true,
                },
             },
+            processing_slots: true,
          },
       });
 
@@ -432,6 +497,7 @@ export class EquipmentManagementService {
                   location: true,
                },
             },
+            processing_slots: true,
          },
       });
 

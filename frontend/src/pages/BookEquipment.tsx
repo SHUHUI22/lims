@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { getUser } from '../services/auth.storage';
@@ -56,6 +56,7 @@ type SelectedSlot = {
    date: Date;
    startIndex: number;
    endIndex: number;
+   slot_id?: string;
 };
 
 export default function BookEquipment() {
@@ -94,6 +95,24 @@ export default function BookEquipment() {
    const [supportingDoc, setSupportingDoc] = useState<File | null>(null);
    const [formError, setFormError] = useState('');
    const [submitting, setSubmitting] = useState(false);
+   const [numSamples, setNumSamples] = useState<number | ''>(1);
+   const effectiveNumSamples = numSamples === '' ? 1 : numSamples;
+   const isSampleType = selectedEquipment?.charging_type === 'SAMPLE';
+   const maxAllowedSamples = (() => {
+      if (!selectedEquipment) return 999;
+      if (selectedSlot?.slot_id) {
+         const slot = availability?.slots?.find((s: any) => s.slot_id === selectedSlot.slot_id);
+         if (slot) {
+            const slotBookings = availability?.bookings?.filter((b) => {
+               const bDate = new Date(b.start_time);
+               return bDate.toDateString() === selectedSlot.date.toDateString() && b.processing_slot_id === slot.slot_id;
+            }) || [];
+            const totalBooked = slotBookings.reduce((sum, b) => sum + (b.num_samples ?? 0), 0);
+            return slot.max_sample_capacity - totalBooked;
+         }
+      }
+      return selectedEquipment.max_samples_per_day || 999;
+   })();
    const [statusModal, setStatusModal] = useState<{
       open: boolean;
       type: 'success' | 'error';
@@ -222,8 +241,8 @@ export default function BookEquipment() {
       setSelectedSlot(null);
    };
 
-   const getSlotStatus = (day: Date, slotIdx: number) => {
-      if (!availability) return 'LOADING';
+   const getSlotForTime = (day: Date, slotIdx: number) => {
+      if (!availability || !availability.slots || availability.charging_type !== 'SAMPLE') return null;
 
       const slotStart = new Date(day);
       const [sh, sm] = TIME_SLOTS[slotIdx].split(':');
@@ -233,24 +252,224 @@ export default function BookEquipment() {
       const [eh, em] = TIME_SLOTS[slotIdx + 1].split(':');
       slotEnd.setHours(Number(eh), Number(em), 0, 0);
 
-      // Check overlap with bookings
-      const overlapsBooking = availability.bookings.some((b) => {
+      return availability.slots.find((s: any) => {
+         const sStart = new Date(day);
+         const [ssh, ssm] = s.start_time.split(':');
+         sStart.setHours(Number(ssh), Number(ssm), 0, 0);
+
+         const sEnd = new Date(day);
+         const [seh, sem] = s.end_time.split(':');
+         sEnd.setHours(Number(seh), Number(sem), 0, 0);
+
+         return slotStart >= sStart && slotEnd <= sEnd;
+      });
+   };
+
+   const getSlotStatus = (day: Date, slotIdx: number) => {
+      if (!availability) return 'LOADING';
+      const { bookings, blockedSchedules } = availability;
+
+      const slotStart = new Date(day);
+      const [sh, sm] = TIME_SLOTS[slotIdx].split(':');
+      slotStart.setHours(Number(sh), Number(sm), 0, 0);
+
+      const slotEnd = new Date(day);
+      const [eh, em] = TIME_SLOTS[slotIdx + 1].split(':');
+      slotEnd.setHours(Number(eh), Number(em), 0, 0);
+
+      const sStart = blockedSchedules.find((b) => {
          const bStart = new Date(b.start_time);
          return slotStart < new Date(b.end_time) && slotEnd > bStart;
       });
+      if (sStart) return 'BLOCKED';
 
-      const overlapsBlocked = availability.blockedSchedules.some((b) => {
-         const bStart = new Date(b.start_time);
-         return slotStart < new Date(b.end_time) && slotEnd > bStart;
-      });
-
-      if (overlapsBooking || overlapsBlocked) return 'UNAVAILABLE';
       if (slotStart < new Date()) return 'PAST';
+
+      if (isSampleType) {
+         const slot = getSlotForTime(day, slotIdx);
+         if (!slot) return 'UNAVAILABLE';
+
+         // Check if this specific 30-minute cell overlaps with any booking's time slot
+         const hasOverlappingTime = bookings.some((b) => {
+            const pad = (n: number) => n.toString().padStart(2, '0');
+            const dayStr = `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
+            if (b.date !== dayStr) return false;
+
+            const bStart = new Date(b.start_time);
+            const bEnd = new Date(b.end_time);
+            return slotStart < bEnd && slotEnd > bStart;
+         });
+
+         if (hasOverlappingTime) {
+            return 'UNAVAILABLE';
+         }
+
+         const slotBookings = bookings.filter((b) => {
+            const pad = (n: number) => n.toString().padStart(2, '0');
+            const dayStr = `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
+            return b.date === dayStr && b.processing_slot_id === slot.slot_id;
+         });
+         const totalBooked = slotBookings.reduce((sum, b) => sum + (b.num_samples ?? 0), 0);
+         const remaining = slot.max_sample_capacity - totalBooked;
+
+         if (remaining <= 0) return 'BOOKED';
+
+         return 'AVAILABLE';
+      }
+
+      const bStart = bookings.find((b) => {
+         const bStart = new Date(b.start_time);
+         return slotStart < new Date(b.end_time) && slotEnd > bStart;
+      });
+      if (bStart) return bStart.status === 'APPROVED' ? 'BOOKED' : 'PENDING';
       return 'AVAILABLE';
    };
 
+   useEffect(() => {
+      setNumSamples(1);
+   }, [selectedEquipment]);
+
+   const prevNumSamplesRef = useRef(1);
+
+   useEffect(() => {
+      if (selectedEquipment && isSampleType && selectedSlot && selectedSlot.slot_id) {
+         const slotsNeeded = Math.ceil(effectiveNumSamples * Number(selectedEquipment.avg_duration_per_sample ?? 0) * 2);
+         const day = selectedSlot.date;
+         const startIdx = selectedSlot.startIndex;
+         const endIdx = startIdx + slotsNeeded;
+
+         const slot = availability?.slots?.find((s: any) => s.slot_id === selectedSlot.slot_id);
+         let canAccommodate = false;
+
+         if (slot && endIdx <= TIME_SLOTS.length - 1) {
+            const sEndIdx = TIME_SLOTS.indexOf(slot.end_time);
+            if (endIdx <= sEndIdx) {
+               let rangeValid = true;
+               const prevSlotsNeeded = Math.ceil(prevNumSamplesRef.current * Number(selectedEquipment.avg_duration_per_sample ?? 0) * 2);
+               for (let i = startIdx + prevSlotsNeeded; i < endIdx; i++) {
+                  if (getSlotStatus(day, i) !== 'AVAILABLE') {
+                     rangeValid = false;
+                     break;
+                  }
+               }
+
+               if (rangeValid) {
+                  const slotBookings = availability?.bookings?.filter((b) => {
+                     const pad = (n: number) => n.toString().padStart(2, '0');
+                     const dayStr = `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
+                     return b.date === dayStr && b.processing_slot_id === slot.slot_id;
+                  }) || [];
+                  const totalBooked = slotBookings.reduce((sum, b) => sum + (b.num_samples ?? 0), 0);
+                  const remaining = slot.max_sample_capacity - totalBooked;
+
+                  if (effectiveNumSamples <= remaining) {
+                     canAccommodate = true;
+                  }
+               }
+            }
+         }
+
+         if (canAccommodate) {
+            setSelectedSlot({
+               date: day,
+               startIndex: startIdx,
+               endIndex: endIdx,
+               slot_id: slot.slot_id,
+            });
+            prevNumSamplesRef.current = numSamples;
+         } else {
+            setNumSamples(prevNumSamplesRef.current);
+            setStatusModal({
+               open: true,
+               type: 'error',
+               title: t('booking_failed_title'),
+               message: t('booking_cannot_be_accommodated') || 'The selected booking cannot be accommodated. Please choose an earlier start time or different time slot or reduce the number of samples.',
+            });
+         }
+      } else {
+         prevNumSamplesRef.current = numSamples;
+      }
+   }, [numSamples]);
+
    const handleSlotClick = (day: Date, slotIdx: number) => {
       if (getSlotStatus(day, slotIdx) !== 'AVAILABLE') return;
+
+      if (isSampleType) {
+         const slot = getSlotForTime(day, slotIdx);
+         if (!slot) return;
+
+         const slotsNeeded = Math.ceil(effectiveNumSamples * Number(selectedEquipment.avg_duration_per_sample ?? 0) * 2);
+         const startIdx = slotIdx;
+         const endIdx = slotIdx + slotsNeeded;
+
+         if (endIdx > TIME_SLOTS.length - 1) {
+            setStatusModal({
+               open: true,
+               type: 'error',
+               title: t('booking_failed_title'),
+               message: t('booking_cannot_be_accommodated') || 'The selected booking cannot be accommodated. Please choose an earlier start time or different time slot or reduce the number of samples.',
+            });
+            return;
+         }
+
+         // Check if the selected range exceeds the boundaries of this processing slot
+         const slotEndIdx = TIME_SLOTS.indexOf(slot.end_time);
+         if (endIdx > slotEndIdx) {
+            setStatusModal({
+               open: true,
+               type: 'error',
+               title: t('booking_failed_title'),
+               message: t('booking_cannot_be_accommodated') || 'The selected booking cannot be accommodated. Please choose an earlier start time or different time slot or reduce the number of samples.',
+            });
+            return;
+         }
+
+         // Check if the requested samples exceed the remaining capacity of the processing slot
+         const bookings = availability.bookings;
+         const slotBookings = bookings.filter((b) => {
+            const pad = (n: number) => n.toString().padStart(2, '0');
+            const dayStr = `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
+            return b.date === dayStr && b.processing_slot_id === slot.slot_id;
+         });
+         const totalBooked = slotBookings.reduce((sum, b) => sum + (b.num_samples ?? 0), 0);
+         const remaining = slot.max_sample_capacity - totalBooked;
+
+         if (effectiveNumSamples > remaining) {
+            setStatusModal({
+               open: true,
+               type: 'error',
+               title: t('booking_failed_title'),
+               message: t('booking_cannot_be_accommodated') || 'The selected booking cannot be accommodated. Please choose an earlier start time or different time slot or reduce the number of samples.',
+            });
+            return;
+         }
+
+         // Check if all cells in the range are available
+         for (let i = startIdx; i < endIdx; i++) {
+            if (getSlotStatus(day, i) !== 'AVAILABLE') {
+               setStatusModal({
+                  open: true,
+                  type: 'error',
+                  title: t('booking_failed_title'),
+                  message: t('range_contains_unavailable_err') || 'The selected range contains unavailable time slots.',
+               });
+               return;
+            }
+         }
+
+         if (selectedSlot && selectedSlot.date.toDateString() === day.toDateString() && selectedSlot.startIndex === startIdx && selectedSlot.endIndex === endIdx) {
+            setSelectedSlot(null);
+            return;
+         }
+
+         setSelectedSlot({
+            date: day,
+            startIndex: startIdx,
+            endIndex: endIdx,
+            slot_id: slot.slot_id,
+         });
+         return;
+      }
 
       if (!selectedSlot || selectedSlot.date.toDateString() !== day.toDateString()) {
          setSelectedSlot({ date: day, startIndex: slotIdx, endIndex: slotIdx + 1 });
@@ -341,15 +560,23 @@ export default function BookEquipment() {
       return (selectedSlot.endIndex - selectedSlot.startIndex) * 0.5;
    };
 
-   const getRatePerHour = () => {
+   const getRate = () => {
       if (!selectedEquipment) return 0;
+      if (isSampleType) {
+         return isInternal
+            ? Number(selectedEquipment.rate_sample_internal ?? 0)
+            : Number(selectedEquipment.rate_sample_external ?? 0);
+      }
       return isInternal
          ? Number(selectedEquipment.rate_hour_internal ?? 0)
          : Number(selectedEquipment.rate_hour_external ?? 0);
    };
 
    const getBookingCost = () => {
-      return getSelectedHours() * getRatePerHour();
+      if (isSampleType) {
+         return effectiveNumSamples * getRate();
+      }
+      return getSelectedHours() * getRate();
    };
 
    // Step transitions
@@ -411,6 +638,12 @@ export default function BookEquipment() {
       formData.append('booking_method', bookingMethod);
       formData.append('project_title', projectTitle);
       formData.append('supervisor', isInternal ? supervisor : 'External');
+      if (isSampleType) {
+         formData.append('num_samples', String(effectiveNumSamples));
+         if (selectedSlot?.slot_id) {
+            formData.append('processing_slot_id', selectedSlot.slot_id);
+         }
+      }
 
       if (paymentProof) {
          formData.append('payment_proof', paymentProof);
@@ -504,7 +737,10 @@ export default function BookEquipment() {
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6 content-start">
                      {filteredEquipments.map((equipment) => {
                         const disabled = equipment.status !== 'ACTIVE';
-                        const rate = isInternal ? equipment.rate_hour_internal : equipment.rate_hour_external;
+                        const isEquipSample = equipment.charging_type === 'SAMPLE';
+                        const rate = isInternal
+                            ? (isEquipSample ? equipment.rate_sample_internal : equipment.rate_hour_internal)
+                            : (isEquipSample ? equipment.rate_sample_external : equipment.rate_hour_external);
 
                         const getStatusBadgeClass = (status: string) => {
                            switch (status) {
@@ -518,7 +754,7 @@ export default function BookEquipment() {
 
                         return (
                            <div key={equipment.equipment_id} className="bg-white rounded-2xl shadow-sm border border-light-gray overflow-hidden flex flex-col hover:shadow-lg transition">
-                              <div className="h-60 bg-field relative shrink-0">
+                              <div className="h-48 bg-field relative shrink-0">
                                  {equipment.image_url ? (
                                     <img
                                        src={`http://localhost:3000${equipment.image_url}`}
@@ -545,7 +781,7 @@ export default function BookEquipment() {
                                  <div className="flex items-center justify-between pt-4">
                                     <div>
                                        <div className="text-xs text-secondary font-semibold uppercase">{t('rate')}</div>
-                                       <div className="font-bold text-primary">RM {Number(rate || 0).toFixed(2)} <span className="text-xs text-secondary font-medium">/ {t('hours').toUpperCase()}</span></div>
+                                       <div className="font-bold text-primary">RM {Number(rate || 0).toFixed(2)} <span className="text-xs text-secondary font-medium">/ {isEquipSample ? (t('sample') || 'Sample').toUpperCase() : t('hour').toUpperCase()}</span></div>
                                     </div>
                                     <button
                                        onClick={() => {
@@ -586,7 +822,9 @@ export default function BookEquipment() {
    }
 
    if (step === 1) {
-      const rate = isInternal ? selectedEquipment.rate_hour_internal : selectedEquipment.rate_hour_external;
+      const rate = isSampleType
+          ? (isInternal ? selectedEquipment.rate_sample_internal : selectedEquipment.rate_sample_external)
+          : (isInternal ? selectedEquipment.rate_hour_internal : selectedEquipment.rate_hour_external);
       const weekLabel = `${weekDays[0].toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()} - ${weekDays[4].toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()}`;
 
       return (
@@ -607,14 +845,14 @@ export default function BookEquipment() {
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1 min-h-0">
                {/* Left Panel: Equipment Info */}
-               <div className="bg-white rounded-2xl p-5 shadow-sm border border-light-gray flex flex-col h-full">
+               <div className="bg-white rounded-2xl p-5 shadow-sm border border-light-gray flex flex-col h-full overflow-y-auto calendar-scrollbar">
                   <div className="flex flex-1 flex-col space-y-4">
                      {selectedEquipment.image_url ? (
                         <button
                            type="button"
                            onClick={() => setShowImagePreview(!!selectedEquipment.image_url)}
                            disabled={!selectedEquipment.image_url}
-                           className="w-full h-60 overflow-hidden rounded-xl border border-light-gray bg-field flex items-center justify-center transition hover:border-primary hover:shadow-md active:scale-95 disabled:cursor-default disabled:hover:border-light-gray disabled:hover:shadow-none cursor-zoom-in"
+                           className="w-full h-44 overflow-hidden rounded-xl border border-light-gray bg-field flex items-center justify-center transition hover:border-primary hover:shadow-md active:scale-95 disabled:cursor-default disabled:hover:border-light-gray disabled:hover:shadow-none cursor-zoom-in"
                            aria-label={selectedEquipment.image_url ? `${selectedEquipment.equipment_name} image preview` : 'No image available'}
                         >
                            <img
@@ -624,7 +862,7 @@ export default function BookEquipment() {
                            />
                         </button>
                      ) : (
-                        <div className="w-full h-60 bg-field rounded-xl flex items-center justify-center text-secondary">
+                        <div className="w-full h-44 bg-field rounded-xl flex items-center justify-center text-secondary">
                            <FileText size={48} />
                         </div>
                      )}
@@ -637,21 +875,134 @@ export default function BookEquipment() {
                         </div>
                      </div>
 
-                     <div className="grid grid-cols-2 gap-3 py-2">
-                        <div className="bg-field p-2.5 rounded-lg text-center">
-                           <div className="text-xs text-secondary font-bold uppercase">{t('rate')}</div>
-                           <div className="font-bold text-primary text-sm mt-0.5">RM {Number(rate || 0).toFixed(2)} / {t('hours').toUpperCase()}</div>
-                        </div>
-                        <div className="bg-field p-2.5 rounded-lg text-center">
-                           <div className="text-xs text-secondary font-bold uppercase">{t('max_hours_slot')}</div>
-                           <div className="font-bold text-primary text-sm mt-1">
-                              {selectedEquipment.max_hours_slot ? t('hours_max', { hours: selectedEquipment.max_hours_slot }) : t('no_limit')}
+                      {isSampleType ? (
+                        <>
+                           <div className="grid grid-cols-2 gap-3 py-2">
+                              <div className="bg-field p-2.5 rounded-lg text-center">
+                                 <div className="text-xs text-secondary font-bold uppercase">{t('rate')}</div>
+                                 <div className="font-bold text-primary text-sm mt-0.5">
+                                    RM {Number(rate || 0).toFixed(2)} / {t('sample').toUpperCase()}
+                                 </div>
+                              </div>
+                              <div className="bg-field p-2.5 rounded-lg text-center">
+                                 <div className="text-xs text-secondary font-bold uppercase">{t('max_samples_per_day')}</div>
+                                 <div className="font-bold text-primary text-sm mt-0.5">
+                                    {selectedEquipment.max_samples_per_day ? `${selectedEquipment.max_samples_per_day}` : t('no_limit')}
+                                 </div>
+                              </div>
+                           </div>
+
+                           <div className="space-y-3">
+                              <div className="grid grid-cols-2 gap-3">
+                                 <div className="bg-field p-3 rounded-lg border border-light-gray flex flex-col justify-between items-center text-center">
+                                    <label className="block text-xs font-bold text-secondary uppercase mb-2">
+                                       {t('num_samples')}
+                                    </label>
+                                    <div className="flex items-center gap-2 justify-center w-full">
+                                       <button
+                                          type="button"
+                                          disabled={effectiveNumSamples <= 1}
+                                          onClick={() => setNumSamples(prev => Math.max(1, (Number(prev) || 1) - 1))}
+                                          className="flex h-9 w-9 items-center justify-center rounded-xl border border-light-gray bg-white font-bold text-md text-primary hover:bg-field active:scale-95 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed select-none transition-all"
+                                       >
+                                          -
+                                       </button>
+                                       <div className="flex-1 text-center bg-white rounded-xl border border-light-gray font-bold text-xs text-primary select-none h-9 flex items-center justify-center">
+                                          {effectiveNumSamples}
+                                       </div>
+                                       <button
+                                          type="button"
+                                          disabled={effectiveNumSamples >= maxAllowedSamples}
+                                          onClick={() => setNumSamples(prev => Math.min(maxAllowedSamples, (Number(prev) || 1) + 1))}
+                                          className="flex h-9 w-9 items-center justify-center rounded-xl border border-light-gray bg-white font-bold text-md text-primary hover:bg-field active:scale-95 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed select-none transition-all"
+                                       >
+                                          +
+                                       </button>
+                                    </div>
+                                 </div>
+                                 <div className="bg-field p-3 rounded-lg border border-light-gray text-center flex flex-col justify-between">
+                                    <div className="text-xs text-secondary font-bold uppercase mb-2">{t('avg_duration')}</div>
+                                    <div className="font-bold text-primary text-sm flex-1 flex items-center justify-center h-9">
+                                       {selectedEquipment.avg_duration_per_sample ? `${selectedEquipment.avg_duration_per_sample}h` : '-'}
+                                    </div>
+                                 </div>
+                              </div>
+
+                              {(() => {
+                                 const targetDate = selectedSlot?.date || new Date();
+                                 return (
+                                    <div className="space-y-2">
+                                       <div className="text-xs text-secondary font-bold uppercase mb-2">
+                                          {t('available_processing_slots')}
+                                       </div>
+                                       <div className="overflow-x-auto rounded-xl border border-light-gray bg-white max-h-28 overflow-y-auto calendar-scrollbar">
+                                          <table className="w-full text-left text-xs">
+                                             <thead>
+                                                <tr className="border-b border-light-gray bg-field text-[10px] font-bold text-secondary">
+                                                   <th className="px-3 py-2">{t('time_range')}</th>
+                                                   <th className="px-3 py-2 text-center">{t('max_sample_capacity')}</th>
+                                                   <th className="px-3 py-2 text-center">{t('remaining')}</th>
+                                                </tr>
+                                             </thead>
+                                             <tbody className="divide-y divide-light-gray">
+                                                {availability?.slots?.map((slot: any) => {
+                                                    const pad = (n: number) => n.toString().padStart(2, '0');
+                                                    const targetDateStr = `${targetDate.getFullYear()}-${pad(targetDate.getMonth() + 1)}-${pad(targetDate.getDate())}`;
+                                                   const slotBookings = availability?.bookings?.filter((b) => {
+                                                      return b.date === targetDateStr && b.processing_slot_id === slot.slot_id;
+                                                   }) || [];
+                                                   const totalBooked = slotBookings.reduce((sum, b) => sum + (b.num_samples ?? 0), 0);
+                                                   const remaining = slot.max_sample_capacity - totalBooked;
+                                                   const isSelected = selectedSlot?.slot_id === slot.slot_id && selectedSlot?.date?.toDateString() === targetDate.toDateString();
+
+                                                   return (
+                                                      <tr 
+                                                         key={slot.slot_id} 
+                                                         className={`transition-colors ${isSelected ? 'bg-light-green text-green font-bold' : 'hover:bg-field/50'}`}
+                                                     >
+                                                        <td className="px-3 py-2">
+                                                           {slot.start_time} - {slot.end_time}
+                                                        </td>
+                                                        <td className="px-3 py-2 text-center">
+                                                           {slot.max_sample_capacity}
+                                                        </td>
+                                                        <td className="px-3 py-2 text-center font-bold">
+                                                           <span className={remaining <= 0 ? 'text-red' : 'text-green'}>
+                                                              {remaining}
+                                                           </span>
+                                                        </td>
+                                                     </tr>
+                                                  );
+                                               })}
+                                            </tbody>
+                                         </table>
+                                      </div>
+                                   </div>
+                                );
+                             })()}
+                          </div>
+                        </>
+                     ) : (
+                        <div className="grid grid-cols-2 gap-3 py-2">
+                           <div className="bg-field p-2.5 rounded-lg text-center">
+                              <div className="text-xs text-secondary font-bold uppercase">{t('rate')}</div>
+                              <div className="font-bold text-primary text-sm mt-0.5">
+                                 RM {Number(rate || 0).toFixed(2)} / {t('hour').toUpperCase()}
+                              </div>
+                           </div>
+                           <div className="bg-field p-2.5 rounded-lg text-center">
+                              <div className="text-xs text-secondary font-bold uppercase">
+                                 {t('max_hours_slot')}
+                              </div>
+                              <div className="font-bold text-primary text-sm mt-1">
+                                 {selectedEquipment.max_hours_slot ? `${selectedEquipment.max_hours_slot}h` : t('no_limit')}
+                              </div>
                            </div>
                         </div>
-                     </div>
+                     )}
 
                      <div className="flex-1 flex flex-col">
-                        <h3 className="text-sm font-bold text-secondary mb-2">{t('item_description')}</h3>
+                        <h3 className="text-xs text-secondary font-bold uppercase mb-2">{t('item_description')}</h3>
 
                         <div className="calendar-scrollbar flex-1 min-h-48 text-xs text-secondary font-mono overflow-y-auto bg-field p-3 rounded-lg border border-light-gray leading-relaxed">
                            {selectedEquipment.item_description || t('no_description_available')}
@@ -699,10 +1050,10 @@ export default function BookEquipment() {
                      </div>
 
                      {/* Calendar Grid */}
-                     <div className="border border-light-gray rounded-xl overflow-hidden flex-1 min-h-0 overflow-y-auto calendar-scrollbar">
+                     <div className="border border-light-gray rounded-xl overflow-hidden flex-1 min-h-0 overflow-y-auto calendar-scrollbar flex flex-col">
                         {/* Day Headers */}
-                        <div className="sticky top-0 z-10 grid grid-cols-6 border-b border-light-gray bg-field text-center font-bold text-sm text-secondary">
-                           <div className="py-2.5 border-r border-light-gray bg-field flex items-center justify-center">
+                        <div className="sticky top-0 z-10 grid grid-cols-6 border-b border-light-gray bg-field text-center font-bold text-sm text-secondary shrink-0">
+                           <div className="py-2 border-r border-light-gray bg-field flex items-center justify-center">
                               <Clock size={16} />
                            </div>
                            {weekDays.map((day, dIdx) => {
@@ -712,7 +1063,7 @@ export default function BookEquipment() {
                               return (
                                  <div
                                     key={dIdx}
-                                    className={`py-2.5 border-r border-light-gray last:border-0 bg-field ${isSelected ? 'bg-primary/5' : ''}`}
+                                    className={`py-2 border-r border-light-gray last:border-0 bg-field ${isSelected ? 'bg-primary/5' : ''}`}
                                  >
                                     <div className="text-xs text-primary font-bold">{dayNum}</div>
                                     <div className="text-xs uppercase mt-0.5">{dayName}</div>
@@ -722,12 +1073,12 @@ export default function BookEquipment() {
                         </div>
 
                         {/* Time Rows */}
-                        <div className="divide-y divide-light-gray">
+                        <div className="divide-y divide-light-gray flex flex-col flex-1">
                            {Array.from({ length: TIME_SLOTS.length - 1 }).map((_, slotIdx) => {
                               const slotLabel = TIME_SLOTS[slotIdx];
                               return (
-                                 <div key={slotIdx} className="grid grid-cols-6 text-center text-xs">
-                                    <div className="py-2 bg-field border-r border-light-gray text-secondary font-bold flex items-center justify-center">
+                                 <div key={slotIdx} className="grid grid-cols-6 text-center text-xs flex-1 min-h-[30px]">
+                                    <div className="py-1 bg-field border-r border-light-gray text-secondary font-bold flex items-center justify-center">
                                        {formatTimeWithAmPm(slotLabel)}
                                     </div>
                                     {weekDays.map((day, dIdx) => {
@@ -737,39 +1088,39 @@ export default function BookEquipment() {
                                           slotIdx >= selectedSlot.startIndex &&
                                           slotIdx < selectedSlot.endIndex;
 
-                                       let cellBg = 'bg-white hover:bg-field cursor-pointer';
-                                       let label = '';
+                                        let cellBg = 'bg-white hover:bg-field cursor-pointer';
+                                        let label = '';
 
-                                       if (isSelected) {
-                                          cellBg = 'bg-light-green text-green font-bold cursor-pointer';
-                                          label = t('selected');
-                                       } else if (status === 'UNAVAILABLE') {
-                                          cellBg = 'bg-light-gray text-secondary font-bold cursor-not-allowed';
-                                          label = t('unavailable');
-                                       } else if (status === 'PAST') {
-                                          cellBg = 'bg-slate-50 cursor-not-allowed';
-                                          label = '';
-                                       }
+                                        if (isSelected) {
+                                           cellBg = 'bg-light-green text-green font-bold cursor-pointer';
+                                           label = t('selected');
+                                        } else if (status === 'UNAVAILABLE' || status === 'BOOKED' || status === 'PENDING' || status === 'BLOCKED') {
+                                           cellBg = 'bg-light-gray text-secondary font-bold cursor-not-allowed';
+                                           label = t('unavailable');
+                                        } else if (status === 'PAST') {
+                                           cellBg = 'bg-slate-50 cursor-not-allowed';
+                                           label = '';
+                                        }
 
-                                       const disabled = status !== 'AVAILABLE' && !isSelected;
+                                        const disabled = status !== 'AVAILABLE' && !isSelected;
 
-                                       return (
-                                          <button
-                                             key={dIdx}
-                                             type="button"
-                                             disabled={disabled}
-                                             onClick={() => handleSlotClick(day, slotIdx)}
-                                             className={`py-2 border-r border-light-gray last:border-0 h-full w-full block transition-all ${cellBg}`}
-                                          >
-                                             {label}
-                                          </button>
-                                       );
-                                    })}
-                                 </div>
-                              );
-                           })}
-                        </div>
-                     </div>
+                                        return (
+                                           <button
+                                              key={dIdx}
+                                              type="button"
+                                              disabled={disabled}
+                                              onClick={() => handleSlotClick(day, slotIdx)}
+                                              className={`py-1 border-r border-light-gray last:border-0 h-full w-full block transition-all ${cellBg}`}
+                                           >
+                                              {label}
+                                           </button>
+                                        );
+                                     })}
+                                  </div>
+                               );
+                            })}
+                         </div>
+                      </div>
                   </div>
 
                   {/* Legend */}
@@ -887,8 +1238,14 @@ export default function BookEquipment() {
                         <span className="font-bold text-primary">{getSelectedTimeRangeStr()}</span>
                      </div>
                      <div>
-                        <span className="block text-sm text-secondary font-semibold">{t('duration')}</span>
-                        <span className="font-bold text-primary">{getSelectedHours()} {t('hours')}</span>
+                        <span className="block text-sm text-secondary font-semibold">
+                           {isSampleType ? `${t('samples') || 'Samples'} / ${t('duration')}` : t('duration')}
+                        </span>
+                        <span className="font-bold text-primary">
+                           {isSampleType
+                              ? `${effectiveNumSamples} Samples (${getSelectedHours()} Hours)`
+                              : `${getSelectedHours()} ${t('hours')}`}
+                        </span>
                      </div>
                   </div>
                </div>

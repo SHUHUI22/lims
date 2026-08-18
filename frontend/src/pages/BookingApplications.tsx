@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getAdminApplications, decideBooking, type BookingRow } from '../services/booking';
+import { getAdminApplications, decideBooking, deleteBooking, type BookingRow } from '../services/booking';
 import StatusModal from '../components/StatusModal';
 import ConfirmModal from '../components/ConfirmModal';
 import { formatDate, formatDatetime } from '../utils/dateUtils';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
-import { FileText, ShieldAlert, Eye, MessageSquare, Search } from 'lucide-react';
+import { FileText, ShieldAlert, Eye, MessageSquare, Search, Trash2 } from 'lucide-react';
 
 const PAGE_SIZE = 10;
 
@@ -88,6 +88,38 @@ export default function BookingApplications() {
                   open: true,
                   type: 'error',
                   title: t('approve_failed_title'),
+                  message: `${t('booking_action_failed')}: ${code}`,
+               });
+            } finally {
+               setActionLoading(false);
+            }
+         }
+      });
+   };
+
+   const handleDelete = (bookingId: string) => {
+      setConfirmModal({
+         open: true,
+         title: t('delete_booking'),
+         message: t('confirm_delete_booking'),
+         onConfirm: async () => {
+            setConfirmModal(null);
+            setActionLoading(true);
+            try {
+               await deleteBooking(bookingId);
+               setStatusModal({
+                  open: true,
+                  type: 'success',
+                  title: t('delete_success_title'),
+                  message: t('delete_success_msg'),
+                  onClose: () => loadApplications(),
+               });
+            } catch (err: any) {
+               const code = err.response?.data?.code || err.response?.data?.message || 'error';
+               setStatusModal({
+                  open: true,
+                  type: 'error',
+                  title: t('delete_failed_title'),
                   message: `${t('booking_action_failed')}: ${code}`,
                });
             } finally {
@@ -226,7 +258,7 @@ export default function BookingApplications() {
                            {bookings.filter((b) => status === 'ALL' || b.status === status).length > 0 && (
                               <span className={`ml-2 px-2 py-0.5 text-xs rounded-full ${
                                  status === 'PENDING'
-                                    ? 'bg-orange/20 text-orange'
+                                    ? 'bg-yellow/20 text-yellow'
                                     : status === 'APPROVED'
                                     ? 'bg-green/20 text-green'
                                     : status === 'REJECTED'
@@ -234,7 +266,7 @@ export default function BookingApplications() {
                                     : status === 'CANCELLED'
                                     ? 'bg-orange/20 text-orange'
                                     : status === 'EXPIRED'
-                                    ? 'bg-light-brown text-brown border-brown'
+                                    ? 'bg-brown/20 text-brown'
                                     : 'bg-slate-200 text-slate-700'
                               }`}>
                                  {bookings.filter((b) => status === 'ALL' || b.status === status).length}
@@ -301,8 +333,7 @@ export default function BookingApplications() {
                                           return 'bg-light-yellow text-yellow border-yellow';
                                     }
                                  };
-
-                                 return (
+                                  return (
                                     <tr key={b.booking_id} className="hover:bg-slate-50/50 transition">
                                        <td className="px-6 py-4">
                                           <div className="font-semibold">{b.user?.full_name}</div>
@@ -314,11 +345,16 @@ export default function BookingApplications() {
                                        </td>
                                        <td className="px-6 py-4">
                                           <div className="font-semibold">{formatDate(b.start_time)}</div>
-                                          <div className="text-sm text-secondary mt-0.5">
+                                          <div className="mt-0.5 text-secondary text-sm ">
                                              {new Date(b.start_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })} - {new Date(b.end_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}
                                           </div>
+                                          {b.num_samples && (
+                                             <div className="mt-1 text-primary text-xs font-semibold bg-primary/10 rounded px-1.5 py-0.5 w-max">
+                                                {b.num_samples} {t('samples')}
+                                             </div>
+                                          )}
                                        </td>
-                                       <td className="px-6 py-4 text-right font-semibold">
+                                       <td className="px-6 py-4 text-right font-semibold text-primary">
                                           RM {Number(b.cost).toFixed(2)}
                                        </td>
                                        <td className="px-6 py-4">
@@ -334,9 +370,16 @@ export default function BookingApplications() {
                                              <button
                                                 onClick={() => setDetailBooking(b)}
                                                 title={t('view')}
-                                                className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer"
+                                                className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center"
                                              >
                                                 <Eye size={18} />
+                                             </button>
+                                             <button
+                                                onClick={() => handleDelete(b.booking_id)}
+                                                title={t('delete')}
+                                                className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-red hover:text-white active:scale-95 cursor-pointer flex items-center justify-center"
+                                             >
+                                                <Trash2 size={18} />
                                              </button>
                                           </div>
                                        </td>
@@ -470,6 +513,12 @@ export default function BookingApplications() {
                            <span className="block text-sm font-semibold text-secondary mb-1">{t('cost')}</span>
                            <span className="block text-base font-bold text-primary">RM {Number(detailBooking.cost).toFixed(2)}</span>
                         </div>
+                        {detailBooking.num_samples && (
+                           <div>
+                              <span className="block text-sm font-semibold text-secondary mb-1">{t('num_samples')}</span>
+                              <span className="block text-base font-bold text-primary">{detailBooking.num_samples}</span>
+                           </div>
+                        )}
                         <div>
                            <span className="block text-sm font-semibold text-secondary mb-1">{t('payment_method')}</span>
                            <span className="block text-base font-bold text-primary">

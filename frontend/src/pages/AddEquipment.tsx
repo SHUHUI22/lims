@@ -15,7 +15,16 @@ export default function AddEquipment() {
          setSaving(true);
          setError('');
 
-         await createEquipment(values);
+         const payload = {
+            ...values,
+            processing_slots: JSON.stringify(values.processing_slots?.map(s => ({
+               slot_id: s.slot_id,
+               start_time: s.start_time,
+               end_time: s.end_time,
+               max_sample_capacity: s.max_sample_capacity,
+            })) || []),
+         };
+         await createEquipment(payload as any);
          navigate('/equipment-management');
       } catch (createError: any) {
          const code = createError?.response?.data?.code;

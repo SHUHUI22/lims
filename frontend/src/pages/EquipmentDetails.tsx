@@ -192,13 +192,13 @@ export default function EquipmentDetails() {
          {/* Header Cards Grid */}
          <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
             {/* Left Card: Details Card */}
-            <div className="md:col-span-8 rounded-2xl border border-light-gray bg-white p-6 shadow-sm flex flex-col sm:flex-row gap-6 items-center sm:items-start">
+            <div className="md:col-span-8 rounded-2xl border border-light-gray bg-white p-5 shadow-sm flex flex-col sm:flex-row gap-6 items-center sm:items-start">
                {/* Equipment Image */}
                <button
                   type="button"
                   onClick={() => setShowImagePreview(Boolean(equipment.image_url))}
                   disabled={!equipment.image_url}
-                  className="w-40 h-40 shrink-0 overflow-hidden rounded-2xl border border-light-gray bg-field flex items-center justify-center transition hover:border-primary hover:shadow-md active:scale-95 disabled:cursor-default disabled:hover:border-light-gray disabled:hover:shadow-none cursor-zoom-in"
+                  className="w-35 h-35 shrink-0 overflow-hidden rounded-2xl border border-light-gray bg-field flex items-center justify-center transition hover:border-primary hover:shadow-md active:scale-95 disabled:cursor-default disabled:hover:border-light-gray disabled:hover:shadow-none cursor-zoom-in"
                   aria-label={
                      equipment.image_url
                         ? `${equipment.equipment_name} image preview`
@@ -217,9 +217,9 @@ export default function EquipmentDetails() {
                </button>
 
                {/* Equipment Main Info */}
-               <div className="flex-1 space-y-8 text-center sm:text-left w-full ml-5">
+               <div className="flex-1 space-y-6 text-center sm:text-left w-full ml-5">
                   <div>
-                     <h2 className="text-3xl font-bold text-primary">{equipment.equipment_name}</h2>
+                     <h2 className="text-2xl font-bold text-primary">{equipment.equipment_name}</h2>
                   </div>
 
                   {/* Status Badge */}
@@ -240,12 +240,12 @@ export default function EquipmentDetails() {
             </div>
 
             {/* Right Card: QR Card */}
-            <div className="md:col-span-4 rounded-2xl border border-light-gray bg-white p-6 shadow-sm flex flex-col items-center justify-center">
+            <div className="md:col-span-4 rounded-2xl border border-light-gray bg-white p-5 shadow-sm flex flex-col items-center justify-center">
                <button
                   type="button"
                   onClick={() => setShowQrPreview(Boolean(equipment.qr_url))}
                   disabled={!equipment.qr_url}
-                  className="w-28 h-28 border border-light-gray rounded-xl overflow-hidden bg-white flex items-center justify-center shrink-0 transition hover:border-primary hover:shadow-md active:scale-95 disabled:cursor-default disabled:hover:border-light-gray disabled:hover:shadow-none cursor-zoom-in"
+                  className="w-22 h-22 border border-light-gray rounded-xl overflow-hidden bg-white flex items-center justify-center shrink-0 transition hover:border-primary hover:shadow-md active:scale-95 disabled:cursor-default disabled:hover:border-light-gray disabled:hover:shadow-none cursor-zoom-in"
                   aria-label={equipment.qr_url ? 'QR code preview' : 'No QR code available'}
                >
                   {equipment.qr_url ? (

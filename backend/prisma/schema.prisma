@@ -96,6 +96,11 @@ enum EquipmentStatus {
   IN_BREAKDOWN
 }
 
+enum ChargingType {
+  TIME
+  SAMPLE
+}
+
 model Equipment {
   equipment_id             String   @id @default(uuid())
 
@@ -117,6 +122,14 @@ model Equipment {
   max_hours_per_booking    Int?
   pic_name                 String?
   pic_email                String?
+
+  charging_type            ChargingType @default(TIME)
+  max_samples_per_day      Int?
+  avg_duration_per_sample  Decimal? @db.Decimal(10, 2)
+  rate_per_sample_internal Decimal? @db.Decimal(10, 2)
+  rate_per_sample_external Decimal? @db.Decimal(10, 2)
+
+  processing_slots         EquipmentProcessingSlot[]
 
   usage_logs               EquipmentUsageLog[]
   maintenance_records      MaintenanceRecord[]
@@ -224,6 +237,22 @@ model Booking {
   cancelled_at            DateTime?     @db.Timestamptz
   expired_at              DateTime?     @db.Timestamptz
   remark                  String?
+
+  num_samples             Int?
+  processing_slot_id      String?
+  processing_slot         EquipmentProcessingSlot? @relation(fields: [processing_slot_id], references: [slot_id], onDelete: SetNull)
+}
+
+model EquipmentProcessingSlot {
+  slot_id             String    @id @default(uuid())
+  equipment_id        String
+  equipment           Equipment @relation(fields: [equipment_id], references: [equipment_id], onDelete: Cascade)
+  
+  start_time          String    // e.g. "08:00"
+  end_time            String    // e.g. "12:00"
+  max_sample_capacity Int
+
+  bookings            Booking[]
 }
 
 model Notification {

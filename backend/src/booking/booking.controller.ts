@@ -1,6 +1,7 @@
 import {
    Body,
    Controller,
+   Delete,
    Get,
    Param,
    Patch,
@@ -129,5 +130,11 @@ export class BookingController {
       @Body() body: { action: 'APPROVE' | 'REJECT'; remark?: string }
    ) {
       return this.bookingService.decideBooking(req.user, bookingId, body.action, body.remark);
+   }
+
+   @Delete(':bookingId')
+   @UseGuards(AuthGuard('jwt'))
+   deleteBooking(@Req() req: any, @Param('bookingId') bookingId: string) {
+      return this.bookingService.deleteBooking(req.user, bookingId);
    }
 }

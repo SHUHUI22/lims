@@ -61,6 +61,7 @@ type ModifyWizardState = {
    supportingDocFile: File | null;
    agreedTerms: boolean;
    credits: CreditDetails | null;
+   selectedProcessingSlotId?: string | null;
 };
 
 export default function MyBookings() {
@@ -78,6 +79,36 @@ export default function MyBookings() {
    const [modifyState, setModifyState] = useState<ModifyWizardState | null>(null);
    const [actionLoading, setActionLoading] = useState(false);
    const [modifyError, setModifyError] = useState('');
+
+   const isSampleBased = modifyState?.booking?.equipment?.charging_type === 'SAMPLE';
+   const numSamples = modifyState?.booking?.num_samples ?? 1;
+
+   const maxAllowedSamples = (() => {
+      if (!modifyState) return 999;
+      const equipMax = modifyState.booking.equipment.max_samples_per_day || 999;
+      if (modifyState.selectedProcessingSlotId) {
+         const slot = modifyState.availability?.slots?.find((s: any) => s.slot_id === modifyState.selectedProcessingSlotId);
+         if (slot) {
+            const pad = (n: number) => n.toString().padStart(2, '0');
+            const dayStr = `${modifyState.selectedDate.getFullYear()}-${pad(modifyState.selectedDate.getMonth() + 1)}-${pad(modifyState.selectedDate.getDate())}`;
+
+            const slotBookings = modifyState.availability?.bookings?.filter((b) => {
+               const bStart = new Date(b.start_time).getTime();
+               const bEnd = new Date(b.end_time).getTime();
+               const origStart = new Date(modifyState.booking.start_time).getTime();
+               const origEnd = new Date(modifyState.booking.end_time).getTime();
+               if (bStart === origStart && bEnd === origEnd) {
+                  return false;
+               }
+               return b.date === dayStr && b.processing_slot_id === slot.slot_id;
+            }) || [];
+            const totalBooked = slotBookings.reduce((sum, b) => sum + (b.num_samples ?? 0), 0);
+            const remaining = slot.max_sample_capacity - totalBooked;
+            return Math.min(equipMax, remaining);
+         }
+      }
+      return equipMax;
+   })();
 
    // Detail Modal State
    const [selectedBooking, setSelectedBooking] = useState<BookingRow | null>(null);
@@ -114,6 +145,30 @@ export default function MyBookings() {
       const origEnd = new Date(modifyState.booking.end_time);
 
       return slotStart < origEnd && slotEnd > origStart;
+   };
+
+   const getModifySlotForTime = (availability: AvailabilityResponse | null, day: Date, slotIdx: number) => {
+      if (!availability || !availability.slots || availability.charging_type !== 'SAMPLE') return null;
+
+      const slotStart = new Date(day);
+      const [sh, sm] = TIME_SLOTS[slotIdx].split(':');
+      slotStart.setHours(Number(sh), Number(sm), 0, 0);
+
+      const slotEnd = new Date(day);
+      const [eh, em] = TIME_SLOTS[slotIdx + 1].split(':');
+      slotEnd.setHours(Number(eh), Number(em), 0, 0);
+
+      return availability.slots.find((s: any) => {
+         const sStart = new Date(day);
+         const [ssh, ssm] = s.start_time.split(':');
+         sStart.setHours(Number(ssh), Number(ssm), 0, 0);
+
+         const sEnd = new Date(day);
+         const [seh, sem] = s.end_time.split(':');
+         sEnd.setHours(Number(seh), Number(sem), 0, 0);
+
+         return slotStart >= sStart && slotEnd <= sEnd;
+      });
    };
 
    const loadHistory = async () => {
@@ -267,6 +322,7 @@ export default function MyBookings() {
             supportingDocFile: null,
             agreedTerms: false,
             credits: userCredits,
+            selectedProcessingSlotId: booking.processing_slot_id,
          });
       } catch (err) {
          console.error('Failed to initialize modify wizard', err);
@@ -312,6 +368,8 @@ export default function MyBookings() {
    const isModifySlotUnavailable = (day: Date, slotIdx: number) => {
       if (!modifyState?.availability) return true;
 
+      const isSampleBased = modifyState.booking.equipment.charging_type === 'SAMPLE';
+
       const slotStart = new Date(day);
       const [sh, sm] = TIME_SLOTS[slotIdx].split(':');
       slotStart.setHours(Number(sh), Number(sm), 0, 0);
@@ -323,23 +381,6 @@ export default function MyBookings() {
       // Past check
       if (slotStart < new Date()) return true;
 
-      // Check overlap with bookings, excluding the current booking being edited
-      const overlapsBooking = modifyState.availability.bookings.some((b) => {
-         const bStart = new Date(b.start_time);
-         const bEnd = new Date(b.end_time);
-         // Exclude own booking
-         const bStartStr = new Date(b.start_time).toDateString();
-         const origStartStr = new Date(modifyState.booking.start_time).toDateString();
-         const origStart = new Date(modifyState.booking.start_time).getTime();
-         const origEnd = new Date(modifyState.booking.end_time).getTime();
-         if (bStartStr === origStartStr && bStart.getTime() === origStart && bEnd.getTime() === origEnd) {
-            return false;
-         }
-         return slotStart < bEnd && slotEnd > bStart;
-      });
-
-      if (overlapsBooking) return true;
-
       // Check overlap with blocked schedules
       const overlapsBlocked = modifyState.availability.blockedSchedules.some((s) => {
          const sStart = new Date(s.start_time);
@@ -347,62 +388,182 @@ export default function MyBookings() {
          return slotStart < sEnd && slotEnd > sStart;
       });
 
-      return overlapsBlocked;
+      if (overlapsBlocked) return true;
+
+      if (isSampleBased) {
+         // Find processing slot
+         const slot = getModifySlotForTime(modifyState.availability, day, slotIdx);
+         if (!slot) return true;
+
+         // Check if slot overlaps with own current booking start/end times
+         // For sample-based, we exclude our own booking's samples from the slot's totalBooked calculation
+         const pad = (n: number) => n.toString().padStart(2, '0');
+         const dayStr = `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
+
+         const slotBookings = modifyState.availability.bookings.filter((b) => {
+            // Exclude own booking
+            const bStart = new Date(b.start_time).getTime();
+            const bEnd = new Date(b.end_time).getTime();
+            const origStart = new Date(modifyState.booking.start_time).getTime();
+            const origEnd = new Date(modifyState.booking.end_time).getTime();
+            if (bStart === origStart && bEnd === origEnd) {
+               return false;
+            }
+            return b.date === dayStr && b.processing_slot_id === slot.slot_id;
+         });
+
+         const totalBooked = slotBookings.reduce((sum, b) => sum + (b.num_samples ?? 0), 0);
+         const remaining = slot.max_sample_capacity - totalBooked;
+
+         if (remaining <= 0) {
+            return true;
+         }
+      } else {
+         // Check overlap with bookings, excluding the current booking being edited
+         const overlapsBooking = modifyState.availability.bookings.some((b) => {
+            const bStart = new Date(b.start_time);
+            const bEnd = new Date(b.end_time);
+            // Exclude own booking
+            const bStartStr = new Date(b.start_time).toDateString();
+            const origStartStr = new Date(modifyState.booking.start_time).toDateString();
+            const origStart = new Date(modifyState.booking.start_time).getTime();
+            const origEnd = new Date(modifyState.booking.end_time).getTime();
+            if (bStartStr === origStartStr && bStart.getTime() === origStart && bEnd.getTime() === origEnd) {
+               return false;
+            }
+            return slotStart < bEnd && slotEnd > bStart;
+         });
+
+         if (overlapsBooking) return true;
+      }
+
+      return false;
    };
 
-   const handleModifySlotClick = (day: Date, slotIdx: number) => {
+   const handleNumSamplesChange = (newNumSamples: number) => {
       if (!modifyState) return;
-      if (isModifySlotUnavailable(day, slotIdx)) return;
 
-      const sameDay = modifyState.selectedDate.toDateString() === day.toDateString();
+      const isSampleBased = modifyState.booking.equipment.charging_type === 'SAMPLE';
+      if (!isSampleBased) return;
 
-      if (!sameDay) {
-         setModifyState((prev) => {
-            if (!prev) return null;
-            return {
-               ...prev,
-               selectedDate: day,
-               selectedStartIndex: slotIdx,
-               selectedEndIndex: slotIdx + 1,
-            };
+      const avgDuration = Number(modifyState.booking.equipment.avg_duration_per_sample ?? 0);
+      const slotsNeeded = Math.ceil(newNumSamples * avgDuration * 2);
+
+      const day = modifyState.selectedDate;
+      const startIdx = modifyState.selectedStartIndex;
+      const endIdx = startIdx + slotsNeeded;
+
+      // Check if new end index goes past day boundary
+      if (endIdx > TIME_SLOTS.length - 1) {
+         setStatusModal({
+            open: true,
+            type: 'error',
+            title: t('modify_failed_title'),
+            message: t('booking_cannot_be_accommodated') || 'The selected booking cannot be accommodated. Please choose an earlier start time or reduce the number of samples.',
          });
          return;
       }
 
-      if (slotIdx === modifyState.selectedStartIndex) {
-         // Deselect or do nothing
-      } else if (slotIdx < modifyState.selectedStartIndex) {
-         setModifyState((prev) => {
-            if (!prev) return null;
-            return {
-               ...prev,
-               selectedStartIndex: slotIdx,
-            };
-         });
-      } else {
-         const maxHours = (modifyState.booking.equipment.max_hours_slot ?? (modifyState.booking.equipment as any).max_hours_per_booking)
-            ? Number(modifyState.booking.equipment.max_hours_slot ?? (modifyState.booking.equipment as any).max_hours_per_booking)
-            : 24;
-         const durationHours = (slotIdx + 1 - modifyState.selectedStartIndex) * 0.5;
-
-         if (durationHours > maxHours) {
+      // Check if new range overlaps with unavailable slots
+      for (let i = startIdx; i < endIdx; i++) {
+         if (isModifySlotUnavailable(day, i)) {
             setStatusModal({
                open: true,
                type: 'error',
                title: t('modify_failed_title'),
-               message: t('max_hours_limit_err', { max: maxHours }),
+               message: t('booking_cannot_be_accommodated') || 'The selected booking cannot be accommodated. Please choose an earlier start time or reduce the number of samples.',
+            });
+            return;
+         }
+      }
+
+      setModifyState((prev) => {
+         if (!prev) return null;
+         return {
+            ...prev,
+            booking: {
+               ...prev.booking,
+               num_samples: newNumSamples,
+            },
+            selectedEndIndex: endIdx,
+         };
+      });
+   };
+
+   const handleModifySlotClick = (day: Date, slotIdx: number) => {
+      if (!modifyState || !modifyState.availability) return;
+
+      const isSampleBased = modifyState.booking.equipment.charging_type === 'SAMPLE';
+      const numSamples = modifyState.booking.num_samples ?? 1;
+      const avgDuration = Number(modifyState.booking.equipment.avg_duration_per_sample ?? 0);
+      const slotsNeeded = isSampleBased ? Math.ceil(numSamples * avgDuration * 2) : 1;
+
+      if (isSampleBased) {
+         const slot = getModifySlotForTime(modifyState.availability, day, slotIdx);
+         if (!slot) return;
+
+         const startIdx = slotIdx;
+         const endIdx = slotIdx + slotsNeeded;
+
+         if (endIdx > TIME_SLOTS.length - 1) {
+            setStatusModal({
+               open: true,
+               type: 'error',
+               title: t('modify_failed_title'),
+               message: t('booking_cannot_be_accommodated') || 'The selected booking cannot be accommodated. Please choose an earlier start time or different time slot or reduce the number of samples.',
             });
             return;
          }
 
-         // Check if unavailable slots in between
-         for (let i = modifyState.selectedStartIndex; i <= slotIdx; i++) {
+         // Check if the selected range exceeds the boundaries of this processing slot
+         const slotEndIdx = TIME_SLOTS.indexOf(slot.end_time);
+         if (endIdx > slotEndIdx) {
+            setStatusModal({
+               open: true,
+               type: 'error',
+               title: t('modify_failed_title'),
+               message: t('booking_cannot_be_accommodated') || 'The selected booking cannot be accommodated. Please choose an earlier start time or different time slot or reduce the number of samples.',
+            });
+            return;
+         }
+
+         // Check if the requested samples exceed the remaining capacity of the processing slot
+         const pad = (n: number) => n.toString().padStart(2, '0');
+         const dayStr = `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
+
+         const slotBookings = modifyState.availability.bookings.filter((b) => {
+            // Exclude own booking
+            const bStart = new Date(b.start_time).getTime();
+            const bEnd = new Date(b.end_time).getTime();
+            const origStart = new Date(modifyState.booking.start_time).getTime();
+            const origEnd = new Date(modifyState.booking.end_time).getTime();
+            if (bStart === origStart && bEnd === origEnd) {
+               return false;
+            }
+            return b.date === dayStr && b.processing_slot_id === slot.slot_id;
+         });
+
+         const totalBooked = slotBookings.reduce((sum, b) => sum + (b.num_samples ?? 0), 0);
+         const remaining = slot.max_sample_capacity - totalBooked;
+
+         if (numSamples > remaining) {
+            setStatusModal({
+               open: true,
+               type: 'error',
+               title: t('modify_failed_title'),
+               message: t('booking_cannot_be_accommodated') || 'The selected booking cannot be accommodated. Please choose an earlier start time or different time slot or reduce the number of samples.',
+            });
+            return;
+         }
+
+         // Check if all cells in the range are available
+         for (let i = startIdx; i < endIdx; i++) {
             if (isModifySlotUnavailable(day, i)) {
                setStatusModal({
                   open: true,
                   type: 'error',
                   title: t('modify_failed_title'),
-                  message: t('range_contains_unavailable_err'),
+                  message: t('range_contains_unavailable_err') || 'The selected range contains unavailable time slots.',
                });
                return;
             }
@@ -412,9 +573,77 @@ export default function MyBookings() {
             if (!prev) return null;
             return {
                ...prev,
-               selectedEndIndex: slotIdx + 1,
+               selectedDate: day,
+               selectedStartIndex: startIdx,
+               selectedEndIndex: endIdx,
+               selectedProcessingSlotId: slot.slot_id,
             };
          });
+      } else {
+         if (isModifySlotUnavailable(day, slotIdx)) return;
+
+         const sameDay = modifyState.selectedDate.toDateString() === day.toDateString();
+
+         if (!sameDay) {
+            setModifyState((prev) => {
+               if (!prev) return null;
+               return {
+                  ...prev,
+                  selectedDate: day,
+                  selectedStartIndex: slotIdx,
+                  selectedEndIndex: slotIdx + 1,
+               };
+            });
+            return;
+         }
+
+         if (slotIdx === modifyState.selectedStartIndex) {
+            // Deselect or do nothing
+         } else if (slotIdx < modifyState.selectedStartIndex) {
+            setModifyState((prev) => {
+               if (!prev) return null;
+               return {
+                  ...prev,
+                  selectedStartIndex: slotIdx,
+               };
+            });
+         } else {
+            const maxHours = (modifyState.booking.equipment.max_hours_slot ?? (modifyState.booking.equipment as any).max_hours_per_booking)
+               ? Number(modifyState.booking.equipment.max_hours_slot ?? (modifyState.booking.equipment as any).max_hours_per_booking)
+               : 24;
+            const durationHours = (slotIdx + 1 - modifyState.selectedStartIndex) * 0.5;
+
+            if (durationHours > maxHours) {
+               setStatusModal({
+                  open: true,
+                  type: 'error',
+                  title: t('modify_failed_title'),
+                  message: t('max_hours_limit_err', { max: maxHours }),
+               });
+               return;
+            }
+
+            // Check if unavailable slots in between
+            for (let i = modifyState.selectedStartIndex; i <= slotIdx; i++) {
+               if (isModifySlotUnavailable(day, i)) {
+                  setStatusModal({
+                     open: true,
+                     type: 'error',
+                     title: t('modify_failed_title'),
+                     message: t('range_contains_unavailable_err'),
+                  });
+                  return;
+               }
+            }
+
+            setModifyState((prev) => {
+               if (!prev) return null;
+               return {
+                  ...prev,
+                  selectedEndIndex: slotIdx + 1,
+               };
+            });
+         }
       }
    };
 
@@ -468,6 +697,14 @@ export default function MyBookings() {
       formData.append('project_title', modifyState.projectTitle);
       formData.append('supervisor', modifyState.supervisor);
 
+      const isSampleBased = modifyState.booking.equipment.charging_type === 'SAMPLE';
+      if (isSampleBased) {
+         formData.append('num_samples', String(modifyState.booking.num_samples ?? 1));
+         if (modifyState.selectedProcessingSlotId) {
+            formData.append('processing_slot_id', modifyState.selectedProcessingSlotId);
+         }
+      }
+
       if (modifyState.paymentProofFile) {
          formData.append('payment_proof', modifyState.paymentProofFile);
       }
@@ -514,6 +751,15 @@ export default function MyBookings() {
    };
 
    const getModifyCost = () => {
+      if (!modifyState) return 0;
+      const isSampleBased = modifyState.booking.equipment.charging_type === 'SAMPLE';
+      if (isSampleBased) {
+         const numSamples = modifyState.booking.num_samples ?? 1;
+         const rate = isInternal
+            ? Number((modifyState.booking.equipment as any).rate_per_sample_internal ?? modifyState.booking.equipment.rate_sample_internal ?? 0)
+            : Number((modifyState.booking.equipment as any).rate_per_sample_external ?? modifyState.booking.equipment.rate_sample_external ?? 0);
+         return numSamples * rate;
+      }
       return getModifyHours() * getModifyRate();
    };
 
@@ -770,15 +1016,50 @@ export default function MyBookings() {
                               <div className="font-bold text-primary">{modifyState.booking.equipment.equipment_name}</div>
                            </div>
                            <div className="text-right">
-                              <div className="text-xs text-secondary font-bold">{t('max_hours_slot')}</div>
+                              <div className="text-xs text-secondary font-bold">
+                                 {isSampleBased ? t('avg_duration_per_sample') : t('max_hours_slot')}
+                              </div>
                               <div className="font-bold text-primary">
-                                 {(() => {
-                                    const maxHours = modifyState.booking.equipment.max_hours_slot ?? (modifyState.booking.equipment as any).max_hours_per_booking;
-                                    return maxHours ? `${maxHours} ${t('hrs')}` : t('no_limit');
-                                 })()}
+                                 {isSampleBased ? (
+                                    `${modifyState.booking.equipment.avg_duration_per_sample ?? 0}h`
+                                 ) : (
+                                    (() => {
+                                       const maxHours = modifyState.booking.equipment.max_hours_slot ?? (modifyState.booking.equipment as any).max_hours_per_booking;
+                                       return maxHours ? `${maxHours} ${t('hrs')}` : t('no_limit');
+                                     })()
+                                  )}
                               </div>
                            </div>
                         </div>
+
+                        {isSampleBased && (
+                           <div className="p-4 bg-slate-50 rounded-xl flex items-center justify-between border border-slate-100 shrink-0">
+                              <div>
+                                 <div className="text-xs text-secondary font-bold">{t('num_samples')}</div>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                 <button
+                                    type="button"
+                                    disabled={numSamples <= 1}
+                                    onClick={() => handleNumSamplesChange(Math.max(1, numSamples - 1))}
+                                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-light-gray bg-white font-bold text-md text-primary hover:bg-field active:scale-95 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed select-none transition-all"
+                                 >
+                                    -
+                                 </button>
+                                 <div className="w-16 text-center bg-white rounded-xl border border-light-gray font-bold text-xs text-primary h-9 flex items-center justify-center select-none">
+                                    {numSamples}
+                                 </div>
+                                 <button
+                                    type="button"
+                                    disabled={numSamples >= maxAllowedSamples}
+                                    onClick={() => handleNumSamplesChange(Math.min(maxAllowedSamples, numSamples + 1))}
+                                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-light-gray bg-white font-bold text-md text-primary hover:bg-field active:scale-95 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed select-none transition-all"
+                                 >
+                                    +
+                                 </button>
+                              </div>
+                           </div>
+                        )}
 
                         {/* Calendar week range selector */}
                         <div className="flex items-center justify-between shrink-0">
@@ -949,7 +1230,19 @@ export default function MyBookings() {
                               <div className="font-bold text-sm text-primary border-b border-light-gray pb-2">
                                  {t('resubmission_schedule_summary')}
                               </div>
-                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                              <div className="border-b border-light-gray pb-3 mb-3">
+                                 <div className="text-lg font-bold text-primary">
+                                    {modifyState.booking.equipment.equipment_name}
+                                 </div>
+                                 {(modifyState.booking.equipment.lab?.lab_name || modifyState.booking.equipment.lab?.location) && (
+                                    <div className="text-sm font-semibold text-secondary mt-1">
+                                       {modifyState.booking.equipment.lab?.lab_name ?? ''}
+                                       {modifyState.booking.equipment.lab?.lab_name && modifyState.booking.equipment.lab?.location ? ' @ ' : ''}
+                                       {modifyState.booking.equipment.lab?.location ?? ''}
+                                    </div>
+                                 )}
+                              </div>
+                              <div className={`grid grid-cols-1 ${isSampleBased ? 'sm:grid-cols-4' : 'sm:grid-cols-3'} gap-4`}>
                                  <div>
                                     <span className="block text-xs font-semibold text-secondary mb-1">{t('date')}</span>
                                     <span className="block text-sm font-bold text-primary">{formatDate(modifyState.selectedDate.toISOString())}</span>
@@ -960,6 +1253,12 @@ export default function MyBookings() {
                                        {formatTimeWithAmPm(TIME_SLOTS[modifyState.selectedStartIndex])} - {formatTimeWithAmPm(TIME_SLOTS[modifyState.selectedEndIndex])}
                                     </span>
                                  </div>
+                                 {isSampleBased && (
+                                    <div>
+                                       <span className="block text-xs font-semibold text-secondary mb-1">{t('num_samples')}</span>
+                                       <span className="block text-sm font-bold text-primary">{modifyState.booking.num_samples}</span>
+                                    </div>
+                                 )}
                                  <div>
                                     <span className="block text-xs font-semibold text-secondary mb-1">{t('cost')}</span>
                                     <span className="block text-sm font-bold text-primary">RM {getModifyCost().toFixed(2)}</span>

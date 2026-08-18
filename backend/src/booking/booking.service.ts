@@ -45,12 +45,23 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
          max_hours_slot: equipment.max_hours_per_booking,
          rate_hour_internal: equipment.rate_per_hour_internal,
          rate_hour_external: equipment.rate_per_hour_external,
+         charging_type: equipment.charging_type,
+         max_samples_per_day: equipment.max_samples_per_day,
+         avg_duration_per_sample: equipment.avg_duration_per_sample,
+         rate_sample_internal: equipment.rate_per_sample_internal,
+         rate_sample_external: equipment.rate_per_sample_external,
          item_description: equipment.description,
          image_url: equipment.image_url,
          qr_url: equipment.qr_url,
          lab_id: equipment.lab.lab_id,
          lab_name: equipment.lab.lab_name,
          lab_location: equipment.lab.location,
+         processing_slots: equipment.processing_slots?.map((ps: any) => ({
+            slot_id: ps.slot_id,
+            start_time: ps.start_time,
+            end_time: ps.end_time,
+            max_sample_capacity: ps.max_sample_capacity,
+         })) || [],
       };
    }
 
@@ -65,6 +76,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
                   location: true,
                },
             },
+            processing_slots: true,
          },
          orderBy: {
             equipment_name: 'asc',
@@ -139,6 +151,14 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       const end = new Date(endDateStr);
       end.setHours(23, 59, 59, 999);
 
+      const equipment = await this.prisma.equipment.findUnique({
+         where: { equipment_id: equipmentId },
+         include: { processing_slots: true },
+      });
+      if (!equipment) {
+         throw new NotFoundException({ code: 'no_equipment_found' });
+      }
+
       // Bookings overlapping with the range
       const bookings = await this.prisma.booking.findMany({
          where: {
@@ -146,13 +166,18 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
             status: {
                in: [BookingStatus.PENDING, BookingStatus.APPROVED],
             },
-            start_time: { lte: end },
-            end_time: { gte: start },
+            date: {
+               gte: start,
+               lte: end,
+            },
          },
          select: {
+            date: true,
             start_time: true,
             end_time: true,
             status: true,
+            num_samples: true,
+            processing_slot_id: true,
          },
       });
 
@@ -171,10 +196,22 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       });
 
       return {
+         charging_type: equipment.charging_type,
+         slots: equipment.charging_type === 'SAMPLE'
+            ? equipment.processing_slots.map(s => ({
+                 slot_id: s.slot_id,
+                 start_time: s.start_time,
+                 end_time: s.end_time,
+                 max_sample_capacity: s.max_sample_capacity,
+              }))
+            : [],
          bookings: bookings.map((b) => ({
+            date: b.date instanceof Date ? b.date.toISOString().split('T')[0] : b.date,
             start_time: b.start_time.toISOString(),
             end_time: b.end_time.toISOString(),
             status: b.status,
+            num_samples: b.num_samples,
+            processing_slot_id: b.processing_slot_id,
          })),
          blockedSchedules: blocked.map((s) => ({
             start_time: s.start_time.toISOString(),
@@ -210,21 +247,104 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
          throw new BadRequestException({ code: 'invalid_time_range' });
       }
 
-      // Slot monopoly check
-      const durationHours = (reqEnd.getTime() - reqStart.getTime()) / (1000 * 60 * 60);
-      if (equipment.max_hours_per_booking && durationHours > equipment.max_hours_per_booking) {
-         throw new BadRequestException({ code: 'max_duration_exceeded' });
-      }
-
-      // Check double-booking / availability overrides
-      await this.assertAvailability(body.equipment_id, reqStart, reqEnd);
+      // Slot monopoly check and rate determination
+      let durationHours = (reqEnd.getTime() - reqStart.getTime()) / (1000 * 60 * 60);
 
       // Determine rate and cost
       const isInternal = STUDENT_AND_STAFF_ROLES.includes(user.role) || user.role === 'LAB_ADMIN' || user.role === 'SUPER_ADMIN';
-      const rate = isInternal
-         ? Number(equipment.rate_per_hour_internal ?? 0)
-         : Number(equipment.rate_per_hour_external ?? 0);
-      const cost = durationHours * rate;
+      
+      let cost = 0;
+      const numSamples = (equipment.charging_type === 'SAMPLE' && body.num_samples)
+         ? Number.parseInt(body.num_samples, 10)
+         : null;
+
+      if (equipment.charging_type === 'SAMPLE') {
+         if (!body.processing_slot_id) {
+            throw new BadRequestException({ code: 'processing_slot_required' });
+         }
+         const slot = await this.prisma.equipmentProcessingSlot.findUnique({
+            where: { slot_id: body.processing_slot_id },
+         });
+         if (!slot || slot.equipment_id !== equipment.equipment_id) {
+            throw new BadRequestException({ code: 'invalid_processing_slot' });
+         }
+
+         if (!numSamples || numSamples <= 0) {
+            throw new BadRequestException({ code: 'num_samples_required' });
+         }
+         if (numSamples > slot.max_sample_capacity) {
+            throw new BadRequestException({ code: 'max_samples_exceeded' });
+         }
+
+         const bookingDate = new Date(body.date);
+         bookingDate.setHours(0, 0, 0, 0);
+
+         const existingBookings = await this.prisma.booking.findMany({
+            where: {
+               equipment_id: body.equipment_id,
+               date: bookingDate,
+               status: {
+                  in: [BookingStatus.PENDING, BookingStatus.APPROVED],
+               },
+            },
+         });
+
+         const totalBookedSamplesToday = existingBookings.reduce((sum, b) => sum + (b.num_samples ?? 0), 0);
+         if (equipment.max_samples_per_day && (totalBookedSamplesToday + numSamples) > equipment.max_samples_per_day) {
+            throw new BadRequestException({ code: 'max_samples_per_day_exceeded' });
+         }
+
+         const slotBookings = existingBookings.filter(b => b.processing_slot_id === slot.slot_id);
+         const totalBookedSamplesInSlot = slotBookings.reduce((sum, b) => sum + (b.num_samples ?? 0), 0);
+         if ((totalBookedSamplesInSlot + numSamples) > slot.max_sample_capacity) {
+            throw new BadRequestException({ code: 'slot_capacity_exceeded' });
+         }
+
+         // Check that reqStart and reqEnd are within processing slot times
+         const startHour = reqStart.getHours();
+         const startMin = reqStart.getMinutes();
+         const endHour = reqEnd.getHours();
+         const endMin = reqEnd.getMinutes();
+
+         const startMinutes = startHour * 60 + startMin;
+         const endMinutes = endHour * 60 + endMin;
+
+         const [slotSh, slotSm] = slot.start_time.split(':').map(Number);
+         const [slotEh, slotEm] = slot.end_time.split(':').map(Number);
+
+         const slotStartMinutes = slotSh * 60 + slotSm;
+         const slotEndMinutes = slotEh * 60 + slotEm;
+
+         if (startMinutes < slotStartMinutes || endMinutes > slotEndMinutes) {
+            throw new BadRequestException({ code: 'booking_time_outside_processing_slot' });
+         }
+
+         const expectedDuration = numSamples * Number(equipment.avg_duration_per_sample ?? 0);
+         const diff = Math.abs(durationHours - expectedDuration);
+         if (diff > 0.01) {
+            throw new BadRequestException({ code: 'invalid_booking_duration' });
+         }
+
+         // Check double-booking time overlap for sample-based too
+         await this.assertAvailability(body.equipment_id, reqStart, reqEnd);
+
+         const rate = isInternal
+            ? Number(equipment.rate_per_sample_internal ?? 0)
+            : Number(equipment.rate_per_sample_external ?? 0);
+         cost = numSamples * rate;
+      } else {
+         // Check double-booking / availability overrides (only for TIME-based)
+         await this.assertAvailability(body.equipment_id, reqStart, reqEnd);
+
+         if (equipment.max_hours_per_booking && durationHours > equipment.max_hours_per_booking) {
+            throw new BadRequestException({ code: 'max_duration_exceeded' });
+         }
+
+         const rate = isInternal
+            ? Number(equipment.rate_per_hour_internal ?? 0)
+            : Number(equipment.rate_per_hour_external ?? 0);
+         cost = durationHours * rate;
+      }
 
       // Handle file uploads
       let paymentProofUrl: string | null = null;
@@ -274,6 +394,8 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
             project_title: body.project_title,
             supervisor: body.supervisor,
             status: BookingStatus.PENDING,
+            num_samples: numSamples,
+            processing_slot_id: equipment.charging_type === 'SAMPLE' ? body.processing_slot_id : null,
          },
          include: {
             equipment: {
@@ -385,21 +507,107 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
          throw new BadRequestException({ code: 'invalid_time_range' });
       }
 
-      // Slot monopoly check
-      const durationHours = (reqEnd.getTime() - reqStart.getTime()) / (1000 * 60 * 60);
-      if (booking.equipment.max_hours_per_booking && durationHours > booking.equipment.max_hours_per_booking) {
-         throw new BadRequestException({ code: 'max_duration_exceeded' });
-      }
-
-      // Assert availability excluding this booking
-      await this.assertAvailability(body.equipment_id, reqStart, reqEnd, bookingId);
+      // Slot monopoly check and rate determination
+      let durationHours = (reqEnd.getTime() - reqStart.getTime()) / (1000 * 60 * 60);
 
       // Determine rate and cost
       const isInternal = STUDENT_AND_STAFF_ROLES.includes(user.role) || user.role === 'LAB_ADMIN' || user.role === 'SUPER_ADMIN';
-      const rate = isInternal
-         ? Number(booking.equipment.rate_per_hour_internal ?? 0)
-         : Number(booking.equipment.rate_per_hour_external ?? 0);
-      const cost = durationHours * rate;
+      
+      let cost = 0;
+      const numSamples = (booking.equipment.charging_type === 'SAMPLE' && body.num_samples)
+         ? Number.parseInt(body.num_samples, 10)
+         : null;
+
+      if (booking.equipment.charging_type === 'SAMPLE') {
+         if (!body.processing_slot_id) {
+            throw new BadRequestException({ code: 'processing_slot_required' });
+         }
+         const slot = await this.prisma.equipmentProcessingSlot.findUnique({
+            where: { slot_id: body.processing_slot_id },
+         });
+         if (!slot || slot.equipment_id !== booking.equipment.equipment_id) {
+            throw new BadRequestException({ code: 'invalid_processing_slot' });
+         }
+
+         if (!numSamples || numSamples <= 0) {
+            throw new BadRequestException({ code: 'num_samples_required' });
+         }
+         if (numSamples > slot.max_sample_capacity) {
+            throw new BadRequestException({ code: 'max_samples_exceeded' });
+         }
+
+         const bookingDate = new Date(body.date);
+         bookingDate.setHours(0, 0, 0, 0);
+
+         const existingBookings = await this.prisma.booking.findMany({
+            where: {
+               equipment_id: body.equipment_id,
+               date: bookingDate,
+               status: {
+                  in: [BookingStatus.PENDING, BookingStatus.APPROVED],
+               },
+               NOT: {
+                  booking_id: bookingId,
+               },
+            },
+         });
+
+         const totalBookedSamplesToday = existingBookings.reduce((sum, b) => sum + (b.num_samples ?? 0), 0);
+         if (booking.equipment.max_samples_per_day && (totalBookedSamplesToday + numSamples) > booking.equipment.max_samples_per_day) {
+            throw new BadRequestException({ code: 'max_samples_per_day_exceeded' });
+         }
+
+         const slotBookings = existingBookings.filter(b => b.processing_slot_id === slot.slot_id);
+         const totalBookedSamplesInSlot = slotBookings.reduce((sum, b) => sum + (b.num_samples ?? 0), 0);
+         if ((totalBookedSamplesInSlot + numSamples) > slot.max_sample_capacity) {
+            throw new BadRequestException({ code: 'slot_capacity_exceeded' });
+         }
+
+         // Check that reqStart and reqEnd are within processing slot times
+         const startHour = reqStart.getHours();
+         const startMin = reqStart.getMinutes();
+         const endHour = reqEnd.getHours();
+         const endMin = reqEnd.getMinutes();
+
+         const startMinutes = startHour * 60 + startMin;
+         const endMinutes = endHour * 60 + endMin;
+
+         const [slotSh, slotSm] = slot.start_time.split(':').map(Number);
+         const [slotEh, slotEm] = slot.end_time.split(':').map(Number);
+
+         const slotStartMinutes = slotSh * 60 + slotSm;
+         const slotEndMinutes = slotEh * 60 + slotEm;
+
+         if (startMinutes < slotStartMinutes || endMinutes > slotEndMinutes) {
+            throw new BadRequestException({ code: 'booking_time_outside_processing_slot' });
+         }
+
+         const expectedDuration = numSamples * Number(booking.equipment.avg_duration_per_sample ?? 0);
+         const diff = Math.abs(durationHours - expectedDuration);
+         if (diff > 0.01) {
+            throw new BadRequestException({ code: 'invalid_booking_duration' });
+         }
+
+         // Check double-booking time overlap for sample-based too
+         await this.assertAvailability(body.equipment_id, reqStart, reqEnd, bookingId);
+
+         const rate = isInternal
+            ? Number(booking.equipment.rate_per_sample_internal ?? 0)
+            : Number(booking.equipment.rate_per_sample_external ?? 0);
+         cost = numSamples * rate;
+      } else {
+         // Assert availability excluding this booking (only for TIME-based)
+         await this.assertAvailability(body.equipment_id, reqStart, reqEnd, bookingId);
+
+         if (booking.equipment.max_hours_per_booking && durationHours > booking.equipment.max_hours_per_booking) {
+            throw new BadRequestException({ code: 'max_duration_exceeded' });
+         }
+
+         const rate = isInternal
+            ? Number(booking.equipment.rate_per_hour_internal ?? 0)
+            : Number(booking.equipment.rate_per_hour_external ?? 0);
+         cost = durationHours * rate;
+      }
 
       // Handle file uploads
       let paymentProofUrl = booking.payment_proof_url;
@@ -452,6 +660,8 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
             status: BookingStatus.PENDING,
             rejected_at: null,
             remark: null,
+            num_samples: numSamples,
+            processing_slot_id: booking.equipment.charging_type === 'SAMPLE' ? body.processing_slot_id : null,
          },
       });
 
@@ -773,5 +983,79 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       }
 
       throw new BadRequestException({ code: 'invalid_action' });
+   }
+
+   async deleteBooking(user: any, bookingId: string) {
+      if (user.role !== 'SUPER_ADMIN' && user.role !== 'LAB_ADMIN') {
+         throw new ForbiddenException({ code: 'forbidden' });
+      }
+
+      const booking = await this.prisma.booking.findUnique({
+         where: { booking_id: bookingId },
+         include: {
+            equipment: true,
+         },
+      });
+
+      if (!booking) {
+         throw new NotFoundException({ code: 'no_booking_found' });
+      }
+
+      if (user.role === 'LAB_ADMIN') {
+         const dbUser = await this.prisma.user.findUnique({
+            where: { user_id: user.user_id },
+            select: { email: true },
+         });
+         const userEmail = dbUser?.email;
+
+         if (!userEmail) {
+            throw new ForbiddenException({ code: 'forbidden' });
+         }
+
+         // 1. Double check if this Lab Admin is assigned to the equipment's lab
+         const isLabAdminOfLab = await this.prisma.labAdmin.findFirst({
+            where: {
+               user_id: user.user_id,
+               lab_id: booking.equipment.lab_id,
+            },
+         });
+
+         if (!isLabAdminOfLab) {
+            throw new ForbiddenException({ code: 'forbidden' });
+         }
+
+         // 2. Check if their email is in the assigned PIC list for this equipment
+         const emails = booking.equipment.pic_email
+            ? booking.equipment.pic_email.split(',').map((e) => e.trim().toLowerCase())
+            : [];
+
+         if (!emails.includes(userEmail.toLowerCase())) {
+            throw new ForbiddenException({ code: 'forbidden' });
+         }
+      }
+
+      // Clean up files if they exist
+      if (booking.payment_proof_url) {
+         try {
+            const absolutePath = join(process.cwd(), booking.payment_proof_url);
+            if (existsSync(absolutePath)) {
+               rmSync(absolutePath, { force: true });
+            }
+         } catch (e) {}
+      }
+      if (booking.supporting_document_url) {
+         try {
+            const absolutePath = join(process.cwd(), booking.supporting_document_url);
+            if (existsSync(absolutePath)) {
+               rmSync(absolutePath, { force: true });
+            }
+         } catch (e) {}
+      }
+
+      await this.prisma.booking.delete({
+         where: { booking_id: bookingId },
+      });
+
+      return { success: true };
    }
 }

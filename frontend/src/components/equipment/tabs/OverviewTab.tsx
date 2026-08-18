@@ -25,6 +25,17 @@ export type OverviewTabProps = {
       max_hours_slot: number | null;
       rate_hour_internal: string | null;
       rate_hour_external: string | null;
+      charging_type?: 'TIME' | 'SAMPLE';
+      max_samples_per_day?: number | null;
+      avg_duration_per_sample?: string | null;
+      rate_sample_internal?: string | null;
+      rate_sample_external?: string | null;
+      processing_slots?: Array<{
+         slot_id?: string;
+         start_time: string;
+         end_time: string;
+         max_sample_capacity: number;
+      }>;
       item_description: string | null;
    };
 };
@@ -54,28 +65,68 @@ export default function OverviewTab({ equipment }: OverviewTabProps) {
          icon: <Layers className="h-5 w-5 text-secondary" />,
       },
       {
-         label: t('rate_hour_internal'),
-         value: equipment.rate_hour_internal
-            ? `${formatCurrency(equipment.rate_hour_internal)} / Hour`
-            : '-',
-         icon: <DollarSign className="h-5 w-5 text-secondary" />,
+         label: t('charging_type'),
+         value: equipment.charging_type === 'SAMPLE' ? t('per_sample') : t('per_hour'),
+         icon: <Layers className="h-5 w-5 text-secondary" />,
       },
-      {
-         label: t('rate_hour_external'),
-         value: equipment.rate_hour_external
-            ? `${formatCurrency(equipment.rate_hour_external)} / Hour`
-            : '-',
-         icon: <DollarSign className="h-5 w-5 text-secondary" />,
-      },
+   ];
+
+   if (equipment.charging_type === 'SAMPLE') {
+      details.push(
+         {
+            label: t('max_samples_per_day'),
+            value: equipment.max_samples_per_day ? String(equipment.max_samples_per_day) : '-',
+            icon: <Clock className="h-5 w-5 text-secondary" />,
+         },
+         {
+            label: t('rate_sample_internal'),
+            value: equipment.rate_sample_internal
+               ? `${formatCurrency(equipment.rate_sample_internal)} / Sample`
+               : '-',
+            icon: <DollarSign className="h-5 w-5 text-secondary" />,
+         },
+         {
+            label: t('rate_sample_external'),
+            value: equipment.rate_sample_external
+               ? `${formatCurrency(equipment.rate_sample_external)} / Sample`
+               : '-',
+            icon: <DollarSign className="h-5 w-5 text-secondary" />,
+         },
+         {
+            label: t('avg_duration_per_sample'),
+            value: equipment.avg_duration_per_sample ? `${equipment.avg_duration_per_sample} Hours` : '-',
+            icon: <Clock className="h-5 w-5 text-secondary" />,
+         }
+      );
+   } else {
+      details.push(
+         {
+            label: t('max_hours_slot_hours') || 'Max Hours/Slot',
+            value: equipment.max_hours_slot ? `${equipment.max_hours_slot} Hours` : '-',
+            icon: <Clock className="h-5 w-5 text-secondary" />,
+         },
+         {
+            label: t('rate_hour_internal'),
+            value: equipment.rate_hour_internal
+               ? `${formatCurrency(equipment.rate_hour_internal)} / Hour`
+               : '-',
+            icon: <DollarSign className="h-5 w-5 text-secondary" />,
+         },
+         {
+            label: t('rate_hour_external'),
+            value: equipment.rate_hour_external
+               ? `${formatCurrency(equipment.rate_hour_external)} / Hour`
+               : '-',
+            icon: <DollarSign className="h-5 w-5 text-secondary" />,
+         }
+      );
+   }
+
+   details.push(
       {
          label: t('responsible_staff'),
          value: equipment.pic_name || '-',
          icon: <User className="h-5 w-5 text-secondary" />,
-      },
-      {
-         label: t('max_hours_slot_hours') || 'Max Hours/Slot',
-         value: equipment.max_hours_slot ? `${equipment.max_hours_slot} Hours` : '-',
-         icon: <Clock className="h-5 w-5 text-secondary" />,
       },
       {
          label: t('purchase_date'),
@@ -91,45 +142,120 @@ export default function OverviewTab({ equipment }: OverviewTabProps) {
          label: t('serial_number'),
          value: equipment.serial_number || '-',
          icon: <Barcode className="h-5 w-5 text-secondary" />,
-      },
-   ];
+      }
+   );
+
+   const col1 = details.slice(0, 5);
+   const col2 = details.slice(5, 10);
+
+   // Interleave col1 and col2 for a row-by-row grid layout to align elements
+   const gridItems = [];
+   const maxLen = Math.max(col1.length, col2.length);
+   for (let i = 0; i < maxLen; i++) {
+      if (i < col1.length) {
+         gridItems.push(col1[i]);
+      } else {
+         gridItems.push(null);
+      }
+      if (i < col2.length) {
+         gridItems.push(col2[i]);
+      } else {
+         gridItems.push(null);
+      }
+   }
+
+   const hasCol3 = details.length > 10;
+   const hasSlots = equipment.charging_type === 'SAMPLE' && equipment.processing_slots && equipment.processing_slots.length > 0;
 
    return (
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
          {/* Details Grid (Left) */}
-         <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-sm lg:col-span-7">
+         <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-sm lg:col-span-8">
             <h3 className="mb-4 text-lg font-bold text-primary">{t('specifications')}</h3>
-            <div className="grid gap-4 sm:grid-cols-2">
-               {details.map((detail, index) => (
-                  <div key={index} className="flex items-start gap-3">
-                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-field">
-                        {detail.icon}
-                     </div>
-                     <div className="space-y-0.5">
-                        <span className="text-sm font-medium text-secondary block">
-                           {detail.label}
-                        </span>
-                        <span className="font-medium text-primary block">{detail.value}</span>
-                     </div>
+            <div className={`grid gap-4 ${hasCol3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+               {/* Left side: Grid of Column 1 & Column 2 (aligned row-by-row) */}
+               <div className="sm:col-span-2 grid grid-cols-2 gap-4 self-start">
+                  {gridItems.map((detail, index) => {
+                     if (!detail) return <div key={index} />;
+                     return (
+                        <div key={index} className="flex items-start gap-3">
+                           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-field">
+                              {detail.icon}
+                           </div>
+                           <div className="space-y-0.5">
+                              <span className="text-sm font-medium text-secondary block whitespace-nowrap">
+                                 {detail.label}
+                              </span>
+                              <span className="font-medium text-primary block">{detail.value}</span>
+                           </div>
+                        </div>
+                     );
+                  })}
+               </div>
+
+               {/* Right side: Column 3 (Scrollable) */}
+               {hasCol3 && (
+                  <div className="flex flex-col gap-4 max-h-[270px] overflow-y-auto calendar-scrollbar pr-1 self-start">
+                     {details.slice(10).map((detail, index) => (
+                        <div key={index} className="flex items-start gap-3">
+                           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-field">
+                              {detail.icon}
+                           </div>
+                           <div className="space-y-0.5">
+                              <span className="text-sm font-medium text-secondary block whitespace-nowrap">
+                                 {detail.label}
+                              </span>
+                              <span className="font-medium text-primary block">{detail.value}</span>
+                           </div>
+                        </div>
+                     ))}
                   </div>
-               ))}
+               )}
             </div>
          </div>
 
-         {/* Description (Right) */}
-         <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-sm lg:col-span-5 flex flex-col">
-            <h3 className="mb-4 text-lg font-bold  text-primary flex items-center gap-2">
-               <FileText className="h-5 w-5 text-secondary" />
-               {t('item_description')}
-            </h3>
-            <div className="rounded-xl bg-field p-4 flex-1 min-h-[200px]">
-               {equipment.item_description ? (
-                  <p className="leading-relaxed text-primary whitespace-pre-wrap text-sm font-mono">
-                     {equipment.item_description}
-                  </p>
-               ) : (
-                  <p className="text-base italic text-secondary">{t('no_description_available')}</p>
-               )}
+         {/* Description & Slots (Right) */}
+         <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-sm lg:col-span-4 flex flex-col gap-5">
+            {hasSlots && (
+               <div>
+                  <h3 className="mb-3 text-lg font-bold text-primary">{t('processing_slots')}</h3>
+                  <div className="overflow-x-auto rounded-xl border border-light-gray bg-white">
+                     <table className="w-full text-left text-sm">
+                        <thead>
+                           <tr className="border-b border-light-gray bg-field text-xs font-bold text-secondary">
+                              <th className="px-4 py-2.5">{t('start_time')}</th>
+                              <th className="px-4 py-2.5">{t('end_time')}</th>
+                              <th className="px-4 py-2.5">{t('capacity')}</th>
+                           </tr>
+                        </thead>
+                        <tbody className="divide-y divide-light-gray bg-white">
+                           {equipment.processing_slots?.map((slot, index) => (
+                              <tr key={index} className="hover:bg-field/50 transition-colors">
+                                 <td className="px-4 py-2 font-semibold text-primary">{slot.start_time}</td>
+                                 <td className="px-4 py-2 font-semibold text-primary">{slot.end_time}</td>
+                                 <td className="px-4 py-2 text-primary font-bold">{slot.max_sample_capacity}</td>
+                              </tr>
+                           ))}
+                        </tbody>
+                     </table>
+                  </div>
+               </div>
+            )}
+
+            <div className="flex-1 flex flex-col min-h-0">
+               <h3 className="mb-3 text-lg font-bold text-primary flex items-center gap-2">
+                  <FileText className="h-5 w-5 text-secondary" />
+                  {t('item_description')}
+               </h3>
+               <div className={`rounded-xl bg-field p-4 flex-1 overflow-y-auto calendar-scrollbar ${hasSlots ? 'max-h-[220px] min-h-[120px]' : 'min-h-[200px]'}`}>
+                  {equipment.item_description ? (
+                     <p className="leading-relaxed text-primary whitespace-pre-wrap text-sm font-mono">
+                        {equipment.item_description}
+                     </p>
+                  ) : (
+                     <p className="text-base italic text-secondary">{t('no_description_available')}</p>
+                  )}
+               </div>
             </div>
          </div>
       </div>

@@ -1,4 +1,4 @@
-import { IsEnum, IsNotEmpty, IsString } from 'class-validator';
+import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { BookingMethod } from '@prisma/client';
 
 export class CreateBookingDto {
@@ -29,4 +29,12 @@ export class CreateBookingDto {
    @IsString()
    @IsNotEmpty()
    supervisor!: string;
+
+   @IsString()
+   @IsOptional()
+   num_samples?: string;
+
+   @IsString()
+   @IsOptional()
+   processing_slot_id?: string;
 }

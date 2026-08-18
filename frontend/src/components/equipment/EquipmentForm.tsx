@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ChevronLeft, Image as ImageIcon, Upload, QrCode } from 'lucide-react';
+import { ChevronLeft, Image as ImageIcon, Upload, QrCode, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { getAvailableLabs } from '../../services/manage.labs';
 import { resolveAssetUrl } from '../../services/auth.api';
@@ -17,6 +17,17 @@ export type EquipmentFormValues = {
    max_hours_slot: string;
    rate_hour_internal: string;
    rate_hour_external: string;
+   charging_type: 'TIME' | 'SAMPLE';
+   max_samples_per_day: string;
+   avg_duration_per_sample: string;
+   rate_sample_internal: string;
+   rate_sample_external: string;
+   processing_slots: {
+      slot_id?: string;
+      start_time: string;
+      end_time: string;
+      max_sample_capacity: string;
+   }[];
    responsible_staff: string;
    responsible_staff_id?: string | null;
    item_description: string;
@@ -122,6 +133,12 @@ const defaultValues: EquipmentFormValues = {
    max_hours_slot: '',
    rate_hour_internal: '',
    rate_hour_external: '',
+   charging_type: 'TIME',
+   max_samples_per_day: '',
+   avg_duration_per_sample: '',
+   rate_sample_internal: '',
+   rate_sample_external: '',
+   processing_slots: [],
    responsible_staff: '',
    responsible_staff_id: null,
    item_description: '',
@@ -157,6 +174,37 @@ export default function EquipmentForm({
       ...initialValues,
    });
    const [imagePreview, setImagePreview] = useState('');
+
+   const handleAddSlot = () => {
+      setFormValues((prev) => ({
+         ...prev,
+         processing_slots: [
+            ...prev.processing_slots,
+            { start_time: '', end_time: '', max_sample_capacity: '' },
+         ],
+      }));
+   };
+
+   const handleRemoveSlot = (index: number) => {
+      setFormValues((prev) => ({
+         ...prev,
+         processing_slots: prev.processing_slots.filter((_, i) => i !== index),
+      }));
+   };
+
+   const handleUpdateSlot = (index: number, key: 'start_time' | 'end_time' | 'max_sample_capacity', value: string) => {
+      setFormValues((prev) => {
+         const newSlots = [...prev.processing_slots];
+         newSlots[index] = {
+            ...newSlots[index],
+            [key]: value,
+         };
+         return {
+            ...prev,
+            processing_slots: newSlots,
+         };
+      });
+   };
    const [qrPreview, setQrPreview] = useState('');
    const [showImagePreview, setShowImagePreview] = useState(false);
    const [showQrPreview, setShowQrPreview] = useState(false);
@@ -168,6 +216,7 @@ export default function EquipmentForm({
    const [labDropdownOpen, setLabDropdownOpen] = useState(false);
    const [picDropdownOpen, setPicDropdownOpen] = useState(false);
    const [statusDropdownOpen, setStatusDropdownOpen] = useState(false);
+   const [chargingTypeDropdownOpen, setChargingTypeDropdownOpen] = useState(false);
    const formRef = useRef<HTMLFormElement | null>(null);
 
    const isRequiredFieldsComplete =
@@ -179,9 +228,19 @@ export default function EquipmentForm({
       formValues.purchase_date.trim() !== '' &&
       formValues.purchase_value.trim() !== '' &&
       formValues.serial_number.trim() !== '' &&
-      formValues.max_hours_slot.trim() !== '' &&
-      formValues.rate_hour_internal.trim() !== '' &&
-      formValues.rate_hour_external.trim() !== '' &&
+      (formValues.charging_type === 'SAMPLE' ? (
+         formValues.max_samples_per_day.trim() !== '' &&
+         formValues.avg_duration_per_sample.trim() !== '' &&
+         formValues.rate_sample_internal.trim() !== '' &&
+         formValues.rate_sample_external.trim() !== '' &&
+         formValues.processing_slots.length > 0 &&
+         formValues.processing_slots.every(s => s.start_time && s.end_time && Number(s.max_sample_capacity) > 0) &&
+         formValues.processing_slots.reduce((sum, s) => sum + (Number(s.max_sample_capacity) || 0), 0) <= (Number(formValues.max_samples_per_day) || 999)
+      ) : (
+         formValues.max_hours_slot.trim() !== '' &&
+         formValues.rate_hour_internal.trim() !== '' &&
+         formValues.rate_hour_external.trim() !== ''
+      )) &&
       (formValues.responsible_staff_id ? true : formValues.responsible_staff.trim() !== '') &&
       formValues.item_description.trim() !== '';
 
@@ -828,56 +887,255 @@ export default function EquipmentForm({
                            />
                         </label>
 
-                        <label className="block">
+                        <label className="block md:col-span-2">
                            <span className="mb-2 block text-sm font-medium text-secondary">
-                              {t('max_hours_slot_hours')}
+                              {t('charging_type')}
                            </span>
-                           <input
-                              value={formValues.max_hours_slot}
-                              onChange={(event) =>
-                                 updateField('max_hours_slot', event.target.value)
+                           <DropdownField
+                              displayValue={
+                                 formValues.charging_type === 'SAMPLE'
+                                    ? t('per_sample')
+                                    : t('per_hour')
                               }
+                              placeholder={t('charging_type')}
+                              isOpen={chargingTypeDropdownOpen}
                               disabled={isReadOnly}
-                              name="max_hours_slot"
-                              required
-                              placeholder="e.g. 5"
-                              className={controlClassName}
+                              onToggle={() => setChargingTypeDropdownOpen((s) => !s)}
+                              items={[
+                                 {
+                                    key: 'TIME',
+                                    label: t('per_hour'),
+                                    onSelect: () => {
+                                       updateField('charging_type', 'TIME');
+                                       setChargingTypeDropdownOpen(false);
+                                    },
+                                 },
+                                 {
+                                    key: 'SAMPLE',
+                                    label: t('per_sample'),
+                                    onSelect: () => {
+                                       updateField('charging_type', 'SAMPLE');
+                                       setChargingTypeDropdownOpen(false);
+                                    },
+                                 },
+                              ]}
                            />
                         </label>
 
-                        <label className="block">
-                           <span className="mb-2 block text-sm font-medium text-secondary">
-                              {t('rate_hour_internal')}
-                           </span>
-                           <input
-                              value={formValues.rate_hour_internal}
-                              onChange={(event) =>
-                                 updateField('rate_hour_internal', event.target.value)
-                              }
-                              disabled={isReadOnly}
-                              name="rate_hour_internal"
-                              required
-                              placeholder="e.g. 50.00"
-                              className={controlClassName}
-                           />
-                        </label>
+                        {formValues.charging_type === 'SAMPLE' ? (
+                           <>
+                              <label className="block">
+                                 <span className="mb-2 block text-sm font-medium text-secondary">
+                                    {t('max_samples_per_day')}
+                                 </span>
+                                 <input
+                                    value={formValues.max_samples_per_day}
+                                    onChange={(event) =>
+                                       updateField('max_samples_per_day', event.target.value)
+                                    }
+                                    disabled={isReadOnly}
+                                    name="max_samples_per_day"
+                                    required={formValues.charging_type === 'SAMPLE'}
+                                    placeholder="e.g. 10"
+                                    className={controlClassName}
+                                 />
+                              </label>
 
-                        <label className="block">
-                           <span className="mb-2 block text-sm font-medium text-secondary">
-                              {t('rate_hour_external')}
-                           </span>
-                           <input
-                              value={formValues.rate_hour_external}
-                              onChange={(event) =>
-                                 updateField('rate_hour_external', event.target.value)
-                              }
-                              disabled={isReadOnly}
-                              name="rate_hour_external"
-                              required
-                              placeholder="e.g. 80.00"
-                              className={controlClassName}
-                           />
-                        </label>
+                              <label className="block">
+                                 <span className="mb-2 block text-sm font-medium text-secondary">
+                                    {t('avg_duration_per_sample')}
+                                 </span>
+                                 <input
+                                    value={formValues.avg_duration_per_sample}
+                                    onChange={(event) =>
+                                       updateField('avg_duration_per_sample', event.target.value)
+                                    }
+                                    disabled={isReadOnly}
+                                    name="avg_duration_per_sample"
+                                    required={formValues.charging_type === 'SAMPLE'}
+                                    placeholder="e.g. 1.0"
+                                    className={controlClassName}
+                                 />
+                              </label>
+
+                              <label className="block">
+                                 <span className="mb-2 block text-sm font-medium text-secondary">
+                                    {t('rate_sample_internal')}
+                                 </span>
+                                 <input
+                                    value={formValues.rate_sample_internal}
+                                    onChange={(event) =>
+                                       updateField('rate_sample_internal', event.target.value)
+                                    }
+                                    disabled={isReadOnly}
+                                    name="rate_sample_internal"
+                                    required={formValues.charging_type === 'SAMPLE'}
+                                    placeholder="e.g. 20.00"
+                                    className={controlClassName}
+                                 />
+                              </label>
+
+                              <label className="block">
+                                 <span className="mb-2 block text-sm font-medium text-secondary">
+                                    {t('rate_sample_external')}
+                                 </span>
+                                 <input
+                                    value={formValues.rate_sample_external}
+                                    onChange={(event) =>
+                                       updateField('rate_sample_external', event.target.value)
+                                    }
+                                    disabled={isReadOnly}
+                                    name="rate_sample_external"
+                                    required={formValues.charging_type === 'SAMPLE'}
+                                    placeholder="e.g. 35.00"
+                                    className={controlClassName}
+                                 />
+                              </label>
+
+                               <div className="md:col-span-2 space-y-3 mt-2">
+                                  <div className="flex justify-between items-center">
+                                     <span className="block text-sm font-medium text-secondary">
+                                        {t('processing_slots')}
+                                     </span>
+                                     {!isReadOnly && (
+                                        <button
+                                           type="button"
+                                           onClick={handleAddSlot}
+                                           className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-white hover:bg-selected cursor-pointer active:scale-95 transition-all"
+                                        >
+                                           {t('add_slot')}
+                                        </button>
+                                     )}
+                                  </div>
+                                  {formValues.processing_slots.length === 0 ? (
+                                     <div className="text-sm text-secondary italic py-3 bg-field rounded-xl border border-light-gray text-center">
+                                        {t('no_slots_configured')}
+                                     </div>
+                                  ) : (
+                                     <div className="overflow-x-auto rounded-xl border border-light-gray bg-white">
+                                        <table className="w-full text-left text-sm">
+                                           <thead>
+                                              <tr className="border-b border-light-gray bg-field text-xs font-bold text-secondary">
+                                                 <th className="px-4 py-3">{t('start_time')}</th>
+                                                 <th className="px-4 py-3">{t('end_time')}</th>
+                                                 <th className="px-4 py-3">{t('max_sample_capacity')}</th>
+                                                 {!isReadOnly && <th className="px-4 py-3 text-right">{t('actions')}</th>}
+                                              </tr>
+                                           </thead>
+                                           <tbody className="divide-y divide-light-gray">
+                                              {formValues.processing_slots.map((slot, index) => (
+                                                 <tr key={index} className="hover:bg-field/50 transition-colors">
+                                                    <td className="px-4 py-2">
+                                                       <input
+                                                          type="time"
+                                                          value={slot.start_time}
+                                                          onChange={(e) => handleUpdateSlot(index, 'start_time', e.target.value)}
+                                                          disabled={isReadOnly}
+                                                          required
+                                                          className="rounded-lg border border-light-gray bg-white px-2 py-1 outline-none text-sm text-primary w-full max-w-[120px]"
+                                                       />
+                                                    </td>
+                                                    <td className="px-4 py-2">
+                                                       <input
+                                                          type="time"
+                                                          value={slot.end_time}
+                                                          onChange={(e) => handleUpdateSlot(index, 'end_time', e.target.value)}
+                                                          disabled={isReadOnly}
+                                                          required
+                                                          className="rounded-lg border border-light-gray bg-white px-2 py-1 outline-none text-sm text-primary w-full max-w-[120px]"
+                                                       />
+                                                    </td>
+                                                    <td className="px-4 py-2">
+                                                       <input
+                                                          type="number"
+                                                          min="1"
+                                                          value={slot.max_sample_capacity}
+                                                          onChange={(e) => handleUpdateSlot(index, 'max_sample_capacity', e.target.value)}
+                                                          disabled={isReadOnly}
+                                                          required
+                                                          placeholder="e.g. 10"
+                                                          className="rounded-lg border border-light-gray bg-white px-2 py-1 outline-none text-sm text-primary w-full max-w-[100px]"
+                                                       />
+                                                    </td>
+                                                    {!isReadOnly && (
+                                                       <td className="px-4 py-2 text-right">
+                                                          <button
+                                                             type="button"
+                                                             onClick={() => handleRemoveSlot(index)}
+                                                             className="ml-auto rounded-lg bg-light-gray p-1.5 text-red hover:bg-red hover:text-white transition active:scale-95 cursor-pointer flex items-center justify-center"
+                                                             title={t('delete')}
+                                                          >
+                                                             <Trash2 size={14} />
+                                                          </button>
+                                                       </td>
+                                                    )}
+                                                 </tr>
+                                              ))}
+                                           </tbody>
+                                        </table>
+                                     </div>
+                                  )}
+                                  {formValues.processing_slots.reduce((sum, s) => sum + (Number(s.max_sample_capacity) || 0), 0) > (Number(formValues.max_samples_per_day) || 999) && (
+                                     <div className="text-xs text-red font-semibold mt-1">
+                                        * {t('slot_capacity_exceeds_max_daily')}
+                                     </div>
+                                  )}
+                               </div>
+                           </>
+                        ) : (
+                           <>
+                              <label className="block">
+                                 <span className="mb-2 block text-sm font-medium text-secondary">
+                                    {t('max_hours_slot_hours')}
+                                 </span>
+                                 <input
+                                    value={formValues.max_hours_slot}
+                                    onChange={(event) =>
+                                       updateField('max_hours_slot', event.target.value)
+                                    }
+                                    disabled={isReadOnly}
+                                    name="max_hours_slot"
+                                    required={formValues.charging_type !== 'SAMPLE'}
+                                    placeholder="e.g. 5"
+                                    className={controlClassName}
+                                 />
+                              </label>
+
+                              <label className="block">
+                                 <span className="mb-2 block text-sm font-medium text-secondary">
+                                    {t('rate_hour_internal')}
+                                 </span>
+                                 <input
+                                    value={formValues.rate_hour_internal}
+                                    onChange={(event) =>
+                                       updateField('rate_hour_internal', event.target.value)
+                                    }
+                                    disabled={isReadOnly}
+                                    name="rate_hour_internal"
+                                    required={formValues.charging_type !== 'SAMPLE'}
+                                    placeholder="e.g. 50.00"
+                                    className={controlClassName}
+                                 />
+                              </label>
+
+                              <label className="block">
+                                 <span className="mb-2 block text-sm font-medium text-secondary">
+                                    {t('rate_hour_external')}
+                                 </span>
+                                 <input
+                                    value={formValues.rate_hour_external}
+                                    onChange={(event) =>
+                                       updateField('rate_hour_external', event.target.value)
+                                    }
+                                    disabled={isReadOnly}
+                                    name="rate_hour_external"
+                                    required={formValues.charging_type !== 'SAMPLE'}
+                                    placeholder="e.g. 80.00"
+                                    className={controlClassName}
+                                 />
+                              </label>
+                           </>
+                        )}
                      </div>
 
                      <label className="block">

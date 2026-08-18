@@ -1,5 +1,5 @@
 import { IsDateString, IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
-import { EquipmentStatus } from '@prisma/client';
+import { EquipmentStatus, ChargingType } from '@prisma/client';
 
 export class CreateEquipmentDto {
    @IsString()
@@ -46,6 +46,26 @@ export class CreateEquipmentDto {
    @IsOptional()
    rate_hour_external?: string;
 
+   @IsEnum(ChargingType)
+   @IsOptional()
+   charging_type?: ChargingType;
+
+   @IsString()
+   @IsOptional()
+   max_samples_per_day?: string;
+
+   @IsString()
+   @IsOptional()
+   avg_duration_per_sample?: string;
+
+   @IsString()
+   @IsOptional()
+   rate_sample_internal?: string;
+
+   @IsString()
+   @IsOptional()
+   rate_sample_external?: string;
+
    @IsString()
    @IsOptional()
    responsible_staff?: string;
@@ -53,4 +73,8 @@ export class CreateEquipmentDto {
    @IsString()
    @IsOptional()
    item_description?: string;
+
+   @IsString()
+   @IsOptional()
+   processing_slots?: string;
 }

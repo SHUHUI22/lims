@@ -24,14 +24,27 @@ export type BookingRow = {
    cancelled_at: string | null;
    expired_at: string | null;
    remark: string | null;
+   num_samples: number | null;
+   processing_slot_id: string | null;
    equipment: EquipmentRow & {
       max_hours_slot: number | null;
       rate_hour_internal: string | null;
       rate_hour_external: string | null;
+      charging_type: 'TIME' | 'SAMPLE' | null;
+      max_samples_per_day: number | null;
+      avg_duration_per_sample: string | null;
+      rate_sample_internal: string | null;
+      rate_sample_external: string | null;
       item_description: string | null;
       image_url: string | null;
       lab_location: string | null;
       pic_email?: string | null;
+      processing_slots?: Array<{
+         slot_id: string;
+         start_time: string;
+         end_time: string;
+         max_sample_capacity: number;
+      }>;
       lab?: {
          lab_id: string;
          lab_name: string;
@@ -54,7 +67,9 @@ export type CreditDetails = {
 };
 
 export type AvailabilityResponse = {
-   bookings: Array<{ start_time: string; end_time: string; status: string }>;
+   charging_type?: 'TIME' | 'SAMPLE' | null;
+   slots?: Array<{ slot_id: string; start_time: string; end_time: string; max_sample_capacity: number }>;
+   bookings: Array<{ date?: string; start_time: string; end_time: string; status: string; num_samples?: number | null; processing_slot_id?: string | null }>;
    blockedSchedules: Array<{ start_time: string; end_time: string; reason: string | null }>;
 };
 
@@ -98,4 +113,8 @@ export const getAdminApplications = () => {
 
 export const decideBooking = (bookingId: string, action: 'APPROVE' | 'REJECT', remark?: string) => {
    return api.post(`/equipment-booking/${bookingId}/decide`, { action, remark });
+};
+
+export const deleteBooking = (bookingId: string) => {
+   return api.delete(`/equipment-booking/${bookingId}`);
 };
