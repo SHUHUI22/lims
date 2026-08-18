@@ -1111,9 +1111,9 @@ const Dashboard = () => {
                         </Link>
                      </div>
 
-                     <div className="p-4 flex-1 flex flex-col justify-between">
+                     <div className="p-4 flex-1 flex flex-col">
                         {recentTransactions.length > 0 ? (
-                           <div className="divide-y divide-light-gray flex-1 flex flex-col justify-between h-full">
+                           <div className="divide-y divide-light-gray flex-1 flex flex-col">
                               {recentTransactions.map((tx) => {
                                  const isCredit = tx.booking_method === 'CREDIT';
                                  const statusStyle = getStatusIconAndStyle(tx.status);
@@ -1187,9 +1187,9 @@ const Dashboard = () => {
                      </div>
                   </div>
 
-                  <div className="p-6 flex-1 flex flex-col justify-between">
+                  <div className="p-6 flex-1 flex flex-col">
                      {sortedEquipments.length > 0 ? (
-                        <div className="divide-y divide-light-gray flex-1 flex flex-col justify-between h-full">
+                        <div className="divide-y divide-light-gray flex-1 flex flex-col">
                            {sortedEquipments.map((eq) => {
                               const count = bookingCounts[eq.equipment_id] || 0;
                               return (
