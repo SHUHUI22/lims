@@ -7,8 +7,10 @@ import {
    getCredits,
    getEquipmentAvailability,
    createBooking,
+   modifyBooking,
    type CreditDetails,
    type AvailabilityResponse,
+   type BookingRow,
 } from '../services/booking';
 import { getAvailableLabs } from '../services/manage.labs';
 import { formatDate } from '../utils/dateUtils';
@@ -63,6 +65,7 @@ export default function BookEquipment() {
    const { t } = useTranslation();
    const navigate = useNavigate();
    const location = useLocation();
+   const bookingToModify = location.state?.bookingToModify as BookingRow | undefined;
 
    const user = getUser();
    const isInternal = user?.role
@@ -147,47 +150,61 @@ export default function BookEquipment() {
                setRepeatBookingPrefersPaymentProof(false);
          }
 
-         // Auto-select equipment from navigation state if present
-         const stateEqId = location.state?.equipmentId;
-         const repeatBooking = location.state?.bookingToRepeat;
-         const repeatEquipmentId = repeatBooking?.equipment_id || stateEqId;
-         if (repeatEquipmentId) {
-            const matchedEq = eqRes.data.find((e: any) => e.equipment_id === repeatEquipmentId);
-            const equipmentSource = matchedEq || repeatBooking?.equipment;
-            if (equipmentSource && equipmentSource.status === 'ACTIVE') {
-               setSelectedEquipment(equipmentSource);
-               setSelectedSlot(null);
-               setProjectTitle(repeatBooking?.project_title || '');
-               setSupervisor(repeatBooking?.supervisor || '');
-               const shouldUsePaymentProof = !!repeatBooking?.payment_proof_url || repeatBooking?.booking_method === 'PAYMENT_PROOF';
-               setRepeatBookingPrefersPaymentProof(shouldUsePaymentProof);
-               setBookingMethod(shouldUsePaymentProof ? 'PAYMENT_PROOF' : (repeatBooking?.booking_method || (isInternal ? 'CREDIT' : 'PAYMENT_PROOF')));
+          // Auto-select equipment from navigation state if present
+          const stateEqId = location.state?.equipmentId;
+          const repeatBooking = location.state?.bookingToRepeat;
+          const modifyBooking = location.state?.bookingToModify;
+          const targetBooking = modifyBooking || repeatBooking;
+          const repeatEquipmentId = targetBooking?.equipment_id || stateEqId;
+          if (repeatEquipmentId) {
+             const matchedEq = eqRes.data.find((e: any) => e.equipment_id === repeatEquipmentId);
+             const equipmentSource = matchedEq || targetBooking?.equipment;
+             if (equipmentSource && equipmentSource.status === 'ACTIVE') {
+                setSelectedEquipment(equipmentSource);
+                setSelectedSlot(null);
+                setProjectTitle(targetBooking?.project_title || '');
+                setSupervisor(targetBooking?.supervisor || '');
+                if (targetBooking?.num_samples) {
+                   setNumSamples(targetBooking.num_samples);
+                }
+                const shouldUsePaymentProof = !!targetBooking?.payment_proof_url || targetBooking?.booking_method === 'PAYMENT_PROOF';
+                setRepeatBookingPrefersPaymentProof(shouldUsePaymentProof);
+                setBookingMethod(shouldUsePaymentProof ? 'PAYMENT_PROOF' : (targetBooking?.booking_method || (isInternal ? 'CREDIT' : 'PAYMENT_PROOF')));
 
-               if (repeatBooking?.supporting_document_url) {
-                  try {
-                     setSupportingDoc(await fileUrlToFile(repeatBooking.supporting_document_url));
-                  } catch (fileErr) {
-                     console.error('Failed to restore supporting document', fileErr);
-                     setSupportingDoc(null);
-                  }
-               }
+                if (modifyBooking) {
+                   const bDate = new Date(modifyBooking.start_time);
+                   const day = bDate.getDay();
+                   const diff = bDate.getDate() - day + (day === 0 ? -6 : 1);
+                   const mon = new Date(bDate.setDate(diff));
+                   mon.setHours(0, 0, 0, 0);
+                   setCurrentWeekStart(mon);
+                }
 
-               if (repeatBooking?.booking_method === 'PAYMENT_PROOF' && repeatBooking?.payment_proof_url) {
-                  try {
-                     setPaymentProof(await fileUrlToFile(repeatBooking.payment_proof_url));
-                  } catch (fileErr) {
-                     console.error('Failed to restore payment proof', fileErr);
-                     setPaymentProof(null);
-                  }
-               } else {
-                  setPaymentProof(null);
-               }
+                if (targetBooking?.supporting_document_url) {
+                   try {
+                      setSupportingDoc(await fileUrlToFile(targetBooking.supporting_document_url));
+                   } catch (fileErr) {
+                      console.error('Failed to restore supporting document', fileErr);
+                      setSupportingDoc(null);
+                   }
+                }
 
-               setStep(1);
-               // Clear state so it doesn't trigger on reload
-               navigate(location.pathname, { replace: true, state: {} });
-            }
-         }
+                if (targetBooking?.booking_method === 'PAYMENT_PROOF' && targetBooking?.payment_proof_url) {
+                   try {
+                      setPaymentProof(await fileUrlToFile(targetBooking.payment_proof_url));
+                   } catch (fileErr) {
+                      console.error('Failed to restore payment proof', fileErr);
+                      setPaymentProof(null);
+                   }
+                } else {
+                   setPaymentProof(null);
+                }
+
+                setStep(1);
+                // Clear state so it doesn't trigger on reload, but preserve bookingToModify if modifying
+                navigate(location.pathname, { replace: true, state: modifyBooking ? { bookingToModify: modifyBooking } : {} });
+             }
+          }
       } catch (err) {
          console.error('Failed to load listing or credits', err);
       } finally {
@@ -265,6 +282,22 @@ export default function BookEquipment() {
       });
    };
 
+   const isOriginalBookingSlot = (day: Date, slotIdx: number) => {
+      if (!bookingToModify) return false;
+      const slotStart = new Date(day);
+      const [sh, sm] = TIME_SLOTS[slotIdx].split(':');
+      slotStart.setHours(Number(sh), Number(sm), 0, 0);
+
+      const slotEnd = new Date(day);
+      const [eh, em] = TIME_SLOTS[slotIdx + 1].split(':');
+      slotEnd.setHours(Number(eh), Number(em), 0, 0);
+
+      const origStart = new Date(bookingToModify.start_time);
+      const origEnd = new Date(bookingToModify.end_time);
+
+      return slotStart < origEnd && slotEnd > origStart;
+   };
+
    const getSlotStatus = (day: Date, slotIdx: number) => {
       if (!availability) return 'LOADING';
       const { bookings, blockedSchedules } = availability;
@@ -283,13 +316,10 @@ export default function BookEquipment() {
       });
       if (sStart) return 'BLOCKED';
 
-      if (slotStart < new Date()) return 'PAST';
-
       if (isSampleType) {
          const slot = getSlotForTime(day, slotIdx);
          if (!slot) return 'UNAVAILABLE';
 
-         // Check if this specific 30-minute cell overlaps with any booking's time slot
          const hasOverlappingTime = bookings.some((b) => {
             const pad = (n: number) => n.toString().padStart(2, '0');
             const dayStr = `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
@@ -313,15 +343,16 @@ export default function BookEquipment() {
          const remaining = slot.max_sample_capacity - totalBooked;
 
          if (remaining <= 0) return 'BOOKED';
-
-         return 'AVAILABLE';
+      } else {
+         const bStart = bookings.find((b) => {
+            const btStart = new Date(b.start_time);
+            return slotStart < new Date(b.end_time) && slotEnd > btStart;
+         });
+         if (bStart) return bStart.status === 'APPROVED' ? 'BOOKED' : 'PENDING';
       }
 
-      const bStart = bookings.find((b) => {
-         const bStart = new Date(b.start_time);
-         return slotStart < new Date(b.end_time) && slotEnd > bStart;
-      });
-      if (bStart) return bStart.status === 'APPROVED' ? 'BOOKED' : 'PENDING';
+      if (slotStart < new Date()) return 'PAST';
+
       return 'AVAILABLE';
    };
 
@@ -392,6 +423,16 @@ export default function BookEquipment() {
    }, [numSamples]);
 
    const handleSlotClick = (day: Date, slotIdx: number) => {
+      if (isOriginalBookingSlot(day, slotIdx) && getSlotStatus(day, slotIdx) !== 'AVAILABLE') {
+         setStatusModal({
+            open: true,
+            type: 'error',
+            title: t('booking_failed_title'),
+            message: 'This slot is no longer available. Please select another slot.',
+         });
+         return;
+      }
+
       if (getSlotStatus(day, slotIdx) !== 'AVAILABLE') return;
 
       if (isSampleType) {
@@ -653,13 +694,23 @@ export default function BookEquipment() {
       }
 
       try {
-         await createBooking(formData);
-         setStatusModal({
-            open: true,
-            type: 'success',
-            title: t('booking_success_title'),
-            message: t('booking_success_message'),
-         });
+         if (bookingToModify) {
+            await modifyBooking(bookingToModify.booking_id, formData);
+            setStatusModal({
+               open: true,
+               type: 'success',
+               title: t('modify_success_title'),
+               message: t('modify_success'),
+            });
+         } else {
+            await createBooking(formData);
+            setStatusModal({
+               open: true,
+               type: 'success',
+               title: t('booking_success_title'),
+               message: t('booking_success_message'),
+            });
+         }
       } catch (err: any) {
          const code = err.response?.data?.code || err.response?.data?.message || 'error';
          setFormError(`${t('booking_failed_message')}: ${code}`);
@@ -832,7 +883,10 @@ export default function BookEquipment() {
             {/* Header */}
             <div className="flex items-center gap-4 shrink-0">
                <button
-                  onClick={() => setStep(0)}
+                  onClick={() => {
+                     setStep(0);
+                     navigate(location.pathname, { replace: true, state: {} });
+                  }}
                   className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer"
                >
                   <ChevronLeft size={20} />
@@ -1084,25 +1138,36 @@ export default function BookEquipment() {
                                     {weekDays.map((day, dIdx) => {
                                        const status = getSlotStatus(day, slotIdx);
                                        const isSelected = selectedSlot &&
-                                          selectedSlot.date.toDateString() === day.toDateString() &&
-                                          slotIdx >= selectedSlot.startIndex &&
-                                          slotIdx < selectedSlot.endIndex;
+                                           selectedSlot.date.toDateString() === day.toDateString() &&
+                                           slotIdx >= selectedSlot.startIndex &&
+                                           slotIdx < selectedSlot.endIndex;
+                                        const isPrevSelected = isOriginalBookingSlot(day, slotIdx);
 
-                                        let cellBg = 'bg-white hover:bg-field cursor-pointer';
-                                        let label = '';
+                                         let cellBg = 'bg-white hover:bg-field cursor-pointer';
+                                         let label = '';
+                                         let showWarning = false;
 
-                                        if (isSelected) {
-                                           cellBg = 'bg-light-green text-green font-bold cursor-pointer';
-                                           label = t('selected');
-                                        } else if (status === 'UNAVAILABLE' || status === 'BOOKED' || status === 'PENDING' || status === 'BLOCKED') {
-                                           cellBg = 'bg-light-gray text-secondary font-bold cursor-not-allowed';
-                                           label = t('unavailable');
-                                        } else if (status === 'PAST') {
-                                           cellBg = 'bg-slate-50 cursor-not-allowed';
-                                           label = '';
-                                        }
+                                         if (isSelected) {
+                                            cellBg = 'bg-light-green text-green font-bold cursor-pointer';
+                                            label = t('selected');
+                                         } else if (isPrevSelected) {
+                                            if (status !== 'AVAILABLE') {
+                                               cellBg = 'bg-amber-50 border border-amber-300 text-amber-700 font-bold cursor-pointer hover:bg-amber-100/80';
+                                               label = `${t('previous_selected')} ⚠️`;
+                                               showWarning = true;
+                                            } else {
+                                               cellBg = 'bg-light-indigo text-indigo font-bold cursor-pointer hover:bg-light-indigo/80';
+                                               label = t('previous_selected');
+                                            }
+                                         } else if (status === 'UNAVAILABLE' || status === 'BOOKED' || status === 'PENDING' || status === 'BLOCKED') {
+                                            cellBg = 'bg-light-gray text-secondary font-bold cursor-not-allowed';
+                                            label = t('unavailable');
+                                         } else if (status === 'PAST') {
+                                            cellBg = 'bg-slate-50 cursor-not-allowed';
+                                            label = '';
+                                         }
 
-                                        const disabled = status !== 'AVAILABLE' && !isSelected;
+                                         const disabled = status !== 'AVAILABLE' && !isSelected && !isPrevSelected;
 
                                         return (
                                            <button
@@ -1110,6 +1175,7 @@ export default function BookEquipment() {
                                               type="button"
                                               disabled={disabled}
                                               onClick={() => handleSlotClick(day, slotIdx)}
+                                              title={showWarning ? "This slot is no longer available. Please select another slot." : undefined}
                                               className={`py-1 border-r border-light-gray last:border-0 h-full w-full block transition-all ${cellBg}`}
                                            >
                                               {label}
@@ -1125,6 +1191,18 @@ export default function BookEquipment() {
 
                   {/* Legend */}
                   <div className="flex flex-wrap gap-4 mt-1 text-xs font-bold justify-center shrink-0">
+                     {bookingToModify && (
+                        <>
+                           <div className="flex items-center gap-1.5">
+                              <span className="w-6 h-4 rounded bg-light-indigo border border-light-gray inline-block shrink-0" />
+                              <span className="text-secondary">{t('previous_selected')}</span>
+                           </div>
+                           <div className="flex items-center gap-1.5">
+                              <span className="w-6 h-4 rounded bg-amber-50 border border-amber-300 inline-flex items-center justify-center shrink-0 text-[10px] text-amber-700 font-bold">⚠️</span>
+                              <span className="text-secondary">{t('previous_selected_unavailable')}</span>
+                           </div>
+                        </>
+                     )}
                      <div className="flex items-center gap-1.5">
                         <span className="w-6 h-4 rounded border border-light-gray bg-white inline-block shrink-0" />
                         <span className="text-secondary">{t('available')}</span>

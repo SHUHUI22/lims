@@ -199,6 +199,7 @@ export default function BookingApplications() {
    const handleTabChange = (status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'EXPIRED' | 'ALL') => {
       setFilterStatus(status);
       setPage(1);
+      void loadApplications();
    };
 
    return (
