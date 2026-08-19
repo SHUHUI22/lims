@@ -101,11 +101,11 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       const staleBookings = await this.prisma.booking.findMany({
          where: {
             status: BookingStatus.PENDING,
-            end_time: { lt: now },
+            start_time: { lt: now },
          },
          select: {
             booking_id: true,
-            end_time: true,
+            start_time: true,
          },
       });
 
@@ -119,7 +119,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
                where: { booking_id: booking.booking_id },
                data: {
                   status: BookingStatus.EXPIRED,
-                  expired_at: booking.end_time,
+                  expired_at: booking.start_time,
                   remark: EXPIRED_BOOKING_REMARK,
                },
             })
