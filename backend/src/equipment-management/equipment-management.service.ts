@@ -5,11 +5,10 @@ import {
    Injectable,
    NotFoundException,
 } from '@nestjs/common';
-import { existsSync, mkdirSync, rmSync } from 'fs';
-import { join } from 'path';
 import * as QRCode from 'qrcode';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateEquipmentDto } from './dto/create-equipment.dto';
+import { StorageService } from '../storage/storage.service';
 
 type EquipmentListUser = {
    user_id: string;
@@ -20,7 +19,10 @@ type EquipmentDeleteUser = EquipmentListUser;
 
 @Injectable()
 export class EquipmentManagementService {
-   constructor(private prisma: PrismaService) {}
+   constructor(
+      private prisma: PrismaService,
+      private storageService: StorageService,
+   ) {}
 
    private normalizeText(value?: string | null) {
       return value?.trim() ?? '';
@@ -62,32 +64,19 @@ export class EquipmentManagementService {
 
    // Helper method to create QR code file for an equipment
    private async createQrCodeFile(equipmentId: string) {
-      const qrDirectory = join(process.cwd(), 'uploads', 'equipment', 'qrs');
-      mkdirSync(qrDirectory, { recursive: true });
-
       const fileName = `${equipmentId}.png`;
-      const filePath = join(qrDirectory, fileName);
       const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
       const qrContent = `${frontendUrl}/equipment-management/${equipmentId}?v=${Date.now()}`;
-      await QRCode.toFile(filePath, qrContent, {
+      const buffer = await QRCode.toBuffer(qrContent, {
          width: 320,
          margin: 1,
       });
 
-      return `/uploads/equipment/qrs/${fileName}`;
+      return this.storageService.uploadBuffer(buffer, `uploads/equipment/qrs/${fileName}`);
    }
 
    private removeStoredFile(fileUrl?: string | null) {
-      if (!fileUrl) {
-         return;
-      }
-
-      const relativePath = fileUrl.startsWith('/') ? fileUrl.slice(1) : fileUrl;
-      const absolutePath = join(process.cwd(), relativePath);
-
-      if (existsSync(absolutePath)) {
-         rmSync(absolutePath, { force: true });
-      }
+      this.storageService.deleteFile(fileUrl);
    }
 
    private async resolveLaboratory(user: EquipmentListUser, labLocation: string) {

@@ -12,6 +12,7 @@ import { BookingModule } from './booking/booking.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { NotificationModule } from './notification/notification.module';
 import { CreditConfigModule } from './credit-config/credit-config.module';
+import { StorageModule } from './storage/storage.module';
 
 @Module({
    imports: [
@@ -26,6 +27,7 @@ import { CreditConfigModule } from './credit-config/credit-config.module';
       DashboardModule,
       NotificationModule,
       CreditConfigModule,
+      StorageModule,
    ],
    controllers: [AppController],
    providers: [AppService],

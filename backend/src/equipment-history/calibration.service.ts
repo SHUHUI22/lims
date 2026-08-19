@@ -1,10 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { toDateString } from './date.utils';
+import { StorageService } from '../storage/storage.service';
 
 @Injectable()
 export class CalibrationService {
-   constructor(private prisma: PrismaService) {}
+   constructor(
+      private prisma: PrismaService,
+      private storageService: StorageService,
+   ) {}
 
    private getCalibrationStatus(nextCalibrationDate: Date | string): 'VALID' | 'EXPIRED' {
       const today = new Date();
@@ -61,6 +65,14 @@ export class CalibrationService {
       let fileUrl: string | null | undefined = undefined;
       if (file) {
          fileUrl = `/uploads/equipment/certificates/${file.filename}`;
+
+         const oldRecord = await this.prisma.calibrationRecord.findUnique({
+            where: { calibration_id: id },
+            select: { file_url: true },
+         });
+         if (oldRecord?.file_url) {
+            this.storageService.deleteFile(oldRecord.file_url);
+         }
       } else if (body.file_url !== undefined) {
          fileUrl = body.file_url || null;
       }
@@ -85,6 +97,14 @@ export class CalibrationService {
    }
 
    async deleteRecord(id: string) {
+      const oldRecord = await this.prisma.calibrationRecord.findUnique({
+         where: { calibration_id: id },
+         select: { file_url: true },
+      });
+      if (oldRecord?.file_url) {
+         this.storageService.deleteFile(oldRecord.file_url);
+      }
+
       await this.prisma.calibrationRecord.delete({
          where: { calibration_id: id },
       });

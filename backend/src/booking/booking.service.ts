@@ -2,10 +2,9 @@ import { Injectable, NotFoundException, BadRequestException, ForbiddenException,
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
 import { BookingStatus, BookingMethod, Prisma } from '@prisma/client';
-import { join } from 'path';
-import { existsSync, rmSync } from 'fs';
 
 import { NotificationService } from '../notification/notification.service';
+import { StorageService } from '../storage/storage.service';
 
 const STUDENT_AND_STAFF_ROLES = ['UG_STUDENT', 'PG_COURSEWORK_STUDENT', 'PG_RESEARCH_STUDENT', 'STAFF'];
 const EXPIRED_BOOKING_REMARK = 'Booking session passed before approval.';
@@ -17,6 +16,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
    constructor(
       private prisma: PrismaService,
       private notificationService: NotificationService,
+      private storageService: StorageService,
    ) {}
 
    async onModuleInit() {
@@ -698,19 +698,10 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       };
    }
 
-   // Helper: delete old files
-   private removeStoredFile(fileUrl?: string | null) {
-      if (!fileUrl) return;
-      const relativePath = fileUrl.startsWith('/') ? fileUrl.slice(1) : fileUrl;
-      const absolutePath = join(process.cwd(), relativePath);
-      if (existsSync(absolutePath)) {
-         try {
-            rmSync(absolutePath, { force: true });
-         } catch (e) {
-            console.error('Failed to remove file:', absolutePath, e);
-         }
-      }
-   }
+    // Helper: delete old files
+    private removeStoredFile(fileUrl?: string | null) {
+       this.storageService.deleteFile(fileUrl);
+    }
 
    // 6. Cancel booking
    async cancelBooking(user: any, bookingId: string) {
@@ -1035,22 +1026,8 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       }
 
       // Clean up files if they exist
-      if (booking.payment_proof_url) {
-         try {
-            const absolutePath = join(process.cwd(), booking.payment_proof_url);
-            if (existsSync(absolutePath)) {
-               rmSync(absolutePath, { force: true });
-            }
-         } catch (e) {}
-      }
-      if (booking.supporting_document_url) {
-         try {
-            const absolutePath = join(process.cwd(), booking.supporting_document_url);
-            if (existsSync(absolutePath)) {
-               rmSync(absolutePath, { force: true });
-            }
-         } catch (e) {}
-      }
+      this.storageService.deleteFile(booking.payment_proof_url);
+      this.storageService.deleteFile(booking.supporting_document_url);
 
       await this.prisma.booking.delete({
          where: { booking_id: bookingId },
