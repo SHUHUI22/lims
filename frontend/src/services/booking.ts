@@ -118,3 +118,18 @@ export const decideBooking = (bookingId: string, action: 'APPROVE' | 'REJECT', r
 export const deleteBooking = (bookingId: string) => {
    return api.delete(`/equipment-booking/${bookingId}`);
 };
+
+export const checkInEquipment = (equipmentId: string, token?: string) => {
+   const url = token ? `/equipment-booking/${equipmentId}/check-in?token=${token}` : `/equipment-booking/${equipmentId}/check-in`;
+   return api.post(url);
+};
+
+export const getCheckInStatus = (equipmentId: string, token?: string) => {
+   const url = token ? `/equipment-booking/${equipmentId}/check-in-status?token=${token}` : `/equipment-booking/${equipmentId}/check-in-status`;
+   return api.get<any>(url);
+};
+
+export const getBookingDetails = (bookingId: string) => {
+   return api.get<BookingRow>(`/equipment-booking/${bookingId}`);
+};
+

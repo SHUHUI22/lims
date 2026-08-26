@@ -98,7 +98,7 @@ export class DashboardService {
 
          // Pending result uploads = approved bookings in the past (mocked with fallback if zero)
          const completedWhere: any = {
-            status: BookingStatus.APPROVED,
+            status: { in: [BookingStatus.APPROVED, BookingStatus.COMPLETED, BookingStatus.NO_SHOW] },
             end_time: { lt: new Date() },
          };
          if (isLabAdmin) {
@@ -130,7 +130,7 @@ export class DashboardService {
          where: {
             equipment: activeLabIds.length > 0 ? { lab_id: { in: activeLabIds } } : undefined,
             start_time: { gte: startOfYear, lte: endOfYear },
-            status: BookingStatus.APPROVED,
+            status: { in: [BookingStatus.APPROVED, BookingStatus.COMPLETED, BookingStatus.NO_SHOW] },
          },
          select: {
             start_time: true,
@@ -142,7 +142,9 @@ export class DashboardService {
 
       monthlyBookings.forEach((b) => {
          const m = b.start_time.getMonth(); // 0 to 11
-         monthlyUsage[m] += 1;
+         if (b.status === BookingStatus.COMPLETED) {
+            monthlyUsage[m] += 1;
+         }
          if (b.booking_method === 'CREDIT') {
             monthlyRevenueCredit[m] += Number(b.cost);
          } else {
@@ -171,7 +173,7 @@ export class DashboardService {
          where: {
             equipment: activeLabIds.length > 0 ? { lab_id: { in: activeLabIds } } : undefined,
             start_time: { gte: monday, lte: sunday },
-            status: BookingStatus.APPROVED,
+            status: { in: [BookingStatus.APPROVED, BookingStatus.COMPLETED, BookingStatus.NO_SHOW] },
          },
          select: {
             start_time: true,
@@ -185,7 +187,9 @@ export class DashboardService {
          // getDay(): 0 is Sunday, 1 is Monday... 6 is Saturday
          // Map to: Monday=0, Tuesday=1 ... Sunday=6
          const dayIndex = (b.start_time.getDay() + 6) % 7;
-         weeklyUsage[dayIndex] += 1;
+         if (b.status === BookingStatus.COMPLETED) {
+            weeklyUsage[dayIndex] += 1;
+         }
          if (b.booking_method === 'CREDIT') {
             weeklyRevenueCredit[dayIndex] += Number(b.cost);
          } else {
@@ -315,7 +319,7 @@ export class DashboardService {
 
       // Filtered by bookings in a date range or lab
       const whereClause: any = {
-         status: BookingStatus.APPROVED,
+         status: BookingStatus.COMPLETED,
       };
       if (activeLabIds.length > 0) {
          whereClause.equipment = { lab_id: { in: activeLabIds } };

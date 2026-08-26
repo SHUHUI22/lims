@@ -1,7 +1,25 @@
-import { Body, Controller, Get, Post, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Req, Res, UseGuards, Injectable, ExecutionContext } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { AuthGuard } from '@nestjs/passport';
+
+@Injectable()
+export class GoogleAuthGuard extends AuthGuard('google') {
+   getAuthenticateOptions(context: ExecutionContext) {
+      const request = context.switchToHttp().getRequest();
+      console.log('[GoogleAuthGuard] path:', request.path, 'query state:', request.query?.state);
+      
+      // Save state to request object so it survives Passport middleware processing
+      if (request.query && request.query.state) {
+         request.oauthState = request.query.state;
+         console.log('[GoogleAuthGuard] saved oauthState:', request.oauthState);
+      }
+      
+      return {
+         state: request.query.state,
+      };
+   }
+}
 
 @Controller('auth')
 export class AuthController {
@@ -36,14 +54,14 @@ export class AuthController {
    // Google SSO entry point
    // Redirects user to Google login page via Passport Google Strategy
    @Get('google')
-   @UseGuards(AuthGuard('google'))
+   @UseGuards(GoogleAuthGuard)
    async googleAuth() {}
 
    // Google callback endpoint
    // Google redirects user here after login success
    // AuthGuard('google') processes Google response before reaching service
    @Get('google/callback')
-   @UseGuards(AuthGuard('google'))
+   @UseGuards(GoogleAuthGuard)
    googleAuthRedirect(@Req() req, @Res() res) {
       return this.authService.googleLogin(req, res);
    }

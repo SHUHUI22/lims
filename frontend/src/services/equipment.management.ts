@@ -144,6 +144,7 @@ export type UsageLog = {
    date: string;
    duration: string;
    status: string;
+   actual_check_in_at?: string;
 };
 
 export type MaintenanceHistory = {

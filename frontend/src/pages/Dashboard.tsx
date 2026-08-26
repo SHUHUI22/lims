@@ -381,6 +381,16 @@ const Dashboard = () => {
    const isExternalUser = user?.role === 'EXTERNAL_USER';
    const showCredits = !isExternalUser;
 
+   useEffect(() => {
+      const pendingCheckIn = localStorage.getItem('pending_check_in_equipment_id');
+      console.log('[Dashboard] pendingCheckIn on mount:', pendingCheckIn);
+      if (pendingCheckIn) {
+         console.log('[Dashboard] redirecting back to check-in page:', pendingCheckIn);
+         localStorage.removeItem('pending_check_in_equipment_id');
+         navigate(`/scan-check-in/${pendingCheckIn}`, { replace: true });
+      }
+   }, [navigate]);
+
    const [bookings, setBookings] = useState<BookingRow[]>([]);
    const [equipments, setEquipments] = useState<any[]>([]);
    const [credits, setCredits] = useState<CreditDetails | null>(null);
@@ -938,31 +948,39 @@ const Dashboard = () => {
       })
       .slice(0, 3);
 
-   const getStatusIconAndStyle = (status: string) => {
-      switch (status) {
-         case 'APPROVED':
-            return {
-               icon: <CheckCircle className="text-green w-4 h-4 shrink-0" />,
-               bg: 'bg-light-green/30 text-green border-green/30',
-            };
-         case 'REJECTED':
-            return {
-               icon: <XCircle className="text-red w-4 h-4 shrink-0" />,
-               bg: 'bg-light-red/30 text-red border-red/30',
-            };
-         case 'CANCELLED':
-            return {
-               icon: <AlertCircle className="text-orange w-4 h-4 shrink-0" />,
-               bg: 'bg-light-orange/30 text-orange border-orange/30',
-            };
-         case 'PENDING':
-         default:
-            return {
-               icon: <Clock className="text-yellow w-4 h-4 shrink-0" />,
-               bg: 'bg-light-yellow/40 text-yellow border-yellow/30',
-            };
-      }
-   };
+    const getStatusIconAndStyle = (status: string) => {
+       switch (status) {
+          case 'APPROVED':
+             return {
+                bg: 'bg-light-green text-green border-green',
+             };
+          case 'COMPLETED':
+             return {
+                bg: 'bg-light-teal text-teal border-teal',
+             };
+          case 'REJECTED':
+             return {
+                bg: 'bg-light-red text-red border-red',
+             };
+          case 'CANCELLED':
+             return {
+                bg: 'bg-light-orange text-orange border-orange',
+             };
+          case 'NO_SHOW':
+             return {
+                bg: 'bg-light-indigo text-indigo border-indigo',
+             };
+          case 'EXPIRED':
+             return {
+                bg: 'bg-light-brown text-brown border-brown',
+             };
+          case 'PENDING':
+          default:
+             return {
+                bg: 'bg-light-yellow text-yellow border-yellow',
+             };
+       }
+    };
 
    return (
       <div className="flex flex-col gap-6">
@@ -1145,10 +1163,9 @@ const Dashboard = () => {
                                              RM {Number(tx.cost).toFixed(2)}
                                           </span>
                                           <span
-                                             className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide ${statusStyle.bg
+                                             className={`inline-flex items-center justify-center w-20 rounded-full border py-0.5 text-[9px] font-extrabold uppercase tracking-wide ${statusStyle.bg
                                                 }`}
                                           >
-                                             {statusStyle.icon}
                                              {t('status_' + tx.status.toLowerCase())}
                                           </span>
                                        </div>

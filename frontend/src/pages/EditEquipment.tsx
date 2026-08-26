@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import EquipmentForm, { type EquipmentFormValues } from '../components/equipment/EquipmentForm';
 import StatusModal from '../components/StatusModal';
+import ConfirmModal from '../components/ConfirmModal';
 import {
    getEquipmentById,
    regenerateEquipmentQr,
@@ -14,6 +15,7 @@ export default function EditEquipment() {
    const { t } = useTranslation();
    const { equipmentId } = useParams();
    const [isGeneratingQr, setIsGeneratingQr] = useState(false);
+   const [showConfirmQrModal, setShowConfirmQrModal] = useState(false);
    const [initialValues, setInitialValues] = useState<Partial<EquipmentFormValues> | undefined>();
    const [loading, setLoading] = useState(true);
    const [statusModal, setStatusModal] = useState<{
@@ -120,7 +122,12 @@ export default function EditEquipment() {
       });
    };
 
-   const handleGenerateQr = async () => {
+   const handleGenerateQr = () => {
+      setShowConfirmQrModal(true);
+   };
+
+   const executeGenerateQr = async () => {
+      setShowConfirmQrModal(false);
       if (!equipmentId) {
          return;
       }
@@ -172,6 +179,18 @@ export default function EditEquipment() {
                title={statusModal.title}
                message={statusModal.message}
                onClose={() => setStatusModal(null)}
+            />
+         )}
+
+         {showConfirmQrModal && (
+            <ConfirmModal
+               open={showConfirmQrModal}
+               title={t('regenerate_qr_title') || 'Regenerate QR Code?'}
+               message={t('regenerate_qr_msg') || 'The current QR code will become invalid. Any previously printed QR code will no longer work.'}
+               confirmLabel={t('regenerate') || 'Regenerate'}
+               cancelLabel={t('cancel')}
+               onConfirm={executeGenerateQr}
+               onCancel={() => setShowConfirmQrModal(false)}
             />
          )}
       </div>

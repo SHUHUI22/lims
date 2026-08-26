@@ -121,8 +121,8 @@ export class AuthService {
          }
       );
 
-      // 3. Build reset URL
-      const resetUrl = `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
+      const defaultFrontendUrl = (process.env.FRONTEND_URL || 'http://localhost:5173').split(',')[0].trim();
+      const resetUrl = `${defaultFrontendUrl}/reset-password/${resetToken}`;
 
       // 4. Send email
       await this.mailerService.sendMail({
@@ -203,7 +203,27 @@ export class AuthService {
 
    // SSO login for UM user
    async googleLogin(req: any, res: any) {
-      const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+      const rawUrls = process.env.FRONTEND_URL || 'http://localhost:5173';
+      const allowedOrigins = rawUrls.split(',').map(url => url.trim());
+      const host = req.headers?.host || '';
+      let frontendUrl = allowedOrigins[0];
+      
+      if (host) {
+         const hostname = host.split(':')[0];
+         const isIP = /^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$/.test(hostname);
+         if (hostname === 'localhost' || hostname === '127.0.0.1') {
+            frontendUrl = 'http://localhost:5173';
+         } else if (isIP) {
+            frontendUrl = `http://${hostname}:5173`;
+         } else {
+            const matched = allowedOrigins.find(o => {
+               try {
+                  return new URL(o).hostname.includes(hostname);
+               } catch { return false; }
+            });
+            if (matched) frontendUrl = matched;
+         }
+      }
 
       if (!req.user) {
          return res.redirect(`${frontendUrl}/login?error=sso_login_failed`);
@@ -284,7 +304,14 @@ export class AuthService {
       });
 
       // 4. redirect to frontend
-      return res.redirect(`${frontendUrl}/sso-success?token=${token}`);
+      // Retrieve OAuth state (equipment ID) from callback query params or saved request property
+      const state = req.query?.state || req.oauthState;
+      console.log('[googleLogin] req.user.oauthState:', req.user?.oauthState, 'req.query.state:', req.query?.state, 'req.oauthState:', req.oauthState, 'selected state:', state);
+      const redirectUrl = state
+         ? `${frontendUrl}/sso-success?token=${token}&pending_check_in_equipment_id=${state}`
+         : `${frontendUrl}/sso-success?token=${token}`;
+      console.log('[googleLogin] redirecting to:', redirectUrl);
+      return res.redirect(redirectUrl);
    }
 
    private parseSSOUser(email: string) {

@@ -96,7 +96,36 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       };
    }
 
+   private async handleNoShowBookings() {
+      const now = new Date();
+      const noShowBookings = await this.prisma.booking.findMany({
+         where: {
+            status: BookingStatus.APPROVED,
+            end_time: { lt: now },
+         },
+         select: {
+            booking_id: true,
+         },
+      });
+
+      if (noShowBookings.length === 0) {
+         return;
+      }
+
+      await Promise.all(
+         noShowBookings.map((booking) =>
+            this.prisma.booking.update({
+               where: { booking_id: booking.booking_id },
+               data: {
+                  status: BookingStatus.NO_SHOW,
+               },
+            })
+         )
+      );
+   }
+
    private async expireStalePendingBookings() {
+      await this.handleNoShowBookings();
       const now = new Date();
       const staleBookings = await this.prisma.booking.findMany({
          where: {
@@ -134,7 +163,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
             user_id: userId,
             booking_method: BookingMethod.CREDIT,
             status: {
-               in: [BookingStatus.APPROVED],
+               in: [BookingStatus.APPROVED, BookingStatus.COMPLETED, BookingStatus.NO_SHOW],
             },
          },
       });
@@ -164,7 +193,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
          where: {
             equipment_id: equipmentId,
             status: {
-               in: [BookingStatus.PENDING, BookingStatus.APPROVED],
+               in: [BookingStatus.PENDING, BookingStatus.APPROVED, BookingStatus.COMPLETED, BookingStatus.NO_SHOW],
             },
             date: {
                gte: start,
@@ -284,7 +313,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
                equipment_id: body.equipment_id,
                date: bookingDate,
                status: {
-                  in: [BookingStatus.PENDING, BookingStatus.APPROVED],
+                  in: [BookingStatus.PENDING, BookingStatus.APPROVED, BookingStatus.COMPLETED, BookingStatus.NO_SHOW],
                },
             },
          });
@@ -437,7 +466,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       const overlapWhere: any = {
          equipment_id: equipmentId,
          status: {
-            in: [BookingStatus.PENDING, BookingStatus.APPROVED],
+            in: [BookingStatus.PENDING, BookingStatus.APPROVED, BookingStatus.COMPLETED, BookingStatus.NO_SHOW],
          },
          start_time: { lt: end },
          end_time: { gt: start },
@@ -544,7 +573,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
                equipment_id: body.equipment_id,
                date: bookingDate,
                status: {
-                  in: [BookingStatus.PENDING, BookingStatus.APPROVED],
+                  in: [BookingStatus.PENDING, BookingStatus.APPROVED, BookingStatus.COMPLETED, BookingStatus.NO_SHOW],
                },
                NOT: {
                   booking_id: bookingId,
@@ -839,7 +868,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
          where: {
             ...whereClause,
             status: {
-               in: [BookingStatus.PENDING, BookingStatus.APPROVED, BookingStatus.REJECTED, BookingStatus.CANCELLED, BookingStatus.EXPIRED],
+               in: [BookingStatus.PENDING, BookingStatus.APPROVED, BookingStatus.REJECTED, BookingStatus.CANCELLED, BookingStatus.EXPIRED, BookingStatus.COMPLETED, BookingStatus.NO_SHOW],
             },
          },
          include: {
@@ -1035,4 +1064,219 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
 
       return { success: true };
    }
+
+   async checkIn(user: any, equipmentId: string, token?: string) {
+      const now = new Date();
+
+      const booking = await this.prisma.booking.findFirst({
+         where: {
+            equipment_id: equipmentId,
+            user_id: user.user_id,
+            status: { in: [BookingStatus.APPROVED, BookingStatus.COMPLETED] },
+            start_time: { lte: now },
+            end_time: { gte: now },
+         },
+         include: {
+            equipment: true,
+            user: true,
+         },
+      });
+
+      if (!booking) {
+         throw new BadRequestException({
+            code: 'no_active_booking',
+            message: 'You do not have an approved booking for this equipment during this time slot.',
+         });
+      }
+
+      if (booking.equipment.qr_token && booking.equipment.qr_token !== token) {
+         throw new BadRequestException({
+            code: 'invalid_qr_code',
+            message: 'Outdated or invalid QR code scanned. Please scan the updated QR code printed on the machine.',
+         });
+      }
+
+      if (booking.status === BookingStatus.COMPLETED) {
+         throw new BadRequestException({
+            code: 'already_checked_in',
+            message: 'You have already checked in and logged usage for this booking.',
+         });
+      }
+
+      // Check if already checked in
+      const existingLog = await this.prisma.equipmentUsageLog.findFirst({
+         where: {
+            equipment_id: equipmentId,
+            booking_ref: booking.booking_id,
+         },
+      });
+
+      if (existingLog) {
+         throw new BadRequestException({
+            code: 'already_checked_in',
+            message: 'You have already checked in and logged usage for this booking.',
+         });
+      }
+
+      // Calculate duration
+      const durationMs = booking.end_time.getTime() - booking.start_time.getTime();
+      const durationHours = durationMs / (1000 * 60 * 60);
+      const durationStr = `${durationHours.toFixed(1)} hours`;
+
+      // Create EquipmentUsageLog
+      const log = await this.prisma.equipmentUsageLog.create({
+         data: {
+            equipment_id: equipmentId,
+            booking_ref: booking.booking_id,
+            user_name: booking.user.full_name || 'User',
+            date: booking.start_time,
+            duration: durationStr,
+            actual_check_in_at: now,
+         },
+      });
+
+      // Update Booking status to COMPLETED
+      await this.prisma.booking.update({
+         where: { booking_id: booking.booking_id },
+         data: { status: BookingStatus.COMPLETED },
+      });
+
+      return {
+         code: 'check_in_success',
+         message: 'Attendance confirmed and usage logged successfully.',
+         log,
+         booking: {
+            booking_id: booking.booking_id,
+            equipment_name: booking.equipment.equipment_name,
+            start_time: booking.start_time,
+            end_time: booking.end_time,
+         },
+      };
+   }
+
+   async getCheckInStatus(user: any, equipmentId: string, token?: string) {
+      const now = new Date();
+
+      const equipment = await this.prisma.equipment.findUnique({
+         where: { equipment_id: equipmentId },
+         include: { lab: true },
+      });
+
+      if (!equipment) {
+         throw new NotFoundException({
+            code: 'equipment_not_found',
+            message: 'Equipment not found.',
+         });
+      }
+
+      if (equipment.qr_token && equipment.qr_token !== token) {
+         throw new BadRequestException({
+            code: 'invalid_qr_code',
+            message: 'Outdated or invalid QR code scanned. Please scan the updated QR code printed on the machine.',
+         });
+      }
+
+      // Find active approved or completed booking for the current user and equipment
+      const booking = await this.prisma.booking.findFirst({
+         where: {
+            equipment_id: equipmentId,
+            user_id: user.user_id,
+            status: { in: [BookingStatus.APPROVED, BookingStatus.COMPLETED] },
+            start_time: { lte: now },
+            end_time: { gte: now },
+         },
+      });
+
+      if (!booking) {
+         return {
+            status: 'NO_ACTIVE_BOOKING',
+            equipment: {
+               equipment_name: equipment.equipment_name,
+               lab_name: equipment.lab?.lab_name,
+               lab_location: equipment.lab?.location,
+            },
+         };
+      }
+
+      // Check if already checked in
+      const existingLog = await this.prisma.equipmentUsageLog.findFirst({
+         where: {
+            equipment_id: equipmentId,
+            booking_ref: booking.booking_id,
+         },
+      });
+
+      if (existingLog) {
+         return {
+            status: 'ALREADY_CHECKED_IN',
+            equipment: {
+               equipment_name: equipment.equipment_name,
+               lab_name: equipment.lab?.lab_name,
+               lab_location: equipment.lab?.location,
+            },
+            booking: {
+               booking_id: booking.booking_id,
+               start_time: booking.start_time,
+               end_time: booking.end_time,
+            },
+            log: {
+               date: existingLog.date,
+               duration: existingLog.duration,
+               actual_check_in_at: existingLog.actual_check_in_at,
+            },
+         };
+      }
+
+      return {
+         status: 'VALID_BOOKING',
+         equipment: {
+            equipment_name: equipment.equipment_name,
+            lab_name: equipment.lab?.lab_name,
+            lab_location: equipment.lab?.location,
+         },
+         booking: {
+            booking_id: booking.booking_id,
+            start_time: booking.start_time,
+            end_time: booking.end_time,
+         },
+      };
+   }
+
+   async getBookingDetails(user: any, bookingId: string) {
+      const booking = await this.prisma.booking.findUnique({
+         where: { booking_id: bookingId },
+         include: {
+            user: {
+               include: {
+                  role: true,
+               },
+            },
+            equipment: {
+               include: {
+                  lab: true,
+               },
+            },
+         },
+      });
+
+      if (!booking) {
+         throw new NotFoundException({
+            code: 'booking_not_found',
+            message: 'Booking not found.',
+         });
+      }
+
+      const isOwner = booking.user_id === user.user_id;
+      const isAdmin = ['LAB_ADMIN', 'PTJ_ADMIN', 'SUPER_ADMIN'].includes(user.role);
+
+      if (!isOwner && !isAdmin) {
+         throw new ForbiddenException({
+            code: 'forbidden',
+            message: 'You are not authorized to view this booking.',
+         });
+      }
+
+      return booking;
+   }
 }
+

@@ -137,4 +137,30 @@ export class BookingController {
    deleteBooking(@Req() req: any, @Param('bookingId') bookingId: string) {
       return this.bookingService.deleteBooking(req.user, bookingId);
    }
+
+   @Get(':equipmentId/check-in-status')
+   @UseGuards(AuthGuard('jwt'))
+   getCheckInStatus(
+      @Req() req: any,
+      @Param('equipmentId') equipmentId: string,
+      @Query('token') token?: string,
+   ) {
+      return this.bookingService.getCheckInStatus(req.user, equipmentId, token);
+   }
+
+   @Post(':equipmentId/check-in')
+   @UseGuards(AuthGuard('jwt'))
+   checkIn(
+      @Req() req: any,
+      @Param('equipmentId') equipmentId: string,
+      @Query('token') token?: string,
+   ) {
+      return this.bookingService.checkIn(req.user, equipmentId, token);
+   }
+
+   @Get(':bookingId')
+   @UseGuards(AuthGuard('jwt'))
+   getBookingDetails(@Req() req: any, @Param('bookingId') bookingId: string) {
+      return this.bookingService.getBookingDetails(req.user, bookingId);
+   }
 }

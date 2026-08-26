@@ -1,8 +1,10 @@
 import { useEffect, useState, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getEquipmentUsageLogs, type UsageLog } from '../../../services/equipment.management';
 import { formatDate, filterByDateRange, downloadCsv } from '../../../utils/dateUtils';
-import {} from 'lucide-react';
+import { getBookingDetails, type BookingRow } from '../../../services/booking';
+import BookingDetailsModal from '../../BookingDetailsModal';
 import TabLoadingSpinner from './shared/TabLoadingSpinner';
 import TabError from './shared/TabError';
 import DateRangeFilter from './shared/DateRangeFilter';
@@ -20,6 +22,12 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
    const [logs, setLogs] = useState<UsageLog[]>([]);
    const [loading, setLoading] = useState(true);
    const [error, setError] = useState<string | null>(null);
+
+   // Booking details modal states
+   const [selectedBookingId, setSelectedBookingId] = useState<string | null>(null);
+   const [modalBooking, setModalBooking] = useState<BookingRow | null>(null);
+   const [modalLoading, setModalLoading] = useState(false);
+   const [modalError, setModalError] = useState<string | null>(null);
 
    const [fromDate, setFromDate] = useState<string>('');
    const [toDate, setToDate] = useState<string>('');
@@ -48,6 +56,27 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
       };
    }, [equipmentId]);
 
+   const handleOpenBookingDetails = async (bookingId: string) => {
+      setSelectedBookingId(bookingId);
+      setModalLoading(true);
+      setModalError(null);
+      setModalBooking(null);
+      try {
+         const res = await getBookingDetails(bookingId);
+         setModalBooking(res.data);
+      } catch (err: any) {
+         setModalError(err.response?.data?.message || 'Failed to load booking details.');
+      } finally {
+         setModalLoading(false);
+      }
+   };
+
+   const handleCloseModal = () => {
+      setSelectedBookingId(null);
+      setModalBooking(null);
+      setModalError(null);
+   };
+
    const formatDurationOnly = (val: string) => val.replace(/[^0-9.]/g, '');
 
    const formatTimeSlot = (dateStr: string, durationStr: string) => {
@@ -61,10 +90,26 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
             minute: '2-digit',
             hour12: true,
          };
-         const fmt = (d: Date) => d.toLocaleTimeString('en-MY', opts).replace(/\s+/g, '');
+         const fmt = (d: Date) => d.toLocaleTimeString('en-US', opts).replace(/\s+/g, ' ').trim();
          return `${fmt(startDate)} - ${fmt(endDate)}`;
       } catch {
          return dateStr;
+      }
+   };
+
+   const formatTimeOnly = (dateStr?: string | null) => {
+      if (!dateStr) return '-';
+      try {
+         const date = new Date(dateStr);
+         if (isNaN(date.getTime())) return dateStr;
+         const opts: Intl.DateTimeFormatOptions = {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true,
+         };
+         return date.toLocaleTimeString('en-US', opts).replace(/\s+/g, ' ').trim();
+      } catch {
+         return '-';
       }
    };
 
@@ -81,12 +126,13 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
    const handleExportCsv = () => {
       downloadCsv(
          `equipment_usage_logs_${equipmentId}`,
-         ['Booking Ref', 'User', 'Date', 'Time Session', 'Duration (Hours)'],
+         ['Booking Ref', 'User', 'Date', 'Session Time', 'Checked In At', 'Duration (Hours)'],
          filteredLogs.map((log) => [
             log.booking_ref,
             log.user_name,
             formatDate(log.date),
             formatTimeSlot(log.date, log.duration),
+            formatTimeOnly(log.actual_check_in_at),
             formatDurationOnly(log.duration),
          ])
       );
@@ -128,14 +174,15 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
                      <th className="px-6 py-3">{t('booking_ref')}</th>
                      <th className="px-6 py-3">{t('user')}</th>
                      <th className="px-6 py-3">{t('date')}</th>
-                     <th className="px-6 py-3">{t('time')}</th>
+                     <th className="px-6 py-3">{t('session_time')}</th>
+                     <th className="px-6 py-3">{t('checked_in_at') || 'Checked In At'}</th>
                      <th className="px-6 py-3">{t('duration_hours')}</th>
                   </tr>
                </thead>
                <tbody className="bg-white">
                   {paginatedLogs.length === 0 ? (
                      <tr>
-                        <td className="px-6 py-8 text-center text-secondary" colSpan={5}>
+                        <td className="px-6 py-8 text-center text-secondary" colSpan={6}>
                            {t('no_usage_logs')}
                         </td>
                      </tr>
@@ -145,13 +192,21 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
                            key={log.log_id}
                            className="border-b border-light-gray bg-white text-primary hover:bg-gray-50 last:border-b-0"
                         >
-                           <td className="px-6 py-4 font-semibold text-primary">
-                              {log.booking_ref}
+                           <td className="px-6 py-4 font-semibold">
+                              <button
+                                 onClick={() => handleOpenBookingDetails(log.booking_ref)}
+                                 className="text-primary border-b border-dashed border-primary/40 hover:border-indigo hover:text-indigo transition-all duration-150 font-semibold cursor-pointer text-left pb-0.5"
+                              >
+                                 {log.booking_ref.slice(0, 8)}...
+                              </button>
                            </td>
                            <td className="px-6 py-4">{log.user_name}</td>
                            <td className="px-6 py-4 whitespace-nowrap">{formatDate(log.date)}</td>
                            <td className="px-6 py-4 whitespace-nowrap">
                               {formatTimeSlot(log.date, log.duration)}
+                           </td>
+                           <td className="px-6 py-4 whitespace-nowrap">
+                              {log.actual_check_in_at ? formatTimeOnly(log.actual_check_in_at) : '-'}
                            </td>
                            <td className="px-6 py-4">{formatDurationOnly(log.duration)}</td>
                         </tr>
@@ -167,6 +222,15 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
             total={filteredLogs.length}
             onPrev={() => setPage((p) => Math.max(1, p - 1))}
             onNext={() => setPage((p) => p + 1)}
+         />
+
+         <BookingDetailsModal
+            booking={modalBooking}
+            isOpen={!!selectedBookingId}
+            onClose={handleCloseModal}
+            loading={modalLoading}
+            error={modalError}
+            isAdmin={true}
          />
       </div>
    );

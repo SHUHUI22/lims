@@ -40,7 +40,7 @@ const AuthLayout = ({ children }: Props) => {
             </div>
          </div>
 
-         <div className="w-full max-w-md bg-white rounded-2xl shadow-lg overflow-hidden mt-15">
+         <div className="w-full max-w-md bg-white rounded-2xl shadow-lg overflow-hidden mt-30">
             {children}
          </div>
       </div>

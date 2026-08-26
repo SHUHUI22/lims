@@ -10,6 +10,8 @@ const SsoSuccess = () => {
 
    useEffect(() => {
       const token = searchParams.get('token');
+      const pendingCheckInParam = searchParams.get('pending_check_in_equipment_id');
+      console.log('[SsoSuccess] token exists:', !!token, 'pendingCheckInParam:', pendingCheckInParam);
 
       if (!token) return;
 
@@ -34,7 +36,16 @@ const SsoSuccess = () => {
             if (decoded) setAuthUser(decoded);
          }
 
-         navigate('/dashboard');
+         // Use pendingCheckInParam directly from URL (most reliable source)
+         // Also clear any stale localStorage entry
+         localStorage.removeItem('pending_check_in_equipment_id');
+
+         if (pendingCheckInParam) {
+            console.log('[SsoSuccess] navigating to check-in page:', pendingCheckInParam);
+            navigate(`/scan-check-in/${pendingCheckInParam}`, { replace: true });
+         } else {
+            navigate('/dashboard', { replace: true });
+         }
       };
 
       finishLogin();

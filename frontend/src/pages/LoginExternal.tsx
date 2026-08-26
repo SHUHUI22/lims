@@ -16,7 +16,13 @@ const LoginExternal = () => {
 
    useEffect(() => {
       if (getToken()) {
-         navigate('/dashboard', { replace: true });
+         const pendingCheckIn = localStorage.getItem('pending_check_in_equipment_id');
+         if (pendingCheckIn) {
+            localStorage.removeItem('pending_check_in_equipment_id');
+            navigate(`/scan-check-in/${pendingCheckIn}`, { replace: true });
+         } else {
+            navigate('/dashboard', { replace: true });
+         }
       }
    }, [navigate]);
 
@@ -33,7 +39,13 @@ const LoginExternal = () => {
 
          setAuthSession(res.data.access_token, res.data.user);
 
-         navigate('/dashboard');
+         const pendingCheckIn = localStorage.getItem('pending_check_in_equipment_id');
+         if (pendingCheckIn) {
+            localStorage.removeItem('pending_check_in_equipment_id');
+            navigate(`/scan-check-in/${pendingCheckIn}`);
+         } else {
+            navigate('/dashboard');
+         }
       } catch (err: any) {
          setErrorMessage(err.response?.data?.code || t('login_failed'));
       }

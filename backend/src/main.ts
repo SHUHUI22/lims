@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
@@ -9,13 +10,22 @@ async function bootstrap() {
 
    app.useStaticAssets(join(process.cwd(), 'uploads'), {
       prefix: '/uploads',
-      setHeaders: (res) => {
-         res.setHeader('Access-Control-Allow-Origin', 'http://localhost:5173');
+      setHeaders: (res, path) => {
+         res.setHeader('Access-Control-Allow-Origin', '*');
+         if (path.includes('qrs')) {
+            res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+            res.setHeader('Pragma', 'no-cache');
+            res.setHeader('Expires', '0');
+         }
       },
    });
 
+   const frontendUrls = process.env.FRONTEND_URL
+      ? process.env.FRONTEND_URL.split(',').map(url => url.trim())
+      : 'http://localhost:5173';
+
    app.enableCors({
-      origin: 'http://localhost:5173',
+      origin: frontendUrls,
       credentials: true,
    });
 

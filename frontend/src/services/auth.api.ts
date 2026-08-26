@@ -1,7 +1,8 @@
 import axios from 'axios';
 import { getToken } from './auth.storage';
 
-export const backendOrigin = 'http://localhost:3000';
+export const backendOrigin = import.meta.env.VITE_API_URL || 
+   `${window.location.protocol}//${window.location.hostname}:3000`;
 
 export const resolveAssetUrl = (value?: string | null) => {
    if (!value) return '';

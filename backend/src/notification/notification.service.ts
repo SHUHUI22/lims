@@ -53,7 +53,7 @@ export class NotificationService {
                   </p>
                   <p style="font-size: 14px; margin-bottom: 0;">You can log in to the LIMS portal to view more details or manage your bookings.</p>
                   <div style="margin-top: 25px; text-align: center;">
-                     <a href="${process.env.FRONTEND_URL || 'http://localhost:5173'}" target="_blank" style="background-color: #0d47a1; color: #ffffff; text-decoration: none; padding: 12px 24px; font-weight: bold; border-radius: 6px; display: inline-block; transition: background-color 0.2s;">
+                     <a href="${(process.env.FRONTEND_URL || 'http://localhost:5173').split(',')[0].trim()}" target="_blank" style="background-color: #0d47a1; color: #ffffff; text-decoration: none; padding: 12px 24px; font-weight: bold; border-radius: 6px; display: inline-block; transition: background-color 0.2s;">
                         Go to LIMS Portal
                      </a>
                   </div>

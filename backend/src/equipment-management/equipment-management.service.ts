@@ -6,6 +6,7 @@ import {
    NotFoundException,
 } from '@nestjs/common';
 import * as QRCode from 'qrcode';
+import { randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateEquipmentDto } from './dto/create-equipment.dto';
 import { StorageService } from '../storage/storage.service';
@@ -63,10 +64,11 @@ export class EquipmentManagementService {
    }
 
    // Helper method to create QR code file for an equipment
-   private async createQrCodeFile(equipmentId: string) {
+   private async createQrCodeFile(equipmentId: string, qrToken: string) {
       const fileName = `${equipmentId}.png`;
-      const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
-      const qrContent = `${frontendUrl}/equipment-management/${equipmentId}?v=${Date.now()}`;
+      const rawUrls = process.env.FRONTEND_URL || 'http://localhost:5173';
+      const frontendUrl = rawUrls.split(',')[0].trim();
+      const qrContent = `${frontendUrl}/scan-check-in/${equipmentId}?token=${qrToken}`;
       const buffer = await QRCode.toBuffer(qrContent, {
          width: 320,
          margin: 1,
@@ -282,7 +284,8 @@ export class EquipmentManagementService {
          },
       });
 
-      const qrUrl = await this.createQrCodeFile(equipment.equipment_id);
+      const qrToken = randomUUID();
+      const qrUrl = await this.createQrCodeFile(equipment.equipment_id, qrToken);
 
       const equipmentWithQr = await this.prisma.equipment.update({
          where: {
@@ -290,6 +293,7 @@ export class EquipmentManagementService {
          },
          data: {
             qr_url: qrUrl,
+            qr_token: qrToken,
          },
          include: {
             lab: {
@@ -473,11 +477,15 @@ export class EquipmentManagementService {
 
       this.removeStoredFile(equipment.qr_url);
 
-      const qrUrl = await this.createQrCodeFile(equipment.equipment_id);
+      const qrToken = randomUUID();
+      const qrUrl = await this.createQrCodeFile(equipment.equipment_id, qrToken);
 
       const updatedEquipment = await this.prisma.equipment.update({
          where: { equipment_id: equipmentId },
-         data: { qr_url: qrUrl },
+         data: { 
+            qr_url: qrUrl,
+            qr_token: qrToken,
+         },
          include: {
             lab: {
                select: {

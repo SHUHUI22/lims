@@ -19,6 +19,7 @@ import EquipmentManagement from '../pages/EquipmentManagement';
 import AddEquipment from '../pages/AddEquipment';
 import EditEquipment from '../pages/EditEquipment';
 import EquipmentDetails from '../pages/EquipmentDetails';
+import ScanCheckIn from '../pages/ScanCheckIn';
 import AppLayout from '../components/layouts/AppLayout';
 import { getToken, getUser, type AuthRole } from '../services/auth.storage';
 import {
@@ -63,6 +64,7 @@ const AppRoutes = () => {
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/reset-password/:token" element={<ResetPassword />} />
             <Route path="/sso-success" element={<SsoSuccess />} />
+            <Route path="/scan-check-in/:equipmentId" element={<ScanCheckIn />} />
             <Route element={<AppLayout />}>
                <Route element={<RoleGate allowedRoles={ALL_AUTHENTICATED_ROLES} />}>
                   <Route path="/profile" element={<Profile />} />
