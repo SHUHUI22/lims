@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import Sidebar from '../sidebar';
 import Topbar from '../topbar';
@@ -5,19 +6,29 @@ import { getToken } from '../../services/auth.storage';
 
 export default function AppLayout() {
    const token = getToken();
+   const [mobileOpen, setMobileOpen] = useState(false);
 
    if (!token) {
       return <Navigate to="/login" replace />;
    }
 
    return (
-      <div className="flex min-h-screen bg-slate-100">
-         <Sidebar />
+      <div className="flex h-screen w-screen bg-slate-100 overflow-hidden relative">
+         {/* Backdrop Overlay for Mobile Sidebar */}
+         {mobileOpen && (
+            <div
+               className="fixed inset-0 z-40 bg-black/40 backdrop-blur-xs md:hidden transition-opacity duration-200"
+               onClick={() => setMobileOpen(false)}
+            />
+         )}
 
-         <div className="flex min-h-screen flex-1 flex-col overflow-hidden">
-            <Topbar />
+         {/* Sidebar with mobile state */}
+         <Sidebar mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} />
 
-            <div className="flex-1 overflow-y-auto px-8 py-4">
+         <div className="flex h-screen flex-1 min-w-0 flex-col overflow-hidden">
+            <Topbar onToggleSidebar={() => setMobileOpen(!mobileOpen)} />
+
+            <div className="flex-1 overflow-y-auto px-4 py-4 md:px-8">
                <Outlet />
             </div>
          </div>

@@ -1,13 +1,18 @@
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 
-import { LogOut, Menu } from 'lucide-react';
+import { LogOut, Menu, X } from 'lucide-react';
 
 import { clearAuthSession, getUser } from '../services/auth.storage';
 import { getMenusForRole, type MenuItem } from '../config/navigation';
 import { useTranslation } from 'react-i18next';
 
-export default function Sidebar() {
+interface SidebarProps {
+   mobileOpen?: boolean;
+   onCloseMobile?: () => void;
+}
+
+export default function Sidebar({ mobileOpen = false, onCloseMobile }: SidebarProps) {
    const [collapsed, setCollapsed] = useState(false);
 
    const navigate = useNavigate();
@@ -26,12 +31,16 @@ export default function Sidebar() {
 
    return (
       <div
-         className={`flex h-screen flex-col bg-primary text-white transition-all duration-300
-         ${collapsed ? 'w-20' : 'w-72'}`}
+         className={`
+            fixed inset-y-0 left-0 z-50 flex h-screen flex-col bg-primary text-white transition-all duration-300 shrink-0
+            md:static md:z-auto md:flex
+            ${mobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full md:translate-x-0'}
+            ${collapsed ? 'w-72 md:w-20' : 'w-72 md:w-72'}
+         `}
       >
          {/* Header */}
          <div className="flex items-center justify-between border-b border-selected p-4">
-            {!collapsed && (
+            {(!collapsed || mobileOpen) && (
                <div className="flex items-center justify-center gap-3">
                   <h1 className="text-2xl text-yellow font-bold tracking-wide">LIMS</h1>
                   <div className="w-px h-10 bg-yellow md:h-12" />
@@ -39,11 +48,21 @@ export default function Sidebar() {
                </div>
             )}
 
+            {/* Desktop toggle button */}
             <button
                onClick={() => setCollapsed(!collapsed)}
-               className="rounded-md p-2 hover:bg-selected transition-all duration-200 active:scale-95 cursor-pointer"
+               className="hidden md:block rounded-md p-2 hover:bg-selected transition-all duration-200 active:scale-95 cursor-pointer"
             >
                <Menu size={20} />
+            </button>
+
+            {/* Mobile close button */}
+            <button
+               onClick={onCloseMobile}
+               className="block md:hidden rounded-md p-2 hover:bg-selected transition-all duration-200 active:scale-95 cursor-pointer"
+               aria-label="Close menu"
+            >
+               <X size={20} />
             </button>
          </div>
 
@@ -58,14 +77,18 @@ export default function Sidebar() {
                   <Link
                      key={menu.path}
                      to={menu.path}
+                     onClick={onCloseMobile}
                      className={`flex items-center gap-3 rounded-lg px-4 py-3 transition
                         ${isActive ? 'bg-selected' : 'hover:bg-selected'}
-                        ${collapsed ? 'justify-center' : ''}
+                        ${collapsed ? 'md:justify-center' : ''}
                      `}
                   >
                      {menu.icon}
 
-                     {!collapsed && <span>{t(menu.labelKey)}</span>}
+                     {/* Text label: hidden only when collapsed on desktop */}
+                     <span className={collapsed ? 'md:hidden' : 'inline'}>
+                        {t(menu.labelKey)}
+                     </span>
                   </Link>
                );
             })}
@@ -73,13 +96,18 @@ export default function Sidebar() {
 
          {/* Logout */}
          <button
-            onClick={handleLogout}
-            className={`flex items-center gap-3 border-t border-selected p-4 transition hover:bg-red cursor-pointer
-               ${collapsed ? 'justify-center' : ''}
+            onClick={() => {
+               onCloseMobile?.();
+               handleLogout();
+            }}
+            className={`flex items-center gap-3 border-t border-selected p-4 transition hover:bg-red cursor-pointer w-full
+               ${collapsed ? 'md:justify-center' : ''}
             `}
          >
             <LogOut size={20} />
-            {!collapsed && <span>{t('logout') || 'Log Out'}</span>}
+            <span className={collapsed ? 'md:hidden' : 'inline'}>
+               {t('logout') || 'Log Out'}
+            </span>
          </button>
       </div>
    );

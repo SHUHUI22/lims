@@ -1,4 +1,4 @@
-import { User, Bell, Check, Inbox, Trash2 } from 'lucide-react';
+import { User, Bell, Check, Inbox, Trash2, Menu } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -44,7 +44,7 @@ function translateNotificationMessage(message: string, currentLang: string): str
    return message;
 }
 
-export default function Topbar() {
+export default function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => void }) {
    const navigate = useNavigate();
    const location = useLocation();
    const { t, i18n } = useTranslation();
@@ -172,14 +172,21 @@ export default function Topbar() {
    }
 
    return (
-      <div className="flex h-17 items-center justify-between border-b border-light-gray bg-white px-8 shadow-sm">
+      <div className="flex h-17 items-center justify-between border-b border-light-gray bg-white px-4 md:px-8 shadow-sm">
          {/* Logo */}
          <div className="flex items-center gap-3">
+            <button
+               onClick={onToggleSidebar}
+               className="md:hidden p-2 rounded-lg text-primary hover:bg-light-gray/50 transition-colors cursor-pointer flex items-center justify-center shrink-0"
+               aria-label="Toggle navigation menu"
+            >
+               <Menu size={22} />
+            </button>
             <img src={logo} alt="UM Logo" className="h-25 w-25 object-contain md:h-24 md:w-30" />
          </div>
 
          {/* Right controls: notification + language switcher + profile icon */}
-         <div className="flex items-center gap-7">
+         <div className="flex items-center gap-3 md:gap-7">
             <LanguageSwitcher />
 
             {/* Notification Wrapper */}
@@ -206,7 +213,7 @@ export default function Topbar() {
                {isOpen && (
                   <div
                      ref={dropdownRef}
-                     className="absolute right-0 mt-3 w-96 rounded-xl border border-light-gray bg-white shadow-xl z-50 overflow-hidden animate-dropdown-fade-in origin-top-right"
+                     className="absolute right-[-60px] sm:right-0 mt-3 w-80 sm:w-96 rounded-xl border border-light-gray bg-white shadow-xl z-50 overflow-hidden animate-dropdown-fade-in origin-top-right"
                   >
                      <div className="flex items-center justify-between border-b border-light-gray px-4 py-3 bg-light-indigo">
                         <span className="font-bold text-primary text-base">{t('notifications')}</span>
