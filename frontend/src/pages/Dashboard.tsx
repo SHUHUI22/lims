@@ -188,6 +188,9 @@ const DonutChart = ({
    const viewBoxSize = 120;
 
    const [animated, setAnimated] = useState(false);
+   const [hoveredItem, setHoveredItem] = useState<{ label: string; value: number } | null>(null);
+   const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number } | null>(null);
+
    useEffect(() => {
       setAnimated(false);
       const timer = setTimeout(() => setAnimated(true), 50);
@@ -252,6 +255,7 @@ const DonutChart = ({
                         const strokeLength = animated ? (percentage * circumference) : 0;
                         const strokeOffset = -accumulatedPercentage * circumference;
                         accumulatedPercentage += percentage;
+                        const isHovered = hoveredItem?.label === item.label;
 
                         return (
                            <circle
@@ -261,12 +265,30 @@ const DonutChart = ({
                               r={radius}
                               fill="transparent"
                               stroke={item.color}
-                              strokeWidth={strokeWidth}
+                              strokeWidth={isHovered ? strokeWidth + 2.5 : strokeWidth}
                               strokeLinecap="round"
                               strokeDasharray={`${strokeLength} ${circumference}`}
                               strokeDashoffset={strokeOffset}
                               transform={`rotate(-90 ${center} ${center})`}
-                              className="transition-all duration-1000 ease-out"
+                              onMouseEnter={() => setHoveredItem({ label: item.label, value: item.value })}
+                              onMouseMove={(e) => {
+                                 const svg = e.currentTarget.ownerSVGElement;
+                                 if (svg) {
+                                    const rect = svg.getBoundingClientRect();
+                                    setTooltipPos({
+                                       x: e.clientX - rect.left,
+                                       y: e.clientY - rect.top,
+                                    });
+                                 }
+                              }}
+                              onMouseLeave={() => {
+                                 setHoveredItem(null);
+                                 setTooltipPos(null);
+                              }}
+                              className="transition-all duration-200 ease-out cursor-pointer"
+                              style={{
+                                 transition: 'stroke-width 0.15s ease-in-out',
+                              }}
                            />
                         );
                      })}
@@ -278,6 +300,19 @@ const DonutChart = ({
                </span>
                <span className="text-2xl font-black text-primary mt-1 leading-none">{total}</span>
             </div>
+
+            {hoveredItem !== null && tooltipPos !== null && (
+               <div
+                  className="absolute bg-primary text-white text-xs font-bold px-2.5 py-1 rounded shadow-lg pointer-events-none z-10 transition-all duration-75 whitespace-nowrap"
+                  style={{
+                     left: `${tooltipPos.x}px`,
+                     top: `${tooltipPos.y - 30}px`,
+                     transform: 'translateX(-50%)',
+                  }}
+               >
+                  {t(hoveredItem.label)}: {hoveredItem.value}
+               </div>
+            )}
          </div>
       </div>
    );
@@ -519,9 +554,9 @@ const Dashboard = () => {
                {/* Grid with 4 empty cards */}
                <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-6">
                   {/* Left Column: 2 Line Charts (Empty) */}
-                  <div className="lg:col-span-7 flex flex-col gap-6 h-full min-h-0">
+                  <div className="lg:col-span-7 flex flex-col gap-6 lg:h-full min-h-0">
                      {/* Equipment Usage Chart (Empty) */}
-                     <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col flex-1 min-h-0 hover:shadow-md transition duration-200 chart-fade-in delay-150">
+                     <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col h-80 lg:flex-1 min-h-0 hover:shadow-md transition duration-200 chart-fade-in delay-150">
                         <div className="px-6 py-4 border-b border-light-gray bg-field flex items-center justify-between shrink-0">
                            <h2 className="text-sm font-extrabold text-primary">
                               {t('laboratory_equipment_usage')}
@@ -533,7 +568,7 @@ const Dashboard = () => {
                      </div>
 
                      {/* Financial Overview Chart (Empty) */}
-                     <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col flex-1 min-h-0 hover:shadow-md transition duration-200 chart-fade-in delay-150">
+                     <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col h-80 lg:flex-1 min-h-0 hover:shadow-md transition duration-200 chart-fade-in delay-150">
                         <div className="px-6 py-4 border-b border-light-gray bg-field flex items-center justify-between shrink-0">
                            <h2 className="text-sm font-extrabold text-primary">
                               {t('financial_overview')}
@@ -546,9 +581,9 @@ const Dashboard = () => {
                   </div>
 
                   {/* Right Column: Donut & Bar Charts (Empty) */}
-                  <div className="lg:col-span-5 flex flex-col gap-6 h-full min-h-0">
+                  <div className="lg:col-span-5 flex flex-col gap-6 lg:h-full min-h-0">
                      {/* User Type Distribution (Empty) */}
-                     <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col flex-[3] min-h-0 hover:shadow-md transition duration-200 chart-fade-in delay-225">
+                     <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col h-96 lg:flex-[3] min-h-0 hover:shadow-md transition duration-200 chart-fade-in delay-225">
                         <div className="px-6 py-4 border-b border-light-gray bg-field flex items-center justify-between shrink-0">
                            <h2 className="text-sm font-extrabold text-primary">
                               {t('user_type_distribution')}
@@ -560,7 +595,7 @@ const Dashboard = () => {
                      </div>
 
                      {/* Equipment Health (Empty) */}
-                     <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col flex-[2] min-h-0 hover:shadow-md transition duration-200 chart-fade-in delay-75">
+                     <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col h-64 lg:flex-[2] min-h-0 hover:shadow-md transition duration-200 chart-fade-in delay-75">
                         <div className="px-6 py-4 border-b border-light-gray bg-field flex items-center justify-between shrink-0">
                            <h2 className="text-sm font-extrabold text-primary">
                               {t('equipment_health')}
@@ -712,9 +747,9 @@ const Dashboard = () => {
             ) : (
                <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-6">
                   {/* Left Column: Line Charts */}
-                  <div className="lg:col-span-7 flex flex-col gap-6 h-full min-h-0">
+                  <div className="lg:col-span-7 flex flex-col gap-6 lg:h-full min-h-0">
                      {/* Equipment Usage Chart */}
-                     <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col flex-1 min-h-0 hover:shadow-md transition duration-200 chart-fade-in delay-75">
+                     <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col h-80 lg:flex-1 min-h-0 hover:shadow-md transition duration-200 chart-fade-in delay-75">
                         <div className="px-6 py-4 border-b border-light-gray bg-field flex items-center justify-between shrink-0">
                            <h2 className="text-sm font-extrabold text-primary">
                               {t('laboratory_equipment_usage')}
@@ -753,7 +788,7 @@ const Dashboard = () => {
                      </div>
 
                      {/* Financial Overview Chart */}
-                     <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col flex-1 min-h-0 hover:shadow-md transition duration-200 chart-fade-in delay-150">
+                     <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col h-80 lg:flex-1 min-h-0 hover:shadow-md transition duration-200 chart-fade-in delay-150">
                         <div className="px-6 py-4 border-b border-light-gray bg-field flex items-center justify-between shrink-0">
                            <h2 className="text-sm font-extrabold text-primary">
                               {t('financial_overview')}
@@ -811,9 +846,9 @@ const Dashboard = () => {
                   </div>
 
                   {/* Right Column: Donut & Bar Charts */}
-                  <div className="lg:col-span-5 flex flex-col gap-6 h-full min-h-0">
+                  <div className="lg:col-span-5 flex flex-col gap-6 lg:h-full min-h-0">
                      {/* User Type Distribution */}
-                     <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col flex-[3] min-h-0 hover:shadow-md transition duration-200 chart-fade-in delay-225">
+                     <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col h-96 lg:flex-[3] min-h-0 hover:shadow-md transition duration-200 chart-fade-in delay-225">
                         <div className="px-6 py-4 border-b border-light-gray bg-field flex items-center justify-between shrink-0">
                            <h2 className="text-sm font-extrabold text-primary">
                               {t('user_type_distribution')}
@@ -893,7 +928,7 @@ const Dashboard = () => {
                      </div>
 
                      {/* Equipment Health */}
-                     <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col flex-[2] min-h-0 hover:shadow-md transition duration-200 chart-fade-in delay-75">
+                     <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col h-64 lg:flex-[2] min-h-0 hover:shadow-md transition duration-200 chart-fade-in delay-75">
                         <div className="px-6 py-4 border-b border-light-gray bg-field flex items-center justify-between shrink-0">
                            <h2 className="text-sm font-extrabold text-primary">
                               {t('equipment_health')}
@@ -1029,7 +1064,7 @@ const Dashboard = () => {
                {/* Left Column: Upcoming Booking + Recent Transactions */}
                <div className="flex flex-col gap-6">
                   {/* Card 1: Upcoming Session */}
-                  <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col h-60 hover:shadow-md transition duration-200">
+                  <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col h-auto sm:h-60 hover:shadow-md transition duration-200">
                      <div className="px-6 py-4 border-b border-light-gray bg-field flex items-center gap-2">
                         <Calendar size={18} className="text-primary" />
                         <h2 className="text-base font-bold text-primary">
@@ -1080,7 +1115,7 @@ const Dashboard = () => {
                                  </div>
                               </div>
 
-                              <div className="flex sm:flex-col items-end justify-between sm:justify-center h-full w-full sm:w-auto gap-4 shrink-0 border-t sm:border-t-0 pt-4 sm:pt-0">
+                              <div className="flex sm:flex-col items-end justify-between sm:justify-center h-auto sm:h-full w-full sm:w-auto gap-4 shrink-0 border-t sm:border-t-0 pt-4 sm:pt-0">
                                  <span
                                     className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide ${getStatusIconAndStyle(nextSession.status).bg
                                        }`}
@@ -1163,7 +1198,7 @@ const Dashboard = () => {
                                              RM {Number(tx.cost).toFixed(2)}
                                           </span>
                                           <span
-                                             className={`inline-flex items-center justify-center w-20 rounded-full border py-0.5 text-[9px] font-extrabold uppercase tracking-wide ${statusStyle.bg
+                                             className={`inline-flex items-center justify-center px-2.5 min-w-[80px] whitespace-nowrap rounded-full border py-0.5 text-[9px] font-extrabold uppercase tracking-wide ${statusStyle.bg
                                                 }`}
                                           >
                                              {t('status_' + tx.status.toLowerCase())}
