@@ -1,7 +1,7 @@
 import api from './auth.api';
 import type { EquipmentRow } from './equipment.management';
 
-export type BookingStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'EXPIRED';
+export type BookingStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'EXPIRED' | 'COMPLETED' | 'NO_SHOW';
 export type BookingMethod = 'CREDIT' | 'PAYMENT_PROOF';
 
 export type BookingRow = {

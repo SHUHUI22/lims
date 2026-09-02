@@ -360,11 +360,11 @@ export default function MyBookings() {
                                  </td>
                                  <td className="px-6 py-4 text-primary">
                                     <div className="font-semibold">{b.equipment?.lab?.lab_name}</div>
-                                    <div className="mt-0.5 text-secondary text-sm ">{b.equipment?.lab?.location}</div>
+                                    <div className="text-xs text-secondary">{b.equipment?.lab?.location}</div>
                                  </td>
                                  <td className="px-6 py-4 text-primary">
                                     <div className="font-semibold">{formatDate(b.start_time)}</div>
-                                    <div className="mt-0.5 text-secondary text-sm ">
+                                    <div className="text-xs text-secondary">
                                        {new Date(b.start_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })} - {new Date(b.end_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}
                                     </div>
                                     {b.num_samples && (
