@@ -935,7 +935,7 @@ export default function EquipmentForm({
                                     }
                                     disabled={isReadOnly}
                                     name="max_samples_per_day"
-                                    required={formValues.charging_type === 'SAMPLE'}
+                                    required
                                     placeholder="e.g. 10"
                                     className={controlClassName}
                                  />
@@ -952,7 +952,7 @@ export default function EquipmentForm({
                                     }
                                     disabled={isReadOnly}
                                     name="avg_duration_per_sample"
-                                    required={formValues.charging_type === 'SAMPLE'}
+                                    required
                                     placeholder="e.g. 1.0"
                                     className={controlClassName}
                                  />
@@ -969,7 +969,7 @@ export default function EquipmentForm({
                                     }
                                     disabled={isReadOnly}
                                     name="rate_sample_internal"
-                                    required={formValues.charging_type === 'SAMPLE'}
+                                    required
                                     placeholder="e.g. 20.00"
                                     className={controlClassName}
                                  />
@@ -986,101 +986,101 @@ export default function EquipmentForm({
                                     }
                                     disabled={isReadOnly}
                                     name="rate_sample_external"
-                                    required={formValues.charging_type === 'SAMPLE'}
+                                    required
                                     placeholder="e.g. 35.00"
                                     className={controlClassName}
                                  />
                               </label>
 
-                               <div className="md:col-span-2 space-y-3 mt-2">
-                                  <div className="flex justify-between items-center">
-                                     <span className="block text-sm font-medium text-secondary">
-                                        {t('processing_slots')}
-                                     </span>
-                                     {!isReadOnly && (
-                                        <button
-                                           type="button"
-                                           onClick={handleAddSlot}
-                                           className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-white hover:bg-selected cursor-pointer active:scale-95 transition-all"
-                                        >
-                                           {t('add_slot')}
-                                        </button>
-                                     )}
-                                  </div>
-                                  {formValues.processing_slots.length === 0 ? (
-                                     <div className="text-sm text-secondary italic py-3 bg-field rounded-xl border border-light-gray text-center">
-                                        {t('no_slots_configured')}
-                                     </div>
-                                  ) : (
-                                     <div className="overflow-x-auto rounded-xl border border-light-gray bg-white">
-                                        <table className="w-full text-left text-sm">
-                                           <thead>
-                                              <tr className="border-b border-light-gray bg-field text-xs font-bold text-secondary">
-                                                 <th className="px-4 py-3">{t('start_time')}</th>
-                                                 <th className="px-4 py-3">{t('end_time')}</th>
-                                                 <th className="px-4 py-3">{t('max_sample_capacity')}</th>
-                                                 {!isReadOnly && <th className="px-4 py-3 text-right">{t('actions')}</th>}
-                                              </tr>
-                                           </thead>
-                                           <tbody className="divide-y divide-light-gray">
-                                              {formValues.processing_slots.map((slot, index) => (
-                                                 <tr key={index} className="hover:bg-field/50 transition-colors">
-                                                    <td className="px-4 py-2">
-                                                       <input
-                                                          type="time"
-                                                          value={slot.start_time}
-                                                          onChange={(e) => handleUpdateSlot(index, 'start_time', e.target.value)}
-                                                          disabled={isReadOnly}
-                                                          required
-                                                          className="rounded-lg border border-light-gray bg-white px-2 py-1 outline-none text-sm text-primary w-full max-w-[120px]"
-                                                       />
-                                                    </td>
-                                                    <td className="px-4 py-2">
-                                                       <input
-                                                          type="time"
-                                                          value={slot.end_time}
-                                                          onChange={(e) => handleUpdateSlot(index, 'end_time', e.target.value)}
-                                                          disabled={isReadOnly}
-                                                          required
-                                                          className="rounded-lg border border-light-gray bg-white px-2 py-1 outline-none text-sm text-primary w-full max-w-[120px]"
-                                                       />
-                                                    </td>
-                                                    <td className="px-4 py-2">
-                                                       <input
-                                                          type="number"
-                                                          min="1"
-                                                          value={slot.max_sample_capacity}
-                                                          onChange={(e) => handleUpdateSlot(index, 'max_sample_capacity', e.target.value)}
-                                                          disabled={isReadOnly}
-                                                          required
-                                                          placeholder="e.g. 10"
-                                                          className="rounded-lg border border-light-gray bg-white px-2 py-1 outline-none text-sm text-primary w-full max-w-[100px]"
-                                                       />
-                                                    </td>
-                                                    {!isReadOnly && (
-                                                       <td className="px-4 py-2 text-right">
-                                                          <button
-                                                             type="button"
-                                                             onClick={() => handleRemoveSlot(index)}
-                                                             className="ml-auto rounded-lg bg-light-gray p-1.5 text-red hover:bg-red hover:text-white transition active:scale-95 cursor-pointer flex items-center justify-center"
-                                                             title={t('delete')}
-                                                          >
-                                                             <Trash2 size={14} />
-                                                          </button>
-                                                       </td>
-                                                    )}
-                                                 </tr>
-                                              ))}
-                                           </tbody>
-                                        </table>
-                                     </div>
-                                  )}
-                                  {formValues.processing_slots.reduce((sum, s) => sum + (Number(s.max_sample_capacity) || 0), 0) > (Number(formValues.max_samples_per_day) || 999) && (
-                                     <div className="text-xs text-red font-semibold mt-1">
-                                        * {t('slot_capacity_exceeds_max_daily')}
-                                     </div>
-                                  )}
-                               </div>
+                              <div className="md:col-span-2 space-y-3 mt-2">
+                                 <div className="flex justify-between items-center">
+                                    <span className="block text-sm font-medium text-secondary">
+                                       {t('processing_slots')}
+                                    </span>
+                                    {!isReadOnly && (
+                                       <button
+                                          type="button"
+                                          onClick={handleAddSlot}
+                                          className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-white hover:bg-selected cursor-pointer active:scale-95 transition-all"
+                                       >
+                                          {t('add_slot')}
+                                       </button>
+                                    )}
+                                 </div>
+                                 {formValues.processing_slots.length === 0 ? (
+                                    <div className="text-sm text-secondary italic py-3 bg-field rounded-xl border border-light-gray text-center">
+                                       {t('no_slots_configured')}
+                                    </div>
+                                 ) : (
+                                    <div className="overflow-x-auto rounded-xl border border-light-gray bg-white">
+                                       <table className="w-full text-left text-sm">
+                                          <thead>
+                                             <tr className="border-b border-light-gray bg-field text-xs font-bold text-secondary">
+                                                <th className="px-4 py-3">{t('start_time')}</th>
+                                                <th className="px-4 py-3">{t('end_time')}</th>
+                                                <th className="px-4 py-3">{t('max_sample_capacity')}</th>
+                                                {!isReadOnly && <th className="px-4 py-3 text-right">{t('actions')}</th>}
+                                             </tr>
+                                          </thead>
+                                          <tbody className="divide-y divide-light-gray">
+                                             {formValues.processing_slots.map((slot, index) => (
+                                                <tr key={index} className="hover:bg-field/50 transition-colors">
+                                                   <td className="px-4 py-2">
+                                                      <input
+                                                         type="time"
+                                                         value={slot.start_time}
+                                                         onChange={(e) => handleUpdateSlot(index, 'start_time', e.target.value)}
+                                                         disabled={isReadOnly}
+                                                         required
+                                                         className="rounded-lg border border-light-gray bg-white px-2 py-1 outline-none text-sm text-primary w-full max-w-[120px]"
+                                                      />
+                                                   </td>
+                                                   <td className="px-4 py-2">
+                                                      <input
+                                                         type="time"
+                                                         value={slot.end_time}
+                                                         onChange={(e) => handleUpdateSlot(index, 'end_time', e.target.value)}
+                                                         disabled={isReadOnly}
+                                                         required
+                                                         className="rounded-lg border border-light-gray bg-white px-2 py-1 outline-none text-sm text-primary w-full max-w-[120px]"
+                                                      />
+                                                   </td>
+                                                   <td className="px-4 py-2">
+                                                      <input
+                                                         type="number"
+                                                         min="1"
+                                                         value={slot.max_sample_capacity}
+                                                         onChange={(e) => handleUpdateSlot(index, 'max_sample_capacity', e.target.value)}
+                                                         disabled={isReadOnly}
+                                                         required
+                                                         placeholder="e.g. 10"
+                                                         className="rounded-lg border border-light-gray bg-white px-2 py-1 outline-none text-sm text-primary w-full max-w-[100px]"
+                                                      />
+                                                   </td>
+                                                   {!isReadOnly && (
+                                                      <td className="px-4 py-2 text-right">
+                                                         <button
+                                                            type="button"
+                                                            onClick={() => handleRemoveSlot(index)}
+                                                            className="ml-auto rounded-lg bg-light-gray p-1.5 text-red hover:bg-red hover:text-white transition active:scale-95 cursor-pointer flex items-center justify-center"
+                                                            title={t('delete')}
+                                                         >
+                                                            <Trash2 size={14} />
+                                                         </button>
+                                                      </td>
+                                                   )}
+                                                </tr>
+                                             ))}
+                                          </tbody>
+                                       </table>
+                                    </div>
+                                 )}
+                                 {formValues.processing_slots.reduce((sum, s) => sum + (Number(s.max_sample_capacity) || 0), 0) > (Number(formValues.max_samples_per_day) || 999) && (
+                                    <div className="text-xs text-red font-semibold mt-1">
+                                       * {t('slot_capacity_exceeds_max_daily')}
+                                    </div>
+                                 )}
+                              </div>
                            </>
                         ) : (
                            <>
@@ -1095,7 +1095,7 @@ export default function EquipmentForm({
                                     }
                                     disabled={isReadOnly}
                                     name="max_hours_slot"
-                                    required={formValues.charging_type !== 'SAMPLE'}
+                                    required
                                     placeholder="e.g. 5"
                                     className={controlClassName}
                                  />
@@ -1112,7 +1112,7 @@ export default function EquipmentForm({
                                     }
                                     disabled={isReadOnly}
                                     name="rate_hour_internal"
-                                    required={formValues.charging_type !== 'SAMPLE'}
+                                    required
                                     placeholder="e.g. 50.00"
                                     className={controlClassName}
                                  />
@@ -1129,7 +1129,7 @@ export default function EquipmentForm({
                                     }
                                     disabled={isReadOnly}
                                     name="rate_hour_external"
-                                    required={formValues.charging_type !== 'SAMPLE'}
+                                    required
                                     placeholder="e.g. 80.00"
                                     className={controlClassName}
                                  />
