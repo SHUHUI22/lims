@@ -816,6 +816,16 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
                   lab: true,
                },
             },
+            result: true,
+            survey_response: {
+               include: {
+                  answers: {
+                     include: {
+                        question: true,
+                     },
+                  },
+               },
+            },
          },
          orderBy: {
             submitted_at: 'desc',

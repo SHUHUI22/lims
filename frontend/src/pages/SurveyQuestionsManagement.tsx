@@ -1,0 +1,555 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+   ChevronLeft,
+   Plus,
+   Pencil,
+   ShieldAlert,
+   CheckCircle2,
+   X,
+   AlertCircle,
+   ArrowUp,
+   ArrowDown,
+   Eye,
+   EyeOff,
+} from 'lucide-react';
+import { getUser } from '../services/auth.storage';
+import {
+   getQuestionsForAdmin,
+   createQuestion,
+   updateQuestion,
+   toggleQuestionActive,
+   type SurveyQuestion,
+} from '../services/surveys';
+import StatusModal from '../components/StatusModal';
+import SurveyPreviewModal from '../components/SurveyPreviewModal';
+
+export default function SurveyQuestionsManagement() {
+   const navigate = useNavigate();
+   const user = getUser();
+
+   // Authorization check
+   useEffect(() => {
+      if (!user || user.role !== 'SUPER_ADMIN') {
+         navigate('/dashboard');
+      }
+   }, [user, navigate]);
+
+   // Data States
+   const [questions, setQuestions] = useState<SurveyQuestion[]>([]);
+   const [loading, setLoading] = useState(true);
+   const [error, setError] = useState('');
+
+   // Modal / Form States
+   const [editQuestion, setEditQuestion] = useState<SurveyQuestion | null>(null);
+   const [isAddOpen, setIsAddOpen] = useState(false);
+   const [formSection, setFormSection] = useState('SERVICE');
+   const [formDescription, setFormDescription] = useState('');
+   const [formLoading, setFormLoading] = useState(false);
+   const [formError, setFormError] = useState('');
+   const [showCustomSectionInput, setShowCustomSectionInput] = useState(false);
+   const [customSectionName, setCustomSectionName] = useState('');
+   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+
+   const [statusModal, setStatusModal] = useState<{
+      open: boolean;
+      type: 'success' | 'error';
+      title: string;
+      message: string;
+   } | null>(null);
+
+   const loadQuestions = async () => {
+      setLoading(true);
+      setError('');
+      try {
+         const response = await getQuestionsForAdmin();
+         setQuestions(response.data);
+      } catch (err: any) {
+         setError('Failed to load survey questions.');
+      } finally {
+         setLoading(false);
+      }
+   };
+
+   useEffect(() => {
+      void loadQuestions();
+   }, []);
+
+   const handleToggleActive = async (id: string) => {
+      try {
+         await toggleQuestionActive(id);
+         void loadQuestions();
+      } catch (err: any) {
+         setStatusModal({
+            open: true,
+            type: 'error',
+            title: 'Action Failed',
+            message: err.response?.data?.message || 'Failed to toggle question status.',
+         });
+      }
+   };
+
+   const handleMoveOrder = async (
+      question: SurveyQuestion,
+      direction: 'UP' | 'DOWN',
+      allQuestions: SurveyQuestion[]
+   ) => {
+      const currentIndex = allQuestions.findIndex((q) => q.question_id === question.question_id);
+      if (direction === 'UP' && currentIndex === 0) return;
+      if (direction === 'DOWN' && currentIndex === allQuestions.length - 1) return;
+
+      const swapIndex = direction === 'UP' ? currentIndex - 1 : currentIndex + 1;
+      const swapQuestion = allQuestions[swapIndex];
+
+      const currentOrder = question.display_order;
+      const targetOrder = swapQuestion.display_order;
+
+      try {
+         if (question.section !== swapQuestion.section) {
+            // Moving across sections: transfer the question to the target section
+            // without altering the display order of either question.
+            await updateQuestion(question.question_id, {
+               section: swapQuestion.section,
+            });
+         } else {
+            // Moving within the same section: swap display orders
+            await updateQuestion(question.question_id, { display_order: targetOrder });
+            await updateQuestion(swapQuestion.question_id, { display_order: currentOrder });
+         }
+         void loadQuestions();
+      } catch (err: any) {
+         setStatusModal({
+            open: true,
+            type: 'error',
+            title: 'Failed to Swap Order',
+            message: err.response?.data?.message || 'Failed to update question order.',
+         });
+      }
+   };
+
+   const handleAddSubmit = async (e: React.FormEvent) => {
+      e.preventDefault();
+      setFormError('');
+
+      if (!formDescription.trim()) {
+         setFormError('Question description is required.');
+         return;
+      }
+
+      const sectionValue = formSection === 'CUSTOM' ? customSectionName.trim().toUpperCase() : formSection;
+      if (formSection === 'CUSTOM' && !sectionValue) {
+         setFormError('Custom section name is required.');
+         return;
+      }
+
+      setFormLoading(true);
+      try {
+         await createQuestion({
+            section: sectionValue,
+            description: formDescription.trim(),
+         });
+
+         // Reset Form
+         setFormDescription('');
+         setFormSection('SERVICE');
+         setCustomSectionName('');
+         setShowCustomSectionInput(false);
+         setIsAddOpen(false);
+
+         setStatusModal({
+            open: true,
+            type: 'success',
+            title: 'Question Added',
+            message: 'New survey question has been created successfully.',
+         });
+         void loadQuestions();
+      } catch (err: any) {
+         setFormError(err.response?.data?.message || 'Failed to create question.');
+      } finally {
+         setFormLoading(false);
+      }
+   };
+
+   const handleEditSubmit = async (e: React.FormEvent) => {
+      e.preventDefault();
+      setFormError('');
+
+      if (!editQuestion) return;
+      if (!formDescription.trim()) {
+         setFormError('Question description is required.');
+         return;
+      }
+
+      setFormLoading(true);
+      try {
+         await updateQuestion(editQuestion.question_id, {
+            description: formDescription.trim(),
+         });
+
+         setEditQuestion(null);
+         setFormDescription('');
+         setFormSection('SERVICE');
+         setCustomSectionName('');
+         setShowCustomSectionInput(false);
+
+         setStatusModal({
+            open: true,
+            type: 'success',
+            title: 'Question Updated',
+            message: 'Survey question has been updated successfully.',
+         });
+         void loadQuestions();
+      } catch (err: any) {
+         setFormError(err.response?.data?.message || 'Failed to update question.');
+      } finally {
+         setFormLoading(false);
+      }
+   };
+
+   const openEditModal = (q: SurveyQuestion) => {
+      setEditQuestion(q);
+      setFormDescription(q.description);
+      setFormError('');
+
+      const standardSections = ['SERVICE', 'STAFF', 'GENERAL', 'OVERALL'];
+      if (!standardSections.includes(q.section)) {
+         setFormSection('CUSTOM');
+         setShowCustomSectionInput(true);
+         setCustomSectionName(q.section);
+      } else {
+         setFormSection(q.section);
+         setShowCustomSectionInput(false);
+         setCustomSectionName('');
+      }
+   };
+
+   const openAddModal = () => {
+      setIsAddOpen(true);
+      setFormSection('SERVICE');
+      setFormDescription('');
+      setFormError('');
+      setShowCustomSectionInput(false);
+      setCustomSectionName('');
+   };
+
+   // Group questions by section dynamically supporting custom ones
+   const standardSections = ['SERVICE', 'STAFF', 'GENERAL', 'OVERALL'];
+   const customSections = Array.from(
+      new Set(
+         questions
+            .map((q) => q.section)
+            .filter((sec) => !standardSections.includes(sec))
+      )
+   );
+   const sections = [...standardSections, ...customSections];
+
+   const groupedQuestions = sections.reduce((acc, sec) => {
+      acc[sec] = questions.filter((q) => q.section === sec);
+      return acc;
+   }, {} as Record<string, SurveyQuestion[]>);
+
+   const flatQuestions = sections.flatMap((sec) => groupedQuestions[sec] || []);
+
+   return (
+      <div className="space-y-6">
+         {/* Page Header */}
+         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+               <button
+                  onClick={() => navigate('/result-management')}
+                  className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center"
+                  title="Back to Result Management"
+               >
+                  <ChevronLeft size={20} />
+               </button>
+               <div>
+                  <h1 className="text-3xl font-bold text-primary">Survey Questions</h1>
+                  <p className="mt-1.5 text-secondary">
+                     Create, edit and manage survey questions
+                  </p>
+               </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+               <button
+                  onClick={() => setIsPreviewOpen(true)}
+                  className="flex items-center gap-2 border border-light-gray bg-white text-secondary hover:text-primary hover:bg-slate-50 px-5 py-3 rounded-xl font-bold text-sm shadow-xs transition cursor-pointer select-none"
+               >
+                  <Eye size={18} />
+                  Preview Survey
+               </button>
+               <button
+                  onClick={openAddModal}
+                  className="flex items-center gap-2 bg-primary text-white hover:bg-selected px-5 py-3 rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition cursor-pointer"
+               >
+                  <Plus size={18} />
+                  Add Question
+               </button>
+            </div>
+         </div>
+
+         {loading ? (
+            <div className="flex h-64 items-center justify-center rounded-2xl bg-white shadow-sm border border-light-gray">
+               <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
+            </div>
+         ) : error ? (
+            <div className="flex h-64 flex-col items-center justify-center rounded-2xl bg-white shadow-sm text-red p-6 border border-light-gray text-center">
+               <ShieldAlert size={48} className="mb-4" />
+               <p className="font-semibold text-lg">{error}</p>
+               <button
+                  onClick={loadQuestions}
+                  className="mt-4 bg-primary text-white font-semibold px-4 py-2 rounded-lg hover:bg-selected cursor-pointer text-sm"
+               >
+                  Try Again
+               </button>
+            </div>
+         ) : (
+            <div className="space-y-8">
+               {sections.map((sec) => {
+                  const secQuestions = groupedQuestions[sec] || [];
+                  return (
+                     <div
+                        key={sec}
+                        className="bg-white rounded-2xl shadow-sm border border-light-gray overflow-hidden"
+                     >
+                        {/* Section Title */}
+                        <div className="bg-slate-50 px-6 py-4 border-b border-light-gray flex items-center justify-between">
+                           <h3 className="text-sm font-black text-primary tracking-wider uppercase">
+                              {sec === 'OVERALL' ? '4. OVERALL SERVICE SATISFACTORY' : (standardSections.includes(sec) ? `${standardSections.indexOf(sec) + 1}. ${sec}` : sec)}
+                           </h3>
+                           <span className="px-2.5 py-0.5 text-xs font-bold bg-slate-200 text-slate-700 rounded-full">
+                              {secQuestions.length} Questions
+                           </span>
+                        </div>
+
+                        {/* Questions List */}
+                        {secQuestions.length === 0 ? (
+                           <div className="p-6 text-center text-secondary italic text-sm font-medium">
+                              No questions registered under this section.
+                           </div>
+                        ) : (
+                           <div className="divide-y divide-light-gray">
+                              {secQuestions.map((q) => (
+                                 <div
+                                    key={q.question_id}
+                                    className="px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-6 hover:bg-slate-50/20 transition"
+                                 >
+                                    <div className="flex items-start gap-4 flex-1">
+                                       <div className="h-8 w-8 rounded-lg bg-slate-100 border border-light-gray flex items-center justify-center text-primary font-bold text-xs shrink-0 mt-0.5">
+                                          {String.fromCharCode(97 + secQuestions.indexOf(q))}.
+                                       </div>
+                                       <p className="font-bold text-primary text-sm leading-relaxed">
+                                          {q.description}
+                                       </p>
+                                    </div>
+
+                                    {/* Status & Action Buttons */}
+                                    <div className="flex items-center gap-4 md:self-center self-end shrink-0">
+                                       {/* Status Badge */}
+                                       {q.is_active ? (
+                                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-light-green text-green border border-green/30 select-none">
+                                             <CheckCircle2 size={10} />
+                                             Active
+                                          </span>
+                                       ) : (
+                                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-light-gray text-secondary border border-light-gray/60 select-none">
+                                             <X size={10} />
+                                             Inactive
+                                          </span>
+                                       )}
+
+                                       <div className="w-[1px] h-6 bg-light-gray md:block hidden" />
+
+                                       {/* Re-order Buttons */}
+                                       <button
+                                          type="button"
+                                          onClick={() => handleMoveOrder(q, 'UP', flatQuestions)}
+                                          disabled={flatQuestions.indexOf(q) === 0}
+                                          className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer disabled:opacity-30 disabled:hover:bg-light-gray disabled:cursor-not-allowed flex items-center justify-center shrink-0"
+                                          title="Move Up"
+                                       >
+                                          <ArrowUp size={18} />
+                                       </button>
+                                       <button
+                                          type="button"
+                                          onClick={() => handleMoveOrder(q, 'DOWN', flatQuestions)}
+                                          disabled={flatQuestions.indexOf(q) === flatQuestions.length - 1}
+                                          className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer disabled:opacity-30 disabled:hover:bg-light-gray disabled:cursor-not-allowed flex items-center justify-center shrink-0"
+                                          title="Move Down"
+                                       >
+                                          <ArrowDown size={18} />
+                                       </button>
+
+                                       {/* Edit Button */}
+                                       <button
+                                          type="button"
+                                          onClick={() => openEditModal(q)}
+                                          className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center shrink-0"
+                                          title="Edit Question"
+                                       >
+                                          <Pencil size={18} />
+                                       </button>
+
+                                       {/* Toggle Active Button */}
+                                       <button
+                                          type="button"
+                                          onClick={() => handleToggleActive(q.question_id)}
+                                          className={`rounded-lg bg-light-gray p-2 transition active:scale-95 cursor-pointer flex items-center justify-center shrink-0 ${q.is_active
+                                                ? 'text-red hover:bg-red hover:text-white'
+                                                : 'text-green hover:bg-green hover:text-white'
+                                             }`}
+                                          title={q.is_active ? 'Deactivate Question' : 'Activate Question'}
+                                       >
+                                          {q.is_active ? <EyeOff size={18} /> : <Eye size={18} />}
+                                       </button>
+                                    </div>
+                                 </div>
+                              ))}
+                           </div>
+                        )}
+                     </div>
+                  );
+               })}
+            </div>
+         )}
+
+         {/* Add / Edit Question Modal */}
+         {(isAddOpen || editQuestion) && (
+            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-primary/40 backdrop-blur-xs p-4">
+               <div className="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden border border-light-gray flex flex-col relative animate-in fade-in zoom-in-95 duration-200">
+                  {/* Modal Header */}
+                  <div className="flex items-start justify-between gap-4 p-6 border-b border-light-gray bg-field">
+                     <div>
+                        <h3 className="text-2xl font-semibold text-primary">
+                           {editQuestion ? 'Edit Question' : 'Add New Question'}
+                        </h3>
+                     </div>
+                  </div>
+
+                  {/* Modal Body */}
+                  <form onSubmit={editQuestion ? handleEditSubmit : handleAddSubmit} className="p-6 space-y-4 overflow-y-auto">
+                     {formError && (
+                        <div className="flex items-center gap-2 p-3 bg-red/10 border border-red/20 text-red text-sm font-semibold rounded-xl animate-shake">
+                           <AlertCircle size={18} />
+                           <span>{formError}</span>
+                        </div>
+                     )}
+
+                     {editQuestion && editQuestion.has_answers && (
+                        <div className="flex gap-2.5 p-3 bg-light-yellow border border-yellow text-yellow text-xs font-semibold rounded-xl animate-shake">
+                           <AlertCircle size={16} className="shrink-0 mt-0.5" />
+                           <p className="text-secondary">
+                              <strong>Warning:</strong> This question has been used in existing surveys. Editing the question will affect how future surveys display it, while existing submitted answers will retain the original question text.
+                           </p>
+                        </div>
+                     )}
+
+                     {/* Section Selector */}
+                     {!editQuestion && (
+                        <>
+                           <div className="flex flex-col gap-2">
+                              <label className="text-sm font-semibold text-secondary">Form Section</label>
+                              <select
+                                 value={formSection}
+                                 onChange={(e) => {
+                                    setFormSection(e.target.value);
+                                    if (e.target.value === 'CUSTOM') {
+                                       setShowCustomSectionInput(true);
+                                    } else {
+                                       setShowCustomSectionInput(false);
+                                    }
+                                 }}
+                                 className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
+                              >
+                                 <option value="SERVICE">1. SERVICE</option>
+                                 <option value="STAFF">2. STAFF</option>
+                                 <option value="GENERAL">3. GENERAL</option>
+                                 <option value="OVERALL">4. OVERALL SERVICE SATISFACTORY</option>
+                                 {customSections.map((sec) => (
+                                    <option key={sec} value={sec}>
+                                       {sec}
+                                    </option>
+                                 ))}
+                                 <option value="CUSTOM">+ Create Custom Section...</option>
+                              </select>
+                           </div>
+
+                           {/* Custom Section Input */}
+                           {showCustomSectionInput && (
+                              <div className="flex flex-col gap-2 animate-in fade-in slide-in-from-top-1 duration-150">
+                                 <label className="text-sm font-semibold text-primary">Custom Section Name</label>
+                                 <input
+                                    type="text"
+                                    placeholder="e.g. FACILITIES / ENVIRONMENT"
+                                    value={customSectionName}
+                                    onChange={(e) => setCustomSectionName(e.target.value.toUpperCase())}
+                                    className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
+                                 />
+                              </div>
+                           )}
+                        </>
+                     )}
+
+                     {/* Question Description text */}
+                     <div className="flex flex-col gap-2">
+                        <label className="text-sm font-semibold text-secondary">Question description</label>
+                        <textarea
+                           rows={3}
+                           placeholder="e.g. Quality of reporting / Timeliness of work performed"
+                           value={formDescription}
+                           onChange={(e) => setFormDescription(e.target.value)}
+                           className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
+                        />
+                     </div>
+
+                     {/* Rating Scale Info */}
+                     <p className="text-xs text-secondary font-medium">
+                        * Rating scale (1 - Very poor to 5 - Excellent) is fixed for all questions.
+                     </p>
+
+                     {/* Modal Actions */}
+                     <div className="flex justify-end gap-2.5 pt-4 border-t border-light-gray">
+                        <button
+                           type="button"
+                           onClick={() => {
+                              setIsAddOpen(false);
+                              setEditQuestion(null);
+                           }}
+                           disabled={formLoading}
+                           className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
+                        >
+                           Cancel
+                        </button>
+                        <button
+                           type="submit"
+                           disabled={formLoading}
+                           className="rounded-xl bg-primary px-4 py-3 text-sm font-medium text-white transition hover:bg-selected active:scale-95 cursor-pointer disabled:opacity-50"
+                        >
+                           {formLoading ? 'Saving...' : (editQuestion ? 'Save Changes' : 'Add Question')}
+                        </button>
+                     </div>
+                  </form>
+               </div>
+            </div>
+         )}
+
+         {/* Survey Preview Modal */}
+         <SurveyPreviewModal
+            open={isPreviewOpen}
+            onClose={() => setIsPreviewOpen(false)}
+            questions={flatQuestions}
+         />
+
+         {/* Success/Error status modals */}
+         {statusModal && (
+            <StatusModal
+               open={statusModal.open}
+               type={statusModal.type}
+               title={statusModal.title}
+               message={statusModal.message}
+               onClose={() => setStatusModal(null)}
+            />
+         )}
+      </div>
+   );
+}

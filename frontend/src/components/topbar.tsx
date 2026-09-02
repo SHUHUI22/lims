@@ -41,6 +41,18 @@ function translateNotificationMessage(message: string, currentLang: string): str
       return message.replace(pattern4, '$1 telah membatalkan tempahan mereka untuk $2 di $3');
    }
 
+   // 5. Result ready notification
+   const pattern5 = /^Your laboratory result for Booking Ref: (.*?)… is now available\. Complete the survey to access your result\.$/;
+   if (pattern5.test(message)) {
+      return message.replace(pattern5, 'Keputusan makmal anda untuk Ruj Tempahan: $1… kini sedia. Lengkapkan tinjauan untuk mengakses keputusan anda.');
+   }
+
+   // 6. Result updated notification
+   const pattern6 = /^An updated laboratory result for Booking Ref: (.*?)… is now available\.$/;
+   if (pattern6.test(message)) {
+      return message.replace(pattern6, 'Keputusan makmal yang dikemas kini untuk Ruj Tempahan: $1… kini sedia.');
+   }
+
    return message;
 }
 

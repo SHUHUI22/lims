@@ -12,6 +12,8 @@ import MyBookings from '../pages/MyBookings';
 import CreditOverview from '../pages/CreditOverview';
 import BookingApplications from '../pages/BookingApplications';
 import Result from '../pages/Result';
+import ResultManagement from '../pages/ResultManagement';
+import SurveyQuestionsManagement from '../pages/SurveyQuestionsManagement';
 import Profile from '../pages/Profile';
 import ManageLabs from '../pages/ManageLabs';
 import CreditConfiguration from '../pages/CreditConfiguration';
@@ -95,7 +97,7 @@ const AppRoutes = () => {
                   <Route path="/equipment-management/add" element={<AddEquipment />} />
                   <Route path="/equipment-management/:equipmentId" element={<EquipmentDetails />} />
                   <Route path="/equipment-management/:equipmentId/edit" element={<EditEquipment />} />
-                  <Route path="/result-management" element={<div className="rounded-2xl bg-white p-8 shadow-sm">Result Management</div>} />
+                  <Route path="/result-management" element={<ResultManagement />} />
                </Route>
 
                <Route
@@ -140,6 +142,7 @@ const AppRoutes = () => {
                         <div className="rounded-2xl bg-white p-8 shadow-sm">User Management</div>
                      }
                   />
+                  <Route path="/result-management/surveys" element={<SurveyQuestionsManagement />} />
                </Route>
             </Route>
          </Routes>

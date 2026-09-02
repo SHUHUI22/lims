@@ -357,6 +357,39 @@ async function main() {
    });
 
    console.log('Admin users seeded successfully');
+
+   // ======================
+   // Seed Survey Questions
+   // ======================
+
+   const surveyQuestions = [
+      { section: 'SERVICE', description: 'Timeliness of work performed', display_order: 1 },
+      { section: 'SERVICE', description: 'Quality of work performed', display_order: 2 },
+      { section: 'SERVICE', description: 'Pricing/Surcharge', display_order: 3 },
+      { section: 'SERVICE', description: 'Quality of reporting', display_order: 4 },
+      { section: 'STAFF', description: 'Professional', display_order: 5 },
+      { section: 'STAFF', description: 'Knowledgeable', display_order: 6 },
+      { section: 'STAFF', description: 'Communication', display_order: 7 },
+      { section: 'STAFF', description: 'Cooperation', display_order: 8 },
+      { section: 'GENERAL', description: 'Environment (Comfort and cleanliness)', display_order: 9 },
+      { section: 'GENERAL', description: 'Facilities', display_order: 10 },
+      { section: 'OVERALL', description: 'OVERALL SERVICE SATISFACTORY', display_order: 11 },
+   ];
+
+   for (const q of surveyQuestions) {
+      await prisma.surveyQuestion.upsert({
+         where: { question_id: `seed-q-${q.display_order}` },
+         update: {},
+         create: {
+            question_id: `seed-q-${q.display_order}`,
+            section: q.section,
+            description: q.description,
+            display_order: q.display_order,
+            is_active: true,
+         },
+      });
+   }
+   console.log('Survey questions seeded successfully');
 }
 
 main()

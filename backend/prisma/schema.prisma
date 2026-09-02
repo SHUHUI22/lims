@@ -31,6 +31,8 @@ model User {
   internal_user  InternalUser?
   external_user  ExternalUser?
   bookings       Booking[]
+  uploaded_results  Result[]          @relation("UploadedResults")
+  submitted_surveys SurveyResponse[]  @relation("SubmittedSurveys")
 }
 
 model Faculty {
@@ -245,6 +247,8 @@ model Booking {
   num_samples             Int?
   processing_slot_id      String?
   processing_slot         EquipmentProcessingSlot? @relation(fields: [processing_slot_id], references: [slot_id], onDelete: SetNull)
+  result                  Result?
+  survey_response         SurveyResponse?
 }
 
 model EquipmentProcessingSlot {
@@ -288,4 +292,63 @@ model AcademicPeriod {
   status      String   // 'UPCOMING' | 'ACTIVE' | 'PASSED'
 
   @@map("academic_periods")
+}
+
+enum ResultClassification {
+  NON_ISO
+  ISO
+  INDUSTRIAL
+}
+
+model Result {
+  result_id      String               @id @default(uuid())
+  booking_id     String               @unique
+  booking        Booking              @relation(fields: [booking_id], references: [booking_id], onDelete: Cascade)
+  
+  uploaded_by    String
+  uploader       User                 @relation("UploadedResults", fields: [uploaded_by], references: [user_id])
+  
+  classification ResultClassification
+  file_url       String?              // Nullable
+  remark         String?              // Nullable
+  submitted_at   DateTime             @default(now())
+}
+
+model SurveyQuestion {
+  question_id   String         @id @default(uuid())
+  section       String
+  description   String
+  display_order Int
+  is_active     Boolean        @default(true)
+  created_at    DateTime       @default(now())
+  updated_at    DateTime       @updatedAt
+
+  answers       SurveyAnswer[]
+}
+
+model SurveyResponse {
+  survey_id    String         @id @default(uuid())
+  booking_id   String         @unique
+  booking      Booking        @relation(fields: [booking_id], references: [booking_id], onDelete: Cascade)
+  
+  user_id      String
+  user         User           @relation("SubmittedSurveys", fields: [user_id], references: [user_id])
+  
+  comment      String?        // Nullable
+  submitted_at DateTime       @default(now())
+
+  answers      SurveyAnswer[]
+}
+
+model SurveyAnswer {
+  answer_id              String         @id @default(uuid())
+  
+  survey_id              String
+  survey                 SurveyResponse @relation(fields: [survey_id], references: [survey_id], onDelete: Cascade)
+  
+  question_id            String
+  question               SurveyQuestion @relation(fields: [question_id], references: [question_id])
+  
+  rating                 Int            // 1-5
+  question_text_snapshot String?        // Text snapshotted at time of submission
 }

@@ -13,6 +13,8 @@ import { DashboardModule } from './dashboard/dashboard.module';
 import { NotificationModule } from './notification/notification.module';
 import { CreditConfigModule } from './credit-config/credit-config.module';
 import { StorageModule } from './storage/storage.module';
+import { ResultsModule } from './results/results.module';
+import { SurveysModule } from './surveys/surveys.module';
 
 @Module({
    imports: [
@@ -28,6 +30,8 @@ import { StorageModule } from './storage/storage.module';
       NotificationModule,
       CreditConfigModule,
       StorageModule,
+      ResultsModule,
+      SurveysModule,
    ],
    controllers: [AppController],
    providers: [AppService],
