@@ -33,7 +33,6 @@ export class CreditConfigController {
    // --- Rules ---
    @Get('rules')
    getRules(@Req() req: any) {
-      this.assertSuperAdmin(req.user);
       return this.service.getRules();
    }
 
@@ -64,7 +63,6 @@ export class CreditConfigController {
    // --- Periods ---
    @Get('periods')
    getPeriods(@Req() req: any) {
-      this.assertSuperAdmin(req.user);
       return this.service.getPeriods();
    }
 

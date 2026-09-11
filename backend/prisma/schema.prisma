@@ -10,7 +10,8 @@ model Role {
   role_id   Int    @id @default(autoincrement())
   role_name String @unique
 
-  users User[]
+  users                     User[]
+  workflow_applicant_roles  ApprovalWorkflowApplicantRole[]
 }
 
 model User {
@@ -28,11 +29,12 @@ model User {
   created_at     DateTime @default(now())
   updated_at     DateTime @updatedAt
 
-  internal_user  InternalUser?
-  external_user  ExternalUser?
-  bookings       Booking[]
-  uploaded_results  Result[]          @relation("UploadedResults")
-  submitted_surveys SurveyResponse[]  @relation("SubmittedSurveys")
+  internal_user     InternalUser?
+  external_user     ExternalUser?
+  bookings          Booking[]
+  uploaded_results  Result[]                @relation("UploadedResults")
+  submitted_surveys SurveyResponse[]        @relation("SubmittedSurveys")
+  stage_approvers   ApprovalStageApprover[]
 }
 
 model Faculty {
@@ -351,4 +353,44 @@ model SurveyAnswer {
   
   rating                 Int            // 1-5
   question_text_snapshot String?        // Text snapshotted at time of submission
+}
+
+model ApprovalWorkflow {
+  workflow_id   String @id @default(uuid())
+  workflow_code String @unique
+
+  applicant_roles ApprovalWorkflowApplicantRole[]
+  stages          ApprovalStage[]
+}
+
+model ApprovalWorkflowApplicantRole {
+  workflow_id       String
+  applicant_role_id Int
+
+  workflow       ApprovalWorkflow @relation(fields: [workflow_id], references: [workflow_id], onDelete: Cascade)
+  applicant_role Role             @relation(fields: [applicant_role_id], references: [role_id], onDelete: Cascade)
+
+  @@id([workflow_id, applicant_role_id])
+}
+
+model ApprovalStage {
+  stage_id    String @id @default(uuid())
+  workflow_id String
+  stage_order Int
+
+  workflow  ApprovalWorkflow        @relation(fields: [workflow_id], references: [workflow_id], onDelete: Cascade)
+  approvers ApprovalStageApprover[]
+
+  @@unique([workflow_id, stage_order])
+}
+
+model ApprovalStageApprover {
+  stage_approver_id      String @id @default(uuid())
+  stage_id               String
+  ptj_code               String
+  approver_position_code String
+  approver_user_id       String
+
+  stage         ApprovalStage @relation(fields: [stage_id], references: [stage_id], onDelete: Cascade)
+  approver_user User          @relation(fields: [approver_user_id], references: [user_id])
 }

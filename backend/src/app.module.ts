@@ -15,6 +15,7 @@ import { CreditConfigModule } from './credit-config/credit-config.module';
 import { StorageModule } from './storage/storage.module';
 import { ResultsModule } from './results/results.module';
 import { SurveysModule } from './surveys/surveys.module';
+import { MockUmModule } from './mock-um/mock-um.module';
 
 @Module({
    imports: [
@@ -32,6 +33,7 @@ import { SurveysModule } from './surveys/surveys.module';
       StorageModule,
       ResultsModule,
       SurveysModule,
+      MockUmModule,
    ],
    controllers: [AppController],
    providers: [AppService],
