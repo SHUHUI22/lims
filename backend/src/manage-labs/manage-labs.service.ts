@@ -15,9 +15,10 @@ export class ManageLabsService {
       return value.trim();
    }
 
-   // Reusable include object for Prisma queries to fetch faculty and equipment counts
+   // Reusable include object for Prisma queries to fetch faculty, department, and equipment counts
    private labInclude = {
       faculty: true,
+      department: true,
       _count: {
          select: {
             equipments: true,
@@ -36,15 +37,32 @@ export class ManageLabsService {
       return faculty;
    }
 
+   // Helper to assert a department exists and optionally belongs to the given faculty
+   private async ensureDepartmentExists(department_id: string, faculty_id?: string) {
+      const department = await this.prisma.department.findUnique({ where: { department_id } });
+
+      if (!department) {
+         throw new NotFoundException({ code: 'department_not_found' });
+      }
+
+      if (faculty_id && department.faculty_id && department.faculty_id !== faculty_id) {
+         throw new BadRequestException({ code: 'department_not_in_faculty' });
+      }
+
+      return department;
+   }
+
    // Map a raw Prisma laboratory object to the API lab summary shape used by the frontend
    private toLabSummary(lab: any) {
       return {
          lab_id: lab.lab_id,
          faculty_id: lab.faculty_id,
-         faculty_name: lab.faculty.faculty_name,
+         faculty_name: lab.faculty?.faculty_name ?? '',
+         department_id: lab.department_id,
+         department_name: lab.department?.department_name ?? '',
          lab_name: lab.lab_name,
          location: lab.location,
-         equipment_count: lab._count.equipments,
+         equipment_count: lab._count?.equipments ?? 0,
       };
    }
 
@@ -56,6 +74,20 @@ export class ManageLabsService {
          },
          orderBy: {
             faculty_name: 'asc',
+         },
+      });
+   }
+
+   async getDepartments(facultyId?: string) {
+      return this.prisma.department.findMany({
+         where: facultyId ? { faculty_id: facultyId } : undefined,
+         select: {
+            department_id: true,
+            department_name: true,
+            faculty_id: true,
+         },
+         orderBy: {
+            department_name: 'asc',
          },
       });
    }
@@ -89,12 +121,20 @@ export class ManageLabsService {
       };
    }
 
-   async createLab(body: { faculty_id: string; lab_name: string; location: string }) {
+   async createLab(body: {
+      faculty_id: string;
+      department_id: string;
+      lab_name: string;
+      location: string;
+   }) {
       const labName = this.normalizeText(body.lab_name || '');
       const location = this.normalizeText(body.location || '');
 
       if (!body.faculty_id) {
          throw new BadRequestException({ code: 'faculty_id_required' });
+      }
+      if (!body.department_id) {
+         throw new BadRequestException({ code: 'department_id_required' });
       }
       if (!labName) {
          throw new BadRequestException({ code: 'lab_name_required' });
@@ -105,10 +145,12 @@ export class ManageLabsService {
       }
 
       await this.ensureFacultyExists(body.faculty_id);
+      await this.ensureDepartmentExists(body.department_id, body.faculty_id);
 
       const lab = await this.prisma.laboratory.create({
          data: {
             faculty_id: body.faculty_id,
+            department_id: body.department_id,
             lab_name: labName,
             location,
          },
@@ -123,7 +165,12 @@ export class ManageLabsService {
 
    async updateLab(
       labId: string,
-      body: { faculty_id?: string; lab_name?: string; location?: string }
+      body: {
+         faculty_id?: string;
+         department_id?: string;
+         lab_name?: string;
+         location?: string;
+      }
    ) {
       const existingLab = await this.prisma.laboratory.findUnique({ where: { lab_id: labId } });
 
@@ -133,9 +180,12 @@ export class ManageLabsService {
 
       const data: {
          faculty_id?: string;
+         department_id?: string;
          lab_name?: string;
          location?: string;
       } = {};
+
+      const targetFacultyId = body.faculty_id ?? existingLab.faculty_id;
 
       if (body.faculty_id !== undefined) {
          if (!body.faculty_id) {
@@ -145,6 +195,18 @@ export class ManageLabsService {
          await this.ensureFacultyExists(body.faculty_id);
 
          data.faculty_id = body.faculty_id;
+      }
+
+      if (body.department_id !== undefined) {
+         if (!body.department_id) {
+            throw new BadRequestException({ code: 'department_id_required' });
+         }
+
+         await this.ensureDepartmentExists(body.department_id, targetFacultyId);
+
+         data.department_id = body.department_id;
+      } else if (body.faculty_id !== undefined && body.faculty_id !== existingLab.faculty_id) {
+         await this.ensureDepartmentExists(existingLab.department_id, body.faculty_id);
       }
 
       if (body.lab_name !== undefined) {

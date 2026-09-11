@@ -55,6 +55,14 @@ export class ManageLabsController {
       return this.manageLabsService.getFaculties();
    }
 
+   @Get('departments')
+   @UseGuards(AuthGuard('jwt'))
+   getDepartments(@Req() req: any, @Query('faculty_id') facultyId?: string) {
+      this.assertSuperAdmin(req.user);
+
+      return this.manageLabsService.getDepartments(facultyId);
+   }
+
    @Post()
    @UseGuards(AuthGuard('jwt'))
    createLab(
@@ -62,6 +70,7 @@ export class ManageLabsController {
       @Body()
       body: {
          faculty_id: string;
+         department_id: string;
          lab_name: string;
          location: string;
       }
@@ -79,6 +88,7 @@ export class ManageLabsController {
       @Body()
       body: {
          faculty_id?: string;
+         department_id?: string;
          lab_name?: string;
          location?: string;
       }

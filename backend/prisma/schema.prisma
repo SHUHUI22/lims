@@ -54,6 +54,7 @@ model Department {
   faculty          Faculty? @relation(fields: [faculty_id], references: [faculty_id])
 
   users            InternalUser[]
+  laboratories     Laboratory[]
 }
 
 model InternalUser {
@@ -85,6 +86,9 @@ model Laboratory {
 
   faculty_id   String
   faculty      Faculty  @relation(fields: [faculty_id], references: [faculty_id])
+
+  department_id String
+  department    Department @relation(fields: [department_id], references: [department_id])
 
   lab_name      String
   location      String

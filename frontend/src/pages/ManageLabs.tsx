@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { ChevronDown, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -8,8 +8,10 @@ import {
    updateLab,
    deleteLab,
    getFaculties,
+   getDepartments,
    getLabs,
    type FacultyOption,
+   type DepartmentOption,
    type LaboratorySummary,
 } from '../services/manage.labs';
 import { listLabAdmins, assignLabAdmin, unassignLabAdmin } from '../services/manage.labs';
@@ -54,13 +56,16 @@ export default function ManageLabs() {
    const [isAssigning, setIsAssigning] = useState(false);
 
    const [facultyLoading, setFacultyLoading] = useState(false);
+   const [departmentLoading, setDepartmentLoading] = useState(false);
    const [createForm, setCreateForm] = useState({
       faculty_id: '',
+      department_id: '',
       lab_name: '',
       location: '',
    });
    const [isCreating, setIsCreating] = useState(false);
    const [faculties, setFaculties] = useState<FacultyOption[]>([]);
+   const [departments, setDepartments] = useState<DepartmentOption[]>([]);
 
    // Load faculty options for the create form
    const loadFaculties = async () => {
@@ -73,6 +78,28 @@ export default function ManageLabs() {
          setFaculties([]);
       } finally {
          setFacultyLoading(false);
+      }
+   };
+
+   // Load department options cascading based on selected faculty
+   const loadDepartmentsForFaculty = async (facultyId: string, keepDepartmentId?: string) => {
+      if (!facultyId) {
+         setDepartments([]);
+         setCreateForm((current) => ({ ...current, department_id: '' }));
+         return;
+      }
+
+      try {
+         setDepartmentLoading(true);
+         const response = await getDepartments(facultyId);
+         setDepartments(response.data);
+         if (keepDepartmentId) {
+            setCreateForm((current) => ({ ...current, department_id: keepDepartmentId }));
+         }
+      } catch {
+         setDepartments([]);
+      } finally {
+         setDepartmentLoading(false);
       }
    };
 
@@ -250,6 +277,13 @@ export default function ManageLabs() {
       setAdmins([]);
       setInitialAdmins([]);
       setCreateModalSelectedAdmins([]);
+      setDepartments([]);
+      setCreateForm({
+         faculty_id: '',
+         department_id: '',
+         lab_name: '',
+         location: '',
+      });
       if (faculties.length === 0) void loadFaculties();
    };
 
@@ -257,19 +291,26 @@ export default function ManageLabs() {
       setEditingId(lab.lab_id);
       setCreateForm({
          faculty_id: String(lab.faculty_id),
+         department_id: String(lab.department_id || ''),
          lab_name: lab.lab_name,
          location: lab.location,
       });
       setIsCreateOpen(true);
       void loadAdminsForLab(lab.lab_id);
       if (faculties.length === 0) void loadFaculties();
+      void loadDepartmentsForFaculty(String(lab.faculty_id), String(lab.department_id || ''));
    };
 
    // Generic onChange handler for create form fields. Uses the input `name` to update `createForm`.
    const handleCreateInput = (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
       const { name, value } = event.target;
 
-      setCreateForm((current) => ({ ...current, [name]: value }));
+      if (name === 'faculty_id') {
+         setCreateForm((current) => ({ ...current, faculty_id: value, department_id: '' }));
+         void loadDepartmentsForFaculty(value);
+      } else {
+         setCreateForm((current) => ({ ...current, [name]: value }));
+      }
    };
 
    // Close the create modal and reset form state
@@ -286,8 +327,10 @@ export default function ManageLabs() {
       setSearchUsersQuery('');
       setSearchResults([]);
       setSelectedUser(null);
+      setDepartments([]);
       setCreateForm({
          faculty_id: '',
+         department_id: '',
          lab_name: '',
          location: '',
       });
@@ -304,6 +347,7 @@ export default function ManageLabs() {
          if (editingId) {
             await updateLab(editingId, {
                faculty_id: createForm.faculty_id,
+               department_id: createForm.department_id,
                lab_name: createForm.lab_name.trim(),
                location: createForm.location.trim(),
             });
@@ -327,6 +371,7 @@ export default function ManageLabs() {
          } else {
             const resp = await createLab({
                faculty_id: createForm.faculty_id,
+               department_id: createForm.department_id,
                lab_name: createForm.lab_name.trim(),
                location: createForm.location.trim(),
             });
@@ -339,7 +384,7 @@ export default function ManageLabs() {
                      // ignore individual failures
                      // eslint-disable-next-line no-await-in-loop
                      await assignLabAdmin(newLabId, u.user_id);
-                  } catch (_) {}
+                  } catch (_) { }
                }
             }
          }
@@ -396,7 +441,6 @@ export default function ManageLabs() {
          </div>
 
          {/* Main table card */}
-         {/* <div className="rounded-2xl bg-white px-6 py-3 shadow-sm"> */}
          {/* Table */}
          <div className="overflow-x-auto rounded-2xl shadow-sm border border-light-gray">
             <table className="min-w-full">
@@ -404,6 +448,7 @@ export default function ManageLabs() {
                   <tr className="text-left text-sm text-secondary">
                      <th className="px-6 py-3">{t('lab_name')}</th>
                      <th className="px-6 py-3">{t('faculty')}</th>
+                     <th className="px-6 py-3">{t('department')}</th>
                      <th className="px-6 py-3">{t('location')}</th>
                      <th className="px-6 py-3">{t('equipment_count')}</th>
                      <th className="px-6 py-3 text-right">{t('actions')}</th>
@@ -413,7 +458,7 @@ export default function ManageLabs() {
                <tbody className="bg-white">
                   {!loading && labs.length === 0 && (
                      <tr>
-                        <td className="px-6 py-8 text-center text-secondary" colSpan={5}>
+                        <td className="px-6 py-8 text-center text-secondary" colSpan={6}>
                            {t('no_labs_found')}
                         </td>
                      </tr>
@@ -422,11 +467,15 @@ export default function ManageLabs() {
                   {labs.map((lab) => (
                      <tr
                         key={lab.lab_id}
-                        className="hover:bg-slate-50/50 transition border-b last:border-b-0 border-light-gray"
+                        className="hover:bg-slate-50/50 transition border-b last:border-b-0 border-light-gray text-sm"
                      >
                         <td className="px-6 py-3 text-primary font-semibold">{lab.lab_name}</td>
 
                         <td className="px-6 py-3 text-primary font-semibold">{lab.faculty_name}</td>
+
+                        <td className="px-6 py-3 text-primary font-semibold">
+                           {lab.department_name || '-'}
+                        </td>
 
                         <td className="px-6 py-3 text-primary font-semibold">{lab.location}</td>
 
@@ -462,8 +511,6 @@ export default function ManageLabs() {
          {loading && <div className="py-10 text-center text-secondary">{t('loading_labs')}</div>}
          {!loading && error && <div className="py-10 text-center text-red">{error}</div>}
 
-         {/* Debug removed */}
-
          {/* Pagination (card footer) - appears only when more rows than pageSize */}
          {total > pageSize && (
             <div className="mt-4 flex justify-end">
@@ -492,12 +539,12 @@ export default function ManageLabs() {
                </div>
             </div>
          )}
-         {/* </div> */}
 
          {isCreateOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 px-4">
-               <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl max-h-[95vh] overflow-y-auto calendar-scrollbar">
-                  <div className="flex items-start justify-between gap-4">
+            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-primary/40 backdrop-blur-xs p-4">
+               <div className="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden border border-light-gray flex flex-col relative animate-in fade-in zoom-in-95 duration-200 max-h-[95vh]">
+                  {/* Modal Header */}
+                  <div className="flex items-start justify-between gap-4 p-6 border-b border-light-gray bg-field">
                      <div>
                         <h3 className="text-2xl font-semibold text-primary">
                            {editingId ? t('edit_lab') : t('add_lab')}
@@ -505,28 +552,78 @@ export default function ManageLabs() {
                      </div>
                   </div>
 
-                  <form className="mt-6 space-y-4" onSubmit={handleCreateLab}>
+                  {/* Modal Body */}
+                  <form className="p-6 space-y-4 overflow-y-auto calendar-scrollbar" onSubmit={handleCreateLab}>
                      <label className="block">
                         <span className="mb-2 block text-sm font-medium text-secondary">
                            {t('faculty')}
                         </span>
-                        <select
-                           name="faculty_id"
-                           value={createForm.faculty_id}
-                           onChange={handleCreateInput}
-                           disabled={facultyLoading}
-                           required
-                           className="w-full rounded-xl border border-light-gray px-4 py-3 outline-none transition focus:border-primary"
-                        >
-                           <option value="">
-                              {facultyLoading ? t('loading_faculties') : t('select_faculty')}
-                           </option>
-                           {faculties.map((faculty) => (
-                              <option key={faculty.faculty_id} value={faculty.faculty_id}>
-                                 {faculty.faculty_name}
+                        <div className="relative">
+                           <select
+                              name="faculty_id"
+                              value={createForm.faculty_id}
+                              onChange={handleCreateInput}
+                              disabled={facultyLoading}
+                              required
+                              className={`w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 outline-none transition focus:border-primary disabled:bg-field disabled:cursor-not-allowed cursor-pointer ${
+                                 !createForm.faculty_id ? 'text-secondary' : 'text-primary'
+                              }`}
+                           >
+                              <option value="" className="text-secondary">
+                                 {facultyLoading ? t('loading_faculties') : t('select_faculty')}
                               </option>
-                           ))}
-                        </select>
+                              {faculties.map((faculty) => (
+                                 <option
+                                    key={faculty.faculty_id}
+                                    value={faculty.faculty_id}
+                                    className="text-primary"
+                                 >
+                                    {faculty.faculty_name}
+                                 </option>
+                              ))}
+                           </select>
+                           <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                              <ChevronDown size={16} />
+                           </span>
+                        </div>
+                     </label>
+
+                     <label className="block">
+                        <span className="mb-2 block text-sm font-medium text-secondary">
+                           {t('department')}
+                        </span>
+                        <div className="relative">
+                           <select
+                              name="department_id"
+                              value={createForm.department_id}
+                              onChange={handleCreateInput}
+                              disabled={!createForm.faculty_id || departmentLoading}
+                              required
+                              className={`w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 outline-none transition focus:border-primary disabled:bg-field disabled:cursor-not-allowed cursor-pointer ${
+                                 !createForm.department_id ? 'text-secondary' : 'text-primary'
+                              }`}
+                           >
+                              <option value="" className="text-secondary">
+                                 {!createForm.faculty_id
+                                    ? t('select_faculty_first')
+                                    : departmentLoading
+                                       ? t('loading_departments')
+                                       : t('select_department')}
+                              </option>
+                              {departments.map((dept) => (
+                                 <option
+                                    key={dept.department_id}
+                                    value={dept.department_id}
+                                    className="text-primary"
+                                 >
+                                    {dept.department_name}
+                                 </option>
+                              ))}
+                           </select>
+                           <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                              <ChevronDown size={16} />
+                           </span>
+                        </div>
                      </label>
 
                      <label className="block">
@@ -672,27 +769,29 @@ export default function ManageLabs() {
                         </div>
                      </div>
 
-                     <div className="flex justify-end gap-2.5 pt-2">
+                     {/* Modal Actions */}
+                     <div className="flex justify-end gap-2.5 pt-4 border-t border-light-gray">
                         <button
                            type="button"
                            onClick={closeCreateDialog}
-                           className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95"
+                           disabled={isCreating}
+                           className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
                         >
-                           {t('close')}
+                           {t('cancel') || 'Cancel'}
                         </button>
 
                         <button
                            type="submit"
                            disabled={isCreating}
-                           className="rounded-xl bg-primary px-4 py-3 text-sm font-medium text-white transition hover:bg-selected active:scale-95 cursor-pointer"
+                           className="rounded-xl bg-primary px-4 py-3 text-sm font-medium text-white transition hover:bg-selected active:scale-95 cursor-pointer disabled:opacity-50"
                         >
                            {isCreating
                               ? editingId
                                  ? t('saving')
                                  : t('adding')
                               : editingId
-                                ? t('save_changes')
-                                : t('add_lab')}
+                                 ? t('save_changes')
+                                 : t('add_lab')}
                         </button>
                      </div>
                   </form>

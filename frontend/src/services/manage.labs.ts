@@ -4,6 +4,8 @@ export type LaboratorySummary = {
    lab_id: string;
    faculty_id: string;
    faculty_name: string;
+   department_id: string;
+   department_name: string;
    lab_name: string;
    location: string;
    equipment_count: number;
@@ -11,6 +13,7 @@ export type LaboratorySummary = {
 
 export type CreateLaboratoryPayload = {
    faculty_id: string;
+   department_id: string;
    lab_name: string;
    location: string;
 };
@@ -18,6 +21,12 @@ export type CreateLaboratoryPayload = {
 export type FacultyOption = {
    faculty_id: string;
    faculty_name: string;
+};
+
+export type DepartmentOption = {
+   department_id: string;
+   department_name: string;
+   faculty_id?: string;
 };
 
 export type UpdateLaboratoryPayload = Partial<CreateLaboratoryPayload>;
@@ -47,6 +56,12 @@ export const getAvailableLabs = () => {
 
 export const getFaculties = () => {
    return api.get<FacultyOption[]>('/manage-labs/faculties');
+};
+
+export const getDepartments = (facultyId?: string) => {
+   return api.get<DepartmentOption[]>('/manage-labs/departments', {
+      params: { faculty_id: facultyId || undefined },
+   });
 };
 
 export const createLab = (data: CreateLaboratoryPayload) => {

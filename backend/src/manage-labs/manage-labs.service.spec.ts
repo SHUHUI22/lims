@@ -23,6 +23,10 @@ describe('ManageLabsService', () => {
               findMany: jest.fn(),
               findUnique: jest.fn(),
             },
+            department: {
+              findMany: jest.fn(),
+              findUnique: jest.fn(),
+            },
           },
         },
       ],
