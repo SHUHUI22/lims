@@ -4,11 +4,13 @@ import { getToken } from './auth.storage';
 export const backendOrigin = import.meta.env.VITE_API_URL || 
    `${window.location.protocol}//${window.location.hostname}:3000`;
 
-export const resolveAssetUrl = (value?: string | null) => {
+export const resolveAssetUrl = (value?: any) => {
    if (!value) return '';
-   return value.startsWith('http://') || value.startsWith('https://')
-      ? value
-      : `${backendOrigin}${value}`;
+   const str = typeof value === 'string' ? value : value?.file_url || value?.url || '';
+   if (!str || typeof str !== 'string') return '';
+   return str.startsWith('http://') || str.startsWith('https://')
+      ? str
+      : `${backendOrigin}${str}`;
 };
 
 const api = axios.create({

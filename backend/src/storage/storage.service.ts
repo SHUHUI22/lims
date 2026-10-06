@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { existsSync, rmSync, mkdirSync, writeFileSync } from 'fs';
-import { join, dirname } from 'path';
+import { join, dirname, extname } from 'path';
 
 @Injectable()
 export class StorageService {
@@ -37,5 +37,39 @@ export class StorageService {
 
       writeFileSync(absolutePath, buffer);
       return relativePath.startsWith('/') ? relativePath : `/${relativePath}`;
+   }
+
+   /**
+    * Uploads or normalizes a Multer file to storage (local disk or cloud).
+    * @param file Express.Multer.File
+    * @param subfolder e.g. 'star/self-audit', 'star/rtp', 'star/sc', 'results'
+    */
+   async uploadFile(
+      file: any,
+      subfolder = 'general'
+   ): Promise<{ file_url: string; original_name: string }> {
+      const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+      const ext = extname(file.originalname || '');
+      const relativePath = `uploads/${subfolder}/${uniqueSuffix}${ext}`;
+
+      if (file.buffer) {
+         const fileUrl = await this.uploadBuffer(file.buffer, relativePath);
+         return {
+            file_url: fileUrl,
+            original_name: file.originalname,
+         };
+      }
+
+      if (file.filename) {
+         return {
+            file_url: `/uploads/${subfolder}/${file.filename}`,
+            original_name: file.originalname,
+         };
+      }
+
+      return {
+         file_url: `/${relativePath}`,
+         original_name: file.originalname,
+      };
    }
 }

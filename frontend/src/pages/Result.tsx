@@ -1169,13 +1169,15 @@ export default function Result() {
 
                      {/* Pagination */}
                      {totalPages > 1 && (
-                        <div className="p-4 border-t border-light-gray">
+                        <div className="px-6 py-3.5 border-t border-light-gray bg-field/30">
                            <TablePagination
                               page={page}
                               total={filteredBookings.length}
                               pageSize={PAGE_SIZE}
+                              onPageChange={setPage}
                               onPrev={() => setPage((p) => Math.max(p - 1, 1))}
                               onNext={() => setPage((p) => Math.min(p + 1, Math.ceil(filteredBookings.length / PAGE_SIZE)))}
+                              className="w-full"
                            />
                         </div>
                      )}

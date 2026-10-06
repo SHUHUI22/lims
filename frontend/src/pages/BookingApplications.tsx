@@ -430,6 +430,7 @@ export default function BookingApplications() {
                         page={page}
                         pageSize={PAGE_SIZE}
                         total={total}
+                        onPageChange={setPage}
                         onPrev={() => setPage((p) => Math.max(p - 1, 1))}
                         onNext={() => setPage((p) => Math.min(p + 1, Math.ceil(total / PAGE_SIZE)))}
                      />

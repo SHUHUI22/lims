@@ -16,6 +16,7 @@ import { StorageModule } from './storage/storage.module';
 import { ResultsModule } from './results/results.module';
 import { SurveysModule } from './surveys/surveys.module';
 import { MockUmModule } from './mock-um/mock-um.module';
+import { StarModule } from './star/star.module';
 
 @Module({
    imports: [
@@ -34,6 +35,7 @@ import { MockUmModule } from './mock-um/mock-um.module';
       ResultsModule,
       SurveysModule,
       MockUmModule,
+      StarModule,
    ],
    controllers: [AppController],
    providers: [AppService],

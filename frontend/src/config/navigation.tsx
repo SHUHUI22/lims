@@ -12,6 +12,7 @@ import {
    ClipboardCheck,
    BookText,
    Layers3,
+   Star,
 } from 'lucide-react';
 
 import type { AuthRole } from '../services/auth.storage';
@@ -67,11 +68,13 @@ export const menuByRole: Record<AuthRole, MenuItem[]> = {
       { labelKey: 'menu_booking_applications', path: '/booking-applications', icon: <ClipboardCheck size={20} /> },
       { labelKey: 'menu_equipment_management', path: '/equipment-management', icon: <FlaskConical size={20} /> },
       { labelKey: 'menu_result_management', path: '/result-management', icon: <BookText size={20} /> },
+      { labelKey: 'menu_star', path: '/star', icon: <Star size={20} /> },
       { labelKey: 'menu_reports', path: '/reports', icon: <FileBarChart size={20} /> },
    ],
    PTJ_ADMIN: [
       { labelKey: 'menu_dashboard', path: '/dashboard', icon: <LayoutDashboard size={20} /> },
       { labelKey: 'menu_credit_applications', path: '/credit-applications', icon: <CreditCard size={20} /> },
+      { labelKey: 'menu_star', path: '/star', icon: <Star size={20} /> },
       { labelKey: 'menu_reports', path: '/reports', icon: <FileBarChart size={20} /> },
    ],
    SUPER_ADMIN: [
@@ -83,8 +86,10 @@ export const menuByRole: Record<AuthRole, MenuItem[]> = {
       { labelKey: 'menu_equipment_management', path: '/equipment-management', icon: <FlaskConical size={20} /> },
       { labelKey: 'menu_user_management', path: '/user-management', icon: <Users size={20} /> },
       { labelKey: 'menu_result_management', path: '/result-management', icon: <BookText size={20} /> },
+      { labelKey: 'menu_star', path: '/star', icon: <Star size={20} /> },
       { labelKey: 'menu_reports', path: '/reports', icon: <FileBarChart size={20} /> },
    ],
+
 };
 
 export const getMenusForRole = (role?: AuthRole | null) => {

@@ -11,6 +11,9 @@ const resources = {
    ms: {
       translation: bm,
    },
+   bm: {
+      translation: bm,
+   },
 };
 
 i18n.use(initReactI18next).init({

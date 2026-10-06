@@ -9,6 +9,7 @@ import {
    type EquipmentRow,
 } from '../services/equipment.management';
 import { getUser } from '../services/auth.storage';
+import TablePagination from '../components/equipment/tabs/shared/TablePagination';
 
 export default function EquipmentManagement() {
    const { t } = useTranslation();
@@ -156,127 +157,130 @@ export default function EquipmentManagement() {
             </div>
          </div>
 
-         <div className="overflow-x-auto rounded-2xl shadow-sm border border-light-gray">
-            <table className="min-w-full">
-               <thead className="bg-field">
-                  <tr className="text-left text-sm text-secondary">
-                     <th className="px-6 py-3">{t('equipment_name')}</th>
-                     <th className="px-6 py-3">{t('category')}</th>
-                     {isSuperAdmin && <th className="px-6 py-3">{t('lab_name')}</th>}
-                     <th className="px-6 py-3">{t('pic_name')}</th>
-                     <th className="px-6 py-3">{t('status')}</th>
-                     <th className="px-6 py-3 text-right">{t('actions')}</th>
-                  </tr>
-               </thead>
-
-               <tbody className="bg-white">
-                  {!loading && filteredEquipmentRows.length === 0 && !error && (
-                     <tr>
-                        <td
-                           className="px-6 py-8 text-center text-secondary"
-                           colSpan={isSuperAdmin ? 6 : 5}
-                        >
-                           {t('no_equipment_found')}
-                        </td>
+         {/* Main table card */}
+         <div className="bg-white rounded-2xl border border-light-gray shadow-xs overflow-hidden">
+            <div className="overflow-x-auto">
+               <table className="min-w-full">
+                  <thead className="bg-field">
+                     <tr className="text-left text-sm text-secondary">
+                        <th className="px-6 py-3">{t('equipment_name')}</th>
+                        <th className="px-6 py-3">{t('category')}</th>
+                        {isSuperAdmin && <th className="px-6 py-3">{t('lab_name')}</th>}
+                        <th className="px-6 py-3">{t('pic_name')}</th>
+                        <th className="px-6 py-3">{t('status')}</th>
+                        <th className="px-6 py-3 text-right">{t('actions')}</th>
                      </tr>
-                  )}
+                  </thead>
 
-                  {paginatedEquipmentRows.map((equipment) => (
-                     <tr
-                        key={equipment.equipment_id}
-                        className="hover:bg-slate-50/50 transition border-b last:border-b-0 border-light-gray"
-                     >
-                        <td className="px-6 py-3 text-primary font-semibold">
-                           {equipment.equipment_name}
-                        </td>
-                        <td className="px-6 py-3 text-primary font-semibold">{equipment.category}</td>
-                        {isSuperAdmin && <td className="px-6 py-3 text-primary font-semibold">{equipment.lab_name}</td>}
-                        <td className="px-6 py-3 text-primary font-semibold">{equipment.pic_name || '-'}</td>
-                        <td className="px-6 py-3">
-                           <span
-                              className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${getStatusBadgeStyle(equipment.status)}`}
+                  <tbody className="bg-white">
+                     {loading && (
+                        <tr>
+                           <td
+                              className="px-6 py-12 text-center text-secondary font-medium"
+                              colSpan={isSuperAdmin ? 6 : 5}
                            >
-                              {getStatusLabel(equipment.status)}
-                           </span>
-                        </td>
-                        <td className="px-6 py-3">
-                           <div className="flex items-center justify-end gap-3">
-                              <button
-                                 className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer"
-                                 type="button"
-                                 title={t('view')}
-                                 onClick={() =>
-                                    navigate(`/equipment-management/${equipment.equipment_id}`)
-                                 }
-                              >
-                                 <Eye size={18} />
-                              </button>
+                              {t('loading_equipment')}
+                           </td>
+                        </tr>
+                     )}
 
-                              <button
-                                 className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer"
-                                 type="button"
-                                 title={t('edit')}
-                                 onClick={() =>
-                                    navigate(`/equipment-management/${equipment.equipment_id}/edit`)
-                                 }
-                              >
-                                 <Pencil size={18} />
-                              </button>
+                     {!loading && error && (
+                        <tr>
+                           <td
+                              className="px-6 py-12 text-center text-red font-medium"
+                              colSpan={isSuperAdmin ? 6 : 5}
+                           >
+                              {error}
+                           </td>
+                        </tr>
+                     )}
 
-                              <button
-                                 className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-red-max active:scale-95 cursor-pointer"
-                                 type="button"
-                                 title={t('delete')}
-                                 onClick={() => handleDeleteClick(equipment)}
-                              >
-                                 <Trash2 size={18} />
-                              </button>
-                           </div>
-                        </td>
-                     </tr>
-                  ))}
-               </tbody>
-            </table>
-         </div>
+                     {!loading && !error && filteredEquipmentRows.length === 0 && (
+                        <tr>
+                           <td
+                              className="px-6 py-12 text-center text-secondary font-medium"
+                              colSpan={isSuperAdmin ? 6 : 5}
+                           >
+                              {t('no_equipment_found')}
+                           </td>
+                        </tr>
+                     )}
 
-         {!loading && filteredEquipmentRows.length > pageSize && (
-            <div className="mt-4 flex justify-end">
-               <div className="flex items-center gap-4 text-sm text-secondary">
-                  <div>
-                     {t('showing_pagination', {
-                        start: (page - 1) * pageSize + 1,
-                        end: Math.min(page * pageSize, filteredEquipmentRows.length),
-                        total: filteredEquipmentRows.length,
-                     })}
-                  </div>
+                     {!loading &&
+                        !error &&
+                        paginatedEquipmentRows.map((equipment) => (
+                           <tr
+                              key={equipment.equipment_id}
+                              className="hover:bg-slate-50/50 transition border-b last:border-b-0 border-light-gray text-sm"
+                           >
+                              <td className="px-6 py-3 text-primary font-semibold">
+                                 {equipment.equipment_name}
+                              </td>
+                              <td className="px-6 py-3 text-primary font-semibold">{equipment.category}</td>
+                              {isSuperAdmin && (
+                                 <td className="px-6 py-3 text-primary font-semibold">{equipment.lab_name}</td>
+                              )}
+                              <td className="px-6 py-3 text-primary font-semibold">{equipment.pic_name || '-'}</td>
+                              <td className="px-6 py-3">
+                                 <span
+                                    className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${getStatusBadgeStyle(equipment.status)}`}
+                                 >
+                                    {getStatusLabel(equipment.status)}
+                                 </span>
+                              </td>
+                              <td className="px-6 py-3">
+                                 <div className="flex items-center justify-end gap-3">
+                                    <button
+                                       className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer"
+                                       type="button"
+                                       title={t('view')}
+                                       onClick={() =>
+                                          navigate(`/equipment-management/${equipment.equipment_id}`)
+                                       }
+                                    >
+                                       <Eye size={18} />
+                                    </button>
 
-                  <div className="flex items-center gap-2">
-                     <button
-                        type="button"
-                        onClick={() => setPage((p) => Math.max(1, p - 1))}
-                        disabled={page === 1}
-                        className="bg-primary rounded-lg px-3 py-1 text-sm text-white border cursor-pointer hover:bg-selected active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary disabled:active:scale-100"
-                     >
-                        {t('previous')}
-                     </button>
+                                    <button
+                                       className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer"
+                                       type="button"
+                                       title={t('edit')}
+                                       onClick={() =>
+                                          navigate(`/equipment-management/${equipment.equipment_id}/edit`)
+                                       }
+                                    >
+                                       <Pencil size={18} />
+                                    </button>
 
-                     <button
-                        type="button"
-                        onClick={() => setPage((p) => p + 1)}
-                        disabled={page * pageSize >= filteredEquipmentRows.length}
-                        className="bg-primary rounded-lg px-3 py-1 text-sm text-white border cursor-pointer hover:bg-selected active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary disabled:active:scale-100"
-                     >
-                        {t('next')}
-                     </button>
-                  </div>
-               </div>
+                                    <button
+                                       className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-red-max active:scale-95 cursor-pointer"
+                                       type="button"
+                                       title={t('delete')}
+                                       onClick={() => handleDeleteClick(equipment)}
+                                    >
+                                       <Trash2 size={18} />
+                                    </button>
+                                 </div>
+                              </td>
+                           </tr>
+                        ))}
+                  </tbody>
+               </table>
             </div>
-         )}
 
-         {loading && (
-            <div className="py-10 text-center text-secondary">{t('loading_equipment')}</div>
-         )}
-         {!loading && error && <div className="py-10 text-center text-red">{error}</div>}
+            {/* Pagination footer */}
+            {!loading && !error && filteredEquipmentRows.length > pageSize && (
+               <div className="px-6 py-3.5 border-t border-light-gray bg-field/30">
+                  <TablePagination
+                     page={page}
+                     pageSize={pageSize}
+                     total={filteredEquipmentRows.length}
+                     onPageChange={setPage}
+                     className="w-full"
+                  />
+               </div>
+            )}
+         </div>
 
          <ConfirmModal
             open={Boolean(deleteTarget)}

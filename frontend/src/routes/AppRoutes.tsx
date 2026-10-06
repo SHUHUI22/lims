@@ -22,6 +22,13 @@ import AddEquipment from '../pages/AddEquipment';
 import EditEquipment from '../pages/EditEquipment';
 import EquipmentDetails from '../pages/EquipmentDetails';
 import ScanCheckIn from '../pages/ScanCheckIn';
+import StarHub from '../pages/star/StarHub';
+import SafetyComplianceReview from '../pages/star/SafetyComplianceReview';
+import SelfAuditPage from '../pages/star/SelfAuditPage';
+import RtpReviewPage from '../pages/star/RtpReviewPage';
+import StarLabMonitoringPage from '../pages/star/StarLabMonitoringPage';
+import AssignedAuditsPage from '../pages/star/AssignedAuditsPage';
+import VerificationAuditPage from '../pages/star/VerificationAuditPage';
 import AppLayout from '../components/layouts/AppLayout';
 import { getToken, getUser, type AuthRole } from '../services/auth.storage';
 import {
@@ -99,6 +106,29 @@ const AppRoutes = () => {
                   <Route path="/equipment-management/:equipmentId/edit" element={<EditEquipment />} />
                   <Route path="/result-management" element={<ResultManagement />} />
                </Route>
+
+               <Route
+                  element={
+                     <RoleGate
+                        allowedRoles={[
+                           ...LAB_ADMIN_ROLES,
+                           ...PTJ_ADMIN_ROLES,
+                           ...SUPER_ADMIN_ROLES,
+                        ]}
+                     />
+                  }
+               >
+                  <Route path="/star" element={<StarHub />} />
+                  <Route path="/star/assigned-audits" element={<AssignedAuditsPage />} />
+                  <Route path="/star/monitor/:labId" element={<StarLabMonitoringPage />} />
+                  <Route path="/star/safety-compliance/:labId" element={<SafetyComplianceReview />} />
+                  <Route path="/safety-compliance/:labId" element={<SafetyComplianceReview />} />
+                  <Route path="/star/self-audit/:labId" element={<SelfAuditPage />} />
+                  <Route path="/self-audit/:labId" element={<SelfAuditPage />} />
+                  <Route path="/star/audit-verification/:labId" element={<VerificationAuditPage />} />
+                  <Route path="/star/rtp/:labId" element={<RtpReviewPage />} />
+               </Route>
+
 
                <Route
                   element={

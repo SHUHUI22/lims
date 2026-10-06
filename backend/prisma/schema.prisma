@@ -10,31 +10,38 @@ model Role {
   role_id   Int    @id @default(autoincrement())
   role_name String @unique
 
-  users                     User[]
-  workflow_applicant_roles  ApprovalWorkflowApplicantRole[]
+  users                    User[]
+  workflow_applicant_roles ApprovalWorkflowApplicantRole[]
 }
 
 model User {
-  user_id        String   @id @default(uuid())
+  user_id String @id @default(uuid())
 
-  role_id        Int
-  role           Role     @relation(fields: [role_id], references: [role_id])
+  role_id Int
+  role    Role @relation(fields: [role_id], references: [role_id])
 
   full_name      String
-  email          String   @unique
+  email          String  @unique
   contact_number String?
 
-  is_active      Boolean  @default(true)
+  is_active Boolean @default(true)
 
-  created_at     DateTime @default(now())
-  updated_at     DateTime @updatedAt
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
 
-  internal_user     InternalUser?
-  external_user     ExternalUser?
-  bookings          Booking[]
-  uploaded_results  Result[]                @relation("UploadedResults")
-  submitted_surveys SurveyResponse[]        @relation("SubmittedSurveys")
-  stage_approvers   ApprovalStageApprover[]
+  internal_user            InternalUser?
+  external_user            ExternalUser?
+  bookings                 Booking[]
+  uploaded_results         Result[]                       @relation("UploadedResults")
+  submitted_surveys        SurveyResponse[]               @relation("SubmittedSurveys")
+  stage_approvers          ApprovalStageApprover[]
+  star_sc_responses        StarSafetyComplianceResponse[] @relation("StarScSubmitter")
+  rtps_responsible         StarRtp[]                      @relation("RtpResponsibleUser")
+  rtps_verified            StarRtp[]                      @relation("RtpVerifierUser")
+  rtps_revisions_requested StarRtp[]                      @relation("RtpRevisionUser")
+  star_audits_assigned     StarAudit[]                    @relation("StarAuditAuditor")
+  star_audit_responses     StarAuditResponse[]            @relation("StarAuditAnswerer")
+  star_audit_histories     StarAuditHistory[]             @relation("StarAuditHistorySubmitter")
 }
 
 model Faculty {
@@ -50,23 +57,23 @@ model Department {
   department_id   String @id @default(uuid())
   department_name String @unique
 
-  faculty_id      String?
-  faculty          Faculty? @relation(fields: [faculty_id], references: [faculty_id])
+  faculty_id String?
+  faculty    Faculty? @relation(fields: [faculty_id], references: [faculty_id])
 
-  users            InternalUser[]
-  laboratories     Laboratory[]
+  users        InternalUser[]
+  laboratories Laboratory[]
 }
 
 model InternalUser {
-  user_id             String @id
+  user_id String @id
 
-  department_id       String?
-  faculty_id          String?
+  department_id String?
+  faculty_id    String?
 
-  matric_or_staff_id  String @unique
+  matric_or_staff_id String @unique
 
   department Department? @relation(fields: [department_id], references: [department_id])
-  faculty   Faculty?   @relation(fields: [faculty_id], references: [faculty_id])
+  faculty    Faculty?    @relation(fields: [faculty_id], references: [faculty_id])
 
   lab_admins LabAdmin[]
 
@@ -74,27 +81,28 @@ model InternalUser {
 }
 
 model ExternalUser {
-  user_id        String @id
+  user_id String @id
 
-  password_hash  String
+  password_hash String
 
   user User @relation(fields: [user_id], references: [user_id])
 }
 
 model Laboratory {
-  lab_id       String   @id @default(uuid())
+  lab_id String @id @default(uuid())
 
-  faculty_id   String
-  faculty      Faculty  @relation(fields: [faculty_id], references: [faculty_id])
+  faculty_id String
+  faculty    Faculty @relation(fields: [faculty_id], references: [faculty_id])
 
   department_id String
   department    Department @relation(fields: [department_id], references: [department_id])
 
-  lab_name      String
-  location      String
+  lab_name String
+  location String
 
-  equipments    Equipment[]
-  lab_admins    LabAdmin[]
+  equipments   Equipment[]
+  lab_admins   LabAdmin[]
+  audit_cycles LabAuditCycle[]
 }
 
 enum EquipmentStatus {
@@ -110,42 +118,42 @@ enum ChargingType {
 }
 
 model Equipment {
-  equipment_id             String   @id @default(uuid())
+  equipment_id String @id @default(uuid())
 
-  lab_id                   String
-  lab                      Laboratory @relation(fields: [lab_id], references: [lab_id])
+  lab_id String
+  lab    Laboratory @relation(fields: [lab_id], references: [lab_id])
 
-  tag_number               String
-  category                 String
-  equipment_name           String
-  status                   EquipmentStatus @default(ACTIVE)
-  purchase_date            DateTime?
-  purchase_value           Decimal? @db.Decimal(10, 2)
-  serial_number            String?
-  image_url                String?
-  qr_url                   String?
-  qr_token                 String?
-  description              String?
-  rate_per_hour_internal   Decimal? @db.Decimal(10, 2)
-  rate_per_hour_external   Decimal? @db.Decimal(10, 2)
-  max_hours_per_booking    Int?
-  pic_name                 String?
-  pic_email                String?
+  tag_number             String
+  category               String
+  equipment_name         String
+  status                 EquipmentStatus @default(ACTIVE)
+  purchase_date          DateTime?
+  purchase_value         Decimal?        @db.Decimal(10, 2)
+  serial_number          String?
+  image_url              String?
+  qr_url                 String?
+  qr_token               String?
+  description            String?
+  rate_per_hour_internal Decimal?        @db.Decimal(10, 2)
+  rate_per_hour_external Decimal?        @db.Decimal(10, 2)
+  max_hours_per_booking  Int?
+  pic_name               String?
+  pic_email              String?
 
   charging_type            ChargingType @default(TIME)
   max_samples_per_day      Int?
-  avg_duration_per_sample  Decimal? @db.Decimal(10, 2)
-  rate_per_sample_internal Decimal? @db.Decimal(10, 2)
-  rate_per_sample_external Decimal? @db.Decimal(10, 2)
+  avg_duration_per_sample  Decimal?     @db.Decimal(10, 2)
+  rate_per_sample_internal Decimal?     @db.Decimal(10, 2)
+  rate_per_sample_external Decimal?     @db.Decimal(10, 2)
 
-  processing_slots         EquipmentProcessingSlot[]
+  processing_slots EquipmentProcessingSlot[]
 
-  usage_logs               EquipmentUsageLog[]
-  maintenance_records      MaintenanceRecord[]
-  calibration_records      CalibrationRecord[]
-  breakdown_records        BreakdownRecord[]
-  blocked_schedules        BlockedSchedule[]
-  bookings                 Booking[]
+  usage_logs          EquipmentUsageLog[]
+  maintenance_records MaintenanceRecord[]
+  calibration_records CalibrationRecord[]
+  breakdown_records   BreakdownRecord[]
+  blocked_schedules   BlockedSchedule[]
+  bookings            Booking[]
 }
 
 model EquipmentUsageLog {
@@ -154,8 +162,8 @@ model EquipmentUsageLog {
   equipment          Equipment @relation(fields: [equipment_id], references: [equipment_id], onDelete: Cascade)
   booking_ref        String
   user_name          String
-  date               DateTime  // Scheduled date
-  duration           String    // Booking duration
+  date               DateTime // Scheduled date
+  duration           String // Booking duration
   actual_check_in_at DateTime  @default(now()) @db.Timestamptz // Actual scan time
 }
 
@@ -164,10 +172,10 @@ model MaintenanceRecord {
   equipment_id   String
   equipment      Equipment @relation(fields: [equipment_id], references: [equipment_id], onDelete: Cascade)
   date           DateTime
-  type           String    // "PREVENTIVE" or "CORRECTIVE"
+  type           String // "PREVENTIVE" or "CORRECTIVE"
   performed_by   String
   description    String
-  status         String    // "COMPLETED" or "SCHEDULED"
+  status         String // "COMPLETED" or "SCHEDULED"
 }
 
 model CalibrationRecord {
@@ -178,19 +186,19 @@ model CalibrationRecord {
   calibrated_by    String
   certificate_no   String
   next_calibration DateTime
-  status           String    // "VALID" or "EXPIRED"
+  status           String // "VALID" or "EXPIRED"
   file_url         String?
 }
 
 model BreakdownRecord {
-  breakdown_id String    @id @default(uuid())
-  equipment_id String
-  equipment    Equipment @relation(fields: [equipment_id], references: [equipment_id], onDelete: Cascade)
+  breakdown_id  String    @id @default(uuid())
+  equipment_id  String
+  equipment     Equipment @relation(fields: [equipment_id], references: [equipment_id], onDelete: Cascade)
   date_reported DateTime
-  issue        String
-  action_taken String?
+  issue         String
+  action_taken  String?
   resolved_date DateTime?
-  status       String    // "RESOLVED" or "PENDING"
+  status        String // "RESOLVED" or "PENDING"
 }
 
 model BlockedSchedule {
@@ -206,7 +214,7 @@ model LabAdmin {
   lab_id  String
   user_id String
 
-  lab  Laboratory  @relation(fields: [lab_id], references: [lab_id])
+  lab  Laboratory   @relation(fields: [lab_id], references: [lab_id])
   user InternalUser @relation(fields: [user_id], references: [user_id])
 
   @@id([lab_id, user_id])
@@ -243,30 +251,30 @@ model Booking {
   project_title           String
   supervisor              String
   status                  BookingStatus @default(PENDING)
-  submitted_at            DateTime      @db.Timestamptz @default(now())
+  submitted_at            DateTime      @default(now()) @db.Timestamptz
   approved_at             DateTime?     @db.Timestamptz
   rejected_at             DateTime?     @db.Timestamptz
   cancelled_at            DateTime?     @db.Timestamptz
   expired_at              DateTime?     @db.Timestamptz
   remark                  String?
 
-  num_samples             Int?
-  processing_slot_id      String?
-  processing_slot         EquipmentProcessingSlot? @relation(fields: [processing_slot_id], references: [slot_id], onDelete: SetNull)
-  result                  Result?
-  survey_response         SurveyResponse?
+  num_samples        Int?
+  processing_slot_id String?
+  processing_slot    EquipmentProcessingSlot? @relation(fields: [processing_slot_id], references: [slot_id], onDelete: SetNull)
+  result             Result?
+  survey_response    SurveyResponse?
 }
 
 model EquipmentProcessingSlot {
-  slot_id             String    @id @default(uuid())
-  equipment_id        String
-  equipment           Equipment @relation(fields: [equipment_id], references: [equipment_id], onDelete: Cascade)
-  
-  start_time          String    // e.g. "08:00"
-  end_time            String    // e.g. "12:00"
+  slot_id      String    @id @default(uuid())
+  equipment_id String
+  equipment    Equipment @relation(fields: [equipment_id], references: [equipment_id], onDelete: Cascade)
+
+  start_time          String // e.g. "08:00"
+  end_time            String // e.g. "12:00"
   max_sample_capacity Int
 
-  bookings            Booking[]
+  bookings Booking[]
 }
 
 model Notification {
@@ -282,9 +290,9 @@ model CreditRule {
   config_id           String  @id @default(uuid())
   user_category       String  @unique // e.g. 'UG_STUDENT', 'PG_COURSEWORK_STUDENT', 'PG_RESEARCH_STUDENT', 'STAFF'
   max_credit_limit    Decimal @db.Decimal(10, 2)
-  validity_type       String  // 'semester' | 'academic_year' | 'study_period'
-  max_application     Int     // cap WITHIN each period (per semester/year)
-  max_lifetime_grants Int?    // total cap across the whole study period, nullable
+  validity_type       String // 'semester' | 'academic_year' | 'study_period'
+  max_application     Int // cap WITHIN each period (per semester/year)
+  max_lifetime_grants Int? // total cap across the whole study period, nullable
 
   @@map("credit_rules")
 }
@@ -292,10 +300,10 @@ model CreditRule {
 model AcademicPeriod {
   period_id   String   @id @default(uuid())
   period_name String
-  period_type String   // 'SEMESTER' | 'ACADEMIC_YEAR'
+  period_type String // 'SEMESTER' | 'ACADEMIC_YEAR'
   start_date  DateTime @db.Date
   end_date    DateTime @db.Date
-  status      String   // 'UPCOMING' | 'ACTIVE' | 'PASSED'
+  status      String // 'UPCOMING' | 'ACTIVE' | 'PASSED'
 
   @@map("academic_periods")
 }
@@ -307,56 +315,56 @@ enum ResultClassification {
 }
 
 model Result {
-  result_id      String               @id @default(uuid())
-  booking_id     String               @unique
-  booking        Booking              @relation(fields: [booking_id], references: [booking_id], onDelete: Cascade)
-  
-  uploaded_by    String
-  uploader       User                 @relation("UploadedResults", fields: [uploaded_by], references: [user_id])
-  
+  result_id  String  @id @default(uuid())
+  booking_id String  @unique
+  booking    Booking @relation(fields: [booking_id], references: [booking_id], onDelete: Cascade)
+
+  uploaded_by String
+  uploader    User   @relation("UploadedResults", fields: [uploaded_by], references: [user_id])
+
   classification ResultClassification
-  file_url       String?              // Nullable
-  remark         String?              // Nullable
+  file_url       String? // Nullable
+  remark         String? // Nullable
   submitted_at   DateTime             @default(now())
 }
 
 model SurveyQuestion {
-  question_id   String         @id @default(uuid())
+  question_id   String   @id @default(uuid())
   section       String
   description   String
   display_order Int
-  is_active     Boolean        @default(true)
-  created_at    DateTime       @default(now())
-  updated_at    DateTime       @updatedAt
+  is_active     Boolean  @default(true)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
 
-  answers       SurveyAnswer[]
+  answers SurveyAnswer[]
 }
 
 model SurveyResponse {
-  survey_id    String         @id @default(uuid())
-  booking_id   String         @unique
-  booking      Booking        @relation(fields: [booking_id], references: [booking_id], onDelete: Cascade)
-  
-  user_id      String
-  user         User           @relation("SubmittedSurveys", fields: [user_id], references: [user_id])
-  
-  comment      String?        // Nullable
-  submitted_at DateTime       @default(now())
+  survey_id  String  @id @default(uuid())
+  booking_id String  @unique
+  booking    Booking @relation(fields: [booking_id], references: [booking_id], onDelete: Cascade)
 
-  answers      SurveyAnswer[]
+  user_id String
+  user    User   @relation("SubmittedSurveys", fields: [user_id], references: [user_id])
+
+  comment      String? // Nullable
+  submitted_at DateTime @default(now())
+
+  answers SurveyAnswer[]
 }
 
 model SurveyAnswer {
-  answer_id              String         @id @default(uuid())
-  
-  survey_id              String
-  survey                 SurveyResponse @relation(fields: [survey_id], references: [survey_id], onDelete: Cascade)
-  
-  question_id            String
-  question               SurveyQuestion @relation(fields: [question_id], references: [question_id])
-  
-  rating                 Int            // 1-5
-  question_text_snapshot String?        // Text snapshotted at time of submission
+  answer_id String @id @default(uuid())
+
+  survey_id String
+  survey    SurveyResponse @relation(fields: [survey_id], references: [survey_id], onDelete: Cascade)
+
+  question_id String
+  question    SurveyQuestion @relation(fields: [question_id], references: [question_id])
+
+  rating                 Int // 1-5
+  question_text_snapshot String? // Text snapshotted at time of submission
 }
 
 model ApprovalWorkflow {
@@ -398,3 +406,229 @@ model ApprovalStageApprover {
   stage         ApprovalStage @relation(fields: [stage_id], references: [stage_id], onDelete: Cascade)
   approver_user User          @relation(fields: [approver_user_id], references: [user_id])
 }
+
+enum AuditStage {
+  SAFETY_COMPLIANCE
+  SELF_AUDIT
+  VERIFICATION_AUDIT
+  COMMITTEE_ENDORSEMENT
+}
+
+model LabAuditCycle {
+  audit_cycle_id    String             @id @default(uuid())
+  lab_id            String
+  lab               Laboratory         @relation(fields: [lab_id], references: [lab_id], onDelete: Cascade)
+  cycle_year        Int
+  current_stage     AuditStage         @default(SAFETY_COMPLIANCE)
+  current_attempt   Int                @default(1)
+  is_sc_pass        Boolean            @default(false)
+  sc_passed_at      DateTime?
+  started_at        DateTime           @default(now())
+  completed_at      DateTime?
+  created_at        DateTime           @default(now())
+  updated_at        DateTime           @updatedAt
+
+  sc_responses      StarSafetyComplianceResponse[]
+  rtps              StarRtp[]
+  audits            StarAudit[]
+  history_snapshots StarAuditHistory[]
+
+  @@unique([lab_id, cycle_year])
+}
+
+model StarSafetyComplianceItem {
+  sc_id      String   @id @default(uuid())
+  sc_code    String   @unique
+  sc_item    String
+  sc_item_en String?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  responses StarSafetyComplianceResponse[]
+}
+
+model StarSafetyComplianceResponse {
+  sc_response_id String                   @id @default(uuid())
+  audit_cycle_id String
+  audit_cycle    LabAuditCycle            @relation(fields: [audit_cycle_id], references: [audit_cycle_id], onDelete: Cascade)
+  sc_item_id     String
+  sc_item        StarSafetyComplianceItem @relation(fields: [sc_item_id], references: [sc_id], onDelete: Cascade)
+  is_violate     Boolean                  @default(false)
+  evidence_url   String?
+  remark         String?
+  submitted_by   String?
+  submitter      User?                    @relation("StarScSubmitter", fields: [submitted_by], references: [user_id], onDelete: SetNull)
+  submitted_at   DateTime?
+  created_at     DateTime                 @default(now())
+  updated_at     DateTime                 @updatedAt
+
+  rtp StarRtp?
+
+  @@unique([audit_cycle_id, sc_item_id])
+}
+
+enum StarRtpStatus {
+  OPEN
+  COMPLETED
+  VERIFIED
+}
+
+enum StarAuditStatus {
+  IN_PROGRESS
+  SUBMITTED
+}
+
+enum AuditOutcome {
+  VERIFIED
+  FAILED
+}
+
+model StarChecklistElement {
+  element_id          String   @id @default(uuid())
+  element_code        String   @unique
+  element_name        String
+  weightage           Decimal  @db.Decimal(4, 2)
+  total_original_list Int
+  created_at          DateTime @default(now())
+  updated_at          DateTime @updatedAt
+
+  checklist_items StarChecklistItem[]
+  element_scores  StarElementScore[]
+}
+
+model StarChecklistItem {
+  checklist_item_id String               @id @default(uuid())
+  element_id        String
+  element           StarChecklistElement @relation(fields: [element_id], references: [element_id], onDelete: Cascade)
+  item_number       String               @unique
+  sub_element_title String
+  checklist_item    String
+  expected_evidence Json?
+  evidence_group_id String?
+  created_at        DateTime             @default(now())
+  updated_at        DateTime             @updatedAt
+
+  audit_responses StarAuditResponse[]
+}
+
+model StarAudit {
+  audit_id            String          @id @default(uuid())
+  audit_cycle_id      String
+  audit_cycle         LabAuditCycle   @relation(fields: [audit_cycle_id], references: [audit_cycle_id], onDelete: Cascade)
+  stage               AuditStage      @default(SELF_AUDIT)
+  assigned_auditor_id String?
+  assigned_auditor    User?           @relation("StarAuditAuditor", fields: [assigned_auditor_id], references: [user_id], onDelete: SetNull)
+  assigned_auditor_at DateTime?
+  submitted_at        DateTime?
+  status              StarAuditStatus @default(IN_PROGRESS)
+  outcome             AuditOutcome?
+  return_reason       String?
+  created_at          DateTime        @default(now())
+  updated_at          DateTime        @updatedAt
+
+  responses      StarAuditResponse[]
+  element_scores StarElementScore[]
+
+  @@unique([audit_cycle_id, stage])
+}
+
+model StarAuditResponse {
+  audit_response_id  String            @id @default(uuid())
+  audit_id           String
+  audit              StarAudit         @relation(fields: [audit_id], references: [audit_id], onDelete: Cascade)
+  checklist_item_id  String
+  checklist_item     StarChecklistItem @relation(fields: [checklist_item_id], references: [checklist_item_id], onDelete: Cascade)
+  audit_response     String? // "YES", "NO", "N/A" (NULL before user answers)
+  audit_evidence_url Json?
+  remark             String?
+  answered_by        String?
+  answerer           User?             @relation("StarAuditAnswerer", fields: [answered_by], references: [user_id], onDelete: SetNull)
+  answered_at        DateTime?
+  created_at         DateTime          @default(now())
+  updated_at         DateTime          @updatedAt
+
+  rtp StarRtp?
+
+  @@unique([audit_id, checklist_item_id])
+}
+
+model StarElementScore {
+  element_score_id           String               @id @default(uuid())
+  audit_id                   String
+  audit                      StarAudit            @relation(fields: [audit_id], references: [audit_id], onDelete: Cascade)
+  element_id                 String
+  element                    StarChecklistElement @relation(fields: [element_id], references: [element_id], onDelete: Cascade)
+  num_of_na                  Int                  @default(0)
+  total_list_after_deduct_na Int                  @default(0)
+  num_yes_only               Int                  @default(0)
+  percentage_yes             Decimal              @default(0) @db.Decimal(5, 2)
+  rating                     Int                  @default(0)
+  contribution_rating        Decimal              @default(0) @db.Decimal(5, 2)
+  created_at                 DateTime             @default(now())
+  updated_at                 DateTime             @updatedAt
+
+  @@unique([audit_id, element_id])
+}
+
+model StarRtp {
+  rtp_id         String        @id @default(uuid())
+  audit_cycle_id String
+  audit_cycle    LabAuditCycle @relation(fields: [audit_cycle_id], references: [audit_cycle_id], onDelete: Cascade)
+
+  sc_response_id String?                       @unique
+  sc_response    StarSafetyComplianceResponse? @relation(fields: [sc_response_id], references: [sc_response_id], onDelete: Cascade)
+
+  audit_response_id String?            @unique
+  audit_response    StarAuditResponse? @relation(fields: [audit_response_id], references: [audit_response_id], onDelete: Cascade)
+
+  issue_description   String?
+  corrective_action   String?
+  responsible_user_id String?
+  responsible_user    User?   @relation("RtpResponsibleUser", fields: [responsible_user_id], references: [user_id], onDelete: SetNull)
+
+  target_date       DateTime?
+  completion_date   DateTime?
+  fix_evidence_url  String?
+  completion_remark String?
+
+  status StarRtpStatus @default(OPEN)
+
+  revision_remark       String?
+  revision_requested_at DateTime?
+  revision_requested_by String?
+  revision_requester    User?     @relation("RtpRevisionUser", fields: [revision_requested_by], references: [user_id], onDelete: SetNull)
+
+  verified_by         String?
+  verifier            User?     @relation("RtpVerifierUser", fields: [verified_by], references: [user_id], onDelete: SetNull)
+  verified_at         DateTime?
+  verification_remark String?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+model StarAuditHistory {
+  history_id            String        @id @default(uuid())
+  audit_cycle_id        String
+  audit_cycle           LabAuditCycle @relation(fields: [audit_cycle_id], references: [audit_cycle_id], onDelete: Cascade)
+
+  attempt               Int           @default(1)
+  outcome               AuditOutcome? // VERIFIED | FAILED
+  return_reason         String?
+  star_rating           Decimal?      @db.Decimal(4, 2)
+
+  sc_snapshot           Json          // 15 Safety Compliance items & answers
+  self_audit_snapshot   Json          // 10-Element checklist items & lab answers
+  verification_snapshot Json?         // Auditor verification responses & findings
+  scores_snapshot       Json?         // Element scores & total contributions
+  rtps_snapshot         Json?         // All RTPs associated with this attempt
+
+  submitted_by          String?
+  submitter             User?         @relation("StarAuditHistorySubmitter", fields: [submitted_by], references: [user_id], onDelete: SetNull)
+  submitted_at          DateTime      @default(now())
+  created_at            DateTime      @default(now())
+
+  @@unique([audit_cycle_id, attempt])
+  @@index([audit_cycle_id, attempt])
+}
+

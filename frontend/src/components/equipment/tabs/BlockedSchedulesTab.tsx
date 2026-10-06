@@ -523,6 +523,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
             page={page}
             pageSize={PAGE_SIZE}
             total={history.length}
+            onPageChange={setPage}
             onPrev={() => setPage((p) => Math.max(1, p - 1))}
             onNext={() => setPage((p) => p + 1)}
          />

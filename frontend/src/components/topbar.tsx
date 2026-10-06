@@ -15,7 +15,8 @@ import {
 import type { NotificationRow } from '../services/notification';
 
 function translateNotificationMessage(message: string, currentLang: string): string {
-   if (currentLang !== 'bm') return message;
+   const isBm = currentLang === 'bm' || currentLang === 'ms' || currentLang?.startsWith('ms');
+   if (!isBm) return message;
 
    // 1. Incoming booking application for [Equipment] in [Lab] by [User]
    const pattern1 = /^Incoming booking application for (.*?) in (.*?) by (.*)$/;
@@ -166,7 +167,7 @@ export default function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => vo
          return '';
       }
 
-      const isBm = currentLang === 'bm';
+      const isBm = currentLang === 'bm' || currentLang === 'ms' || currentLang?.startsWith('ms');
 
       if (diffMins < 1) {
          return isBm ? 'Baru sahaja' : 'Just now';

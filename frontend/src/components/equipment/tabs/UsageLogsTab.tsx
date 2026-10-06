@@ -220,6 +220,7 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
             page={page}
             pageSize={PAGE_SIZE}
             total={filteredLogs.length}
+            onPageChange={setPage}
             onPrev={() => setPage((p) => Math.max(1, p - 1))}
             onNext={() => setPage((p) => p + 1)}
          />

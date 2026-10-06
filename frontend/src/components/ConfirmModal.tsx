@@ -9,6 +9,7 @@ type ConfirmModalProps = {
    confirmLabel?: string;
    cancelLabel?: string;
    loading?: boolean;
+   variant?: 'primary' | 'danger' | 'warning';
    onConfirm: () => void;
    onCancel: () => void;
 };
@@ -20,23 +21,36 @@ export default function ConfirmModal({
    confirmLabel,
    cancelLabel,
    loading = false,
+   variant = 'warning',
    onConfirm,
    onCancel,
 }: ConfirmModalProps) {
    const { t } = useTranslation();
    if (!open) return null;
 
+   const iconColorClass =
+      variant === 'danger'
+         ? 'bg-light-red text-red'
+         : variant === 'primary'
+            ? 'bg-primary/10 text-primary'
+            : 'bg-light-yellow text-yellow';
+
+   const confirmBtnClass =
+      variant === 'danger'
+         ? 'bg-red hover:bg-[#b02222] text-white'
+         : 'bg-primary text-white hover:bg-selected';
+
    return (
       <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
          <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-2xl relative text-center flex flex-col items-center gap-4 animate-in fade-in zoom-in-95 duration-200">
-            <div className="h-16 w-16 bg-light-yellow text-yellow rounded-full flex items-center justify-center">
+            <div className={`h-16 w-16 ${iconColorClass} rounded-full flex items-center justify-center`}>
                <AlertCircle size={36} />
             </div>
 
             <h3 className="text-xl font-bold text-primary">
                {title || t('confirm')}
             </h3>
-            
+
             {message && (
                <div className="text-sm text-secondary font-medium px-2">
                   {message}
@@ -56,7 +70,7 @@ export default function ConfirmModal({
                   type="button"
                   onClick={onConfirm}
                   disabled={loading}
-                  className="flex-1 py-2.5 bg-primary text-white hover:bg-selected font-bold rounded-xl shadow-md hover:shadow-lg transition active:scale-95 cursor-pointer text-sm disabled:opacity-50"
+                  className={`flex-1 py-2.5 ${confirmBtnClass} font-bold rounded-xl shadow-md hover:shadow-lg transition active:scale-95 cursor-pointer text-sm disabled:opacity-50`}
                >
                   {loading ? `${confirmLabel || t('confirm')}...` : (confirmLabel || t('confirm'))}
                </button>

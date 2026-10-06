@@ -17,6 +17,7 @@ import {
 import { listLabAdmins, assignLabAdmin, unassignLabAdmin } from '../services/manage.labs';
 import { searchInternalUsers, type InternalUserSearchItem } from '../services/people-directory';
 import ConfirmModal from '../components/ConfirmModal';
+import TablePagination from '../components/equipment/tabs/shared/TablePagination';
 
 type LabAdminListItem = {
    user_id: string;
@@ -441,104 +442,103 @@ export default function ManageLabs() {
          </div>
 
          {/* Main table card */}
-         {/* Table */}
-         <div className="overflow-x-auto rounded-2xl shadow-sm border border-light-gray">
-            <table className="min-w-full">
-               <thead className="bg-field">
-                  <tr className="text-left text-sm text-secondary">
-                     <th className="px-6 py-3">{t('lab_name')}</th>
-                     <th className="px-6 py-3">{t('faculty')}</th>
-                     <th className="px-6 py-3">{t('department')}</th>
-                     <th className="px-6 py-3">{t('location')}</th>
-                     <th className="px-6 py-3">{t('equipment_count')}</th>
-                     <th className="px-6 py-3 text-right">{t('actions')}</th>
-                  </tr>
-               </thead>
-
-               <tbody className="bg-white">
-                  {!loading && labs.length === 0 && (
-                     <tr>
-                        <td className="px-6 py-8 text-center text-secondary" colSpan={6}>
-                           {t('no_labs_found')}
-                        </td>
+         <div className="bg-white rounded-2xl border border-light-gray shadow-xs overflow-hidden">
+            <div className="overflow-x-auto">
+               <table className="min-w-full">
+                  <thead className="bg-field">
+                     <tr className="text-left text-sm text-secondary">
+                        <th className="px-6 py-3">{t('lab_name')}</th>
+                        <th className="px-6 py-3">{t('faculty')}</th>
+                        <th className="px-6 py-3">{t('department')}</th>
+                        <th className="px-6 py-3">{t('location')}</th>
+                        <th className="px-6 py-3">{t('equipment_count')}</th>
+                        <th className="px-6 py-3 text-right">{t('actions')}</th>
                      </tr>
-                  )}
+                  </thead>
 
-                  {labs.map((lab) => (
-                     <tr
-                        key={lab.lab_id}
-                        className="hover:bg-slate-50/50 transition border-b last:border-b-0 border-light-gray text-sm"
-                     >
-                        <td className="px-6 py-3 text-primary font-semibold">{lab.lab_name}</td>
+                  <tbody className="bg-white">
+                     {loading && (
+                        <tr>
+                           <td colSpan={6} className="py-12 text-center text-secondary font-medium">
+                              {t('loading_labs')}
+                           </td>
+                        </tr>
+                     )}
 
-                        <td className="px-6 py-3 text-primary font-semibold">{lab.faculty_name}</td>
+                     {!loading && error && (
+                        <tr>
+                           <td colSpan={6} className="py-12 text-center text-red font-medium">
+                              {error}
+                           </td>
+                        </tr>
+                     )}
 
-                        <td className="px-6 py-3 text-primary font-semibold">
-                           {lab.department_name || '-'}
-                        </td>
+                     {!loading && !error && labs.length === 0 && (
+                        <tr>
+                           <td className="px-6 py-12 text-center text-secondary font-medium" colSpan={6}>
+                              {t('no_labs_found')}
+                           </td>
+                        </tr>
+                     )}
 
-                        <td className="px-6 py-3 text-primary font-semibold">{lab.location}</td>
+                     {!loading &&
+                        !error &&
+                        labs.map((lab) => (
+                           <tr
+                              key={lab.lab_id}
+                              className="hover:bg-slate-50/50 transition border-b last:border-b-0 border-light-gray text-sm"
+                           >
+                              <td className="px-6 py-3 text-primary font-semibold">{lab.lab_name}</td>
 
-                        <td className="px-6 py-3 text-primary font-semibold">{lab.equipment_count}</td>
+                              <td className="px-6 py-3 text-primary font-semibold">{lab.faculty_name}</td>
 
-                        <td className="px-6 py-3">
-                           <div className="flex justify-end gap-2">
-                              <button
-                                 className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer"
-                                 type="button"
-                                 onClick={() => handleEdit(lab)}
-                                 title="Edit lab"
-                              >
-                                 <Pencil size={18} />
-                              </button>
+                              <td className="px-6 py-3 text-primary font-semibold">
+                                 {lab.department_name || '-'}
+                              </td>
 
-                              <button
-                                 className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-red-max active:scale-95 cursor-pointer"
-                                 type="button"
-                                 onClick={() => handleDelete(lab.lab_id, lab.lab_name)}
-                              >
-                                 <Trash2 size={18} />
-                              </button>
-                              {/* Manage admins moved into add/edit modal; no extra button here */}
-                           </div>
-                        </td>
-                     </tr>
-                  ))}
-               </tbody>
-            </table>
-         </div>
+                              <td className="px-6 py-3 text-primary font-semibold">{lab.location}</td>
 
-         {loading && <div className="py-10 text-center text-secondary">{t('loading_labs')}</div>}
-         {!loading && error && <div className="py-10 text-center text-red">{error}</div>}
+                              <td className="px-6 py-3 text-primary font-semibold">{lab.equipment_count}</td>
 
-         {/* Pagination (card footer) - appears only when more rows than pageSize */}
-         {total > pageSize && (
-            <div className="mt-4 flex justify-end">
-               <div className="flex items-center gap-4 text-sm text-secondary">
-                  <div>{`Showing ${(page - 1) * pageSize + 1} - ${Math.min(page * pageSize, total)} of ${total}`}</div>
+                              <td className="px-6 py-3">
+                                 <div className="flex justify-end gap-2">
+                                    <button
+                                       className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer"
+                                       type="button"
+                                       onClick={() => handleEdit(lab)}
+                                       title="Edit lab"
+                                    >
+                                       <Pencil size={18} />
+                                    </button>
 
-                  <div className="flex items-center gap-2">
-                     <button
-                        type="button"
-                        onClick={() => setPage((p) => Math.max(1, p - 1))}
-                        disabled={page === 1}
-                        className="bg-primary rounded-lg px-3 py-1 text-sm text-white border cursor-pointer hover:bg-selected active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary disabled:active:scale-100"
-                     >
-                        {t('previous')}
-                     </button>
-
-                     <button
-                        type="button"
-                        onClick={() => setPage((p) => p + 1)}
-                        disabled={page * pageSize >= total}
-                        className="bg-primary rounded-lg px-3 py-1 text-sm text-white border cursor-pointer hover:bg-selected active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary disabled:active:scale-100"
-                     >
-                        {t('next')}
-                     </button>
-                  </div>
-               </div>
+                                    <button
+                                       className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-red-max active:scale-95 cursor-pointer"
+                                       type="button"
+                                       onClick={() => handleDelete(lab.lab_id, lab.lab_name)}
+                                    >
+                                       <Trash2 size={18} />
+                                    </button>
+                                 </div>
+                              </td>
+                           </tr>
+                        ))}
+                  </tbody>
+               </table>
             </div>
-         )}
+
+            {/* Pagination (card footer) */}
+            {!loading && !error && total > pageSize && (
+               <div className="px-6 py-3.5 border-t border-light-gray bg-field/30">
+                  <TablePagination
+                     page={page}
+                     pageSize={pageSize}
+                     total={total}
+                     onPageChange={setPage}
+                     className="w-full"
+                  />
+               </div>
+            )}
+         </div>
 
          {isCreateOpen && (
             <div className="fixed inset-0 z-[100] flex items-center justify-center bg-primary/40 backdrop-blur-xs p-4">
