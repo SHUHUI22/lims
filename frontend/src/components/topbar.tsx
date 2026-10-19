@@ -85,11 +85,19 @@ export default function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => vo
    useEffect(() => {
       fetchNotifications();
 
+      const handleRefresh = () => {
+         fetchNotifications();
+      };
+      window.addEventListener('refresh-notifications', handleRefresh);
+
       const interval = setInterval(() => {
          fetchNotifications();
       }, 15000); // 15 seconds polling
 
-      return () => clearInterval(interval);
+      return () => {
+         clearInterval(interval);
+         window.removeEventListener('refresh-notifications', handleRefresh);
+      };
    }, []);
 
    useEffect(() => {

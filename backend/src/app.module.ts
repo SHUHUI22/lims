@@ -17,12 +17,16 @@ import { ResultsModule } from './results/results.module';
 import { SurveysModule } from './surveys/surveys.module';
 import { MockUmModule } from './mock-um/mock-um.module';
 import { StarModule } from './star/star.module';
+import { ApprovalWorkflowModule } from './approval-workflow/approval-workflow.module';
+import { FacultyModule } from './faculty/faculty.module';
+import { CreditApplicationModule } from './credit-application/credit-application.module';
 
 @Module({
    imports: [
       AuthModule,
       ProfileModule,
       PrismaModule,
+      FacultyModule,
       ManageLabsModule,
       EquipmentManagementModule,
       PeopleDirectoryModule,
@@ -36,6 +40,8 @@ import { StarModule } from './star/star.module';
       SurveysModule,
       MockUmModule,
       StarModule,
+      ApprovalWorkflowModule,
+      CreditApplicationModule,
    ],
    controllers: [AppController],
    providers: [AppService],

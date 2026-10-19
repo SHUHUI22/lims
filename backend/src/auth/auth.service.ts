@@ -1,10 +1,11 @@
-import { Injectable, BadRequestException, UnauthorizedException } from '@nestjs/common';
+import { Injectable, BadRequestException, UnauthorizedException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { RegisterDto } from './dto/register.dto';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
 import { MailerService } from '@nestjs-modules/mailer';
 import { getAdminSeedConfig } from './admin-sso.config';
+import { getDevPersonas } from './dev-personas.mock';
 
 @Injectable()
 export class AuthService {
@@ -285,6 +286,7 @@ export class AuthService {
                internal_user: {
                   create: {
                      matric_or_staff_id: parsed.id,
+                     position: role.role_name.includes('STUDENT') ? null : 'Staff',
                      department_id: defaultDepartment?.department_id,
                      faculty_id: defaultFaculty?.faculty_id,
                   },
@@ -342,8 +344,8 @@ export class AuthService {
 
       if (email === adminSeedConfig.ptjAdminEmail) {
          return {
-            role: 'PTJ_ADMIN',
-            id: 'PTJ001',
+            role: 'LAB_ADMIN',
+            id: 'LAB002',
          };
       }
 
@@ -355,5 +357,128 @@ export class AuthService {
       }
 
       return null;
+   }
+
+   // Dev login endpoint for rapid local multi-persona testing
+   async devLogin(personaId: string) {
+      if (process.env.NODE_ENV === 'production') {
+         throw new ForbiddenException({ code: 'dev_mode_only', message: 'Dev login is only available in development mode' });
+      }
+
+      const personas = getDevPersonas();
+      const persona = personas.find((p) => p.persona_id === personaId);
+
+      if (!persona) {
+         throw new BadRequestException({ code: 'persona_not_found', message: `Dev persona "${personaId}" not found` });
+      }
+
+      // 1. Find role
+      const role = await this.prisma.role.findUnique({
+         where: { role_name: persona.role },
+      });
+
+      if (!role) {
+         throw new BadRequestException({ code: 'role_not_found', message: `Role "${persona.role}" not found in database` });
+      }
+
+      // 2. Lookup faculty and department if specified
+      let facultyId: string | undefined;
+      let departmentId: string | undefined;
+
+      if (persona.faculty_name) {
+         const faculty = await this.prisma.faculty.findUnique({
+            where: { faculty_name: persona.faculty_name },
+         });
+         facultyId = faculty?.faculty_id;
+      }
+
+      if (persona.department_name) {
+         const department = await this.prisma.department.findUnique({
+            where: { department_name: persona.department_name },
+         });
+         departmentId = department?.department_id;
+      }
+
+      // 3. Find or Upsert user
+      let user = await this.prisma.user.findUnique({
+         where: { email: persona.email },
+         include: { role: true, internal_user: true },
+      });
+
+      const isStudentPersona = persona.role.includes('STUDENT');
+      const personaPosition = isStudentPersona
+         ? null
+         : persona.position || 'Staff';
+
+      if (!user) {
+         user = await this.prisma.user.create({
+            data: {
+               email: persona.email,
+               full_name: persona.full_name,
+               role_id: role.role_id,
+               internal_user: {
+                  create: {
+                     matric_or_staff_id: persona.matric_or_staff_id,
+                     position: personaPosition,
+                     faculty_id: facultyId,
+                     department_id: departmentId,
+                  },
+               },
+            },
+            include: { role: true, internal_user: true },
+         });
+      } else {
+         // Update existing user to match persona's latest role and faculty/department
+         user = await this.prisma.user.update({
+            where: { email: persona.email },
+            data: {
+               full_name: persona.full_name,
+               role_id: role.role_id,
+               internal_user: user.internal_user
+                  ? {
+                       update: {
+                          matric_or_staff_id: persona.matric_or_staff_id,
+                          position: personaPosition,
+                          faculty_id: facultyId,
+                          department_id: departmentId,
+                       },
+                    }
+                  : {
+                       create: {
+                          matric_or_staff_id: persona.matric_or_staff_id,
+                          position: personaPosition,
+                          faculty_id: facultyId,
+                          department_id: departmentId,
+                       },
+                    },
+            },
+            include: { role: true, internal_user: true },
+         });
+      }
+
+      // 4. Generate JWT
+      const token = this.jwtService.sign({
+         user_id: user.user_id,
+         role: user.role.role_name,
+      });
+
+      return {
+         access_token: token,
+         user: {
+            user_id: user.user_id,
+            full_name: user.full_name,
+            email: user.email,
+            role: user.role.role_name,
+            faculty_id: facultyId,
+            department_id: departmentId,
+         },
+      };
+   }
+
+   getDevPersonas() {
+      if (process.env.NODE_ENV === 'production') {
+         throw new ForbiddenException({ code: 'dev_mode_only', message: 'Dev personas are only available in development mode' });
+      }
+      return getDevPersonas();
    }
 }

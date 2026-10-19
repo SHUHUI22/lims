@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
    Plus,
@@ -6,8 +6,12 @@ import {
    Trash2,
    CheckCircle,
    Layers3,
+   UserCheck,
    CalendarDays,
    ShieldAlert,
+   Inbox,
+   ChevronDown,
+   Search,
 } from 'lucide-react';
 import {
    getCreditRules,
@@ -21,40 +25,94 @@ import {
    activateAcademicPeriod,
    type CreditRule,
    type AcademicPeriod,
+   type CreditValidityType,
+   type AcademicPeriodType,
+   type AcademicPeriodStatus,
 } from '../services/creditConfig';
+import {
+   getApprovalWorkflows,
+   setStageApprover,
+   deleteStageApprover,
+   type ApprovalWorkflow,
+} from '../services/approvalWorkflow';
+import {
+   getMockUmStaffList,
+   getMockUmPositions,
+   type MockUmStaff,
+   type PositionOption,
+} from '../services/mockUm';
+import {
+   getFaculties,
+   type FacultyWithDepartments,
+} from '../services/faculty';
 import ConfirmModal from '../components/ConfirmModal';
 import StatusModal from '../components/StatusModal';
 import { formatDate } from '../utils/dateUtils';
 
-type ActiveTab = 'rules' | 'periods';
+type ActiveTab = 'rules' | 'approvers' | 'periods';
 
 export default function CreditConfiguration() {
-   const { t } = useTranslation();
+   const { t, i18n } = useTranslation();
    const [activeTab, setActiveTab] = useState<ActiveTab>('rules');
+
+   const getErrorMessage = (err: any) => {
+      const code = err.response?.data?.code;
+      if (code && i18n.exists(code)) {
+         return t(code);
+      }
+      return err.response?.data?.message || (code ? `${t('action_failed')}: ${code}` : t('action_failed'));
+   };
 
    // Loading & Errors
    const [loadingRules, setLoadingRules] = useState(false);
    const [loadingPeriods, setLoadingPeriods] = useState(false);
+   const [loadingWorkflows, setLoadingWorkflows] = useState(false);
    const [errorRules, setErrorRules] = useState('');
    const [errorPeriods, setErrorPeriods] = useState('');
+   const [errorWorkflows, setErrorWorkflows] = useState('');
 
    // Data
    const [rules, setRules] = useState<CreditRule[]>([]);
    const [periods, setPeriods] = useState<AcademicPeriod[]>([]);
+   const [workflows, setWorkflows] = useState<ApprovalWorkflow[]>([]);
 
    // Modal Forms State
    const [isRuleModalOpen, setIsRuleModalOpen] = useState(false);
    const [isPeriodModalOpen, setIsPeriodModalOpen] = useState(false);
+   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
+
+   // Dynamic DB Faculties (with nested departments)
+   const [dbFaculties, setDbFaculties] = useState<FacultyWithDepartments[]>([]);
+   const [positions, setPositions] = useState<PositionOption[]>([]);
+
+   // Assign Approver Modal - Progressive Steps State
+   const [selectedWorkflowCode, setSelectedWorkflowCode] = useState<string>('');
+   const [selectedStageId, setSelectedStageId] = useState<string>('');
+   const [selectedFacultyName, setSelectedFacultyName] = useState<string>('');
+   const [selectedPositionCode, setSelectedPositionCode] = useState<string>('');
+   const [selectedDepartmentName, setSelectedDepartmentName] = useState<string>('');
+   const [isSearchingStaff, setIsSearchingStaff] = useState(false);
+   const [hasSearched, setHasSearched] = useState(false);
+   const [searchResults, setSearchResults] = useState<MockUmStaff[]>([]);
+   const [selectedStaff, setSelectedStaff] = useState<MockUmStaff | null>(null);
+   const [isSavingApprover, setIsSavingApprover] = useState(false);
+
+   // Approver Filters State (RFAC STAR Dashboard style)
+   const [approverSearchQuery, setApproverSearchQuery] = useState('');
+   const [approverFilterFaculty, setApproverFilterFaculty] = useState('ALL');
+   const [approverFilterWorkflow, setApproverFilterWorkflow] = useState('ALL');
+   const [approverFilterStage, setApproverFilterStage] = useState('ALL');
 
    // Editing state
    const [editingRuleId, setEditingRuleId] = useState<string | null>(null);
    const [editingPeriodId, setEditingPeriodId] = useState<string | null>(null);
+   const [editingApproverId, setEditingApproverId] = useState<string | null>(null);
 
    // Rule Form fields
    const [ruleForm, setRuleForm] = useState({
       user_category: 'UG_STUDENT',
       max_credit_limit: '',
-      validity_type: 'semester' as 'semester' | 'academic_year' | 'study_period',
+      validity_type: 'SEMESTER' as CreditValidityType,
       max_application: '',
       max_lifetime_grants: '',
       isLifetimeGrantsUnlimited: true,
@@ -63,10 +121,10 @@ export default function CreditConfiguration() {
    // Period Form fields
    const [periodForm, setPeriodForm] = useState({
       period_name: '',
-      period_type: 'SEMESTER' as 'SEMESTER' | 'ACADEMIC_YEAR',
+      period_type: 'SEMESTER' as AcademicPeriodType,
       start_date: '',
       end_date: '',
-      status: 'UPCOMING' as 'UPCOMING' | 'ACTIVE' | 'PASSED',
+      status: 'UPCOMING' as AcademicPeriodStatus,
    });
 
    // Global Alerts / Modals
@@ -84,8 +142,6 @@ export default function CreditConfiguration() {
       message: string;
       onConfirm: () => void;
    } | null>(null);
-
-   const applicationCountPillClassName = 'bg-light-indigo/20 text-indigo px-2.5 py-1 rounded-md text-xs font-semibold';
 
    // Fetch data
    const fetchRules = async () => {
@@ -114,9 +170,75 @@ export default function CreditConfiguration() {
       }
    };
 
+   const fetchWorkflows = async () => {
+      setLoadingWorkflows(true);
+      setErrorWorkflows('');
+      try {
+         const res = await getApprovalWorkflows();
+         setWorkflows(res.data);
+      } catch (err: any) {
+         setErrorWorkflows(t('unable_to_load_workflows') || 'Unable to load approval workflows');
+      } finally {
+         setLoadingWorkflows(false);
+      }
+   };
+
+   const fetchDbFaculties = async () => {
+      try {
+         const res = await getFaculties(true);
+         setDbFaculties(res.data);
+      } catch (err) {
+         console.error('Failed to load faculties', err);
+      }
+   };
+
+   const fetchPositions = async () => {
+      try {
+         const res = await getMockUmPositions();
+         setPositions(res.data);
+      } catch (err) {
+         console.error('Failed to load positions', err);
+      }
+   };
+
+   const getPositionTitle = (code: string): string => {
+      if (!code) return '';
+      const found = positions.find((p) => p.code.toUpperCase() === code.toUpperCase());
+      if (found) return found.title;
+      return code.split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+   };
+
+   const getWorkflowLabel = (code: string): string => {
+      if (code === 'STUDENT_UG') return t('workflow_student_ug', 'Undergraduate Student');
+      if (code === 'STUDENT_PG') return t('workflow_student_pg', 'Postgraduate Student');
+      if (code === 'STUDENT') return t('workflow_student', 'Student');
+      return t('workflow_staff', 'Staff');
+   };
+
+   const getRenewalPeriodLabel = (type: string): string => {
+      switch (String(type).toUpperCase()) {
+         case 'SEMESTER':
+            return t('semester', 'Semester');
+         case 'ACADEMIC_YEAR':
+            return t('academic_year', 'Academic Year');
+         case 'STUDY_PERIOD':
+            return t('study_period', 'Study Period');
+         default:
+            return type
+               .toLowerCase()
+               .split('_')
+               .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+               .join(' ');
+      }
+   };
+
    useEffect(() => {
       if (activeTab === 'rules') {
          fetchRules();
+      } else if (activeTab === 'approvers') {
+         fetchWorkflows();
+         fetchDbFaculties();
+         fetchPositions();
       } else {
          fetchPeriods();
       }
@@ -128,7 +250,7 @@ export default function CreditConfiguration() {
       setRuleForm({
          user_category: 'UG_STUDENT',
          max_credit_limit: '',
-         validity_type: 'semester',
+         validity_type: 'SEMESTER',
          max_application: '',
          max_lifetime_grants: '',
          isLifetimeGrantsUnlimited: true,
@@ -186,20 +308,13 @@ export default function CreditConfiguration() {
          }
 
          setIsRuleModalOpen(false);
-         setStatusModal({
-            open: true,
-            type: 'success',
-            title: t('success'),
-            message: t('rule_saved'),
-            onClose: () => fetchRules(),
-         });
+         fetchRules();
       } catch (err: any) {
-         const code = err.response?.data?.code || err.response?.data?.message || 'error';
          setStatusModal({
             open: true,
             type: 'error',
             title: t('failed'),
-            message: `${t('action_failed') || 'Action failed'}: ${code}`,
+            message: getErrorMessage(err),
          });
       }
    };
@@ -207,26 +322,19 @@ export default function CreditConfiguration() {
    const handleDeleteRule = (rule: CreditRule) => {
       setConfirmModal({
          open: true,
-         title: t('delete'),
-         message: `${t('confirm_delete_rule')} (${rule.user_category})`,
+         title: t('confirm_delete'),
+         message: t('confirm_delete_rule'),
          onConfirm: async () => {
             setConfirmModal(null);
             try {
                await deleteCreditRule(rule.config_id);
-               setStatusModal({
-                  open: true,
-                  type: 'success',
-                  title: t('success'),
-                  message: t('rule_deleted'),
-                  onClose: () => fetchRules(),
-               });
+               fetchRules();
             } catch (err: any) {
-               const code = err.response?.data?.code || err.response?.data?.message || 'error';
                setStatusModal({
                   open: true,
                   type: 'error',
                   title: t('failed'),
-                  message: `${t('action_failed') || 'Action failed'}: ${code}`,
+                  message: getErrorMessage(err),
                });
             }
          },
@@ -285,20 +393,13 @@ export default function CreditConfiguration() {
          }
 
          setIsPeriodModalOpen(false);
-         setStatusModal({
-            open: true,
-            type: 'success',
-            title: t('success'),
-            message: t('period_saved'),
-            onClose: () => fetchPeriods(),
-         });
+         fetchPeriods();
       } catch (err: any) {
-         const code = err.response?.data?.code || err.response?.data?.message || 'error';
          setStatusModal({
             open: true,
             type: 'error',
             title: t('failed'),
-            message: `${t('action_failed') || 'Action failed'}: ${code}`,
+            message: getErrorMessage(err),
          });
       }
    };
@@ -306,26 +407,19 @@ export default function CreditConfiguration() {
    const handleDeletePeriod = (period: AcademicPeriod) => {
       setConfirmModal({
          open: true,
-         title: t('delete'),
-         message: `${t('confirm_delete_period')} (${period.period_name})`,
+         title: t('confirm_delete'),
+         message: t('confirm_delete_period'),
          onConfirm: async () => {
             setConfirmModal(null);
             try {
                await deleteAcademicPeriod(period.period_id);
-               setStatusModal({
-                  open: true,
-                  type: 'success',
-                  title: t('success'),
-                  message: t('period_deleted'),
-                  onClose: () => fetchPeriods(),
-               });
+               fetchPeriods();
             } catch (err: any) {
-               const code = err.response?.data?.code || err.response?.data?.message || 'error';
                setStatusModal({
                   open: true,
                   type: 'error',
                   title: t('failed'),
-                  message: `${t('action_failed') || 'Action failed'}: ${code}`,
+                  message: getErrorMessage(err),
                });
             }
          },
@@ -341,28 +435,365 @@ export default function CreditConfiguration() {
             setConfirmModal(null);
             try {
                await activateAcademicPeriod(period.period_id);
-               setStatusModal({
-                  open: true,
-                  type: 'success',
-                  title: t('success'),
-                  message: t('period_activated'),
-                  onClose: () => fetchPeriods(),
-               });
+               fetchPeriods();
             } catch (err: any) {
-               const code = err.response?.data?.code || err.response?.data?.message || 'error';
                setStatusModal({
                   open: true,
                   type: 'error',
                   title: t('failed'),
-                  message: `${t('action_failed') || 'Action failed'}: ${code}`,
+                  message: getErrorMessage(err),
                });
             }
          },
       });
    };
 
+   // Assign Approver Handlers & State Helpers
+   const handleOpenAssignModal = () => {
+      if (dbFaculties.length === 0) {
+         fetchDbFaculties();
+      }
+      if (positions.length === 0) {
+         fetchPositions();
+      }
+      setSelectedWorkflowCode('');
+      setSelectedStageId('');
+      setSelectedFacultyName('');
+      setSelectedPositionCode('');
+      setSelectedDepartmentName('');
+      setIsSearchingStaff(false);
+      setHasSearched(false);
+      setSearchResults([]);
+      setSelectedStaff(null);
+      setEditingApproverId(null);
+      setIsAssignModalOpen(true);
+   };
+
+   const currentWorkflow = workflows.find((w) => w.workflow_code === selectedWorkflowCode);
+   const currentWorkflowStages = useMemo(() => {
+      if (!currentWorkflow) return [];
+      if (selectedWorkflowCode.startsWith('STUDENT')) {
+         // Only Stage 2 is configured per faculty for Student workflow
+         return currentWorkflow.stages.filter((s) => s.stage_order === 2);
+      }
+      if (selectedWorkflowCode === 'STAFF') {
+         // Stage 1 (HOD) and Stage 2 (Dean) are configured for Staff workflow
+         return currentWorkflow.stages.filter((s) => s.stage_order === 1 || s.stage_order === 2);
+      }
+      return currentWorkflow.stages.filter((s) => s.stage_order !== 3);
+   }, [currentWorkflow, selectedWorkflowCode]);
+
+   const currentStage = currentWorkflowStages.find((s) => s.stage_id === selectedStageId);
+   const currentStageOrder = currentStage?.stage_order ?? (selectedWorkflowCode.startsWith('STUDENT') ? 2 : 1);
+
+   const selectedFaculty = dbFaculties.find((f) => f.faculty_name === selectedFacultyName);
+   const availableDepartments = selectedFaculty?.departments || [];
+
+   const isSearchDisabled =
+      !selectedWorkflowCode ||
+      !selectedStageId ||
+      !selectedFacultyName ||
+      !selectedPositionCode ||
+      (selectedPositionCode === 'HOD' && !selectedDepartmentName) ||
+      isSearchingStaff;
+
+   const handleSearchStaff = async (e?: React.FormEvent) => {
+      if (e) {
+         e.preventDefault();
+      }
+      if (isSearchDisabled) {
+         return;
+      }
+      setIsSearchingStaff(true);
+      setHasSearched(false);
+      setSelectedStaff(null);
+      try {
+         const res = await getMockUmStaffList({
+            faculty_name: selectedFacultyName,
+            position_code: selectedPositionCode,
+            department_name: selectedPositionCode === 'HOD' ? selectedDepartmentName : undefined,
+         });
+         setSearchResults(res.data);
+         setHasSearched(true);
+      } catch (err: any) {
+         setHasSearched(true);
+         setSearchResults([]);
+         setStatusModal({
+            open: true,
+            type: 'error',
+            title: t('action_failed'),
+            message: getErrorMessage(err),
+         });
+      } finally {
+         setIsSearchingStaff(false);
+      }
+   };
+
+   const handleSaveApprover = async () => {
+      if (!selectedStaff || !selectedStageId) return;
+
+      const targetDept =
+         selectedPositionCode === 'HOD'
+            ? selectedStaff.department_name || selectedDepartmentName
+            : null;
+      const targetDeptNorm = targetDept ? targetDept.trim().toLowerCase() : null;
+      const selectedStaffEmail = selectedStaff.email.trim().toLowerCase();
+      const selectedFacultyNorm = (selectedStaff.faculty_name || selectedFacultyName).trim().toLowerCase();
+
+      // 1. Condition: UG vs. PG Deputy Dean Mismatch
+      if (selectedWorkflowCode === 'STUDENT_UG' && selectedPositionCode === 'DEPUTY_DEAN_PG') {
+         setStatusModal({
+            open: true,
+            type: 'error',
+            title: t('approver_conflict_title', 'Approver Assignment Conflict'),
+            message: t(
+               'deputy_dean_pg_mismatch',
+               'Deputy Dean (Postgraduate) cannot be assigned to the Undergraduate Student workflow.'
+            ),
+         });
+         return;
+      }
+
+      if (selectedWorkflowCode === 'STUDENT_PG' && selectedPositionCode === 'DEPUTY_DEAN_UG') {
+         setStatusModal({
+            open: true,
+            type: 'error',
+            title: t('approver_conflict_title', 'Approver Assignment Conflict'),
+            message: t(
+               'deputy_dean_ug_mismatch',
+               'Deputy Dean (Undergraduate) cannot be assigned to the Postgraduate Student workflow.'
+            ),
+         });
+         return;
+      }
+
+      // 2. Condition: Same Person in Multiple Stages of the same workflow
+      const samePersonOtherStage = approverRows.find((row) => {
+         if (row.workflow_code !== selectedWorkflowCode) return false;
+         if (row.stage_id === selectedStageId) return false;
+
+         const isSamePerson = row.approver_user.email.trim().toLowerCase() === selectedStaffEmail;
+         if (!isSamePerson) return false;
+
+         const rowFacNorm = row.faculty_name.trim().toLowerCase();
+         if (rowFacNorm !== selectedFacultyNorm) return false;
+
+         // Check department overlap
+         const rowDeptNorm = row.department_name ? row.department_name.trim().toLowerCase() : null;
+         if (targetDeptNorm) {
+            return !rowDeptNorm || rowDeptNorm === targetDeptNorm;
+         } else {
+            return true;
+         }
+      });
+
+      if (samePersonOtherStage) {
+         setStatusModal({
+            open: true,
+            type: 'error',
+            title: t('approver_conflict_title', 'Approver Assignment Conflict'),
+            message: t('same_person_multi_stage', {
+               name: selectedStaff.full_name,
+               defaultValue: `${selectedStaff.full_name} is already assigned to another stage for this faculty/department. The same person cannot be assigned to both stages.`,
+            }),
+         });
+         return;
+      }
+
+      // 3 & 4. Condition: Slot Already Occupied / Identical Assignment
+      const existingSlot = approverRows.find((row) => {
+         if (row.stage_id !== selectedStageId) return false;
+         const rowFacNorm = row.faculty_name.trim().toLowerCase();
+         if (rowFacNorm !== selectedFacultyNorm) return false;
+
+         const rowDeptNorm = row.department_name ? row.department_name.trim().toLowerCase() : null;
+         return rowDeptNorm === targetDeptNorm;
+      });
+
+      if (existingSlot) {
+         const isSamePerson = existingSlot.approver_user.email.trim().toLowerCase() === selectedStaffEmail;
+
+         // Identical Assignment (Same Slot + Same Person)
+         if (isSamePerson) {
+            setStatusModal({
+               open: true,
+               type: 'error',
+               title: t('approver_conflict_title', 'Approver Assignment Conflict'),
+               message: t('identical_approver_assigned', {
+                  name: selectedStaff.full_name,
+                  defaultValue: `${selectedStaff.full_name} is already assigned as the approver for this stage for this faculty/department.`,
+               }),
+            });
+            return;
+         }
+
+         // Slot already occupied / Duplicate Faculty-wide Approver
+         if (!editingApproverId || existingSlot.stage_approver_id !== editingApproverId) {
+            setStatusModal({
+               open: true,
+               type: 'error',
+               title: t('approver_conflict_title', 'Approver Assignment Conflict'),
+               message: t('slot_already_occupied', {
+                  name: existingSlot.approver_user.full_name,
+                  defaultValue: `An approver (${existingSlot.approver_user.full_name}) is already assigned to this stage for this faculty/department. Please edit the existing entry instead.`,
+               }),
+            });
+            return;
+         }
+      }
+
+      setIsSavingApprover(true);
+      try {
+         await setStageApprover(selectedStageId, {
+            faculty_name: selectedStaff.faculty_name || selectedFacultyName,
+            department_name: targetDept,
+            approver_position_code: selectedStaff.position_code || selectedPositionCode,
+            email: selectedStaff.email,
+            full_name: selectedStaff.full_name,
+         });
+         setIsAssignModalOpen(false);
+         setEditingApproverId(null);
+         fetchWorkflows();
+         window.dispatchEvent(new Event('refresh-notifications'));
+      } catch (err: any) {
+         setStatusModal({
+            open: true,
+            type: 'error',
+            title: t('action_failed'),
+            message: getErrorMessage(err),
+         });
+      } finally {
+         setIsSavingApprover(false);
+      }
+   };
+
+   const handleDeleteApprover = (row: { stage_id: string; stage_approver_id: string; faculty_name: string }) => {
+      setConfirmModal({
+         open: true,
+         title: t('confirm_delete'),
+         message: t('confirm_delete_approver'),
+         onConfirm: async () => {
+            setConfirmModal(null);
+            try {
+               await deleteStageApprover(row.stage_id, undefined, row.stage_approver_id);
+               fetchWorkflows();
+               window.dispatchEvent(new Event('refresh-notifications'));
+            } catch (err: any) {
+               setStatusModal({
+                  open: true,
+                  type: 'error',
+                  title: t('action_failed'),
+                  message: getErrorMessage(err),
+               });
+            }
+         },
+      });
+   };
+
+   const handleOpenEditApprover = (row: typeof approverRows[number]) => {
+      if (dbFaculties.length === 0) {
+         fetchDbFaculties();
+      }
+      if (positions.length === 0) {
+         fetchPositions();
+      }
+      setSelectedWorkflowCode(row.workflow_code);
+      setEditingApproverId(row.stage_approver_id);
+      setSelectedStageId(row.stage_id);
+      setSelectedFacultyName(row.faculty_name);
+      setSelectedPositionCode(row.approver_position_code);
+      setSelectedDepartmentName(row.department_name || '');
+
+      const initialStaff: MockUmStaff = {
+         full_name: row.approver_user.full_name,
+         email: row.approver_user.email,
+         faculty_name: row.faculty_name,
+         department_name: row.department_name || undefined,
+         position_code: row.approver_position_code as any,
+         position: getPositionTitle(row.approver_position_code),
+      };
+      setSelectedStaff(initialStaff);
+      setSearchResults([initialStaff]);
+      setHasSearched(true);
+      setIsSearchingStaff(false);
+      setIsAssignModalOpen(true);
+   };
+
+   const approverRows = workflows.flatMap((wf) =>
+      wf.stages.flatMap((st) =>
+         (st.approvers || []).map((ap) => ({
+            workflow_id: wf.workflow_id,
+            workflow_code: wf.workflow_code,
+            stage_id: st.stage_id,
+            stage_order: st.stage_order,
+            stage_approver_id: ap.stage_approver_id,
+            faculty_name: ap.faculty_name,
+            department_name: ap.department_name,
+            approver_position_code: ap.approver_position_code,
+            approver_user: ap.approver_user,
+         }))
+      )
+   );
+
+   // Unique faculties for filter dropdown
+   const facultyFilterOptions = useMemo(() => {
+      const set = new Set<string>();
+      approverRows.forEach((r) => {
+         if (r.faculty_name) set.add(r.faculty_name);
+      });
+      dbFaculties.forEach((f) => {
+         if (f.faculty_name) set.add(f.faculty_name);
+      });
+      return Array.from(set).sort();
+   }, [approverRows, dbFaculties]);
+
+   // Filtered Approver Rows
+   const filteredApproverRows = useMemo(() => {
+      return approverRows.filter((row) => {
+         if (approverSearchQuery.trim()) {
+            const q = approverSearchQuery.toLowerCase().trim();
+            const nameMatch = row.approver_user?.full_name?.toLowerCase().includes(q);
+            const emailMatch = row.approver_user?.email?.toLowerCase().includes(q);
+            const posMatch = getPositionTitle(row.approver_position_code)?.toLowerCase().includes(q);
+            const facMatch = row.faculty_name?.toLowerCase().includes(q);
+            const deptMatch = (row.department_name || t('all_departments', 'All Departments'))?.toLowerCase().includes(q);
+            const wfMatch = getWorkflowLabel(row.workflow_code)?.toLowerCase().includes(q);
+            if (!nameMatch && !emailMatch && !posMatch && !facMatch && !wfMatch && !deptMatch) {
+               return false;
+            }
+         }
+
+         if (approverFilterFaculty !== 'ALL' && row.faculty_name !== approverFilterFaculty) {
+            return false;
+         }
+
+         if (approverFilterWorkflow !== 'ALL' && row.workflow_code !== approverFilterWorkflow) {
+            return false;
+         }
+
+         if (approverFilterStage !== 'ALL' && String(row.stage_order) !== approverFilterStage) {
+            return false;
+         }
+
+         return true;
+      });
+   }, [approverRows, approverSearchQuery, approverFilterFaculty, approverFilterWorkflow, approverFilterStage, positions, t]);
+
+   const hasActiveApproverFilters =
+      Boolean(approverSearchQuery.trim()) ||
+      approverFilterFaculty !== 'ALL' ||
+      approverFilterWorkflow !== 'ALL' ||
+      approverFilterStage !== 'ALL';
+
+   const resetApproverFilters = () => {
+      setApproverSearchQuery('');
+      setApproverFilterFaculty('ALL');
+      setApproverFilterWorkflow('ALL');
+      setApproverFilterStage('ALL');
+   };
+
    return (
-      <div className="space-y-6">
+      <div className="space-y-4">
          {/* Page Header */}
          <div className="flex flex-col gap-4">
             <div className="max-w-2xl">
@@ -373,30 +804,48 @@ export default function CreditConfiguration() {
             </div>
          </div>
 
-         {/* Navigation Tabs */}
-         <div className="flex border-b border-light-gray">
-            <button
-               onClick={() => setActiveTab('rules')}
-               className={`flex items-center gap-2 pb-3 px-4 text-sm font-semibold border-b-2 transition-all cursor-pointer ${
-                  activeTab === 'rules'
-                     ? 'border-primary text-primary'
-                     : 'border-transparent text-secondary hover:text-primary'
-               }`}
-            >
-               <Layers3 size={18} />
-               {t('credit_rules')}
-            </button>
-            <button
-               onClick={() => setActiveTab('periods')}
-               className={`flex items-center gap-2 pb-3 px-4 text-sm font-semibold border-b-2 transition-all cursor-pointer ${
-                  activeTab === 'periods'
-                     ? 'border-primary text-primary'
-                     : 'border-transparent text-secondary hover:text-primary'
-               }`}
-            >
-               <CalendarDays size={18} />
-               {t('academic_periods')}
-            </button>
+         {/* Navigation Tabs Bar */}
+         <div className="flex items-center justify-between gap-3 border-b border-light-gray pb-1 flex-wrap sm:flex-nowrap">
+            <div className="flex items-center gap-2 overflow-x-auto min-w-0">
+               {/* Tab 1: Credit Rules */}
+               <button
+                  type="button"
+                  onClick={() => setActiveTab('rules')}
+                  className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 transition cursor-pointer whitespace-nowrap ${activeTab === 'rules'
+                     ? 'border-primary text-primary bg-white shadow-2xs'
+                     : 'border-transparent text-secondary hover:text-primary hover:bg-slate-50'
+                     }`}
+               >
+                  <Layers3 size={15} className={activeTab === 'rules' ? 'text-primary' : 'text-secondary'} />
+                  <span>{t('credit_rules')}</span>
+               </button>
+
+               {/* Tab 2: Assign Approver */}
+               <button
+                  type="button"
+                  onClick={() => setActiveTab('approvers')}
+                  className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 transition cursor-pointer whitespace-nowrap ${activeTab === 'approvers'
+                     ? 'border-primary text-primary bg-white shadow-2xs'
+                     : 'border-transparent text-secondary hover:text-primary hover:bg-slate-50'
+                     }`}
+               >
+                  <UserCheck size={15} className={activeTab === 'approvers' ? 'text-primary' : 'text-secondary'} />
+                  <span>{t('assign_approver')}</span>
+               </button>
+
+               {/* Tab 3: Academic Periods */}
+               <button
+                  type="button"
+                  onClick={() => setActiveTab('periods')}
+                  className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 transition cursor-pointer whitespace-nowrap ${activeTab === 'periods'
+                     ? 'border-primary text-primary bg-white shadow-2xs'
+                     : 'border-transparent text-secondary hover:text-primary hover:bg-slate-50'
+                     }`}
+               >
+                  <CalendarDays size={15} className={activeTab === 'periods' ? 'text-primary' : 'text-secondary'} />
+                  <span>{t('academic_periods')}</span>
+               </button>
+            </div>
          </div>
 
          {/* Rules Tab Content */}
@@ -406,7 +855,7 @@ export default function CreditConfiguration() {
                <div className="flex justify-end">
                   <button
                      onClick={handleOpenAddRule}
-                     className="flex items-center gap-2 bg-primary text-white font-semibold px-4 py-2.5 rounded-lg hover:bg-selected cursor-pointer transition shadow-sm"
+                     className="flex items-center gap-2 bg-primary text-white hover:bg-selected px-5 py-3 rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition cursor-pointer"
                   >
                      <Plus size={18} />
                      {t('add_credit_rule')}
@@ -430,51 +879,53 @@ export default function CreditConfiguration() {
                      </button>
                   </div>
                ) : rules.length === 0 ? (
-                  <div className="flex h-64 flex-col items-center justify-center rounded-2xl bg-white shadow-sm border border-light-gray text-secondary">
-                     <Layers3 size={48} className="mb-4 text-light-gray" />
-                     <p className="font-semibold text-lg">No credit rules configured yet.</p>
-                     <p className="text-sm mt-1">Click the button above to add the first credit rule.</p>
+                  <div className="flex h-64 flex-col items-center justify-center text-secondary p-6 rounded-2xl bg-white shadow-sm border border-light-gray">
+                     <Inbox size={48} className="mb-2 opacity-40 text-primary" />
+                     <p className="text-lg font-bold text-secondary">No credit rules configured yet</p>
+                     <p className="text-sm font-medium text-secondary mt-1">
+                        Click the button above to add the first credit rule.
+                     </p>
                   </div>
                ) : (
                   <div className="rounded-2xl bg-white shadow-sm border border-light-gray overflow-hidden">
                      <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
-                           <thead>
-                              <tr className="bg-field text-secondary text-sm font-semibold border-b border-light-gray">
-                                 <th className="px-6 py-4">{t('user_category')}</th>
-                                 <th className="px-6 py-4">{t('max_credit_limit')}</th>
-                                 <th className="px-6 py-4">{t('renewal_period')}</th>
-                                 <th className="px-6 py-4">{t('applications_per_period')}</th>
-                                 <th className="px-6 py-4">{t('total_application_limit')}</th>
-                                 <th className="px-6 py-4 text-right">{t('actions')}</th>
+                           <thead className="bg-field">
+                              <tr className="border-b border-light-gray text-sm font-bold text-secondary">
+                                 <th className="px-6 py-3">{t('user_category')}</th>
+                                 <th className="px-6 py-3">{t('max_credit_limit')}</th>
+                                 <th className="px-6 py-3">{t('renewal_period')}</th>
+                                 <th className="px-6 py-3">{t('applications_per_period')}</th>
+                                 <th className="px-6 py-3">{t('total_application_limit')}</th>
+                                 <th className="px-6 py-3 text-right">{t('actions')}</th>
                               </tr>
                            </thead>
-                           <tbody className="divide-y divide-light-gray text-primary">
+                           <tbody className="divide-y divide-light-gray bg-white text-sm">
                               {rules.map((rule) => (
-                                 <tr key={rule.config_id} className="hover:bg-field/50 transition">
-                                    <td className="px-6 py-4 font-semibold">{t(`role_${rule.user_category.toLowerCase()}`) || rule.user_category}</td>
-                                    <td className="px-6 py-4 font-medium">RM {parseFloat(String(rule.max_credit_limit)).toFixed(2)}</td>
-                                    <td className="px-6 py-4 capitalize">{rule.validity_type.replace('_', ' ')}</td>
-                                       <td className="px-6 py-4">
-                                          <span className={applicationCountPillClassName}>
-                                             {rule.max_application} {t('applications')}
-                                          </span>
-                                       </td>
-                                    <td className="px-6 py-4">
+                                 <tr key={rule.config_id} className="hover:bg-slate-50/50 transition">
+                                    <td className="px-6 py-3 font-semibold text-primary">{t(`role_${rule.user_category.toLowerCase()}`) || rule.user_category}</td>
+                                    <td className="px-6 py-3 font-semibold text-primary">RM {parseFloat(String(rule.max_credit_limit)).toFixed(2)}</td>
+                                    <td className="px-6 py-3 font-semibold text-primary">{getRenewalPeriodLabel(rule.validity_type)}</td>
+                                    <td className="px-6 py-3">
+                                       <span className="bg-light-indigo/20 text-indigo px-2.5 py-1 rounded-md text-xs font-semibold">
+                                          {rule.max_application} {t('applications')}
+                                       </span>
+                                    </td>
+                                    <td className="px-6 py-3">
                                        {rule.max_lifetime_grants !== null ? (
-                                             <span className={applicationCountPillClassName}>
-                                                   {rule.max_lifetime_grants} {t('applications')}
+                                          <span className="bg-light-indigo/20 text-indigo px-2.5 py-1 rounded-md text-xs font-semibold">
+                                             {rule.max_lifetime_grants} {t('applications')}
                                           </span>
                                        ) : (
-                                          <span className={applicationCountPillClassName}>
-                                             {rule.validity_type === 'study_period' ? t('not_applicable') : t('no_overall_limit')}
+                                          <span className="bg-light-indigo/20 text-indigo px-2.5 py-1 rounded-md text-xs font-semibold">
+                                             {rule.validity_type === 'STUDY_PERIOD' ? t('not_applicable') : t('no_overall_limit')}
                                           </span>
                                        )}
                                     </td>
-                                    <td className="px-6 py-4 text-right">
-                                       <div className="flex justify-end gap-3">
+                                    <td className="px-6 py-3 text-right">
+                                       <div className="flex justify-end items-center gap-3">
                                           <button
-                                             className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary hover:text-white active:scale-95 cursor-pointer"
+                                             className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary hover:text-white active:scale-95 cursor-pointer shadow-2xs"
                                              type="button"
                                              title={t('edit')}
                                              onClick={() => handleOpenEditRule(rule)}
@@ -482,10 +933,232 @@ export default function CreditConfiguration() {
                                              <Pencil size={18} />
                                           </button>
                                           <button
-                                             className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-red-max hover:text-white active:scale-95 cursor-pointer"
+                                             className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-red-max hover:text-white active:scale-95 cursor-pointer shadow-2xs"
                                              type="button"
                                              title={t('delete')}
                                              onClick={() => handleDeleteRule(rule)}
+                                          >
+                                             <Trash2 size={18} />
+                                          </button>
+                                       </div>
+                                    </td>
+                                 </tr>
+                              ))}
+                           </tbody>
+                        </table>
+                     </div>
+                  </div>
+               )}
+            </div>
+         )}
+
+         {/* Assign Approver Tab Content */}
+         {activeTab === 'approvers' && (
+            <div className="space-y-4">
+               {/* Controls Bar (Row 1) */}
+               <div className="flex justify-end">
+                  <button
+                     onClick={handleOpenAssignModal}
+                     className="flex items-center gap-2 bg-primary text-white hover:bg-selected px-5 py-3 rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition cursor-pointer active:scale-95"
+                  >
+                     <Plus size={18} />
+                     {t('assign_approver')}
+                  </button>
+               </div>
+
+               {/* Filter Section (Row 2 - Full Width, matching RFaC STAR Dashboard) */}
+               <div className="bg-white rounded-2xl border border-light-gray p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+                  {/* Search Input */}
+                  <div className="relative flex-1 min-w-[240px]">
+                     <input
+                        type="text"
+                        value={approverSearchQuery}
+                        onChange={(e) => setApproverSearchQuery(e.target.value)}
+                        placeholder={t(
+                           'search_approver_placeholder',
+                           'Search by approver name, email, position, or faculty...'
+                        )}
+                        className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
+                     />
+                     <Search
+                        size={16}
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none"
+                     />
+                  </div>
+
+                  {/* Faculty Dropdown Filter */}
+                  <div className="relative">
+                     <select
+                        value={approverFilterFaculty}
+                        onChange={(e) => setApproverFilterFaculty(e.target.value)}
+                        aria-label="Filter by faculty"
+                        className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                     >
+                        <option value="ALL">{t('all_faculties', 'All Faculties')}</option>
+                        {facultyFilterOptions.map((f) => (
+                           <option key={f} value={f}>
+                              {f}
+                           </option>
+                        ))}
+                     </select>
+                     <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
+                        <ChevronDown size={14} />
+                     </span>
+                  </div>
+
+                  {/* Workflow Dropdown Filter */}
+                  <div className="relative">
+                     <select
+                        value={approverFilterWorkflow}
+                        onChange={(e) => setApproverFilterWorkflow(e.target.value)}
+                        aria-label="Filter by workflow"
+                        className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                     >
+                        <option value="ALL">{t('all_workflows', 'All Workflows')}</option>
+                        {workflows.length > 0 ? (
+                           workflows.map((wf) => (
+                              <option key={wf.workflow_code} value={wf.workflow_code}>
+                                 {getWorkflowLabel(wf.workflow_code)}
+                              </option>
+                           ))
+                        ) : (
+                           <>
+                              <option value="STUDENT_UG">{t('workflow_student_ug', 'Undergraduate Student')}</option>
+                              <option value="STUDENT_PG">{t('workflow_student_pg', 'Postgraduate Student')}</option>
+                              <option value="STAFF">{t('workflow_staff', 'Staff')}</option>
+                           </>
+                        )}
+                     </select>
+                     <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
+                        <ChevronDown size={14} />
+                     </span>
+                  </div>
+
+                  {/* Stage Dropdown Filter */}
+                  <div className="relative">
+                     <select
+                        value={approverFilterStage}
+                        onChange={(e) => setApproverFilterStage(e.target.value)}
+                        aria-label="Filter by stage"
+                        className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                     >
+                        <option value="ALL">{t('all_stages', 'All Stages')}</option>
+                        <option value="1">{t('stage_label', { stage: 1 })}</option>
+                        <option value="2">{t('stage_label', { stage: 2 })}</option>
+                        <option value="3">{t('stage_label', { stage: 3 })}</option>
+                     </select>
+                     <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
+                        <ChevronDown size={14} />
+                     </span>
+                  </div>
+
+                  {/* Reset Filters Button */}
+                  {hasActiveApproverFilters && (
+                     <button
+                        type="button"
+                        onClick={resetApproverFilters}
+                        className="bg-primary text-white hover:bg-selected px-5 py-2.5 rounded-xl font-bold text-xs shadow-xs hover:shadow-md transition cursor-pointer shrink-0 active:scale-95"
+                        title="Reset all filters"
+                     >
+                        <span>{t('reset', 'Reset')}</span>
+                     </button>
+                  )}
+               </div>
+
+               {/* Table / Loading / Error */}
+               {loadingWorkflows ? (
+                  <div className="flex h-64 items-center justify-center rounded-2xl bg-white shadow-sm border border-light-gray">
+                     <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
+                  </div>
+               ) : errorWorkflows ? (
+                  <div className="flex h-64 flex-col items-center justify-center rounded-2xl bg-white shadow-sm border border-light-gray text-red-max p-6">
+                     <ShieldAlert size={48} className="mb-4 text-red" />
+                     <p className="font-semibold text-lg">{errorWorkflows}</p>
+                     <button
+                        onClick={fetchWorkflows}
+                        className="mt-4 bg-primary text-white font-semibold px-4 py-2 rounded-lg hover:bg-selected cursor-pointer transition"
+                     >
+                        {t('try_again')}
+                     </button>
+                  </div>
+               ) : approverRows.length === 0 ? (
+                  <div className="flex h-64 flex-col items-center justify-center text-secondary p-6 rounded-2xl bg-white shadow-sm border border-light-gray">
+                     <Inbox size={48} className="mb-2 opacity-40 text-primary" />
+                     <p className="text-lg font-bold text-secondary">{t('no_approvers_configured')}</p>
+                     <p className="text-sm font-medium text-secondary mt-1">
+                        {t('no_approvers_configured_desc')}
+                     </p>
+                  </div>
+               ) : filteredApproverRows.length === 0 ? (
+                  <div className="flex h-64 flex-col items-center justify-center text-secondary p-6 rounded-2xl bg-white shadow-sm border border-light-gray">
+                     <Inbox size={48} className="mb-2 opacity-40 text-primary" />
+                     <p className="text-lg font-bold text-secondary">{t('no_approvers_match_filter', 'No approvers match the filter criteria.')}</p>
+                     <p className="text-sm font-medium text-secondary mt-1">
+                        {t('try_clearing_filters_approver', 'Try clearing filters or changing your search term.')}
+                     </p>
+                  </div>
+               ) : (
+                  <div className="rounded-2xl bg-white shadow-sm border border-light-gray overflow-hidden">
+                     <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                           <thead className="bg-field">
+                              <tr className="border-b border-light-gray text-sm font-bold text-secondary">
+                                 <th className="px-6 py-3">{t('faculty')}</th>
+                                 <th className="px-6 py-3">{t('department')}</th>
+                                 <th className="px-6 py-3">{t('workflow')}</th>
+                                 <th className="px-6 py-3">{t('stage')}</th>
+                                 <th className="px-6 py-3">{t('position')}</th>
+                                 <th className="px-6 py-3">{t('approver_name_email')}</th>
+                                 <th className="px-6 py-3 text-right">{t('actions')}</th>
+                              </tr>
+                           </thead>
+                           <tbody className="divide-y divide-light-gray bg-white text-sm">
+                              {filteredApproverRows.map((row) => (
+                                 <tr key={row.stage_approver_id} className="hover:bg-slate-50/50 transition">
+                                    <td className="px-6 py-3 font-semibold text-primary">
+                                       {row.faculty_name}
+                                    </td>
+                                    <td className="px-6 py-3 font-medium text-primary">
+                                       {row.department_name ? (
+                                          row.department_name
+                                       ) : (
+                                          <span className="text-secondary italic text-xs">
+                                             {t('all_departments', 'All Departments')}
+                                          </span>
+                                       )}
+                                    </td>
+                                    <td className="px-6 py-3 font-semibold text-primary">
+                                       {getWorkflowLabel(row.workflow_code)}
+                                    </td>
+                                    <td className="px-6 py-3">
+                                       <span className="bg-light-indigo/20 text-indigo px-2.5 py-1 rounded-md text-xs font-semibold">
+                                          {t('stage_label', { stage: row.stage_order })}
+                                       </span>
+                                    </td>
+                                    <td className="px-6 py-3 font-semibold text-primary">
+                                       {getPositionTitle(row.approver_position_code)}
+                                    </td>
+                                    <td className="px-6 py-3">
+                                       <div>
+                                          <p className="font-semibold text-primary">{row.approver_user.full_name}</p>
+                                          <p className="text-xs text-secondary font-medium">{row.approver_user.email}</p>
+                                       </div>
+                                    </td>
+                                    <td className="px-6 py-3 text-right">
+                                       <div className="flex justify-end items-center gap-3">
+                                          <button
+                                             className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary hover:text-white active:scale-95 cursor-pointer shadow-2xs"
+                                             type="button"
+                                             title={t('edit')}
+                                             onClick={() => handleOpenEditApprover(row)}
+                                          >
+                                             <Pencil size={18} />
+                                          </button>
+                                          <button
+                                             className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-red-max hover:text-white active:scale-95 cursor-pointer shadow-2xs"
+                                             type="button"
+                                             title={t('delete')}
+                                             onClick={() => handleDeleteApprover(row)}
                                           >
                                              <Trash2 size={18} />
                                           </button>
@@ -508,7 +1181,7 @@ export default function CreditConfiguration() {
                <div className="flex justify-end">
                   <button
                      onClick={handleOpenAddPeriod}
-                     className="flex items-center gap-2 bg-primary text-white font-semibold px-4 py-2.5 rounded-lg hover:bg-selected cursor-pointer transition shadow-sm"
+                     className="flex items-center gap-2 bg-primary text-white hover:bg-selected px-5 py-3 rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition cursor-pointer"
                   >
                      <Plus size={18} />
                      {t('add_academic_period')}
@@ -532,66 +1205,70 @@ export default function CreditConfiguration() {
                      </button>
                   </div>
                ) : periods.length === 0 ? (
-                  <div className="flex h-64 flex-col items-center justify-center rounded-2xl bg-white shadow-sm border border-light-gray text-secondary">
-                     <CalendarDays size={48} className="mb-4 text-light-gray" />
-                     <p className="font-semibold text-lg">No academic periods configured yet.</p>
-                     <p className="text-sm mt-1">Click the button above to add the first academic period.</p>
+                  <div className="flex h-64 flex-col items-center justify-center text-secondary p-6 rounded-2xl bg-white shadow-sm border border-light-gray">
+                     <Inbox size={48} className="mb-2 opacity-40 text-primary" />
+                     <p className="text-lg font-bold text-secondary">No academic periods configured yet</p>
+                     <p className="text-sm font-medium text-secondary mt-1">
+                        Click the button above to add the first academic period.
+                     </p>
                   </div>
                ) : (
                   <div className="rounded-2xl bg-white shadow-sm border border-light-gray overflow-hidden">
                      <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
-                           <thead>
-                              <tr className="bg-field text-secondary text-sm font-semibold border-b border-light-gray">
-                                 <th className="px-6 py-4">{t('period_name')}</th>
-                                 <th className="px-6 py-4">{t('period_type')}</th>
-                                 <th className="px-6 py-4">{t('start_date')}</th>
-                                 <th className="px-6 py-4">{t('end_date')}</th>
-                                 <th className="px-6 py-4">{t('status')}</th>
-                                 <th className="px-6 py-4 text-right">{t('actions')}</th>
+                           <thead className="bg-field">
+                              <tr className="border-b border-light-gray text-sm font-bold text-secondary">
+                                 <th className="px-6 py-3">{t('period_name')}</th>
+                                 <th className="px-6 py-3">{t('period_type')}</th>
+                                 <th className="px-6 py-3">{t('start_date')}</th>
+                                 <th className="px-6 py-3">{t('end_date')}</th>
+                                 <th className="px-6 py-3">{t('status')}</th>
+                                 <th className="px-6 py-3 text-right">{t('actions')}</th>
                               </tr>
                            </thead>
-                           <tbody className="divide-y divide-light-gray text-primary">
+                           <tbody className="divide-y divide-light-gray text-primary text-sm">
                               {periods.map((period) => (
-                                 <tr key={period.period_id} className="hover:bg-field/50 transition">
-                                    <td className="px-6 py-4 font-semibold">{period.period_name}</td>
-                                    <td className="px-6 py-4 font-semibold text-secondary">
+                                 <tr key={period.period_id} className="hover:bg-slate-50/50 transition">
+                                    <td className="px-6 py-3 font-semibold text-primary">{period.period_name}</td>
+                                    <td className="px-6 py-3 font-semibold text-primary">
                                        {period.period_type === 'ACADEMIC_YEAR'
                                           ? 'Academic Year'
                                           : period.period_type === 'SEMESTER'
-                                          ? 'Semester'
-                                          : period.period_type}
+                                             ? 'Semester'
+                                             : period.period_type}
                                     </td>
-                                    <td className="px-6 py-4">{formatDate(period.start_date)}</td>
-                                    <td className="px-6 py-4">{formatDate(period.end_date)}</td>
-                                    <td className="px-6 py-4">
-                                       <span
-                                          className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-bold w-max uppercase ${
-                                             period.status === 'ACTIVE'
-                                                ? 'bg-light-green text-green border-green'
-                                                : period.status === 'PASSED'
-                                                ? 'bg-light-red text-red border-red'
-                                                : 'bg-light-yellow text-yellow border-yellow'
-                                          }`}
-                                       >
-                                          {period.status}
-                                       </span>
+                                    <td className="px-6 py-3 font-semibold text-primary">{formatDate(period.start_date)}</td>
+                                    <td className="px-6 py-3 font-semibold text-primary">{formatDate(period.end_date)}</td>
+                                    <td className="px-6 py-3">
+                                       {period.status === 'ACTIVE' ? (
+                                          <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-24 py-1 rounded-full text-xs border border-green/20">
+                                             <span>Active</span>
+                                          </span>
+                                       ) : period.status === 'PASSED' ? (
+                                          <span className="inline-flex items-center justify-center font-bold text-red bg-light-red w-24 py-1 rounded-full text-xs border border-red/20">
+                                             <span>Passed</span>
+                                          </span>
+                                       ) : (
+                                          <span className="inline-flex items-center justify-center font-bold text-yellow bg-light-yellow w-24 py-1 rounded-full text-xs border border-yellow/20">
+                                             <span>Upcoming</span>
+                                          </span>
+                                       )}
                                     </td>
-                                    <td className="px-6 py-4 text-right">
-                                       <div className="flex justify-end items-center gap-3">
+                                    <td className="px-6 py-3 text-right">
+                                       <div className="flex justify-end items-center gap-2">
                                           {period.status === 'UPCOMING' && (
                                              <button
                                                 type="button"
                                                 onClick={() => handleActivatePeriod(period)}
                                                 title={t('activate')}
-                                                className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 bg-green/10 text-green hover:bg-green/20 rounded-md transition cursor-pointer border border-green/30"
+                                                className="flex items-center gap-1.5 bg-light-green text-green hover:bg-green hover:text-white font-bold px-3 py-1.5 rounded-lg text-xs transition cursor-pointer border border-green shadow-xs"
                                              >
                                                 <CheckCircle size={14} />
                                                 {t('activate')}
                                              </button>
                                           )}
                                           <button
-                                             className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary hover:text-white active:scale-95 cursor-pointer"
+                                             className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary hover:text-white active:scale-95 cursor-pointer shadow-2xs"
                                              type="button"
                                              title={t('edit')}
                                              onClick={() => handleOpenEditPeriod(period)}
@@ -599,7 +1276,7 @@ export default function CreditConfiguration() {
                                              <Pencil size={18} />
                                           </button>
                                           <button
-                                             className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-red-max hover:text-white active:scale-95 cursor-pointer"
+                                             className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-red-max hover:text-white active:scale-95 cursor-pointer shadow-2xs"
                                              type="button"
                                              title={t('delete')}
                                              onClick={() => handleDeletePeriod(period)}
@@ -620,131 +1297,147 @@ export default function CreditConfiguration() {
 
          {/* Rule Form Modal */}
          {isRuleModalOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 backdrop-blur-xs p-4">
-               <div className="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden border border-light-gray flex flex-col">
+            <div
+               className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 backdrop-blur-xs p-4"
+               onClick={() => setIsRuleModalOpen(false)}
+            >
+               <div
+                  className="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden border border-light-gray flex flex-col relative animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]"
+                  onClick={(e) => e.stopPropagation()}
+               >
                   {/* Modal Header */}
-                  <div className="flex items-start justify-between gap-4 p-6 border-b border-light-gray bg-field">
-                     <div>
-                        <h3 className="text-2xl font-semibold text-primary">
-                           {editingRuleId ? t('edit_credit_rule') : t('add_credit_rule')}
-                        </h3>
-                     </div>
+                  <div className="p-5 border-b border-light-gray bg-field shrink-0">
+                     <h3 className="text-2xl font-semibold text-primary">
+                        {editingRuleId ? t('edit_credit_rule') : t('add_credit_rule')}
+                     </h3>
                   </div>
 
-                  {/* Modal Body */}
-                  <form onSubmit={handleRuleSubmit} className="p-6 space-y-4 overflow-y-auto">
-                     {/* Category */}
-                     <div className="flex flex-col gap-2">
-                        <label className="text-sm font-semibold text-primary">{t('user_category')}</label>
-                        <select
-                           value={ruleForm.user_category}
-                           disabled={editingRuleId !== null}
-                           onChange={(e) => setRuleForm({ ...ruleForm, user_category: e.target.value })}
-                           className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary focus:border-primary focus:outline-none transition disabled:bg-field disabled:cursor-not-allowed"
-                        >
-                           <option value="UG_STUDENT">{t('role_ug_student') || 'Undergraduate Student'}</option>
-                           <option value="PG_COURSEWORK_STUDENT">{t('role_pg_coursework_student') || 'PG Coursework Student'}</option>
-                           <option value="PG_RESEARCH_STUDENT">{t('role_pg_research_student') || 'PG Research Student'}</option>
-                           <option value="STAFF">{t('role_staff') || 'Staff'}</option>
-                        </select>
-                     </div>
-
-                     {/* Credit Limit */}
-                     <div className="flex flex-col gap-2">
-                        <label className="text-sm font-semibold text-primary">{t('max_credit_limit')} (RM)</label>
-                        <input
-                           type="number"
-                           step="0.01"
-                           placeholder="500.00"
-                           required
-                           value={ruleForm.max_credit_limit}
-                           onChange={(e) => setRuleForm({ ...ruleForm, max_credit_limit: e.target.value })}
-                           className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary focus:border-primary focus:outline-none transition"
-                        />
-                     </div>
-
-                     {/* Renewal Period */}
-                     <div className="flex flex-col gap-2">
-                        <label className="text-sm font-semibold text-primary">{t('renewal_period')}</label>
-                        <select
-                           value={ruleForm.validity_type}
-                           onChange={(e) => {
-                               const val = e.target.value as 'semester' | 'academic_year' | 'study_period';
-                               setRuleForm({
-                                  ...ruleForm,
-                                  validity_type: val,
-                                  isLifetimeGrantsUnlimited: val === 'study_period' ? true : ruleForm.isLifetimeGrantsUnlimited,
-                                  max_lifetime_grants: val === 'study_period' ? '' : ruleForm.max_lifetime_grants,
-                               });
-                            }}
-                           className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary focus:border-primary focus:outline-none transition"
-                        >
-                           <option value="semester">Semester</option>
-                           <option value="academic_year">Academic Year</option>
-                           <option value="study_period">Study Period (Lifetime)</option>
-                        </select>
-                     </div>
-
-                     {/* Applications per Period */}
-                     <div className="flex flex-col gap-2">
-                        <label className="text-sm font-semibold text-primary">{t('applications_per_period')}</label>
-                        <input
-                           type="number"
-                           step="1"
-                           placeholder="10"
-                           required
-                           value={ruleForm.max_application}
-                           onChange={(e) => setRuleForm({ ...ruleForm, max_application: e.target.value })}
-                           className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary focus:border-primary focus:outline-none transition"
-                        />
-                     </div>
-
-                     {/* Total Application Limit */}
-                     <div className="flex flex-col gap-2">
-                        <div className="flex justify-between items-center">
-                           <label className="text-sm font-semibold text-primary">{t('total_application_limit')}</label>
-                           {ruleForm.validity_type !== 'study_period' && (
-                              <label className="flex items-center gap-2 text-xs font-semibold text-secondary cursor-pointer select-none">
-                                 <input
-                                    type="checkbox"
-                                    checked={ruleForm.isLifetimeGrantsUnlimited}
-                                    onChange={(e) =>
-                                       setRuleForm({
-                                          ...ruleForm,
-                                          isLifetimeGrantsUnlimited: e.target.checked,
-                                          max_lifetime_grants: e.target.checked ? '' : ruleForm.max_lifetime_grants,
-                                       })
-                                    }
-                                    className="rounded border-light-gray text-primary focus:ring-primary"
-                                 />
-                                 {t('no_overall_limit')}
-                              </label>
-                           )}
+                  {/* Modal Body & Footer */}
+                  <form onSubmit={handleRuleSubmit} className="flex flex-col flex-1 min-h-0">
+                     <div className="p-6 space-y-4 overflow-y-auto flex-1">
+                        {/* Category */}
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">{t('user_category')}</label>
+                           <div className="relative">
+                              <select
+                                 value={ruleForm.user_category}
+                                 disabled={editingRuleId !== null}
+                                 onChange={(e) => setRuleForm({ ...ruleForm, user_category: e.target.value })}
+                                 className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer disabled:bg-field disabled:cursor-not-allowed"
+                              >
+                                 <option value="UG_STUDENT">{t('role_ug_student') || 'Undergraduate Student'}</option>
+                                 <option value="PG_COURSEWORK_STUDENT">{t('role_pg_coursework_student') || 'PG Coursework Student'}</option>
+                                 <option value="PG_RESEARCH_STUDENT">{t('role_pg_research_student') || 'PG Research Student'}</option>
+                                 <option value="STAFF">{t('role_staff') || 'Staff'}</option>
+                              </select>
+                              <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                                 <ChevronDown size={16} />
+                              </span>
+                           </div>
                         </div>
-                        <input
-                           type="number"
-                           step="1"
-                           placeholder={ruleForm.validity_type === 'study_period' ? t('not_applicable') : '50'}
-                           disabled={ruleForm.isLifetimeGrantsUnlimited || ruleForm.validity_type === 'study_period'}
-                           required={!ruleForm.isLifetimeGrantsUnlimited && ruleForm.validity_type !== 'study_period'}
-                           value={ruleForm.validity_type === 'study_period' ? '' : ruleForm.max_lifetime_grants}
-                           onChange={(e) => setRuleForm({ ...ruleForm, max_lifetime_grants: e.target.value })}
-                           className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary focus:border-primary focus:outline-none transition disabled:bg-field disabled:cursor-not-allowed"
-                        />
+
+                        {/* Credit Limit */}
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">{t('max_credit_limit')} (RM)</label>
+                           <input
+                              type="number"
+                              step="0.01"
+                              placeholder="500.00"
+                              required
+                              value={ruleForm.max_credit_limit}
+                              onChange={(e) => setRuleForm({ ...ruleForm, max_credit_limit: e.target.value })}
+                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
+                           />
+                        </div>
+
+                        {/* Renewal Period */}
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">{t('renewal_period')}</label>
+                           <div className="relative">
+                              <select
+                                 value={ruleForm.validity_type}
+                                 onChange={(e) => {
+                                    const val = e.target.value as CreditValidityType;
+                                    setRuleForm({
+                                       ...ruleForm,
+                                       validity_type: val,
+                                       isLifetimeGrantsUnlimited: val === 'STUDY_PERIOD' ? true : ruleForm.isLifetimeGrantsUnlimited,
+                                       max_lifetime_grants: val === 'STUDY_PERIOD' ? '' : ruleForm.max_lifetime_grants,
+                                    });
+                                 }}
+                                 className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
+                              >
+                                 <option value="SEMESTER">{t('semester', 'Semester')}</option>
+                                 <option value="ACADEMIC_YEAR">{t('academic_year', 'Academic Year')}</option>
+                                 <option value="STUDY_PERIOD">{t('study_period_based', 'Study Period')}</option>
+                              </select>
+                              <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                                 <ChevronDown size={16} />
+                              </span>
+                           </div>
+                        </div>
+
+                        {/* Applications per Period */}
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">{t('applications_per_period')}</label>
+                           <input
+                              type="number"
+                              step="1"
+                              placeholder="10"
+                              required
+                              value={ruleForm.max_application}
+                              onChange={(e) => setRuleForm({ ...ruleForm, max_application: e.target.value })}
+                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
+                           />
+                        </div>
+
+                        {/* Total Application Limit */}
+                        <div className="flex flex-col gap-2">
+                           <div className="flex justify-between items-center">
+                              <label className="text-sm font-semibold text-secondary">{t('total_application_limit')}</label>
+                              {ruleForm.validity_type !== 'STUDY_PERIOD' && (
+                                 <label className="flex items-center gap-2 text-xs font-semibold text-secondary cursor-pointer select-none">
+                                    <input
+                                       type="checkbox"
+                                       checked={ruleForm.isLifetimeGrantsUnlimited}
+                                       onChange={(e) =>
+                                          setRuleForm({
+                                             ...ruleForm,
+                                             isLifetimeGrantsUnlimited: e.target.checked,
+                                             max_lifetime_grants: e.target.checked ? '' : ruleForm.max_lifetime_grants,
+                                          })
+                                       }
+                                       className="rounded border-light-gray text-primary focus:ring-primary"
+                                    />
+                                    {t('no_overall_limit')}
+                                 </label>
+                              )}
+                           </div>
+                           <input
+                              type="number"
+                              step="1"
+                              placeholder={ruleForm.validity_type === 'STUDY_PERIOD' ? t('not_applicable') : '50'}
+                              disabled={ruleForm.isLifetimeGrantsUnlimited || ruleForm.validity_type === 'STUDY_PERIOD'}
+                              required={!ruleForm.isLifetimeGrantsUnlimited && ruleForm.validity_type !== 'STUDY_PERIOD'}
+                              value={ruleForm.validity_type === 'STUDY_PERIOD' ? '' : ruleForm.max_lifetime_grants}
+                              onChange={(e) => setRuleForm({ ...ruleForm, max_lifetime_grants: e.target.value })}
+                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium disabled:bg-field disabled:cursor-not-allowed"
+                           />
+                        </div>
                      </div>
 
-                     {/* Modal Actions */}
-                     <div className="flex justify-end gap-2.5 pt-4 border-t border-light-gray">
+                     {/* Modal Actions Footer */}
+                     <div className="flex justify-end items-center gap-3 p-5 border-t border-light-gray shrink-0 bg-field">
                         <button
                            type="button"
                            onClick={() => setIsRuleModalOpen(false)}
                            className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95"
                         >
-                           {t('close')}
+                           {t('cancel', 'Cancel')}
                         </button>
                         <button
                            type="submit"
-                           className="rounded-xl bg-primary px-4 py-3 text-sm font-medium text-white transition hover:bg-selected active:scale-95 cursor-pointer"
+                           className="px-4 py-2 bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 shadow-xs"
                         >
                            {editingRuleId ? t('save_changes') : t('add_credit_rule')}
                         </button>
@@ -756,105 +1449,121 @@ export default function CreditConfiguration() {
 
          {/* Period Form Modal */}
          {isPeriodModalOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 backdrop-blur-xs p-4">
-               <div className="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden border border-light-gray flex flex-col">
+            <div
+               className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 backdrop-blur-xs p-4"
+               onClick={() => setIsPeriodModalOpen(false)}
+            >
+               <div
+                  className="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden border border-light-gray flex flex-col relative animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]"
+                  onClick={(e) => e.stopPropagation()}
+               >
                   {/* Modal Header */}
-                  <div className="flex items-start justify-between gap-4 p-6 border-b border-light-gray bg-field">
-                     <div>
-                        <h3 className="text-2xl font-semibold text-primary">
-                           {editingPeriodId ? t('edit_academic_period') : t('add_academic_period')}
-                        </h3>
-                     </div>
+                  <div className="p-5 border-b border-light-gray bg-field shrink-0">
+                     <h3 className="text-2xl font-semibold text-primary">
+                        {editingPeriodId ? t('edit_academic_period') : t('add_academic_period')}
+                     </h3>
                   </div>
 
-                  {/* Modal Body */}
-                  <form onSubmit={handlePeriodSubmit} className="p-6 space-y-4 overflow-y-auto">
-                     {/* Period Name */}
-                     <div className="flex flex-col gap-2">
-                        <label className="text-sm font-semibold text-primary">{t('period_name')}</label>
-                        <input
-                           type="text"
-                           placeholder="e.g., Semester 1 2026/2027"
-                           required
-                           value={periodForm.period_name}
-                           onChange={(e) => setPeriodForm({ ...periodForm, period_name: e.target.value })}
-                           className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary focus:border-primary focus:outline-none transition"
-                        />
+                  {/* Modal Body & Footer */}
+                  <form onSubmit={handlePeriodSubmit} className="flex flex-col flex-1 min-h-0">
+                     <div className="p-6 space-y-4 overflow-y-auto flex-1">
+                        {/* Period Name */}
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">{t('period_name')}</label>
+                           <input
+                              type="text"
+                              placeholder="e.g., Semester 1 2026/2027"
+                              required
+                              value={periodForm.period_name}
+                              onChange={(e) => setPeriodForm({ ...periodForm, period_name: e.target.value })}
+                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
+                           />
+                        </div>
+
+                        {/* Period Type */}
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">{t('period_type')}</label>
+                           <div className="relative">
+                              <select
+                                 value={periodForm.period_type}
+                                 onChange={(e) =>
+                                    setPeriodForm({
+                                       ...periodForm,
+                                       period_type: e.target.value as 'SEMESTER' | 'ACADEMIC_YEAR',
+                                    })
+                                 }
+                                 className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
+                              >
+                                 <option value="SEMESTER">Semester</option>
+                                 <option value="ACADEMIC_YEAR">Academic Year</option>
+                              </select>
+                              <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                                 <ChevronDown size={16} />
+                              </span>
+                           </div>
+                        </div>
+
+                        {/* Start Date */}
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">{t('start_date')}</label>
+                           <input
+                              type="date"
+                              required
+                              value={periodForm.start_date}
+                              onChange={(e) => setPeriodForm({ ...periodForm, start_date: e.target.value })}
+                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
+                           />
+                        </div>
+
+                        {/* End Date */}
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">{t('end_date')}</label>
+                           <input
+                              type="date"
+                              required
+                              value={periodForm.end_date}
+                              onChange={(e) => setPeriodForm({ ...periodForm, end_date: e.target.value })}
+                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
+                           />
+                        </div>
+
+                        {/* Status */}
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">{t('status')}</label>
+                           <div className="relative">
+                              <select
+                                 value={periodForm.status}
+                                 onChange={(e) =>
+                                    setPeriodForm({
+                                       ...periodForm,
+                                       status: e.target.value as 'UPCOMING' | 'ACTIVE' | 'PASSED',
+                                    })
+                                 }
+                                 className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
+                              >
+                                 <option value="UPCOMING">Upcoming</option>
+                                 <option value="ACTIVE">Active</option>
+                                 <option value="PASSED">Passed</option>
+                              </select>
+                              <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                                 <ChevronDown size={16} />
+                              </span>
+                           </div>
+                        </div>
                      </div>
 
-                     {/* Period Type */}
-                     <div className="flex flex-col gap-2">
-                        <label className="text-sm font-semibold text-primary">{t('period_type')}</label>
-                        <select
-                           value={periodForm.period_type}
-                           onChange={(e) =>
-                              setPeriodForm({
-                                 ...periodForm,
-                                 period_type: e.target.value as 'SEMESTER' | 'ACADEMIC_YEAR',
-                              })
-                           }
-                           className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary focus:border-primary focus:outline-none transition"
-                        >
-                           <option value="SEMESTER">SEMESTER</option>
-                           <option value="ACADEMIC_YEAR">ACADEMIC_YEAR</option>
-                        </select>
-                     </div>
-
-                     {/* Start Date */}
-                     <div className="flex flex-col gap-2">
-                        <label className="text-sm font-semibold text-primary">{t('start_date')}</label>
-                        <input
-                           type="date"
-                           required
-                           value={periodForm.start_date}
-                           onChange={(e) => setPeriodForm({ ...periodForm, start_date: e.target.value })}
-                           className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary focus:border-primary focus:outline-none transition"
-                        />
-                     </div>
-
-                     {/* End Date */}
-                     <div className="flex flex-col gap-2">
-                        <label className="text-sm font-semibold text-primary">{t('end_date')}</label>
-                        <input
-                           type="date"
-                           required
-                           value={periodForm.end_date}
-                           onChange={(e) => setPeriodForm({ ...periodForm, end_date: e.target.value })}
-                           className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary focus:border-primary focus:outline-none transition"
-                        />
-                     </div>
-
-                     {/* Status */}
-                     <div className="flex flex-col gap-2">
-                        <label className="text-sm font-semibold text-primary">{t('status')}</label>
-                        <select
-                           value={periodForm.status}
-                           onChange={(e) =>
-                              setPeriodForm({
-                                 ...periodForm,
-                                 status: e.target.value as 'UPCOMING' | 'ACTIVE' | 'PASSED',
-                              })
-                           }
-                           className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary focus:border-primary focus:outline-none transition"
-                        >
-                           <option value="UPCOMING">UPCOMING</option>
-                           <option value="ACTIVE">ACTIVE</option>
-                           <option value="PASSED">PASSED</option>
-                        </select>
-                     </div>
-
-                     {/* Modal Actions */}
-                     <div className="flex justify-end gap-2.5 pt-4 border-t border-light-gray">
+                     {/* Modal Actions Footer */}
+                     <div className="flex justify-end items-center gap-3 p-5 border-t border-light-gray shrink-0 bg-field">
                         <button
                            type="button"
                            onClick={() => setIsPeriodModalOpen(false)}
                            className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95"
                         >
-                           {t('close')}
+                           {t('cancel', 'Cancel')}
                         </button>
                         <button
                            type="submit"
-                           className="rounded-xl bg-primary px-4 py-3 text-sm font-medium text-white transition hover:bg-selected active:scale-95 cursor-pointer"
+                           className="px-4 py-2 bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 shadow-xs"
                         >
                            {editingPeriodId ? t('save_changes') : t('add_academic_period')}
                         </button>
@@ -864,30 +1573,342 @@ export default function CreditConfiguration() {
             </div>
          )}
 
-         {/* Confirm Dialog */}
-         {confirmModal && confirmModal.open && (
-            <ConfirmModal
-               open={confirmModal.open}
-               title={confirmModal.title}
-               message={confirmModal.message}
-               onConfirm={confirmModal.onConfirm}
-               onCancel={() => setConfirmModal(null)}
-            />
+         {/* Assign Approver Modal */}
+         {isAssignModalOpen && (
+            <div
+               className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 backdrop-blur-xs p-4"
+               onClick={() => setIsAssignModalOpen(false)}
+            >
+               <div
+                  className="bg-white rounded-2xl w-full max-w-2xl shadow-xl overflow-hidden border border-light-gray flex flex-col relative animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]"
+                  onClick={(e) => e.stopPropagation()}
+               >
+                  {/* Modal Header */}
+                  <div className="p-5 border-b border-light-gray bg-field shrink-0">
+                     <h3 className="text-2xl font-semibold text-primary">
+                        {editingApproverId ? t('edit_approver', 'Edit Approver') : t('assign_approver')}
+                     </h3>
+                  </div>
+
+                  {/* Modal Body */}
+                  <div className="p-6 space-y-4 overflow-y-auto flex-1">
+                     {/* Workflow Info Notice */}
+                     {selectedWorkflowCode.startsWith('STUDENT') && (
+                        <div className="p-3 bg-primary/10 border border-primary/20 rounded-xl text-xs text-primary leading-relaxed font-medium">
+                           <span className="font-bold block mb-0.5">
+                              {selectedWorkflowCode === 'STUDENT_UG'
+                                 ? 'Undergraduate Student Approval Workflow'
+                                 : selectedWorkflowCode === 'STUDENT_PG'
+                                 ? 'Postgraduate Student Approval Workflow'
+                                 : 'Student Approval Workflow'}
+                           </span>
+                           <span>Stage 1 approval will be Supervisor that is specified by the student during application submission. Stage 3 approval is handled by RFaC. Configure the Stage 2 approver below.</span>
+                        </div>
+                     )}
+                     {selectedWorkflowCode === 'STAFF' && (
+                        <div className="p-3 bg-primary/10 border border-primary/20 rounded-xl text-xs text-primary leading-relaxed font-medium">
+                           <span className="font-bold block mb-0.5">Staff Approval Workflow</span>
+                           <span>Stage 3 approval is handled by RFaC. Configure the Stage 1 and Stage 2 approvers below.</span>
+                        </div>
+                     )}
+
+                     <form onSubmit={handleSearchStaff} className="space-y-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                           {/* Select Workflow */}
+                           <div className="flex flex-col gap-2">
+                              <label className="text-sm font-semibold text-secondary">{t('workflow')}</label>
+                              <div className="relative">
+                                 <select
+                                    required
+                                    value={selectedWorkflowCode}
+                                    onChange={(e) => {
+                                       const code = e.target.value;
+                                       setSelectedWorkflowCode(code);
+                                       const wf = workflows.find((w) => w.workflow_code === code);
+                                       if (code.startsWith('STUDENT')) {
+                                          const stage2 = wf?.stages.find((s) => s.stage_order === 2);
+                                          setSelectedStageId(stage2?.stage_id || '');
+                                       } else if (code === 'STAFF') {
+                                          const stage1 = wf?.stages.find((s) => s.stage_order === 1);
+                                          setSelectedStageId(stage1?.stage_id || '');
+                                       } else {
+                                          setSelectedStageId('');
+                                       }
+                                       setSelectedPositionCode('');
+                                       setSelectedDepartmentName('');
+                                       setHasSearched(false);
+                                       setSearchResults([]);
+                                       setSelectedStaff(null);
+                                    }}
+                                    className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
+                                 >
+                                    <option value="">{t('select_workflow')}</option>
+                                    {workflows.map((wf) => (
+                                       <option key={wf.workflow_id} value={wf.workflow_code}>
+                                          {getWorkflowLabel(wf.workflow_code)}
+                                       </option>
+                                    ))}
+                                 </select>
+                                 <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                                    <ChevronDown size={16} />
+                                 </span>
+                              </div>
+                           </div>
+
+                           {/* Select Stage */}
+                           <div className="flex flex-col gap-2">
+                              <label className="text-sm font-semibold text-secondary">{t('stage')}</label>
+                              <div className="relative">
+                                 <select
+                                    required
+                                    value={selectedStageId}
+                                    onChange={(e) => {
+                                       setSelectedStageId(e.target.value);
+                                       setSelectedPositionCode('');
+                                       setSelectedDepartmentName('');
+                                       setHasSearched(false);
+                                       setSearchResults([]);
+                                       setSelectedStaff(null);
+                                    }}
+                                    className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
+                                 >
+                                    <option value="">{t('select_stage')}</option>
+                                    {currentWorkflowStages.map((stage) => (
+                                       <option key={stage.stage_id} value={stage.stage_id}>
+                                          {t('stage_label', { stage: stage.stage_order })}
+                                       </option>
+                                    ))}
+                                 </select>
+                                 <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                                    <ChevronDown size={16} />
+                                 </span>
+                              </div>
+                           </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                           {/* Select Faculty */}
+                           <div className="flex flex-col gap-2">
+                              <label className="text-sm font-semibold text-secondary">{t('faculty')}</label>
+                              <div className="relative">
+                                 <select
+                                    required
+                                    value={selectedFacultyName}
+                                    onChange={(e) => {
+                                       setSelectedFacultyName(e.target.value);
+                                       setSelectedDepartmentName('');
+                                       setHasSearched(false);
+                                       setSearchResults([]);
+                                       setSelectedStaff(null);
+                                    }}
+                                    className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
+                                 >
+                                    <option value="">{t('select_faculty')}</option>
+                                    {dbFaculties.map((faculty) => (
+                                       <option key={faculty.faculty_id} value={faculty.faculty_name}>
+                                          {faculty.faculty_name}
+                                       </option>
+                                    ))}
+                                 </select>
+                                 <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                                    <ChevronDown size={16} />
+                                 </span>
+                              </div>
+                           </div>
+
+                           {/* Select Position */}
+                           <div className="flex flex-col gap-2">
+                              <label className="text-sm font-semibold text-secondary">{t('position')}</label>
+                              <div className="relative">
+                                 <select
+                                    required
+                                    value={selectedPositionCode}
+                                    onChange={(e) => {
+                                       setSelectedPositionCode(e.target.value);
+                                       setSelectedDepartmentName('');
+                                       setHasSearched(false);
+                                       setSearchResults([]);
+                                       setSelectedStaff(null);
+                                    }}
+                                    className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
+                                 >
+                                    <option value="">{t('select_position')}</option>
+                                    {positions.map((pos) => (
+                                       <option key={pos.code} value={pos.code}>
+                                          {pos.title}
+                                       </option>
+                                    ))}
+                                 </select>
+                                 <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                                    <ChevronDown size={16} />
+                                 </span>
+                              </div>
+                           </div>
+                        </div>
+
+                        {/* If HOD is selected, show Department dropdown + Search button on the right */}
+                        <div className={`flex flex-col sm:flex-row gap-4 items-end ${selectedPositionCode === 'HOD' ? 'justify-between' : 'justify-end'}`}>
+                           {selectedPositionCode === 'HOD' && (
+                              <div className="flex flex-col gap-2 flex-1 w-full">
+                                 <label className="text-sm font-semibold text-secondary">{t('department')}</label>
+                                 <div className="relative">
+                                    <select
+                                       required
+                                       value={selectedDepartmentName}
+                                       onChange={(e) => {
+                                          setSelectedDepartmentName(e.target.value);
+                                          setHasSearched(false);
+                                          setSearchResults([]);
+                                          setSelectedStaff(null);
+                                       }}
+                                       className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
+                                    >
+                                       <option value="">{t('select_department')}</option>
+                                       {availableDepartments.map((dept) => (
+                                          <option key={dept.department_id} value={dept.department_name}>
+                                             {dept.department_name}
+                                          </option>
+                                       ))}
+                                    </select>
+                                    <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                                       <ChevronDown size={16} />
+                                    </span>
+                                 </div>
+                              </div>
+                           )}
+
+                           {/* Search button aligned to right */}
+                           <div className="w-full sm:w-auto flex justify-end">
+                              <button
+                                 type="submit"
+                                 disabled={isSearchDisabled}
+                                 className="flex items-center justify-center gap-2 bg-primary text-white hover:bg-selected px-6 py-3 rounded-xl font-bold text-sm shadow-sm transition active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
+                              >
+                                 {isSearchingStaff ? (
+                                    <>
+                                       <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                                       <span>{t('searching_staff')}</span>
+                                    </>
+                                 ) : (
+                                    <>
+                                       <Search size={16} />
+                                       <span>{t('search_staff')}</span>
+                                    </>
+                                 )}
+                              </button>
+                           </div>
+                        </div>
+                     </form>
+
+                     {/* Matching People (Search Results) */}
+                     {hasSearched && (
+                        <div className="space-y-3 pt-3 border-t border-light-gray animate-in fade-in duration-200">
+                           <h4 className="text-sm font-bold text-primary">{t('matching_people')}</h4>
+
+                           {searchResults.length === 0 ? (
+                              <div className="p-4 rounded-xl bg-field border border-light-gray text-center text-secondary text-sm">
+                                 <p className="font-semibold text-secondary">{t('no_matching_staff_found')}</p>
+                              </div>
+                           ) : (
+                              <div className="space-y-2.5 max-h-48 overflow-y-auto pr-1">
+                                 {searchResults.map((staff) => {
+                                    const isSelected = selectedStaff?.email === staff.email;
+                                    return (
+                                       <div
+                                          key={staff.email}
+                                          onClick={() => setSelectedStaff(isSelected ? null : staff)}
+                                          className={`p-3.5 rounded-xl border transition flex items-center justify-between gap-4 cursor-pointer ${isSelected
+                                             ? 'border-teal bg-light-teal/60 shadow-xs'
+                                             : 'border-light-gray bg-white hover:border-secondary/40'
+                                             }`}
+                                       >
+                                          <div className="min-w-0 flex-1">
+                                             <div className="flex items-center gap-2 flex-wrap">
+                                                <span className={`font-bold text-sm ${isSelected ? 'text-teal' : 'text-primary'}`}>{staff.full_name}</span>
+                                             </div>
+                                             <div className="text-xs text-secondary mt-0.5 flex items-center gap-3">
+                                                <span>{staff.email}</span>
+                                                {staff.department_name && (
+                                                   <span className="truncate">&bull; {staff.department_name}</span>
+                                                )}
+                                             </div>
+                                          </div>
+
+                                          <button
+                                             type="button"
+                                             onClick={(e) => {
+                                                e.stopPropagation();
+                                                setSelectedStaff(isSelected ? null : staff);
+                                             }}
+                                             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition active:scale-95 cursor-pointer shrink-0 ${isSelected
+                                                ? 'bg-teal text-white shadow-xs'
+                                                : 'bg-primary text-white hover:bg-selected shadow-xs'
+                                                }`}
+                                          >
+                                             {isSelected ? t('selected_staff') : t('select_staff_btn')}
+                                          </button>
+                                       </div>
+                                    );
+                                 })}
+                              </div>
+                           )}
+                        </div>
+                     )}
+                  </div>
+
+                  {/* Modal Actions Footer */}
+                  <div className="flex justify-end items-center gap-3 p-5 border-t border-light-gray shrink-0 bg-field">
+                     <button
+                        type="button"
+                        onClick={() => {
+                           setIsAssignModalOpen(false);
+                           setEditingApproverId(null);
+                        }}
+                        className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95"
+                     >
+                        {t('cancel', 'Cancel')}
+                     </button>
+                     <button
+                        type="button"
+                        disabled={!selectedStaff || !selectedStageId || isSavingApprover}
+                        onClick={handleSaveApprover}
+                        className="px-4 py-2 bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                     >
+                        {isSavingApprover ? (
+                           <div className="flex items-center gap-2">
+                              <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                              <span>{t('saving_approver')}</span>
+                           </div>
+                        ) : (
+                           <span>{editingApproverId ? t('save_changes', 'Save Changes') : t('save_approver')}</span>
+                        )}
+                     </button>
+                  </div>
+               </div>
+            </div>
          )}
 
          {/* Status dialog */}
-         {statusModal && statusModal.open && (
-            <StatusModal
-               open={statusModal.open}
-               type={statusModal.type}
-               title={statusModal.title}
-               message={statusModal.message}
-               onClose={() => {
-                  statusModal.onClose?.();
-                  setStatusModal(null);
-               }}
-            />
-         )}
+         <StatusModal
+            open={!!statusModal?.open}
+            type={statusModal?.type || 'success'}
+            title={statusModal?.title || ''}
+            message={statusModal?.message || ''}
+            onClose={() => {
+               const cb = statusModal?.onClose;
+               setStatusModal(null);
+               if (cb) cb();
+            }}
+         />
+
+         {/* Confirm Dialog */}
+         <ConfirmModal
+            open={!!confirmModal?.open}
+            title={confirmModal?.title || ''}
+            message={confirmModal?.message || ''}
+            onConfirm={confirmModal?.onConfirm || (() => { })}
+            onCancel={() => setConfirmModal(null)}
+         />
       </div>
    );
 }

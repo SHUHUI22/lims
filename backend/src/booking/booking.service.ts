@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException, ForbiddenException, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
-import { BookingStatus, BookingMethod, Prisma } from '@prisma/client';
+import { BookingStatus, BookingMethod, CreditApplicationStatus, CreditTransactionType, Prisma } from '@prisma/client';
 
 import { NotificationService } from '../notification/notification.service';
 import { StorageService } from '../storage/storage.service';
@@ -86,13 +86,170 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       return equipments.map((eq) => this.mapEquipment(eq));
    }
 
+   // Helper: calculate total approved credit and remaining balance dynamically
+   private async getUserCreditSummary(userId: string): Promise<{
+      totalApproved: number;
+      totalDeducted: number;
+      remainingCredit: number;
+      pendingHold: number;
+      availableCredit: number;
+      isExpired: boolean;
+      expiredAmount: number;
+      validUntil: Date | null;
+   }> {
+      const approvedApps = await this.prisma.creditApplication.findMany({
+         where: {
+            user_id: userId,
+            status: CreditApplicationStatus.APPROVED,
+         },
+         include: {
+            academic_period: true,
+         },
+         orderBy: {
+            finalized_at: 'desc',
+         },
+      });
+
+      const totalApprovedFromApps = approvedApps.reduce(
+         (sum, app) => sum + Number(app.approved_amount ?? app.requested_amount ?? 0),
+         0
+      );
+
+      const creditBalanceRecord = await this.prisma.creditBalance.findUnique({
+         where: { user_id: userId },
+      });
+
+      const totalApproved = Math.max(
+         creditBalanceRecord ? Math.max(Number(creditBalanceRecord.total_approved), Number(creditBalanceRecord.balance)) : 0,
+         totalApprovedFromApps
+      );
+
+      const activeBookings = await this.prisma.booking.findMany({
+         where: {
+            user_id: userId,
+            booking_method: BookingMethod.CREDIT,
+            status: {
+               in: [BookingStatus.APPROVED, BookingStatus.COMPLETED, BookingStatus.NO_SHOW],
+            },
+         },
+      });
+
+      const totalDeducted = activeBookings.reduce((sum, b) => sum + Number(b.cost), 0);
+      let remainingCredit = Math.max(totalApproved - totalDeducted, 0);
+
+      // Check expiration
+      const latestApprovedApp = approvedApps[0] || null;
+      const validUntil = creditBalanceRecord?.valid_until ?? latestApprovedApp?.academic_period?.end_date ?? null;
+      let isExpired = false;
+      if (validUntil) {
+         const endOfDay = new Date(validUntil);
+         endOfDay.setHours(23, 59, 59, 999);
+         isExpired = new Date().getTime() > endOfDay.getTime();
+      }
+
+      // If expired, check if we need to log an EXPIRED transaction and zero out balance
+      let expiredAmount = 0;
+      if (isExpired) {
+         const unexpiredBalance = Number(creditBalanceRecord?.balance ?? remainingCredit);
+         if (unexpiredBalance > 0) {
+            expiredAmount = unexpiredBalance;
+            await this.prisma.creditTransaction.create({
+               data: {
+                  user_id: userId,
+                  transaction_type: CreditTransactionType.EXPIRED,
+                  amount: new Prisma.Decimal(unexpiredBalance),
+                  balance_before: new Prisma.Decimal(unexpiredBalance),
+                  balance_after: new Prisma.Decimal(0),
+                  credit_application_id: latestApprovedApp?.credit_application_id,
+                  description: `Credit balance expired on ${new Date(validUntil!).toISOString().split('T')[0]}`,
+               },
+            });
+            if (creditBalanceRecord) {
+               await this.prisma.creditBalance.update({
+                  where: { user_id: userId },
+                  data: {
+                     balance: new Prisma.Decimal(0),
+                  },
+               });
+            }
+         } else {
+            const lastExpiredTx = await this.prisma.creditTransaction.findFirst({
+               where: {
+                  user_id: userId,
+                  transaction_type: CreditTransactionType.EXPIRED,
+               },
+               orderBy: { created_at: 'desc' },
+            });
+            expiredAmount = lastExpiredTx ? Number(lastExpiredTx.amount) : unexpiredBalance;
+         }
+         remainingCredit = 0;
+      }
+
+      // Pending credit bookings (Credit Hold)
+      const pendingBookings = await this.prisma.booking.findMany({
+         where: {
+            user_id: userId,
+            booking_method: BookingMethod.CREDIT,
+            status: BookingStatus.PENDING,
+         },
+      });
+      const pendingHold = pendingBookings.reduce((sum, b) => sum + Number(b.cost), 0);
+      const availableCredit = Math.max(remainingCredit - pendingHold, 0);
+
+      // Keep creditBalance record synchronized if it exists or if user has approved credits
+      const targetBalance = isExpired ? 0 : remainingCredit;
+      if (creditBalanceRecord) {
+         if (
+            Number(creditBalanceRecord.balance) !== targetBalance ||
+            Number(creditBalanceRecord.total_used) !== totalDeducted ||
+            Number(creditBalanceRecord.total_approved) !== totalApproved
+         ) {
+            await this.prisma.creditBalance.update({
+               where: { user_id: userId },
+               data: {
+                  balance: new Prisma.Decimal(targetBalance),
+                  total_used: new Prisma.Decimal(totalDeducted),
+                  total_approved: new Prisma.Decimal(totalApproved),
+                  valid_until: validUntil,
+               },
+            });
+         }
+      } else if (totalApproved > 0) {
+         await this.prisma.creditBalance.create({
+            data: {
+               user_id: userId,
+               balance: new Prisma.Decimal(targetBalance),
+               total_approved: new Prisma.Decimal(totalApproved),
+               total_used: new Prisma.Decimal(totalDeducted),
+               valid_until: validUntil,
+            },
+         });
+      }
+
+      return {
+         totalApproved,
+         totalDeducted,
+         remainingCredit,
+         pendingHold,
+         availableCredit,
+         isExpired,
+         expiredAmount,
+         validUntil,
+      };
+   }
+
    // 2. Fetch credit details
    async getUserCreditDetails(userId: string) {
       await this.expireStalePendingBookings();
-      const remainingCredit = await this.getUserRemainingCredit(userId);
+      const summary = await this.getUserCreditSummary(userId);
       return {
-         credit_balance: 500.0,
-         remaining_credit: remainingCredit,
+         credit_balance: summary.totalApproved,
+         remaining_credit: summary.remainingCredit,
+         pending_hold: summary.pendingHold,
+         available_credit: summary.availableCredit,
+         is_expired: summary.isExpired,
+         expired_amount: summary.expiredAmount,
+         valid_until: summary.validUntil,
       };
    }
 
@@ -156,20 +313,10 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       );
    }
 
-   // Helper: calculate remaining credits dynamically
+   // Helper: calculate available credits dynamically
    private async getUserRemainingCredit(userId: string): Promise<number> {
-      const activeBookings = await this.prisma.booking.findMany({
-         where: {
-            user_id: userId,
-            booking_method: BookingMethod.CREDIT,
-            status: {
-               in: [BookingStatus.APPROVED, BookingStatus.COMPLETED, BookingStatus.NO_SHOW],
-            },
-         },
-      });
-
-      const totalDeducted = activeBookings.reduce((sum, b) => sum + Number(b.cost), 0);
-      return Math.max(500.0 - totalDeducted, 0);
+      const { availableCredit } = await this.getUserCreditSummary(userId);
+      return availableCredit;
    }
 
    // 3. Get equipment availability
@@ -767,6 +914,16 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
          },
       });
 
+      // Remove deduction transaction if previously approved CREDIT booking is cancelled
+      if (booking.status === BookingStatus.APPROVED && booking.booking_method === BookingMethod.CREDIT) {
+         await this.prisma.creditTransaction.deleteMany({
+            where: {
+               booking_id: bookingId,
+               transaction_type: 'DEDUCTION',
+            },
+         });
+      }
+
       // Get submitter user info
       const bookingUser = await this.prisma.user.findUnique({
          where: { user_id: booking.user_id },
@@ -992,6 +1149,19 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
          // Final check to prevent double-booking right before approval
          await this.assertAvailability(booking.equipment_id, booking.start_time, booking.end_time, bookingId);
 
+         // Validate credit sufficiency before approval for CREDIT bookings
+         if (booking.booking_method === BookingMethod.CREDIT && Number(booking.cost) > 0) {
+            const creditSummary = await this.getUserCreditSummary(booking.user_id);
+            if (creditSummary.remainingCredit < Number(booking.cost)) {
+               throw new BadRequestException({
+                  code: 'insufficient_credits_for_approval',
+                  message: `Applicant has insufficient remaining credit balance (Required: RM ${Number(booking.cost).toFixed(2)}, Available: RM ${creditSummary.remainingCredit.toFixed(2)}).`,
+                  required: Number(booking.cost),
+                  available: creditSummary.remainingCredit,
+               });
+            }
+         }
+
          const updated = await this.prisma.booking.update({
             where: { booking_id: bookingId },
             data: {
@@ -999,6 +1169,34 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
                approved_at: new Date(),
             },
          });
+
+         // Record deduction transaction for CREDIT booking
+         if (booking.booking_method === BookingMethod.CREDIT && Number(booking.cost) > 0) {
+            const existingTx = await this.prisma.creditTransaction.findFirst({
+               where: {
+                  booking_id: bookingId,
+                  transaction_type: 'DEDUCTION',
+               },
+            });
+
+            if (!existingTx) {
+               const creditSummary = await this.getUserCreditSummary(booking.user_id);
+               const balanceAfter = Number(creditSummary.remainingCredit);
+               const balanceBefore = balanceAfter + Number(booking.cost);
+
+               await this.prisma.creditTransaction.create({
+                  data: {
+                     user_id: booking.user_id,
+                     transaction_type: 'DEDUCTION',
+                     amount: new Prisma.Decimal(Number(booking.cost)),
+                     balance_before: new Prisma.Decimal(balanceBefore),
+                     balance_after: new Prisma.Decimal(balanceAfter),
+                     booking_id: bookingId,
+                     description: `Booking - ${booking.equipment?.equipment_name || 'Equipment'}`,
+                  },
+               });
+            }
+         }
 
          await this.notificationService.createNotification(
             booking.user_id,
@@ -1067,6 +1265,11 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       // Clean up files if they exist
       this.storageService.deleteFile(booking.payment_proof_url);
       this.storageService.deleteFile(booking.supporting_document_url);
+
+      // Delete any credit transactions referencing this booking first
+      await this.prisma.creditTransaction.deleteMany({
+         where: { booking_id: bookingId },
+      });
 
       await this.prisma.booking.delete({
          where: { booking_id: bookingId },

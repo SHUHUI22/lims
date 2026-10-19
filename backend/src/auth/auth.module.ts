@@ -21,10 +21,15 @@ import { PassportModule } from '@nestjs/passport/dist/passport.module';
             host: 'smtp.gmail.com',
             port: 587,
             secure: false,
+            pool: true,
+            maxConnections: 3,
             auth: {
                user: process.env.MAIL_USER,
                pass: process.env.MAIL_PASS,
             },
+         },
+         defaults: {
+            from: `"fyplims" <${process.env.MAIL_USER || 'fyplims@gmail.com'}>`,
          },
       }),
    ],

@@ -1039,13 +1039,22 @@ const Dashboard = () => {
                   </span>
                   <div className="flex items-baseline gap-1">
                      <span className="text-3xl font-black text-yellow">
-                        RM {Number(credits.remaining_credit).toFixed(2)}
+                        RM {Number(credits.available_credit !== undefined ? credits.available_credit : credits.remaining_credit).toFixed(2)}
                      </span>
                      <ArrowUpRight
                         size={16}
                         className="text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
                      />
                   </div>
+                  {credits.is_expired ? (
+                     <span className="text-xs text-slate-300 font-medium mt-1">
+                        {t('amount_expired', 'RM {{amount}} expired', { amount: Number(credits.expired_amount || 0).toFixed(2) })}
+                     </span>
+                  ) : Number(credits.pending_hold) > 0 ? (
+                     <span className="text-xs text-slate-300 font-medium mt-1">
+                        {t('amount_on_hold', 'RM {{amount}} on hold', { amount: Number(credits.pending_hold).toFixed(2) })}
+                     </span>
+                  ) : null}
                </Link>
             )}
          </div>

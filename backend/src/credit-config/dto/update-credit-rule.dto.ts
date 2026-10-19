@@ -1,3 +1,4 @@
+import { CreditValidityType } from '@prisma/client';
 import { IsEnum, IsInt, IsNumber, IsOptional, IsString, Min } from 'class-validator';
 
 export class UpdateCreditRuleDto {
@@ -10,9 +11,9 @@ export class UpdateCreditRuleDto {
    @IsOptional()
    max_credit_limit?: number;
 
-   @IsEnum(['semester', 'academic_year', 'study_period'])
+   @IsEnum(CreditValidityType)
    @IsOptional()
-   validity_type?: 'semester' | 'academic_year' | 'study_period';
+   validity_type?: CreditValidityType;
 
    @IsInt()
    @Min(0)

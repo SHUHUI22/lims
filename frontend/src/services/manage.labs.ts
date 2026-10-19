@@ -18,16 +18,8 @@ export type CreateLaboratoryPayload = {
    location: string;
 };
 
-export type FacultyOption = {
-   faculty_id: string;
-   faculty_name: string;
-};
-
-export type DepartmentOption = {
-   department_id: string;
-   department_name: string;
-   faculty_id?: string;
-};
+export type { FacultyOption, DepartmentOption } from './faculty';
+export { getFaculties, getDepartments } from './faculty';
 
 export type UpdateLaboratoryPayload = Partial<CreateLaboratoryPayload>;
 
@@ -52,16 +44,6 @@ export const getLabs = (page = 1, pageSize = 20, q = '') => {
 
 export const getAvailableLabs = () => {
    return api.get<LaboratorySummary[]>('/manage-labs/available');
-};
-
-export const getFaculties = () => {
-   return api.get<FacultyOption[]>('/manage-labs/faculties');
-};
-
-export const getDepartments = (facultyId?: string) => {
-   return api.get<DepartmentOption[]>('/manage-labs/departments', {
-      params: { faculty_id: facultyId || undefined },
-   });
 };
 
 export const createLab = (data: CreateLaboratoryPayload) => {

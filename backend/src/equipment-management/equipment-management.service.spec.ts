@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { EquipmentManagementService } from './equipment-management.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { StorageService } from '../storage/storage.service';
 
 describe('EquipmentManagementService', () => {
   let service: EquipmentManagementService;
@@ -11,6 +12,10 @@ describe('EquipmentManagementService', () => {
         EquipmentManagementService,
         {
           provide: PrismaService,
+          useValue: {},
+        },
+        {
+          provide: StorageService,
           useValue: {},
         },
       ],

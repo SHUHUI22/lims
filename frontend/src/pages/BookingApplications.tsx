@@ -97,13 +97,25 @@ export default function BookingApplications() {
                   onClose: () => loadApplications(),
                });
             } catch (err: any) {
-               const code = err.response?.data?.code || err.response?.data?.message || 'error';
-               setStatusModal({
-                  open: true,
-                  type: 'error',
-                  title: t('approve_failed_title'),
-                  message: `${t('booking_action_failed')}: ${code}`,
-               });
+               const errData = err.response?.data;
+               const code = errData?.code || errData?.message || 'error';
+               if (code === 'insufficient_credits_for_approval' || code === 'insufficient_credits') {
+                  const req = errData?.required !== undefined ? Number(errData.required).toFixed(2) : '0.00';
+                  const avail = errData?.available !== undefined ? Number(errData.available).toFixed(2) : '0.00';
+                  setStatusModal({
+                     open: true,
+                     type: 'error',
+                     title: t('cannot_approve_booking', 'Cannot approve booking'),
+                     message: errData?.message || `Applicant has insufficient remaining credit balance (Required: RM ${req}, Available: RM ${avail}).`,
+                  });
+               } else {
+                  setStatusModal({
+                     open: true,
+                     type: 'error',
+                     title: t('approve_failed_title'),
+                     message: `${t('booking_action_failed')}: ${code}`,
+                  });
+               }
             } finally {
                setActionLoading(false);
             }

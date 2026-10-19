@@ -65,4 +65,15 @@ export class AuthController {
    googleAuthRedirect(@Req() req, @Res() res) {
       return this.authService.googleLogin(req, res);
    }
+
+   // Dev-only endpoints for fast local testing
+   @Post('dev-login')
+   devLogin(@Body() body: { persona_id: string }) {
+      return this.authService.devLogin(body.persona_id);
+   }
+
+   @Get('dev-personas')
+   getDevPersonas() {
+      return this.authService.getDevPersonas();
+   }
 }

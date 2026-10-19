@@ -1,10 +1,14 @@
 import api from './auth.api';
 
+export type CreditValidityType = 'SEMESTER' | 'ACADEMIC_YEAR' | 'STUDY_PERIOD';
+export type AcademicPeriodType = 'SEMESTER' | 'ACADEMIC_YEAR';
+export type AcademicPeriodStatus = 'UPCOMING' | 'ACTIVE' | 'PASSED';
+
 export type CreditRule = {
    config_id: string;
    user_category: string;
    max_credit_limit: number | string;
-   validity_type: 'semester' | 'academic_year' | 'study_period';
+   validity_type: CreditValidityType;
    max_application: number;
    max_lifetime_grants: number | null;
 };
@@ -12,7 +16,7 @@ export type CreditRule = {
 export type CreateCreditRulePayload = {
    user_category: string;
    max_credit_limit: number;
-   validity_type: 'semester' | 'academic_year' | 'study_period';
+   validity_type: CreditValidityType;
    max_application: number;
    max_lifetime_grants?: number | null;
 };
@@ -20,18 +24,18 @@ export type CreateCreditRulePayload = {
 export type AcademicPeriod = {
    period_id: string;
    period_name: string;
-   period_type: 'SEMESTER' | 'ACADEMIC_YEAR';
+   period_type: AcademicPeriodType;
    start_date: string;
    end_date: string;
-   status: 'UPCOMING' | 'ACTIVE' | 'PASSED';
+   status: AcademicPeriodStatus;
 };
 
 export type CreateAcademicPeriodPayload = {
    period_name: string;
-   period_type: 'SEMESTER' | 'ACADEMIC_YEAR';
+   period_type: AcademicPeriodType;
    start_date: string;
    end_date: string;
-   status: 'UPCOMING' | 'ACTIVE' | 'PASSED';
+   status: AcademicPeriodStatus;
 };
 
 export const getCreditRules = () => {

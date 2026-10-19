@@ -35,6 +35,10 @@ model User {
   uploaded_results         Result[]                       @relation("UploadedResults")
   submitted_surveys        SurveyResponse[]               @relation("SubmittedSurveys")
   stage_approvers          ApprovalStageApprover[]
+  credit_balance           CreditBalance?
+  credit_applications      CreditApplication[]            @relation("CreditApplicant")
+  credit_stage_reviews     CreditApplicationStageReview[] @relation("AssignedStageApprover")
+  credit_transactions      CreditTransaction[]
   star_sc_responses        StarSafetyComplianceResponse[] @relation("StarScSubmitter")
   rtps_responsible         StarRtp[]                      @relation("RtpResponsibleUser")
   rtps_verified            StarRtp[]                      @relation("RtpVerifierUser")
@@ -70,7 +74,8 @@ model InternalUser {
   department_id String?
   faculty_id    String?
 
-  matric_or_staff_id String @unique
+  matric_or_staff_id String  @unique
+  position           String?
 
   department Department? @relation(fields: [department_id], references: [department_id])
   faculty    Faculty?    @relation(fields: [faculty_id], references: [faculty_id])
@@ -263,6 +268,7 @@ model Booking {
   processing_slot    EquipmentProcessingSlot? @relation(fields: [processing_slot_id], references: [slot_id], onDelete: SetNull)
   result             Result?
   survey_response    SurveyResponse?
+  credit_transactions CreditTransaction[]
 }
 
 model EquipmentProcessingSlot {
@@ -286,26 +292,150 @@ model Notification {
   created_at      DateTime @default(now())
 }
 
-model CreditRule {
-  config_id           String  @id @default(uuid())
-  user_category       String  @unique // e.g. 'UG_STUDENT', 'PG_COURSEWORK_STUDENT', 'PG_RESEARCH_STUDENT', 'STAFF'
-  max_credit_limit    Decimal @db.Decimal(10, 2)
-  validity_type       String // 'semester' | 'academic_year' | 'study_period'
-  max_application     Int // cap WITHIN each period (per semester/year)
-  max_lifetime_grants Int? // total cap across the whole study period, nullable
+enum CreditApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
 
-  @@map("credit_rules")
+enum StageReviewStatus {
+  WAITING
+  PENDING
+  APPROVED
+  REJECTED
+  SKIPPED
+}
+
+enum CreditTransactionType {
+  TOP_UP
+  DEDUCTION
+  EXPIRED
+}
+
+enum CreditValidityType {
+  SEMESTER
+  ACADEMIC_YEAR
+  STUDY_PERIOD
+}
+
+enum AcademicPeriodType {
+  SEMESTER
+  ACADEMIC_YEAR
+}
+
+enum AcademicPeriodStatus {
+  UPCOMING
+  ACTIVE
+  PASSED
+}
+
+model CreditRule {
+  config_id           String              @id @default(uuid())
+  user_category       String              @unique // e.g. 'UG_STUDENT', 'PG_COURSEWORK_STUDENT', 'PG_RESEARCH_STUDENT', 'STAFF'
+  max_credit_limit    Decimal             @db.Decimal(10, 2)
+  validity_type       CreditValidityType
+  max_application     Int                 // cap WITHIN each period (per semester/year)
+  max_lifetime_grants Int?                // total cap across the whole study period, nullable
+
+  applications        CreditApplication[]
 }
 
 model AcademicPeriod {
-  period_id   String   @id @default(uuid())
-  period_name String
-  period_type String // 'SEMESTER' | 'ACADEMIC_YEAR'
-  start_date  DateTime @db.Date
-  end_date    DateTime @db.Date
-  status      String // 'UPCOMING' | 'ACTIVE' | 'PASSED'
+  period_id           String               @id @default(uuid())
+  period_name         String
+  period_type         AcademicPeriodType
+  start_date          DateTime             @db.Date
+  end_date            DateTime             @db.Date
+  status              AcademicPeriodStatus
 
-  @@map("academic_periods")
+  credit_applications CreditApplication[]
+}
+
+model CreditBalance {
+  credit_balance_id String    @id @default(uuid())
+  user_id           String    @unique
+  user              User      @relation(fields: [user_id], references: [user_id], onDelete: Restrict)
+
+  balance           Decimal   @default(0.00) @db.Decimal(10, 2)
+  total_approved    Decimal   @default(0.00) @db.Decimal(10, 2)
+  total_used        Decimal   @default(0.00) @db.Decimal(10, 2)
+
+  valid_from        DateTime? @db.Date
+  valid_until       DateTime? @db.Date
+  last_updated      DateTime  @default(now()) @updatedAt
+}
+
+model CreditApplication {
+  credit_application_id String                  @id @default(uuid())
+  user_id               String
+  user                  User                    @relation("CreditApplicant", fields: [user_id], references: [user_id], onDelete: Restrict)
+
+  credit_rule_id        String?
+  credit_rule           CreditRule?             @relation(fields: [credit_rule_id], references: [config_id], onDelete: Restrict)
+
+  academic_period_id    String?
+  academic_period       AcademicPeriod?         @relation(fields: [academic_period_id], references: [period_id], onDelete: Restrict)
+
+  project_title         String
+  requested_amount      Decimal                 @db.Decimal(10, 2)
+  approved_amount       Decimal?                @db.Decimal(10, 2)
+  rule_limit_at_submission Decimal?             @db.Decimal(10, 2)
+  justification         String                  @db.Text
+
+  // Text snapshot of supervisor input for Student Stage 1
+  supervisor_name       String?
+  supervisor_email      String?
+
+  status                CreditApplicationStatus @default(PENDING)
+
+  submitted_at          DateTime                @default(now())
+  finalized_at          DateTime?
+  updated_at            DateTime                @updatedAt
+
+  stage_reviews         CreditApplicationStageReview[]
+  transactions          CreditTransaction[]
+}
+
+model CreditApplicationStageReview {
+  review_id             String            @id @default(uuid())
+  credit_application_id String
+  credit_application    CreditApplication @relation(fields: [credit_application_id], references: [credit_application_id], onDelete: Restrict)
+
+  stage_id              String?
+  stage                 ApprovalStage?    @relation(fields: [stage_id], references: [stage_id], onDelete: Restrict)
+
+  stage_order           Int               // 1, 2, or 3
+  assigned_approver_id  String?
+  assigned_approver     User?             @relation("AssignedStageApprover", fields: [assigned_approver_id], references: [user_id], onDelete: Restrict)
+
+  status                StageReviewStatus @default(WAITING)
+  remarks               String?           @db.Text
+  decided_at            DateTime?
+
+  created_at            DateTime          @default(now())
+  updated_at            DateTime          @updatedAt
+
+  @@unique([credit_application_id, stage_order])
+}
+
+model CreditTransaction {
+  transaction_id        String                @id @default(uuid())
+  user_id               String
+  user                  User                  @relation(fields: [user_id], references: [user_id], onDelete: Restrict)
+
+  transaction_type      CreditTransactionType
+  amount                Decimal               @db.Decimal(10, 2)
+  balance_before        Decimal               @db.Decimal(10, 2)
+  balance_after         Decimal               @db.Decimal(10, 2)
+
+  credit_application_id String?
+  credit_application    CreditApplication?    @relation(fields: [credit_application_id], references: [credit_application_id], onDelete: Restrict)
+
+  booking_id            String?
+  booking               Booking?              @relation(fields: [booking_id], references: [booking_id], onDelete: Restrict)
+
+  description           String
+  created_at            DateTime              @default(now())
 }
 
 enum ResultClassification {
@@ -390,16 +520,18 @@ model ApprovalStage {
   workflow_id String
   stage_order Int
 
-  workflow  ApprovalWorkflow        @relation(fields: [workflow_id], references: [workflow_id], onDelete: Cascade)
-  approvers ApprovalStageApprover[]
+  workflow             ApprovalWorkflow               @relation(fields: [workflow_id], references: [workflow_id], onDelete: Cascade)
+  approvers            ApprovalStageApprover[]
+  credit_stage_reviews CreditApplicationStageReview[]
 
   @@unique([workflow_id, stage_order])
 }
 
 model ApprovalStageApprover {
-  stage_approver_id      String @id @default(uuid())
+  stage_approver_id      String  @id @default(uuid())
   stage_id               String
-  ptj_code               String
+  faculty_name           String
+  department_name        String?
   approver_position_code String
   approver_user_id       String
 

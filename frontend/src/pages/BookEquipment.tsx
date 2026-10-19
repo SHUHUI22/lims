@@ -14,7 +14,7 @@ import {
 } from '../services/booking';
 import { getAvailableLabs } from '../services/manage.labs';
 import { formatDate } from '../utils/dateUtils';
-import { Search, MapPin, Calendar, Clock, ChevronLeft, ArrowRight as NavArrowRight, FileText } from 'lucide-react';
+import { Search, MapPin, Calendar, Clock, ChevronLeft, ArrowRight as NavArrowRight, FileText, CircleAlert } from 'lucide-react';
 import ImagePreviewModal from '../components/ImagePreviewModal';
 import { resolveAssetUrl } from '../services/auth.api';
 import StatusModal from '../components/StatusModal';
@@ -144,67 +144,67 @@ export default function BookEquipment() {
             const crRes = await getCredits();
             setCredits(crRes.data);
             setBookingMethod('CREDIT');
-               setRepeatBookingPrefersPaymentProof(false);
+            setRepeatBookingPrefersPaymentProof(false);
          } else {
             setBookingMethod('PAYMENT_PROOF');
-               setRepeatBookingPrefersPaymentProof(false);
+            setRepeatBookingPrefersPaymentProof(false);
          }
 
-          // Auto-select equipment from navigation state if present
-          const stateEqId = location.state?.equipmentId;
-          const repeatBooking = location.state?.bookingToRepeat;
-          const modifyBooking = location.state?.bookingToModify;
-          const targetBooking = modifyBooking || repeatBooking;
-          const repeatEquipmentId = targetBooking?.equipment_id || stateEqId;
-          if (repeatEquipmentId) {
-             const matchedEq = eqRes.data.find((e: any) => e.equipment_id === repeatEquipmentId);
-             const equipmentSource = matchedEq || targetBooking?.equipment;
-             if (equipmentSource && equipmentSource.status === 'ACTIVE') {
-                setSelectedEquipment(equipmentSource);
-                setSelectedSlot(null);
-                setProjectTitle(targetBooking?.project_title || '');
-                setSupervisor(targetBooking?.supervisor || '');
-                if (targetBooking?.num_samples) {
-                   setNumSamples(targetBooking.num_samples);
-                }
-                const shouldUsePaymentProof = !!targetBooking?.payment_proof_url || targetBooking?.booking_method === 'PAYMENT_PROOF';
-                setRepeatBookingPrefersPaymentProof(shouldUsePaymentProof);
-                setBookingMethod(shouldUsePaymentProof ? 'PAYMENT_PROOF' : (targetBooking?.booking_method || (isInternal ? 'CREDIT' : 'PAYMENT_PROOF')));
+         // Auto-select equipment from navigation state if present
+         const stateEqId = location.state?.equipmentId;
+         const repeatBooking = location.state?.bookingToRepeat;
+         const modifyBooking = location.state?.bookingToModify;
+         const targetBooking = modifyBooking || repeatBooking;
+         const repeatEquipmentId = targetBooking?.equipment_id || stateEqId;
+         if (repeatEquipmentId) {
+            const matchedEq = eqRes.data.find((e: any) => e.equipment_id === repeatEquipmentId);
+            const equipmentSource = matchedEq || targetBooking?.equipment;
+            if (equipmentSource && equipmentSource.status === 'ACTIVE') {
+               setSelectedEquipment(equipmentSource);
+               setSelectedSlot(null);
+               setProjectTitle(targetBooking?.project_title || '');
+               setSupervisor(targetBooking?.supervisor || '');
+               if (targetBooking?.num_samples) {
+                  setNumSamples(targetBooking.num_samples);
+               }
+               const shouldUsePaymentProof = !!targetBooking?.payment_proof_url || targetBooking?.booking_method === 'PAYMENT_PROOF';
+               setRepeatBookingPrefersPaymentProof(shouldUsePaymentProof);
+               setBookingMethod(shouldUsePaymentProof ? 'PAYMENT_PROOF' : (targetBooking?.booking_method || (isInternal ? 'CREDIT' : 'PAYMENT_PROOF')));
 
-                if (modifyBooking) {
-                   const bDate = new Date(modifyBooking.start_time);
-                   const day = bDate.getDay();
-                   const diff = bDate.getDate() - day + (day === 0 ? -6 : 1);
-                   const mon = new Date(bDate.setDate(diff));
-                   mon.setHours(0, 0, 0, 0);
-                   setCurrentWeekStart(mon);
-                }
+               if (modifyBooking) {
+                  const bDate = new Date(modifyBooking.start_time);
+                  const day = bDate.getDay();
+                  const diff = bDate.getDate() - day + (day === 0 ? -6 : 1);
+                  const mon = new Date(bDate.setDate(diff));
+                  mon.setHours(0, 0, 0, 0);
+                  setCurrentWeekStart(mon);
+               }
 
-                if (targetBooking?.supporting_document_url) {
-                   try {
-                      setSupportingDoc(await fileUrlToFile(targetBooking.supporting_document_url));
-                   } catch (fileErr) {
-                      console.error('Failed to restore supporting document', fileErr);
-                      setSupportingDoc(null);
-                   }
-                }
+               if (targetBooking?.supporting_document_url) {
+                  try {
+                     setSupportingDoc(await fileUrlToFile(targetBooking.supporting_document_url));
+                  } catch (fileErr) {
+                     console.error('Failed to restore supporting document', fileErr);
+                     setSupportingDoc(null);
+                  }
+               }
 
-                if (targetBooking?.booking_method === 'PAYMENT_PROOF' && targetBooking?.payment_proof_url) {
-                   try {
-                      setPaymentProof(await fileUrlToFile(targetBooking.payment_proof_url));
-                   } catch (fileErr) {
-                      console.error('Failed to restore payment proof', fileErr);
-                      setPaymentProof(null);
-                   }
-                } else {
-                   setPaymentProof(null);
-                }
+               if (targetBooking?.booking_method === 'PAYMENT_PROOF' && targetBooking?.payment_proof_url) {
+                  try {
+                     setPaymentProof(await fileUrlToFile(targetBooking.payment_proof_url));
+                  } catch (fileErr) {
+                     console.error('Failed to restore payment proof', fileErr);
+                     setPaymentProof(null);
+                  }
+               } else {
+                  setPaymentProof(null);
+               }
 
-                setStep(1);
-                // Clear state so it doesn't trigger on reload, but preserve bookingToModify if modifying
-                navigate(location.pathname, { replace: true, state: modifyBooking ? { bookingToModify: modifyBooking } : {} });
-             }
-          }
+               setStep(1);
+               // Clear state so it doesn't trigger on reload, but preserve bookingToModify if modifying
+               navigate(location.pathname, { replace: true, state: modifyBooking ? { bookingToModify: modifyBooking } : {} });
+            }
+         }
       } catch (err) {
          console.error('Failed to load listing or credits', err);
       } finally {
@@ -627,7 +627,8 @@ export default function BookEquipment() {
       // Check credit sufficiency
       if (isInternal && credits && !repeatBookingPrefersPaymentProof) {
          const cost = getBookingCost();
-         if (credits.remaining_credit < cost) {
+         const avail = credits.available_credit !== undefined ? Number(credits.available_credit) : Number(credits.remaining_credit);
+         if (avail < cost) {
             setBookingMethod('PAYMENT_PROOF'); // force payment proof
          } else {
             setBookingMethod('CREDIT');
@@ -790,8 +791,8 @@ export default function BookEquipment() {
                         const disabled = equipment.status !== 'ACTIVE';
                         const isEquipSample = equipment.charging_type === 'SAMPLE';
                         const rate = isInternal
-                            ? (isEquipSample ? equipment.rate_sample_internal : equipment.rate_hour_internal)
-                            : (isEquipSample ? equipment.rate_sample_external : equipment.rate_hour_external);
+                           ? (isEquipSample ? equipment.rate_sample_internal : equipment.rate_hour_internal)
+                           : (isEquipSample ? equipment.rate_sample_external : equipment.rate_hour_external);
 
                         const getStatusBadgeClass = (status: string) => {
                            switch (status) {
@@ -874,8 +875,8 @@ export default function BookEquipment() {
 
    if (step === 1) {
       const rate = isSampleType
-          ? (isInternal ? selectedEquipment.rate_sample_internal : selectedEquipment.rate_sample_external)
-          : (isInternal ? selectedEquipment.rate_hour_internal : selectedEquipment.rate_hour_external);
+         ? (isInternal ? selectedEquipment.rate_sample_internal : selectedEquipment.rate_sample_external)
+         : (isInternal ? selectedEquipment.rate_hour_internal : selectedEquipment.rate_hour_external);
       const weekLabel = `${weekDays[0].toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()} - ${weekDays[4].toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()}`;
 
       return (
@@ -929,7 +930,7 @@ export default function BookEquipment() {
                         </div>
                      </div>
 
-                      {isSampleType ? (
+                     {isSampleType ? (
                         <>
                            <div className="grid grid-cols-2 gap-3 py-2">
                               <div className="bg-field p-2.5 rounded-lg text-center">
@@ -1000,8 +1001,8 @@ export default function BookEquipment() {
                                              </thead>
                                              <tbody className="divide-y divide-light-gray">
                                                 {availability?.slots?.map((slot: any) => {
-                                                    const pad = (n: number) => n.toString().padStart(2, '0');
-                                                    const targetDateStr = `${targetDate.getFullYear()}-${pad(targetDate.getMonth() + 1)}-${pad(targetDate.getDate())}`;
+                                                   const pad = (n: number) => n.toString().padStart(2, '0');
+                                                   const targetDateStr = `${targetDate.getFullYear()}-${pad(targetDate.getMonth() + 1)}-${pad(targetDate.getDate())}`;
                                                    const slotBookings = availability?.bookings?.filter((b) => {
                                                       return b.date === targetDateStr && b.processing_slot_id === slot.slot_id;
                                                    }) || [];
@@ -1010,31 +1011,31 @@ export default function BookEquipment() {
                                                    const isSelected = selectedSlot?.slot_id === slot.slot_id && selectedSlot?.date?.toDateString() === targetDate.toDateString();
 
                                                    return (
-                                                      <tr 
-                                                         key={slot.slot_id} 
+                                                      <tr
+                                                         key={slot.slot_id}
                                                          className={`transition-colors ${isSelected ? 'bg-light-green text-green font-bold' : 'hover:bg-field/50'}`}
-                                                     >
-                                                        <td className="px-3 py-2">
-                                                           {slot.start_time} - {slot.end_time}
-                                                        </td>
-                                                        <td className="px-3 py-2 text-center">
-                                                           {slot.max_sample_capacity}
-                                                        </td>
-                                                        <td className="px-3 py-2 text-center font-bold">
-                                                           <span className={remaining <= 0 ? 'text-red' : 'text-green'}>
-                                                              {remaining}
-                                                           </span>
-                                                        </td>
-                                                     </tr>
-                                                  );
-                                               })}
-                                            </tbody>
-                                         </table>
-                                      </div>
-                                   </div>
-                                );
-                             })()}
-                          </div>
+                                                      >
+                                                         <td className="px-3 py-2">
+                                                            {slot.start_time} - {slot.end_time}
+                                                         </td>
+                                                         <td className="px-3 py-2 text-center">
+                                                            {slot.max_sample_capacity}
+                                                         </td>
+                                                         <td className="px-3 py-2 text-center font-bold">
+                                                            <span className={remaining <= 0 ? 'text-red' : 'text-green'}>
+                                                               {remaining}
+                                                            </span>
+                                                         </td>
+                                                      </tr>
+                                                   );
+                                                })}
+                                             </tbody>
+                                          </table>
+                                       </div>
+                                    </div>
+                                 );
+                              })()}
+                           </div>
                         </>
                      ) : (
                         <div className="grid grid-cols-2 gap-3 py-2">
@@ -1138,55 +1139,55 @@ export default function BookEquipment() {
                                     {weekDays.map((day, dIdx) => {
                                        const status = getSlotStatus(day, slotIdx);
                                        const isSelected = selectedSlot &&
-                                           selectedSlot.date.toDateString() === day.toDateString() &&
-                                           slotIdx >= selectedSlot.startIndex &&
-                                           slotIdx < selectedSlot.endIndex;
-                                        const isPrevSelected = isOriginalBookingSlot(day, slotIdx);
+                                          selectedSlot.date.toDateString() === day.toDateString() &&
+                                          slotIdx >= selectedSlot.startIndex &&
+                                          slotIdx < selectedSlot.endIndex;
+                                       const isPrevSelected = isOriginalBookingSlot(day, slotIdx);
 
-                                         let cellBg = 'bg-white hover:bg-field cursor-pointer';
-                                         let label = '';
-                                         let showWarning = false;
+                                       let cellBg = 'bg-white hover:bg-field cursor-pointer';
+                                       let label = '';
+                                       let showWarning = false;
 
-                                         if (isSelected) {
-                                            cellBg = 'bg-light-green text-green font-bold cursor-pointer';
-                                            label = t('selected');
-                                         } else if (isPrevSelected) {
-                                            if (status !== 'AVAILABLE') {
-                                               cellBg = 'bg-amber-50 border border-amber-300 text-amber-700 font-bold cursor-pointer hover:bg-amber-100/80';
-                                               label = `${t('previous_selected')} ⚠️`;
-                                               showWarning = true;
-                                            } else {
-                                               cellBg = 'bg-light-indigo text-indigo font-bold cursor-pointer hover:bg-light-indigo/80';
-                                               label = t('previous_selected');
-                                            }
-                                         } else if (status === 'UNAVAILABLE' || status === 'BOOKED' || status === 'PENDING' || status === 'BLOCKED') {
-                                            cellBg = 'bg-light-gray text-secondary font-bold cursor-not-allowed';
-                                            label = t('unavailable');
-                                         } else if (status === 'PAST') {
-                                            cellBg = 'bg-slate-50 cursor-not-allowed';
-                                            label = '';
-                                         }
+                                       if (isSelected) {
+                                          cellBg = 'bg-light-green text-green font-bold cursor-pointer';
+                                          label = t('selected');
+                                       } else if (isPrevSelected) {
+                                          if (status !== 'AVAILABLE') {
+                                             cellBg = 'bg-amber-50 border border-amber-300 text-amber-700 font-bold cursor-pointer hover:bg-amber-100/80';
+                                             label = `${t('previous_selected')} ⚠️`;
+                                             showWarning = true;
+                                          } else {
+                                             cellBg = 'bg-light-indigo text-indigo font-bold cursor-pointer hover:bg-light-indigo/80';
+                                             label = t('previous_selected');
+                                          }
+                                       } else if (status === 'UNAVAILABLE' || status === 'BOOKED' || status === 'PENDING' || status === 'BLOCKED') {
+                                          cellBg = 'bg-light-gray text-secondary font-bold cursor-not-allowed';
+                                          label = t('unavailable');
+                                       } else if (status === 'PAST') {
+                                          cellBg = 'bg-slate-50 cursor-not-allowed';
+                                          label = '';
+                                       }
 
-                                         const disabled = status !== 'AVAILABLE' && !isSelected && !isPrevSelected;
+                                       const disabled = status !== 'AVAILABLE' && !isSelected && !isPrevSelected;
 
-                                        return (
-                                           <button
-                                              key={dIdx}
-                                              type="button"
-                                              disabled={disabled}
-                                              onClick={() => handleSlotClick(day, slotIdx)}
-                                              title={showWarning ? "This slot is no longer available. Please select another slot." : undefined}
-                                              className={`py-1 border-r border-light-gray last:border-0 h-full w-full block transition-all ${cellBg}`}
-                                           >
-                                              {label}
-                                           </button>
-                                        );
-                                     })}
-                                  </div>
-                               );
-                            })}
-                         </div>
-                      </div>
+                                       return (
+                                          <button
+                                             key={dIdx}
+                                             type="button"
+                                             disabled={disabled}
+                                             onClick={() => handleSlotClick(day, slotIdx)}
+                                             title={showWarning ? "This slot is no longer available. Please select another slot." : undefined}
+                                             className={`py-1 border-r border-light-gray last:border-0 h-full w-full block transition-all ${cellBg}`}
+                                          >
+                                             {label}
+                                          </button>
+                                       );
+                                    })}
+                                 </div>
+                              );
+                           })}
+                        </div>
+                     </div>
                   </div>
 
                   {/* Legend */}
@@ -1274,7 +1275,9 @@ export default function BookEquipment() {
    // RENDER STEP 2: Confirm Booking
    // ==========================================
    const totalCost = getBookingCost();
-   const isCreditSufficient = credits ? credits.remaining_credit >= totalCost : false;
+   const availableCredit = credits ? (credits.available_credit !== undefined ? Number(credits.available_credit) : Number(credits.remaining_credit)) : 0;
+   const pendingHold = credits ? Number(credits.pending_hold || 0) : 0;
+   const isCreditSufficient = credits ? availableCredit >= totalCost : false;
 
    return (
       <div className="flex flex-col gap-6 h-[calc(100vh-105px)] min-h-0">
@@ -1404,24 +1407,40 @@ export default function BookEquipment() {
                      {/* Payment Method */}
                      <div className="space-y-4">
                         <h4 className="text-sm font-semibold text-secondary">{t('payment_method')}</h4>
-                        {isInternal && credits && bookingMethod !== 'PAYMENT_PROOF' && (
+                        {isInternal && credits && (
                            <div className="bg-field p-4 rounded-xl border border-light-gray">
                               <div className="flex justify-between items-center mb-1.5">
-                                 <span className="text-xs text-secondary font-bold">{t('lims_credit_balance')}</span>
+                                 <span className="text-xs text-secondary font-bold">{t('credit_balance_label', 'Credit Balance')}</span>
                                  <span className={`text-xs font-bold px-1.5 py-0.5 rounded ${isCreditSufficient ? 'bg-light-green text-green border border-green' : 'bg-light-red text-red border border-red'}`}>
                                     {t(isCreditSufficient ? 'sufficient' : 'insufficient')}
                                  </span>
                               </div>
-                              <div className="w-full bg-light-gray rounded-full h-2 overflow-hidden mb-1.5">
-                                 <div
-                                    className={`h-full rounded-full ${isCreditSufficient ? 'bg-green' : 'bg-red'}`}
-                                    style={{ width: `${Math.min((credits.remaining_credit / credits.credit_balance) * 100, 100)}%` }}
-                                 />
+                              <div className="w-full bg-light-gray rounded-full h-2 overflow-hidden mb-1.5 flex">
+                                 {availableCredit > 0 && (
+                                    <div
+                                       className="h-full bg-green transition-all duration-300"
+                                       style={{ width: `${Math.min((availableCredit / (credits.credit_balance || 1)) * 100, 100)}%` }}
+                                    />
+                                 )}
+                                 {pendingHold > 0 && (
+                                    <div
+                                       className="h-full bg-amber-400 transition-all duration-300"
+                                       style={{ width: `${Math.min((pendingHold / (credits.credit_balance || 1)) * 100, 100 - (availableCredit / (credits.credit_balance || 1)) * 100)}%` }}
+                                    />
+                                 )}
                               </div>
-                              <div className="flex justify-between text-xs text-secondary">
-                                 <span>RM {credits.remaining_credit.toFixed(2)} {t('remaining')}</span>
-                                 <span>{t('out_of')} RM {credits.credit_balance.toFixed(2)}</span>
+                              <div className="flex justify-between text-xs text-secondary font-semibold">
+                                 <span>RM {availableCredit.toFixed(2)} {t('available_lower', 'available')}</span>
+                                 {pendingHold > 0 && (
+                                    <span>RM {pendingHold.toFixed(2)} {t('on_hold', 'on hold')}</span>
+                                 )}
                               </div>
+                              {pendingHold > 0 && (
+                                 <div className="mt-2.5 pt-2 border-t border-light-gray/60 flex items-center gap-1.5 text-xs text-amber-900">
+                                    <CircleAlert size={14} className="text-yellow shrink-0" />
+                                    <span>{t('credit_on_hold_notice', 'RM {{amount}} is currently on hold for your pending booking(s).', { amount: pendingHold.toFixed(2) })}</span>
+                                 </div>
+                              )}
                            </div>
                         )}
 
@@ -1431,7 +1450,12 @@ export default function BookEquipment() {
                                  type="button"
                                  onClick={() => setBookingMethod('CREDIT')}
                                  disabled={!isCreditSufficient}
-                                 className={`flex-1 py-2.5 rounded-lg border font-bold text-sm cursor-pointer active:scale-95 ${bookingMethod === 'CREDIT' ? 'bg-primary text-white border-light-gray' : isCreditSufficient ? 'bg-white text-primary border-light-gray hover:bg-light-gray' : 'opacity-50 cursor-not-allowed'}`}
+                                 className={`flex-1 py-2.5 rounded-lg border font-bold text-sm transition select-none ${!isCreditSufficient
+                                    ? 'opacity-50 cursor-not-allowed bg-white text-primary border-light-gray'
+                                    : bookingMethod === 'CREDIT'
+                                       ? 'bg-primary text-white border-light-gray cursor-pointer active:scale-95'
+                                       : 'bg-white text-primary border-light-gray hover:bg-light-gray cursor-pointer active:scale-95'
+                                    }`}
                               >
                                  {t('credit')}
                               </button>

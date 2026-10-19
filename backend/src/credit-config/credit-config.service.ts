@@ -4,6 +4,7 @@ import { CreateCreditRuleDto } from './dto/create-credit-rule.dto';
 import { UpdateCreditRuleDto } from './dto/update-credit-rule.dto';
 import { CreateAcademicPeriodDto } from './dto/create-academic-period.dto';
 import { UpdateAcademicPeriodDto } from './dto/update-academic-period.dto';
+import { CreditValidityType, AcademicPeriodType, AcademicPeriodStatus } from '@prisma/client';
 
 @Injectable()
 export class CreditConfigService {
@@ -101,7 +102,7 @@ export class CreditConfigService {
          });
       }
 
-      if (dto.status === 'ACTIVE') {
+      if (dto.status === AcademicPeriodStatus.ACTIVE) {
          await this.deactivateOtherPeriods(dto.period_type);
       }
 
@@ -131,7 +132,7 @@ export class CreditConfigService {
       if (dto.period_name !== undefined) updatedData.period_name = dto.period_name;
       if (dto.period_type !== undefined) updatedData.period_type = dto.period_type;
 
-      const finalType = dto.period_type || existing.period_type;
+      const finalType = dto.period_type ?? existing.period_type;
 
       if (dto.start_date !== undefined || dto.end_date !== undefined) {
          const start = dto.start_date ? new Date(dto.start_date) : existing.start_date;
@@ -148,7 +149,7 @@ export class CreditConfigService {
 
       if (dto.status !== undefined) {
          updatedData.status = dto.status;
-         if (dto.status === 'ACTIVE') {
+         if (dto.status === AcademicPeriodStatus.ACTIVE) {
             await this.deactivateOtherPeriods(finalType, periodId);
          }
       }
@@ -190,19 +191,19 @@ export class CreditConfigService {
 
       return this.prisma.academicPeriod.update({
          where: { period_id: periodId },
-         data: { status: 'ACTIVE' },
+         data: { status: AcademicPeriodStatus.ACTIVE },
       });
    }
 
-   private async deactivateOtherPeriods(periodType: string, excludePeriodId?: string) {
+   private async deactivateOtherPeriods(periodType: AcademicPeriodType, excludePeriodId?: string) {
       await this.prisma.academicPeriod.updateMany({
          where: {
             period_type: periodType,
-            status: 'ACTIVE',
+            status: AcademicPeriodStatus.ACTIVE,
             NOT: excludePeriodId ? { period_id: excludePeriodId } : undefined,
          },
          data: {
-            status: 'PASSED',
+            status: AcademicPeriodStatus.PASSED,
          },
       });
    }

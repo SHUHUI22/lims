@@ -1,8 +1,8 @@
 import { UmPositionCode } from '../data/um-staff-list.mock';
 
 export class GetStaffFilterDto {
-   ptj_code?: string;
-   jab_code?: string;
+   faculty_name?: string;
+   department_name?: string;
    position_code?: UmPositionCode | string;
    search?: string;
 }

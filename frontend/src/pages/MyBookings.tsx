@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import StatusModal from '../components/StatusModal';
 import ConfirmModal from '../components/ConfirmModal';
 import BookingDetailsModal from '../components/BookingDetailsModal';
@@ -31,6 +31,7 @@ const STUDENT_AND_STAFF_ROLES = ['UG_STUDENT', 'PG_COURSEWORK_STUDENT', 'PG_RESE
 export default function MyBookings() {
    const { t } = useTranslation();
    const navigate = useNavigate();
+   const location = useLocation();
    const currentUser = getUser();
    const isInternal = currentUser?.role ? STUDENT_AND_STAFF_ROLES.includes(currentUser.role) || currentUser.role === 'LAB_ADMIN' || currentUser.role === 'SUPER_ADMIN' : false;
 
@@ -67,6 +68,15 @@ export default function MyBookings() {
          const res = await getMyHistory();
          setBookings(res.data);
          setError('');
+
+         const targetBookingId = (location.state as any)?.bookingId;
+         if (targetBookingId) {
+            const found = res.data.find((b: BookingRow) => b.booking_id === targetBookingId);
+            if (found) {
+               setFilterStatus('ALL');
+               setSelectedBooking(found);
+            }
+         }
       } catch (err: any) {
          setError(t('unable_to_load_bookings'));
       } finally {

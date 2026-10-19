@@ -26,6 +26,11 @@ export class ProfileService {
          throw new BadRequestException({ code: 'user_not_found' });
       }
 
+      const isStudent = user.role.role_name.includes('STUDENT');
+      const position = isStudent
+         ? null
+         : user.internal_user?.position || 'Staff';
+
       return {
          user_id: user.user_id,
          full_name: user.full_name,
@@ -38,6 +43,7 @@ export class ProfileService {
          faculty: user.internal_user?.faculty?.faculty_name || null,
          department: user.internal_user?.department?.department_name || null,
          matric_or_staff_id: user.internal_user?.matric_or_staff_id || null,
+         position: user.internal_user ? position : null,
       };
    }
 
@@ -65,6 +71,11 @@ export class ProfileService {
          include: this.profileInclude,
       });
 
+      const isStudentUpdated = updatedUser.role.role_name.includes('STUDENT');
+      const updatedPosition = isStudentUpdated
+         ? null
+         : updatedUser.internal_user?.position || 'Staff';
+
       return {
          code: 'profile_updated',
          profile: {
@@ -79,6 +90,7 @@ export class ProfileService {
             faculty: updatedUser.internal_user?.faculty?.faculty_name || null,
             department: updatedUser.internal_user?.department?.department_name || null,
             matric_or_staff_id: updatedUser.internal_user?.matric_or_staff_id || null,
+            position: updatedUser.internal_user ? updatedPosition : null,
          },
       };
    }

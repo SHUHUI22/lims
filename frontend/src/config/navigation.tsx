@@ -52,11 +52,20 @@ const END_USER_MENU: MenuItem[] = [
    { labelKey: 'menu_result', path: '/result', icon: <BookText size={20} /> },
 ];
 
+const STAFF_MENU: MenuItem[] = [
+   { labelKey: 'menu_dashboard', path: '/dashboard', icon: <LayoutDashboard size={20} /> },
+   { labelKey: 'menu_book_equipment', path: '/book-equipment', icon: <CalendarDays size={20} /> },
+   { labelKey: 'menu_my_bookings', path: '/my-bookings', icon: <ClipboardList size={20} /> },
+   { labelKey: 'menu_credit_overview', path: '/credit-overview', icon: <CreditCard size={20} /> },
+   { labelKey: 'menu_credit_applications', path: '/credit-applications', icon: <CreditCard size={20} /> },
+   { labelKey: 'menu_result', path: '/result', icon: <BookText size={20} /> },
+];
+
 export const menuByRole: Record<AuthRole, MenuItem[]> = {
    UG_STUDENT: END_USER_MENU,
    PG_COURSEWORK_STUDENT: END_USER_MENU,
    PG_RESEARCH_STUDENT: END_USER_MENU,
-   STAFF: END_USER_MENU,
+   STAFF: STAFF_MENU,
    EXTERNAL_USER: [
       { labelKey: 'menu_dashboard', path: '/dashboard', icon: <LayoutDashboard size={20} /> },
       { labelKey: 'menu_book_equipment', path: '/book-equipment', icon: <CalendarDays size={20} /> },
@@ -84,7 +93,7 @@ export const menuByRole: Record<AuthRole, MenuItem[]> = {
       { labelKey: 'menu_credit_applications', path: '/credit-applications', icon: <CreditCard size={20} /> },
       { labelKey: 'menu_manage_labs', path: '/manage-labs', icon: <Building2 size={20} /> },
       { labelKey: 'menu_equipment_management', path: '/equipment-management', icon: <FlaskConical size={20} /> },
-      { labelKey: 'menu_user_management', path: '/user-management', icon: <Users size={20} /> },
+      // { labelKey: 'menu_user_management', path: '/user-management', icon: <Users size={20} /> },
       { labelKey: 'menu_result_management', path: '/result-management', icon: <BookText size={20} /> },
       { labelKey: 'menu_star', path: '/star', icon: <Star size={20} /> },
       { labelKey: 'menu_reports', path: '/reports', icon: <FileBarChart size={20} /> },

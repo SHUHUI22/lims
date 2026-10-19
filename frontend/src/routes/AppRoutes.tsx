@@ -29,6 +29,7 @@ import RtpReviewPage from '../pages/star/RtpReviewPage';
 import StarLabMonitoringPage from '../pages/star/StarLabMonitoringPage';
 import AssignedAuditsPage from '../pages/star/AssignedAuditsPage';
 import VerificationAuditPage from '../pages/star/VerificationAuditPage';
+import CreditApplicationsManagement from '../pages/CreditApplicationsManagement';
 import AppLayout from '../components/layouts/AppLayout';
 import { getToken, getUser, type AuthRole } from '../services/auth.storage';
 import {
@@ -148,15 +149,19 @@ const AppRoutes = () => {
                </Route>
 
                <Route
-                  element={<RoleGate allowedRoles={[...PTJ_ADMIN_ROLES, ...SUPER_ADMIN_ROLES]} />}
+                  element={
+                     <RoleGate
+                        allowedRoles={[
+                           ...PTJ_ADMIN_ROLES,
+                           ...SUPER_ADMIN_ROLES,
+                           'STAFF',
+                        ]}
+                     />
+                  }
                >
                   <Route
                      path="/credit-applications"
-                     element={
-                        <div className="rounded-2xl bg-white p-8 shadow-sm">
-                           Credit Application Management
-                        </div>
-                     }
+                     element={<CreditApplicationsManagement />}
                   />
                </Route>
 

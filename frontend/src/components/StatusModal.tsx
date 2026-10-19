@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle, AlertCircle } from 'lucide-react';
 
@@ -22,8 +23,8 @@ export default function StatusModal({
    const { t } = useTranslation();
    if (!open) return null;
 
-   return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
+   return createPortal(
+      <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
          <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-2xl relative text-center flex flex-col items-center gap-4 animate-in fade-in zoom-in-95 duration-200">
             {type === 'success' ? (
                <div className="h-16 w-16 bg-light-green text-green rounded-full flex items-center justify-center">
@@ -51,6 +52,7 @@ export default function StatusModal({
                {buttonLabel || (type === 'success' ? t('ok') : t('close'))}
             </button>
          </div>
-      </div>
+      </div>,
+      document.body
    );
 }

@@ -12,6 +12,7 @@ export type ProfileResponse = {
    faculty: string | null;
    department: string | null;
    matric_or_staff_id: string | null;
+   position: string | null;
 };
 
 export const getProfile = () => {

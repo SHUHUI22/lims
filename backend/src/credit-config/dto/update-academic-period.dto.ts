@@ -1,3 +1,4 @@
+import { AcademicPeriodType, AcademicPeriodStatus } from '@prisma/client';
 import { IsEnum, IsOptional, IsString } from 'class-validator';
 
 export class UpdateAcademicPeriodDto {
@@ -5,9 +6,9 @@ export class UpdateAcademicPeriodDto {
    @IsOptional()
    period_name?: string;
 
-   @IsEnum(['SEMESTER', 'ACADEMIC_YEAR'])
+   @IsEnum(AcademicPeriodType)
    @IsOptional()
-   period_type?: 'SEMESTER' | 'ACADEMIC_YEAR';
+   period_type?: AcademicPeriodType;
 
    @IsString()
    @IsOptional()
@@ -17,7 +18,7 @@ export class UpdateAcademicPeriodDto {
    @IsOptional()
    end_date?: string;
 
-   @IsEnum(['UPCOMING', 'ACTIVE', 'PASSED'])
+   @IsEnum(AcademicPeriodStatus)
    @IsOptional()
-   status?: 'UPCOMING' | 'ACTIVE' | 'PASSED';
+   status?: AcademicPeriodStatus;
 }

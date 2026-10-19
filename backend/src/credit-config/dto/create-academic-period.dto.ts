@@ -1,3 +1,4 @@
+import { AcademicPeriodType, AcademicPeriodStatus } from '@prisma/client';
 import { IsEnum, IsNotEmpty, IsString } from 'class-validator';
 
 export class CreateAcademicPeriodDto {
@@ -5,9 +6,9 @@ export class CreateAcademicPeriodDto {
    @IsNotEmpty()
    period_name!: string;
 
-   @IsEnum(['SEMESTER', 'ACADEMIC_YEAR'])
+   @IsEnum(AcademicPeriodType)
    @IsNotEmpty()
-   period_type!: 'SEMESTER' | 'ACADEMIC_YEAR';
+   period_type!: AcademicPeriodType;
 
    @IsString()
    @IsNotEmpty()
@@ -17,7 +18,7 @@ export class CreateAcademicPeriodDto {
    @IsNotEmpty()
    end_date!: string;
 
-   @IsEnum(['UPCOMING', 'ACTIVE', 'PASSED'])
+   @IsEnum(AcademicPeriodStatus)
    @IsNotEmpty()
-   status!: 'UPCOMING' | 'ACTIVE' | 'PASSED';
+   status!: AcademicPeriodStatus;
 }

@@ -248,12 +248,6 @@ async function main() {
       },
    });
 
-   const ptjAdminRole = await prisma.role.findUniqueOrThrow({
-      where: {
-         role_name: 'PTJ_ADMIN',
-      },
-   });
-
    const superAdminRole = await prisma.role.findUniqueOrThrow({
       where: {
          role_name: 'SUPER_ADMIN',
@@ -281,7 +275,13 @@ async function main() {
          email: adminSeedConfig.labAdminEmail,
       },
 
-      update: {},
+      update: {
+         internal_user: {
+            update: {
+               position: 'Laboratory Administrator',
+            },
+         },
+      },
 
       create: {
          full_name: 'LIMS Lab Admin',
@@ -292,34 +292,7 @@ async function main() {
          internal_user: {
             create: {
                matric_or_staff_id: 'LAB001',
-
-               department_id: researchDevelopmentDept.department_id,
-               faculty_id: researchDevelopmentDept.faculty_id,
-            },
-         },
-      },
-   });
-
-   // ======================
-   // Seed PTJ ADMIN
-   // ======================
-
-   await prisma.user.upsert({
-      where: {
-         email: adminSeedConfig.ptjAdminEmail,
-      },
-
-      update: {},
-
-      create: {
-         full_name: 'LIMS PTJ Admin',
-         email: adminSeedConfig.ptjAdminEmail,
-
-         role_id: ptjAdminRole.role_id,
-
-         internal_user: {
-            create: {
-               matric_or_staff_id: 'PTJ001',
+               position: 'Laboratory Administrator',
 
                department_id: researchDevelopmentDept.department_id,
                faculty_id: researchDevelopmentDept.faculty_id,
@@ -337,7 +310,13 @@ async function main() {
          email: adminSeedConfig.superAdminEmail,
       },
 
-      update: {},
+      update: {
+         internal_user: {
+            update: {
+               position: 'Super Administrator',
+            },
+         },
+      },
 
       create: {
          full_name: 'LIMS Super Admin',
@@ -348,6 +327,7 @@ async function main() {
          internal_user: {
             create: {
                matric_or_staff_id: 'SUPER001',
+               position: 'Super Administrator',
 
                department_id: researchDevelopmentDept.department_id,
                faculty_id: researchDevelopmentDept.faculty_id,
@@ -697,6 +677,80 @@ async function main() {
    }
 
    console.log(`Seeded ${elements.length} elements and ${items.length} checklist items.`);
+
+   // ======================================
+   // Seed Approval Workflows & Stages
+   // ======================================
+
+
+   const workflowDefinitions = [
+      {
+         code: 'STUDENT_UG',
+         applicantRoles: ['UG_STUDENT'],
+         stages: [1, 2, 3],
+      },
+      {
+         code: 'STUDENT_PG',
+         applicantRoles: ['PG_COURSEWORK_STUDENT', 'PG_RESEARCH_STUDENT'],
+         stages: [1, 2, 3],
+      },
+      {
+         code: 'STAFF',
+         applicantRoles: ['STAFF'],
+         stages: [1, 2, 3],
+      },
+   ];
+
+   for (const def of workflowDefinitions) {
+      // 1. Upsert ApprovalWorkflow
+      const workflow = await prisma.approvalWorkflow.upsert({
+         where: { workflow_code: def.code },
+         update: {},
+         create: { workflow_code: def.code },
+      });
+
+      // 2. Upsert Applicant Roles Mapping
+      for (const roleName of def.applicantRoles) {
+         const role = await prisma.role.findUnique({
+            where: { role_name: roleName },
+         });
+
+         if (role) {
+            await prisma.approvalWorkflowApplicantRole.upsert({
+               where: {
+                  workflow_id_applicant_role_id: {
+                     workflow_id: workflow.workflow_id,
+                     applicant_role_id: role.role_id,
+                  },
+               },
+               update: {},
+               create: {
+                  workflow_id: workflow.workflow_id,
+                  applicant_role_id: role.role_id,
+               },
+            });
+         }
+      }
+
+      // 3. Upsert 3 Stages for each workflow
+      for (const stageOrder of def.stages) {
+         await prisma.approvalStage.upsert({
+            where: {
+               workflow_id_stage_order: {
+                  workflow_id: workflow.workflow_id,
+                  stage_order: stageOrder,
+               },
+            },
+            update: {},
+            create: {
+               workflow_id: workflow.workflow_id,
+               stage_order: stageOrder,
+            },
+         });
+      }
+   }
+
+   console.log('Approval workflows, applicant roles, and stages seeded successfully');
 }
 
 main()

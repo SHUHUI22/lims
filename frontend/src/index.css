@@ -4,6 +4,12 @@ html {
    font-size: 90%;
 }
 
+html, body {
+   background-color: #f1f5f9;
+   margin: 0;
+   padding: 0;
+}
+
 @theme {
    --color-background: #f0f4f8;
    --color-primary: #003366;

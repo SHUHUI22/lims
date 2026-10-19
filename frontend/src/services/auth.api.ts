@@ -48,4 +48,36 @@ export const resetPassword = (data: any) => {
    return api.post('/auth/reset-password', data);
 };
 
+// Dev login & personas
+export interface DevPersona {
+   persona_id: string;
+   category: 'APPLICANT' | 'APPROVER' | 'ADMIN';
+   full_name: string;
+   email: string;
+   role: string;
+   faculty_name?: string;
+   department_name?: string;
+   matric_or_staff_id: string;
+   position_code?: string;
+   position?: string | null;
+}
+
+export const getDevPersonas = () => {
+   return api.get<DevPersona[]>('/auth/dev-personas');
+};
+
+export const devLogin = (persona_id: string) => {
+   return api.post<{
+      access_token: string;
+      user: {
+         user_id: string;
+         full_name: string;
+         email: string;
+         role: any;
+         faculty_id?: string;
+         department_id?: string;
+      };
+   }>('/auth/dev-login', { persona_id });
+};
+
 export default api;

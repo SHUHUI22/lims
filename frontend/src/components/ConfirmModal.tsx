@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle } from 'lucide-react';
 
@@ -40,8 +41,8 @@ export default function ConfirmModal({
          ? 'bg-red hover:bg-[#b02222] text-white'
          : 'bg-primary text-white hover:bg-selected';
 
-   return (
-      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
+   return createPortal(
+      <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
          <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-2xl relative text-center flex flex-col items-center gap-4 animate-in fade-in zoom-in-95 duration-200">
             <div className={`h-16 w-16 ${iconColorClass} rounded-full flex items-center justify-center`}>
                <AlertCircle size={36} />
@@ -64,7 +65,7 @@ export default function ConfirmModal({
                   disabled={loading}
                   className="flex-1 py-2.5 border border-light-gray text-secondary hover:text-primary hover:bg-light-gray font-bold rounded-xl text-sm cursor-pointer transition active:scale-95 disabled:opacity-50"
                >
-                  {cancelLabel || t('close')}
+                  {cancelLabel || t('cancel', 'Cancel')}
                </button>
                <button
                   type="button"
@@ -76,6 +77,7 @@ export default function ConfirmModal({
                </button>
             </div>
          </div>
-      </div>
+      </div>,
+      document.body
    );
 }

@@ -64,6 +64,11 @@ export type BookingRow = {
 export type CreditDetails = {
    credit_balance: number;
    remaining_credit: number;
+   pending_hold: number;
+   available_credit: number;
+   is_expired?: boolean;
+   expired_amount?: number;
+   valid_until?: string | null;
 };
 
 export type AvailabilityResponse = {
