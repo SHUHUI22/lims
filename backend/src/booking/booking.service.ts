@@ -1401,6 +1401,11 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
          where: { booking_id: bookingId },
       });
 
+      // Delete any equipment usage logs referencing this booking
+      await this.prisma.equipmentUsageLog.deleteMany({
+         where: { booking_ref: bookingId },
+      });
+
       await this.prisma.booking.delete({
          where: { booking_id: bookingId },
       });

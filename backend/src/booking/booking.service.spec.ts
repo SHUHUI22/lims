@@ -31,6 +31,7 @@ describe('BookingService - Credit Expiration & Hold Unit Tests', () => {
       equipmentUsageLog: {
          findFirst: jest.fn(),
          create: jest.fn(),
+         deleteMany: jest.fn(),
       },
    };
 
