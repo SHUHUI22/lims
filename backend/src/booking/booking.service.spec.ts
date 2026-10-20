@@ -28,11 +28,16 @@ describe('BookingService - Credit Expiration & Hold Unit Tests', () => {
          findFirst: jest.fn(),
          deleteMany: jest.fn(),
       },
+      equipmentUsageLog: {
+         findFirst: jest.fn(),
+         create: jest.fn(),
+      },
    };
 
    const mockNotification = {
       createNotification: jest.fn(),
       createBookingNotification: jest.fn(),
+      createResultNotification: jest.fn(),
       dispatchNotification: jest.fn(),
    };
 

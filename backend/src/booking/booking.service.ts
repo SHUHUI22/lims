@@ -253,36 +253,140 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       };
    }
 
-   private async handleNoShowBookings() {
+   private async sendPendingResultUploadNotification(booking: any) {
+      try {
+         const shortBookingId = booking.booking_id.substring(0, 8).toUpperCase();
+
+         // Deduplication check: prevent multiple notifications for the same booking
+         const existingNotification = await this.prisma.notification.findFirst({
+            where: {
+               message: { contains: `Booking ID: ${shortBookingId}…` },
+               type: 'RESULT',
+            },
+         });
+         if (existingNotification) {
+            return;
+         }
+
+         const userName = booking.user?.full_name || 'User';
+         const equipmentName = booking.equipment?.equipment_name || 'Equipment';
+
+         const emailSubject = 'LIMS Notification: Laboratory Result Upload Pending';
+         const emailHeaderTitle = 'Laboratory Result Upload Pending';
+         const emailContent = `The booking session for ${equipmentName} (Booking ID: ${shortBookingId}…) by ${userName} has completed and is pending laboratory results upload.`;
+         const emailFooter = 'You can log in to the LIMS portal to view more details and manage the results.';
+         const inAppMessage = `The booking session for ${equipmentName} (Booking ID: ${shortBookingId}…) has been completed and is pending laboratory results upload.`;
+
+         const picEmails = booking.equipment?.pic_email
+            ? booking.equipment.pic_email
+                 .split(',')
+                 .map((e: string) => e.trim().toLowerCase())
+                 .filter(Boolean)
+            : [];
+
+         const labAdmins = await this.prisma.labAdmin.findMany({
+            where: { lab_id: booking.equipment.lab_id },
+            select: { user_id: true },
+         });
+         const labAdminUserIds = labAdmins.map((la: any) => la.user_id);
+
+         const adminUsers = await this.prisma.user.findMany({
+            where: { user_id: { in: labAdminUserIds } },
+            select: { user_id: true, email: true },
+         });
+
+         let recipientUserIds: string[] = [];
+         if (picEmails.length > 0) {
+            const matchingAdmins = adminUsers.filter(
+               (u: any) => u.email && picEmails.includes(u.email.toLowerCase())
+            );
+
+            if (matchingAdmins.length > 0) {
+               recipientUserIds = matchingAdmins.map((u: any) => u.user_id);
+            } else {
+               const picUsers = await this.prisma.user.findMany({
+                  where: {
+                     email: { in: picEmails, mode: 'insensitive' },
+                  },
+                  select: { user_id: true },
+               });
+               if (picUsers.length > 0) {
+                  recipientUserIds = picUsers.map((u: any) => u.user_id);
+               }
+            }
+         }
+
+         if (recipientUserIds.length === 0) {
+            recipientUserIds = labAdminUserIds;
+         }
+
+         recipientUserIds = Array.from(new Set(recipientUserIds));
+
+         for (const adminUserId of recipientUserIds) {
+            await this.notificationService.createResultNotification(
+               adminUserId,
+               inAppMessage,
+               emailHeaderTitle,
+               emailContent,
+               emailSubject,
+               emailFooter
+            );
+         }
+      } catch (notifErr) {
+         console.error('Failed to send pending result upload notification:', notifErr);
+      }
+   }
+
+   private async handlePastApprovedBookings() {
       const now = new Date();
-      const noShowBookings = await this.prisma.booking.findMany({
+      const pastBookings = await this.prisma.booking.findMany({
          where: {
             status: BookingStatus.APPROVED,
             end_time: { lt: now },
          },
-         select: {
-            booking_id: true,
+         include: {
+            equipment: true,
+            user: true,
          },
       });
 
-      if (noShowBookings.length === 0) {
+      if (pastBookings.length === 0) {
          return;
       }
 
-      await Promise.all(
-         noShowBookings.map((booking) =>
-            this.prisma.booking.update({
+      for (const booking of pastBookings) {
+         // Check if user attended and checked in
+         const usageLog = await this.prisma.equipmentUsageLog.findFirst({
+            where: {
+               booking_ref: booking.booking_id,
+            },
+         });
+
+         if (usageLog) {
+            // User checked in: session has completed at end_time
+            await this.prisma.booking.update({
+               where: { booking_id: booking.booking_id },
+               data: {
+                  status: BookingStatus.COMPLETED,
+               },
+            });
+
+            // Send pending result upload notification to responsible PIC / Lab Admin
+            await this.sendPendingResultUploadNotification(booking);
+         } else {
+            // User never checked in: mark as NO_SHOW
+            await this.prisma.booking.update({
                where: { booking_id: booking.booking_id },
                data: {
                   status: BookingStatus.NO_SHOW,
                },
-            })
-         )
-      );
+            });
+         }
+      }
    }
 
    private async expireStalePendingBookings() {
-      await this.handleNoShowBookings();
+      await this.handlePastApprovedBookings();
       const now = new Date();
       const staleBookings = await this.prisma.booking.findMany({
          where: {
@@ -1374,11 +1478,8 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
          },
       });
 
-      // Update Booking status to COMPLETED
-      await this.prisma.booking.update({
-         where: { booking_id: booking.booking_id },
-         data: { status: BookingStatus.COMPLETED },
-      });
+      // Attendance confirmed and logged.
+      // Booking remains active until end_time, when it will be marked COMPLETED and notify the PIC.
 
       return {
          code: 'check_in_success',

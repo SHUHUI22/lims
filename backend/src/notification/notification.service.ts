@@ -29,7 +29,14 @@ export class NotificationService {
    }
 
    // Create result notification with custom email title and content
-   async createResultNotification(userId: string, inAppMessage: string, emailTitle: string, emailContent: string) {
+   async createResultNotification(
+      userId: string,
+      inAppMessage: string,
+      emailTitle: string,
+      emailContent: string,
+      emailSubject?: string,
+      footerText?: string
+   ) {
       const dbNotification = await this.prisma.notification.create({
          data: {
             user_id: userId,
@@ -40,7 +47,7 @@ export class NotificationService {
       });
 
       try {
-         await this.sendResultNotificationEmail(userId, emailTitle, emailContent);
+         await this.sendResultNotificationEmail(userId, emailTitle, emailContent, emailSubject, footerText);
       } catch (err) {
          console.error('Failed to send result notification email:', err);
       }
@@ -155,7 +162,13 @@ export class NotificationService {
       });
    }
 
-   private async sendResultNotificationEmail(userId: string, emailTitle: string, emailContent: string) {
+   private async sendResultNotificationEmail(
+      userId: string,
+      emailTitle: string,
+      emailContent: string,
+      emailSubject?: string,
+      footerText?: string
+   ) {
       const user = await this.prisma.user.findUnique({
          where: { user_id: userId },
          select: { email: true, full_name: true },
@@ -165,9 +178,13 @@ export class NotificationService {
          return;
       }
 
+      const subject = emailSubject || `LIMS Notification: ${emailTitle}`;
+      const footer = footerText || 'You can log in to the LIMS portal to view more details and access your result.';
+
       console.log(`\n📬 [DEV RESULT EMAIL DISPATCHED]`);
       console.log(`   To: ${user.email} (${user.full_name})`);
-      console.log(`   Subject: LIMS: ${emailTitle}`);
+      console.log(`   Subject: ${subject}`);
+      console.log(`   Header: ${emailTitle}`);
       console.log(`   Content: ${emailContent}\n`);
 
       const mailUser = process.env.MAIL_USER || 'fyplims@gmail.com';
@@ -175,7 +192,7 @@ export class NotificationService {
       await this.mailerService.sendMail({
          from: `"fyplims" <${mailUser}>`,
          to: user.email,
-         subject: `LIMS: ${emailTitle}`,
+         subject,
          html: `
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
                <div style="background-color: #0d47a1; padding: 24px; text-align: center;">
@@ -187,7 +204,7 @@ export class NotificationService {
                   <p style="font-size: 15px; background-color: #f5f7fa; border-left: 4px solid #0d47a1; padding: 15px; border-radius: 0 4px 4px 0; margin: 20px 0;">
                      ${emailContent}
                   </p>
-                  <p style="font-size: 14px; margin-bottom: 0;">You can log in to the LIMS portal to view more details and manage your laboratory activities.</p>
+                  <p style="font-size: 14px; margin-bottom: 0;">${footer}</p>
                   <div style="margin-top: 25px; text-align: center;">
                      <a href="${(process.env.FRONTEND_URL || 'http://localhost:5173').split(',')[0].trim()}" target="_blank" style="background-color: #0d47a1; color: #ffffff; text-decoration: none; padding: 12px 24px; font-weight: bold; border-radius: 6px; display: inline-block; transition: background-color 0.2s;">
                         Go to LIMS Portal

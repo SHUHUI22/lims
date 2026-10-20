@@ -155,39 +155,52 @@ export class ResultsService {
 
       // Send in-app and email notification to the user
       const bookingRef = bookingId.substring(0, 8).toUpperCase();
-      const existingNotification = await this.prisma.notification.findFirst({
+
+      // Check if a previous RESULT notification was sent to this user,
+      // or if the user has already submitted a survey for this booking
+      const existingResultNotification = await this.prisma.notification.findFirst({
          where: {
             user_id: booking.user_id,
+            type: 'RESULT',
             message: {
                contains: bookingRef,
             },
          },
       });
-      const isUpdate = !!existingResult || !!existingNotification;
+
+      const existingSurvey = await this.prisma.surveyResponse.findUnique({
+         where: { booking_id: bookingId },
+      });
+
+      const isUpdate = !!existingResult || !!existingResultNotification || !!existingSurvey;
 
       if (isUpdate) {
          // Updated result notification
          const inAppMessage = `An updated laboratory result for Booking ID: ${bookingRef}… is now available.`;
-         const emailTitle = 'Your laboratory result is updated';
+         const emailTitle = 'Your Laboratory Result Is Updated';
+         const emailSubject = 'LIMS Notification: Your Laboratory Result Is Updated';
          const emailContent = `An updated laboratory result for Booking ID: ${bookingRef}… is now available in the LIMS portal.`;
 
          await this.notificationService.createResultNotification(
             booking.user_id,
             inAppMessage,
             emailTitle,
-            emailContent
+            emailContent,
+            emailSubject
          );
       } else {
          // New result notification
          const inAppMessage = `Your laboratory result for Booking ID: ${bookingRef}… is now available. Complete the survey to access your result.`;
-         const emailTitle = 'Your laboratory result is ready';
+         const emailTitle = 'Your Laboratory Result Is Ready';
+         const emailSubject = 'LIMS Notification: Your Laboratory Result Is Ready';
          const emailContent = `Your laboratory result for Booking ID: ${bookingRef}… is now available. Please complete the survey to access your result.`;
 
          await this.notificationService.createResultNotification(
             booking.user_id,
             inAppMessage,
             emailTitle,
-            emailContent
+            emailContent,
+            emailSubject
          );
       }
 

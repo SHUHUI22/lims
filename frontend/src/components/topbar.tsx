@@ -58,6 +58,12 @@ function translateNotificationMessage(message: string, currentLang: string): str
       return message.replace(pattern6, 'Keputusan makmal yang dikemas kini untuk ID Tempahan: $1… kini sedia.');
    }
 
+   // 7. Result pending upload notification for PIC / Lab Admin
+   const pattern7 = /^The booking session for (.*?) \(Booking ID: (.*?)…\) has been completed and is pending laboratory results upload\.$/;
+   if (pattern7.test(message)) {
+      return message.replace(pattern7, 'Sesi tempahan untuk $1 (ID Tempahan: $2…) telah selesai dan sedang menunggu muat naik keputusan makmal.');
+   }
+
    return message;
 }
 
