@@ -4,6 +4,7 @@ import { AuthService } from './auth.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { JwtService } from '@nestjs/jwt';
 import { MailerService } from '@nestjs-modules/mailer';
+import { MockUmService } from '../mock-um/mock-um.service';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -17,6 +18,9 @@ describe('AuthService', () => {
           useValue: {
             user: { findUnique: jest.fn(), create: jest.fn(), update: jest.fn() },
             role: { findUnique: jest.fn() },
+            faculty: { findFirst: jest.fn(), findUnique: jest.fn() },
+            department: { findFirst: jest.fn(), findUnique: jest.fn() },
+            internalUser: { update: jest.fn() },
           },
         },
         {
@@ -26,6 +30,13 @@ describe('AuthService', () => {
         {
           provide: MailerService,
           useValue: { sendMail: jest.fn() },
+        },
+        {
+          provide: MockUmService,
+          useValue: {
+             getUserByEmail: jest.fn(),
+             getStaffList: jest.fn().mockReturnValue([]),
+          },
         },
       ],
     }).compile();

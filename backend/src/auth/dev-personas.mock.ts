@@ -1,5 +1,4 @@
-import { getAdminSeedConfig } from './admin-sso.config';
-import { MOCK_UM_STAFF_LIST, UmPositionCode } from '../mock-um/data/um-staff-list.mock';
+import { MOCK_UM_USER_LIST, UmPositionCode } from '../mock-um/data/um-users.mock';
 
 export interface DevPersona {
    persona_id: string;
@@ -21,135 +20,76 @@ export interface DevPersona {
    position?: string | null;
 }
 
-const baseEmail = process.env.DEV_NOTIFICATION_BASE_EMAIL || 'gohshuhui22';
-
-const getStaff = (suffix: string) => {
-   const staff = MOCK_UM_STAFF_LIST.find((s) => s.email.includes(suffix));
-   if (!staff) {
-      throw new Error(`Staff with email suffix "${suffix}" not found in MOCK_UM_STAFF_LIST`);
+const getMockUser = (identifier: string) => {
+   const normalized = identifier.toLowerCase();
+   const user = MOCK_UM_USER_LIST.find(
+      (u) =>
+         u.matric_or_staff_id.toLowerCase() === normalized ||
+         u.email.toLowerCase() === normalized,
+   );
+   if (!user) {
+      throw new Error(`User with identifier "${identifier}" not found in MOCK_UM_USER_LIST`);
    }
-   return staff;
+   return user;
 };
 
-const makeStaffPersona = (
+const makePersona = (
    persona_id: string,
-   category: 'APPLICANT' | 'APPROVER',
-   role: 'STAFF' | 'PTJ_ADMIN',
-   matric_or_staff_id: string,
-   emailSuffix: string,
+   category: 'APPLICANT' | 'APPROVER' | 'ADMIN',
+   identifier: string,
+   overrideRole?: DevPersona['role'],
 ): DevPersona => {
-   const staff = getStaff(emailSuffix);
+   const u = getMockUser(identifier);
    return {
       persona_id,
       category,
-      full_name: staff.full_name,
-      email: staff.email,
-      role,
-      matric_or_staff_id,
-      faculty_name: staff.faculty_name,
-      department_name: staff.department_name,
-      position_code: staff.position_code,
-      position: staff.position,
+      full_name: u.full_name,
+      email: u.email,
+      role: overrideRole || (u.user_category as DevPersona['role']),
+      matric_or_staff_id: u.matric_or_staff_id,
+      faculty_name: u.faculty_name,
+      department_name: u.department_name,
+      position_code: u.position_code,
+      position: u.position,
    };
 };
 
 export const getDevPersonas = (): DevPersona[] => {
-   const adminConfig = getAdminSeedConfig();
-
    return [
       // ==========================================
       // 1. APPLICANTS (Students & Staff)
       // ==========================================
-      {
-         persona_id: 'ug-sci-phys',
-         category: 'APPLICANT',
-         full_name: 'Ali (UG Student 1 - Science)',
-         email: `${baseEmail}+ug.sci.phys@gmail.com`,
-         role: 'UG_STUDENT',
-         matric_or_staff_id: '22001111',
-         faculty_name: 'Faculty of Science',
-         department_name: 'Department Of Physics',
-      },
-      {
-         persona_id: 'ug-pha-chem',
-         category: 'APPLICANT',
-         full_name: 'Siti (UG Student 2 - Pharmacy)',
-         email: `${baseEmail}+ug.pha.chem@gmail.com`,
-         role: 'UG_STUDENT',
-         matric_or_staff_id: '22002222',
-         faculty_name: 'Faculty of Pharmacy',
-         department_name: 'Department Of Pharmaceutical Chemistry',
-      },
-      {
-         persona_id: 'pgc-eng-mech',
-         category: 'APPLICANT',
-         full_name: 'John (PG Coursework - Eng)',
-         email: `${baseEmail}+pgc.eng.mech@gmail.com`,
-         role: 'PG_COURSEWORK_STUDENT',
-         matric_or_staff_id: '23003333',
-         faculty_name: 'Faculty of Engineering',
-         department_name: 'Department Of Mechanical Engineering',
-      },
-      {
-         persona_id: 'pgr-med-anat',
-         category: 'APPLICANT',
-         full_name: 'Dr. Sarah (PG Research - Med)',
-         email: `${baseEmail}+pgr.med.anat@gmail.com`,
-         role: 'PG_RESEARCH_STUDENT',
-         matric_or_staff_id: '23004444',
-         faculty_name: 'Faculty of Medicine',
-         department_name: 'Department Of Anatomy',
-      },
-      makeStaffPersona('staff-sci-chem', 'APPLICANT', 'STAFF', 'STAFF099', 'staff.sci.chem'),
+      makePersona('ug-shuhui', 'APPLICANT', '23004975'),
+      makePersona('ug-sci-phys', 'APPLICANT', '22001111'),
+      makePersona('ug-pha-chem', 'APPLICANT', '22002222'),
+      makePersona('pgc-eng-mech', 'APPLICANT', '23003333'),
+      makePersona('pgr-med-anat', 'APPLICANT', '23004444'),
+      makePersona('staff-sci-chem', 'APPLICANT', 'STAFF099'),
 
       // ==========================================
       // 2. APPROVERS (Supervisors, HODs, Deans, Deputy Deans)
       // ==========================================
-      makeStaffPersona('sv-sci-phys', 'APPROVER', 'STAFF', 'SV_SCI_01', 'sv.sci.phys'),
-      makeStaffPersona('sv-pha-chem', 'APPROVER', 'STAFF', 'SV_PHA_01', 'sv.pha.chem'),
-      makeStaffPersona('sv-eng-mech', 'APPROVER', 'STAFF', 'SV_ENG_01', 'sv.eng.mech'),
-      makeStaffPersona('sv-med-anat', 'APPROVER', 'STAFF', 'SV_MED_01', 'sv.med.anat'),
-      makeStaffPersona('hod-sci-phys', 'APPROVER', 'PTJ_ADMIN', 'HOD_SCI_PHYS', 'hod.physics'),
-      makeStaffPersona('deputydean-ug-sci', 'APPROVER', 'PTJ_ADMIN', 'DDUG_SCI', 'deputydean.ug.sci'),
-      makeStaffPersona('hod-pha-chem', 'APPROVER', 'PTJ_ADMIN', 'HOD_PHA_CHEM', 'hod.pha.chem'),
-      makeStaffPersona('deputydean-ug-pha', 'APPROVER', 'PTJ_ADMIN', 'DDUG_PHA', 'deputydean.ug.pha'),
-      makeStaffPersona('hod-eng-mech', 'APPROVER', 'PTJ_ADMIN', 'HOD_ENG_MECH', 'hod.eng.mech'),
-      makeStaffPersona('deputydean-pg-eng', 'APPROVER', 'PTJ_ADMIN', 'DDPG_ENG', 'deputydean.pg.eng'),
-      makeStaffPersona('hod-med-anat', 'APPROVER', 'PTJ_ADMIN', 'HOD_MED_ANAT', 'hod.med.anat'),
-      makeStaffPersona('deputydean-pg-med', 'APPROVER', 'PTJ_ADMIN', 'DDPG_MED', 'deputydean.pg.med'),
-      makeStaffPersona('hod-sci-chem', 'APPROVER', 'PTJ_ADMIN', 'HOD_SCI_CHEM', 'hod.chemistry'),
-      makeStaffPersona('dean-sci', 'APPROVER', 'PTJ_ADMIN', 'DEAN_SCI', 'dean.sci'),
+      makePersona('sv-sci-phys', 'APPROVER', 'SV_SCI_01'),
+      makePersona('sv-pha-chem', 'APPROVER', 'SV_PHA_01'),
+      makePersona('sv-eng-mech', 'APPROVER', 'SV_ENG_01'),
+      makePersona('sv-med-anat', 'APPROVER', 'SV_MED_01'),
+      makePersona('hod-sci-phys', 'APPROVER', 'HOD_SCI_PHYS', 'PTJ_ADMIN'),
+      makePersona('deputydean-ug-sci', 'APPROVER', 'DDUG_SCI', 'PTJ_ADMIN'),
+      makePersona('hod-pha-chem', 'APPROVER', 'HOD_PHA_CHEM', 'PTJ_ADMIN'),
+      makePersona('deputydean-ug-pha', 'APPROVER', 'DDUG_PHA', 'PTJ_ADMIN'),
+      makePersona('hod-eng-mech', 'APPROVER', 'HOD_ENG_MECH', 'PTJ_ADMIN'),
+      makePersona('deputydean-pg-eng', 'APPROVER', 'DDPG_ENG', 'PTJ_ADMIN'),
+      makePersona('hod-med-anat', 'APPROVER', 'HOD_MED_ANAT', 'PTJ_ADMIN'),
+      makePersona('deputydean-pg-med', 'APPROVER', 'DDPG_MED', 'PTJ_ADMIN'),
+      makePersona('hod-sci-chem', 'APPROVER', 'HOD_SCI_CHEM', 'PTJ_ADMIN'),
+      makePersona('dean-sci', 'APPROVER', 'DEAN_SCI', 'PTJ_ADMIN'),
 
       // ==========================================
       // 3. ADMINS (Stage 3 Approver & System Admins)
       // ==========================================
-      {
-         persona_id: 'super-admin',
-         category: 'ADMIN',
-         full_name: 'LIMS Super Admin (RFAC)',
-         email: adminConfig.superAdminEmail,
-         role: 'SUPER_ADMIN',
-         matric_or_staff_id: 'SUPER001',
-         position_code: 'DIRECTOR',
-         position: 'Super Administrator',
-      },
-      {
-         persona_id: 'lab-admin-2',
-         category: 'ADMIN',
-         full_name: 'LIMS Lab Admin 2',
-         email: adminConfig.ptjAdminEmail,
-         role: 'LAB_ADMIN',
-         matric_or_staff_id: 'LAB002',
-         position: 'Laboratory Administrator 2',
-      },
-      {
-         persona_id: 'lab-admin',
-         category: 'ADMIN',
-         full_name: 'LIMS Lab Admin',
-         email: adminConfig.labAdminEmail,
-         role: 'LAB_ADMIN',
-         matric_or_staff_id: 'LAB001',
-         position: 'Laboratory Administrator',
-      },
+      makePersona('super-admin', 'ADMIN', 'SUPER001', 'SUPER_ADMIN'),
+      makePersona('lab-admin-2', 'ADMIN', 'LAB002', 'LAB_ADMIN'),
+      makePersona('lab-admin', 'ADMIN', 'LAB001', 'LAB_ADMIN'),
    ];
 };
+

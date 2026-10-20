@@ -7,11 +7,13 @@ import { PrismaModule } from '../prisma/prisma.module';
 import { GoogleStrategy } from './google.strategy';
 import { JwtStrategy } from './jwt.strategy';
 import { PassportModule } from '@nestjs/passport/dist/passport.module';
+import { MockUmModule } from '../mock-um/mock-um.module';
 
 @Module({
    imports: [
       PrismaModule,
       PassportModule,
+      MockUmModule,
       JwtModule.register({
          secret: process.env.JWT_SECRET,
          signOptions: { expiresIn: '1d' },

@@ -12,46 +12,125 @@ describe('MockUmService', () => {
       service = module.get<MockUmService>(MockUmService);
    });
 
-   it('should return all mock staff when no filter provided', () => {
-      const staff = service.getStaffList();
+   it('should return all mock staff when no filter provided', async () => {
+      const staff = await service.getStaffList();
       expect(staff.length).toBeGreaterThan(0);
    });
 
-   it('should filter staff by position_code', () => {
-      const staff = service.getStaffList({ position_code: 'DEAN' });
+   it('should filter staff by position_code', async () => {
+      const staff = await service.getStaffList({ position_code: 'DEAN' });
       expect(staff.length).toBeGreaterThan(0);
       expect(staff.every((s) => s.position_code === 'DEAN')).toBe(true);
    });
 
-   it('should filter staff by faculty_name', () => {
-      const staff = service.getStaffList({ faculty_name: 'Faculty of Science' });
+   it('should filter staff by faculty_name', async () => {
+      const staff = await service.getStaffList({ faculty_name: 'Faculty of Science' });
       expect(staff.length).toBeGreaterThan(0);
       expect(staff.every((s) => s.faculty_name === 'Faculty of Science')).toBe(true);
    });
 
-   it('should filter staff by department_name', () => {
-      const staff = service.getStaffList({ department_name: 'Department Of Physics' });
+   it('should filter staff by department_name', async () => {
+      const staff = await service.getStaffList({ department_name: 'Department Of Physics' });
       expect(staff.length).toBeGreaterThan(0);
       expect(staff[0].department_name).toBe('Department Of Physics');
    });
 
-   it('should filter staff by search query', () => {
-      const staff = service.getStaffList({ search: 'Physics' });
+   it('should filter staff by search query', async () => {
+      const staff = await service.getStaffList({ search: 'Physics' });
       expect(staff.length).toBeGreaterThan(0);
       expect(staff[0].department_name).toBe('Department Of Physics');
    });
 
-   it('should get staff by email', () => {
-      const allStaff = service.getStaffList();
+   it('should get staff by email', async () => {
+      const allStaff = await service.getStaffList();
       const firstStaff = allStaff[0];
-      const staff = service.getStaffByEmail(firstStaff.email);
+      const staff = await service.getStaffByEmail(firstStaff.email);
       expect(staff).toBeDefined();
       expect(staff?.full_name).toBe(firstStaff.full_name);
    });
+
 
    it('should return available position definitions', () => {
       const positions = service.getPositions();
       expect(positions.length).toBeGreaterThan(0);
       expect(positions.some((p) => p.code === 'DEAN')).toBe(true);
    });
+
+   it('should get user by email for both students and staff from existing personas', () => {
+      const allUsers = service.getAllUsers();
+      const studentUser = allUsers.find((u) => u.user_category === 'UG_STUDENT');
+      expect(studentUser).toBeDefined();
+
+      const lookupStudent = service.getUserByEmail(studentUser!.email);
+      expect(lookupStudent).toBeDefined();
+      expect(lookupStudent?.matric_or_staff_id).toBe(studentUser?.matric_or_staff_id);
+
+      const staffUser = allUsers.find((u) => u.user_category === 'STAFF');
+      expect(staffUser).toBeDefined();
+      const lookupStaff = service.getUserByEmail(staffUser!.email);
+      expect(lookupStaff).toBeDefined();
+      expect(lookupStaff?.full_name).toBe(staffUser?.full_name);
+   });
+
+   it('should get user by matric or staff ID from existing personas', () => {
+      const allUsers = service.getAllUsers();
+      const firstUser = allUsers[0];
+      const lookup = service.getUserByMatricOrStaffId(firstUser.matric_or_staff_id);
+      expect(lookup).toBeDefined();
+      expect(lookup?.email).toBe(firstUser.email);
+   });
+
+   it('should find student SHU HUI GOH by email and matric ID', () => {
+      const student = service.getUserByEmail('23004975@siswa.um.edu.my');
+      expect(student).toBeDefined();
+      expect(student?.full_name).toBe('SHU HUI GOH');
+      expect(student?.matric_or_staff_id).toBe('23004975');
+      expect(student?.user_category).toBe('UG_STUDENT');
+      expect(student?.is_active).toBe(true);
+   });
+
+   it('should filter all users by user_category and search query', () => {
+      const ugStudents = service.getAllUsers({ user_category: 'UG_STUDENT' });
+      expect(ugStudents.length).toBeGreaterThan(0);
+      expect(ugStudents.every((u) => u.user_category === 'UG_STUDENT')).toBe(true);
+
+      const searched = service.getAllUsers({ search: 'SHU HUI' });
+      expect(searched.length).toBe(1);
+      expect(searched[0].matric_or_staff_id).toBe('23004975');
+   });
+
+   it('should exclude users who have SUPER_ADMIN or LAB_ADMIN role in LIMS database', async () => {
+      const mockPrisma = {
+         user: {
+            findMany: jest.fn().mockResolvedValue([
+               { email: 'huishuigoh@gmail.com' },
+               { email: 'm-220930@moe-dl.edu.my' },
+               { email: 'gohshuhui22@gmail.com' },
+            ]),
+         },
+      };
+
+      const customService = new MockUmService(mockPrisma as any);
+      const staff = await customService.getStaffList();
+
+      expect(staff.some((s) => s.email === 'huishuigoh@gmail.com')).toBe(false);
+      expect(staff.some((s) => s.email === 'm-220930@moe-dl.edu.my')).toBe(false);
+      expect(staff.some((s) => s.email === 'gohshuhui22@gmail.com')).toBe(false);
+   });
+
+   it('should exclude configured admin SSO emails even if database has no records', async () => {
+      const mockPrisma = {
+         user: {
+            findMany: jest.fn().mockResolvedValue([]),
+         },
+      };
+
+      const customService = new MockUmService(mockPrisma as any);
+      const staff = await customService.getStaffList();
+
+      expect(staff.some((s) => s.email === 'huishuigoh@gmail.com')).toBe(false);
+      expect(staff.some((s) => s.email === 'm-220930@moe-dl.edu.my')).toBe(false);
+      expect(staff.some((s) => s.email === 'gohshuhui22@gmail.com')).toBe(false);
+   });
 });
+

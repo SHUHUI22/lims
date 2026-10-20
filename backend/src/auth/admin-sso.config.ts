@@ -6,7 +6,7 @@ export const DEFAULT_ADMIN_TEST_EMAILS = [
 
 export type AdminSeedConfig = {
    labAdminEmail: string;
-   ptjAdminEmail: string;
+   labAdmin2Email: string;
    superAdminEmail: string;
 };
 
@@ -17,16 +17,18 @@ const readAdminEmail = (envValue: string | undefined, fallback: string) =>
 
 export const getAdminSeedConfig = (): AdminSeedConfig => ({
    labAdminEmail: readAdminEmail(process.env.ADMIN_LAB_EMAIL, DEFAULT_ADMIN_TEST_EMAILS[0]),
-   ptjAdminEmail: readAdminEmail(process.env.ADMIN_PTJ_EMAIL, DEFAULT_ADMIN_TEST_EMAILS[1]),
+   labAdmin2Email: readAdminEmail(process.env.ADMIN_LAB_2_EMAIL, DEFAULT_ADMIN_TEST_EMAILS[1]),
    superAdminEmail: readAdminEmail(process.env.ADMIN_SUPER_EMAIL, DEFAULT_ADMIN_TEST_EMAILS[2]),
 });
+
 
 export const getAllowedSsoEmails = () => {
    const adminSeedConfig = getAdminSeedConfig();
 
    return new Set([
       adminSeedConfig.labAdminEmail,
-      adminSeedConfig.ptjAdminEmail,
+      adminSeedConfig.labAdmin2Email,
       adminSeedConfig.superAdminEmail,
    ]);
 };
+

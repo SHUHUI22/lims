@@ -1,8 +1,7 @@
-import { UmPositionCode } from '../data/um-staff-list.mock';
+import type { UmPositionCode } from '../data/um-users.mock';
+import { GetUsersFilterDto } from './get-users-filter.dto';
 
-export class GetStaffFilterDto {
-   faculty_name?: string;
-   department_name?: string;
-   position_code?: UmPositionCode | string;
-   search?: string;
-}
+export class GetStaffFilterDto extends GetUsersFilterDto {}
+export type { UmPositionCode };
+
+

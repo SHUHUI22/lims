@@ -278,7 +278,7 @@ async function main() {
       update: {
          internal_user: {
             update: {
-               position: 'Laboratory Administrator',
+               position: null,
             },
          },
       },
@@ -292,7 +292,44 @@ async function main() {
          internal_user: {
             create: {
                matric_or_staff_id: 'LAB001',
-               position: 'Laboratory Administrator',
+               position: null,
+
+               department_id: researchDevelopmentDept.department_id,
+               faculty_id: researchDevelopmentDept.faculty_id,
+            },
+         },
+      },
+   });
+
+   // ======================
+   // Seed LAB ADMIN 2
+   // ======================
+
+   await prisma.user.upsert({
+      where: {
+         email: adminSeedConfig.labAdmin2Email,
+      },
+
+      update: {
+         role_id: labAdminRole.role_id,
+         internal_user: {
+            update: {
+               matric_or_staff_id: 'LAB002',
+               position: null,
+            },
+         },
+      },
+
+      create: {
+         full_name: 'LIMS Lab Admin 2',
+         email: adminSeedConfig.labAdmin2Email,
+
+         role_id: labAdminRole.role_id,
+
+         internal_user: {
+            create: {
+               matric_or_staff_id: 'LAB002',
+               position: null,
 
                department_id: researchDevelopmentDept.department_id,
                faculty_id: researchDevelopmentDept.faculty_id,
@@ -313,7 +350,7 @@ async function main() {
       update: {
          internal_user: {
             update: {
-               position: 'Super Administrator',
+               position: null,
             },
          },
       },
@@ -327,7 +364,7 @@ async function main() {
          internal_user: {
             create: {
                matric_or_staff_id: 'SUPER001',
-               position: 'Super Administrator',
+               position: null,
 
                department_id: researchDevelopmentDept.department_id,
                faculty_id: researchDevelopmentDept.faculty_id,

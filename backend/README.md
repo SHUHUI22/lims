@@ -38,7 +38,7 @@ your own accounts for admin simulation:
 
 ```bash
 ADMIN_LAB_EMAIL="your-lab-admin-email@example.com"
-ADMIN_PTJ_EMAIL="your-ptj-admin-email@example.com"
+ADMIN_LAB_2_EMAIL="your-lab-admin-2-email@example.com"
 ADMIN_SUPER_EMAIL="your-super-admin-email@example.com"
 ```
 

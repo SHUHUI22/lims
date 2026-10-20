@@ -6,13 +6,15 @@ import { JwtService } from '@nestjs/jwt';
 import { MailerService } from '@nestjs-modules/mailer';
 import { getAdminSeedConfig } from './admin-sso.config';
 import { getDevPersonas } from './dev-personas.mock';
+import { MockUmService } from '../mock-um/mock-um.service';
 
 @Injectable()
 export class AuthService {
    constructor(
       private prisma: PrismaService,
       private jwtService: JwtService,
-      private mailerService: MailerService
+      private mailerService: MailerService,
+      private mockUmService: MockUmService,
    ) {}
 
    // Register a new user
@@ -234,28 +236,78 @@ export class AuthService {
          return res.redirect(`${frontendUrl}/login?error=not_um_user`);
       }
 
-      const email = req.user.email;
+      const email = req.user.email.toLowerCase().trim();
+      const adminSeedConfig = getAdminSeedConfig();
+      const isSuperAdminEmail = email === adminSeedConfig.superAdminEmail.toLowerCase();
+      const isLabAdmin1Email = email === adminSeedConfig.labAdminEmail.toLowerCase();
+      const isLabAdmin2Email = email === adminSeedConfig.labAdmin2Email.toLowerCase();
+      const isAdminSeed = isSuperAdminEmail || isLabAdmin1Email || isLabAdmin2Email;
+
+
+      // Check external UM user directory
+      const umUser = this.mockUmService.getUserByEmail(email);
+
+      // If user is neither in the UM directory nor a configured test admin email, block login
+      if (!umUser && !isAdminSeed) {
+         return res.redirect(`${frontendUrl}/login?error=not_registered_um_user`);
+      }
+
+      // If user exists in UM directory but is inactive/withdrawn/resigned, block login
+      if (umUser && !umUser.is_active) {
+         return res.redirect(`${frontendUrl}/login?error=inactive_um_user`);
+      }
 
       // 1. Check if user exists in database
       let user = await this.prisma.user.findUnique({
          where: { email },
-
          include: {
             role: true,
+            internal_user: true,
          },
       });
 
+      // If user account is deactivated in LIMS database
+      if (user && !user.is_active) {
+         return res.redirect(`${frontendUrl}/login?error=account_deactivated`);
+      }
+
       // 2. first login → create internal user
       if (!user) {
-         const parsed = this.parseSSOUser(email);
+         let roleName = 'STAFF';
+         let matricOrStaffId = email;
+         let positionTitle: string | null = null;
+         let targetFacultyName = '';
+         let targetDeptName: string | undefined = undefined;
 
-         if (!parsed || !parsed.id) {
-            return res.redirect(`${frontendUrl}/login?error=not_um_user`);
+         if (isSuperAdminEmail) {
+            roleName = 'SUPER_ADMIN';
+            matricOrStaffId = 'SUPER001';
+            positionTitle = null;
+         } else if (isLabAdmin1Email) {
+            roleName = 'LAB_ADMIN';
+            matricOrStaffId = 'LAB001';
+            positionTitle = null;
+         } else if (isLabAdmin2Email) {
+            roleName = 'LAB_ADMIN';
+            matricOrStaffId = 'LAB002';
+            positionTitle = null;
+         } else if (umUser) {
+            const isPtjAdminPosition = !!umUser.position_code && umUser.position_code !== 'STAFF';
+            roleName = isPtjAdminPosition ? 'PTJ_ADMIN' : umUser.user_category;
+            matricOrStaffId = umUser.matric_or_staff_id;
+            positionTitle = umUser.position || (roleName.includes('STUDENT') ? null : 'Staff');
          }
+
+         if (umUser) {
+            targetFacultyName = umUser.faculty_name;
+            targetDeptName = umUser.department_name;
+         }
+
+
 
          const role = await this.prisma.role.findUnique({
             where: {
-               role_name: parsed.role,
+               role_name: roleName,
             },
          });
 
@@ -263,40 +315,97 @@ export class AuthService {
             return res.redirect(`${frontendUrl}/login?error=role_not_found`);
          }
 
-         // Lookup default faculty and department
-         const defaultFaculty = await this.prisma.faculty.findUnique({
-            where: {
-               faculty_name: 'Faculty of Computer Science and Information Technology',
-            },
-         });
+         // Lookup faculty and department
+         let facultyId: string | null = null;
+         let departmentId: string | null = null;
 
-         const defaultDepartment = await this.prisma.department.findUnique({
-            where: {
-               department_name: 'Department of Software Engineering',
-            },
-         });
+         if (targetFacultyName) {
+            const faculty = await this.prisma.faculty.findFirst({
+               where: { faculty_name: { equals: targetFacultyName, mode: 'insensitive' } },
+            });
+            facultyId = faculty?.faculty_id || null;
+         }
+
+         if (targetDeptName) {
+            const dept = await this.prisma.department.findFirst({
+               where: { department_name: { equals: targetDeptName, mode: 'insensitive' } },
+            });
+            departmentId = dept?.department_id || null;
+            if (!facultyId && dept?.faculty_id) {
+               facultyId = dept.faculty_id;
+            }
+         }
+
+
 
          user = await this.prisma.user.create({
             data: {
                email,
-               full_name: req.user.full_name,
-
+               full_name: req.user.full_name || umUser?.full_name || 'UM User',
                role_id: role.role_id,
-
                internal_user: {
                   create: {
-                     matric_or_staff_id: parsed.id,
-                     position: role.role_name.includes('STUDENT') ? null : 'Staff',
-                     department_id: defaultDepartment?.department_id,
-                     faculty_id: defaultFaculty?.faculty_id,
+                     matric_or_staff_id: matricOrStaffId,
+                     position: positionTitle,
+                     department_id: departmentId,
+                     faculty_id: facultyId,
                   },
                },
             },
-
             include: {
                role: true,
+               internal_user: true,
             },
          });
+      } else if (umUser && user.internal_user) {
+         // Subsequent login: sync faculty/dept/matric ID from UM directory if needed
+         let syncFacultyId = user.internal_user.faculty_id;
+         let syncDeptId = user.internal_user.department_id;
+
+         if (!syncFacultyId && umUser.faculty_name) {
+            const faculty = await this.prisma.faculty.findFirst({
+               where: { faculty_name: { equals: umUser.faculty_name, mode: 'insensitive' } },
+            });
+            if (faculty) syncFacultyId = faculty.faculty_id;
+         }
+
+         if (!syncDeptId && umUser.department_name) {
+            const dept = await this.prisma.department.findFirst({
+               where: { department_name: { equals: umUser.department_name, mode: 'insensitive' } },
+            });
+            if (dept) syncDeptId = dept.department_id;
+         }
+
+         const isMatricPlaceholder =
+            !user.internal_user.matric_or_staff_id ||
+            user.internal_user.matric_or_staff_id.includes('@') ||
+            user.internal_user.matric_or_staff_id.startsWith('STF_');
+         const updatedMatricId = isMatricPlaceholder && umUser.matric_or_staff_id
+            ? umUser.matric_or_staff_id
+            : user.internal_user.matric_or_staff_id;
+
+         await this.prisma.internalUser.update({
+            where: { user_id: user.user_id },
+            data: {
+               matric_or_staff_id: updatedMatricId,
+               faculty_id: syncFacultyId,
+               department_id: syncDeptId,
+            },
+         }).catch(() => null);
+
+         const isPtjAdminPosition = !!umUser.position_code && umUser.position_code !== 'STAFF';
+         if (isPtjAdminPosition && user.role.role_name === 'STAFF') {
+            const ptjRole = await this.prisma.role.findUnique({
+               where: { role_name: 'PTJ_ADMIN' },
+            });
+            if (ptjRole) {
+               await this.prisma.user.update({
+                  where: { user_id: user.user_id },
+                  data: { role_id: ptjRole.role_id },
+               }).catch(() => null);
+               user.role = ptjRole;
+            }
+         }
       }
 
       // 3. generate JWT
@@ -314,49 +423,6 @@ export class AuthService {
          : `${frontendUrl}/sso-success?token=${token}`;
       console.log('[googleLogin] redirecting to:', redirectUrl);
       return res.redirect(redirectUrl);
-   }
-
-   private parseSSOUser(email: string) {
-      const adminSeedConfig = getAdminSeedConfig();
-
-      const student = email.match(/^(\d+)@siswa\.um\.edu\.my$/);
-
-      if (student) {
-         return {
-            role: 'UG_STUDENT',
-            id: student[1],
-         };
-      }
-
-      if (email.endsWith('@um.edu.my')) {
-         return {
-            role: 'STAFF',
-            id: email,
-         };
-      }
-
-      if (email === adminSeedConfig.labAdminEmail) {
-         return {
-            role: 'LAB_ADMIN',
-            id: 'LAB001',
-         };
-      }
-
-      if (email === adminSeedConfig.ptjAdminEmail) {
-         return {
-            role: 'LAB_ADMIN',
-            id: 'LAB002',
-         };
-      }
-
-      if (email === adminSeedConfig.superAdminEmail) {
-         return {
-            role: 'SUPER_ADMIN',
-            id: 'SUPER001',
-         };
-      }
-
-      return null;
    }
 
    // Dev login endpoint for rapid local multi-persona testing
@@ -386,17 +452,20 @@ export class AuthService {
       let departmentId: string | undefined;
 
       if (persona.faculty_name) {
-         const faculty = await this.prisma.faculty.findUnique({
-            where: { faculty_name: persona.faculty_name },
+         const faculty = await this.prisma.faculty.findFirst({
+            where: { faculty_name: { equals: persona.faculty_name, mode: 'insensitive' } },
          });
          facultyId = faculty?.faculty_id;
       }
 
       if (persona.department_name) {
-         const department = await this.prisma.department.findUnique({
-            where: { department_name: persona.department_name },
+         const department = await this.prisma.department.findFirst({
+            where: { department_name: { equals: persona.department_name, mode: 'insensitive' } },
          });
          departmentId = department?.department_id;
+         if (!facultyId && department?.faculty_id) {
+            facultyId = department.faculty_id;
+         }
       }
 
       // 3. Find or Upsert user
@@ -406,9 +475,11 @@ export class AuthService {
       });
 
       const isStudentPersona = persona.role.includes('STUDENT');
-      const personaPosition = isStudentPersona
+      const isAdminPersona = persona.role === 'SUPER_ADMIN' || persona.role === 'LAB_ADMIN';
+      const personaPosition = isStudentPersona || isAdminPersona
          ? null
          : persona.position || 'Staff';
+
 
       if (!user) {
          user = await this.prisma.user.create({

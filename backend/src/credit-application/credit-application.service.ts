@@ -344,10 +344,12 @@ export class CreditApplicationService {
                   });
                }
 
-               const dirStaff = this.mockUmService
-                  .getStaffList()
-                  .find((s) => s.email.toLowerCase() === normalizedSupervisorEmail);
+               const allStaff = await this.mockUmService.getStaffList();
+               const dirStaff = allStaff.find(
+                  (s) => s.email.toLowerCase() === normalizedSupervisorEmail,
+               );
                const fullName =
+
                   dirStaff?.full_name || dto.supervisor_name?.trim() || 'Academic Supervisor';
 
                supervisorUser = await tx.user.create({
@@ -359,19 +361,36 @@ export class CreditApplicationService {
                   },
                });
 
+               let facultyId: string | null = null;
+               let departmentId: string | null = null;
+
                if (dirStaff?.faculty_name) {
                   const faculty = await tx.faculty.findFirst({
                      where: { faculty_name: { equals: dirStaff.faculty_name, mode: 'insensitive' } },
                   });
-                  const matricOrStaffId = `STF_${normalizedSupervisorEmail.split('@')[0].toUpperCase().replace(/[^A-Z0-9]/g, '_')}`;
-                  await tx.internalUser.create({
-                     data: {
-                        user_id: supervisorUser.user_id,
-                        matric_or_staff_id: matricOrStaffId,
-                        faculty_id: faculty?.faculty_id || null,
-                     },
-                  }).catch(() => null);
+                  facultyId = faculty?.faculty_id || null;
                }
+
+               if (dirStaff?.department_name) {
+                  const dept = await tx.department.findFirst({
+                     where: { department_name: { equals: dirStaff.department_name, mode: 'insensitive' } },
+                  });
+                  departmentId = dept?.department_id || null;
+                  if (!facultyId && dept?.faculty_id) {
+                     facultyId = dept.faculty_id;
+                  }
+               }
+
+               const matricOrStaffId = dirStaff?.matric_or_staff_id || normalizedSupervisorEmail;
+               await tx.internalUser.create({
+                  data: {
+                     user_id: supervisorUser.user_id,
+                     matric_or_staff_id: matricOrStaffId,
+                     position: dirStaff?.position || 'Staff',
+                     faculty_id: facultyId,
+                     department_id: departmentId,
+                  },
+               }).catch(() => null);
             }
 
             resolvedSupervisorUserId = supervisorUser.user_id;
