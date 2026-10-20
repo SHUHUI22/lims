@@ -396,13 +396,13 @@ export default function ResultManagement() {
                            </h3>
 
                            <div className="space-y-4 mt-4">
-                              {/* Booking Ref */}
+                              {/* Booking ID */}
                               <div className="flex items-start gap-3">
                                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-field">
                                     <Hash className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-2">
-                                    <span className="block text-sm text-secondary font-semibold">Booking Ref</span>
+                                    <span className="block text-sm text-secondary font-semibold">Booking ID</span>
                                     <span className="font-bold text-primary block">{activeBooking.booking_id}</span>
                                  </div>
                               </div>
@@ -919,7 +919,7 @@ export default function ResultManagement() {
                      </span>
                      <input
                         type="text"
-                        placeholder="Search by Booking Ref, Equipment, User, Lab"
+                        placeholder="Search by Booking ID, Equipment, User, Lab"
                         value={searchQuery}
                         onChange={(e) => {
                            setSearchQuery(e.target.value);
@@ -1076,7 +1076,7 @@ export default function ResultManagement() {
                         <table className="w-full text-left border-collapse">
                            <thead>
                               <tr className="bg-slate-50 border-b border-light-gray text-sm font-bold text-secondary">
-                                 <th className="px-6 py-4">Booking Ref</th>
+                                 <th className="px-6 py-4">Booking ID</th>
                                  <th className="px-6 py-4">User</th>
                                  <th className="px-6 py-4">Equipment & Lab</th>
                                  <th className="px-6 py-4">Session Date & Time</th>
@@ -1090,7 +1090,7 @@ export default function ResultManagement() {
                            <tbody className="divide-y divide-light-gray text-primary">
                               {paginatedBookings.map((b) => (
                                  <tr key={b.booking_id} className="hover:bg-slate-50/50 transition">
-                                    {/* Booking Ref */}
+                                    {/* Booking ID */}
                                     <td className="px-6 py-4 font-mono text-sm whitespace-nowrap text-primary">
                                        {b.booking_id.substring(0, 8).toUpperCase()}...
                                     </td>

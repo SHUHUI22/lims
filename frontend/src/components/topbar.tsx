@@ -43,15 +43,15 @@ function translateNotificationMessage(message: string, currentLang: string): str
    }
 
    // 5. Result ready notification
-   const pattern5 = /^Your laboratory result for Booking Ref: (.*?)… is now available\. Complete the survey to access your result\.$/;
+   const pattern5 = /^Your laboratory result for Booking (?:Ref|ID): (.*?)… is now available\. Complete the survey to access your result\.$/;
    if (pattern5.test(message)) {
-      return message.replace(pattern5, 'Keputusan makmal anda untuk Ruj Tempahan: $1… kini sedia. Lengkapkan tinjauan untuk mengakses keputusan anda.');
+      return message.replace(pattern5, 'Keputusan makmal anda untuk ID Tempahan: $1… kini sedia. Lengkapkan tinjauan untuk mengakses keputusan anda.');
    }
 
    // 6. Result updated notification
-   const pattern6 = /^An updated laboratory result for Booking Ref: (.*?)… is now available\.$/;
+   const pattern6 = /^An updated laboratory result for Booking (?:Ref|ID): (.*?)… is now available\.$/;
    if (pattern6.test(message)) {
-      return message.replace(pattern6, 'Keputusan makmal yang dikemas kini untuk Ruj Tempahan: $1… kini sedia.');
+      return message.replace(pattern6, 'Keputusan makmal yang dikemas kini untuk ID Tempahan: $1… kini sedia.');
    }
 
    return message;

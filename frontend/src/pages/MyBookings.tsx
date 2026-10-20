@@ -323,7 +323,7 @@ export default function MyBookings() {
                   <table className="w-full text-left border-collapse">
                      <thead>
                         <tr className="bg-field border-b border-light-gray text-sm font-bold text-secondary">
-                           <th className="px-6 py-4">{t('booking_ref') || 'Booking Ref'}</th>
+                           <th className="px-6 py-4">{t('booking_ref') || 'Booking ID'}</th>
                            <th className="px-6 py-4">{t('equipment')}</th>
                            <th className="px-6 py-4">{t('lab_location_header')}</th>
                            <th className="px-6 py-4">{t('booking_date_time')}</th>

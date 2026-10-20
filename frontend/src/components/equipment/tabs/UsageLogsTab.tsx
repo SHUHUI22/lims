@@ -126,7 +126,7 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
    const handleExportCsv = () => {
       downloadCsv(
          `equipment_usage_logs_${equipmentId}`,
-         ['Booking Ref', 'User', 'Date', 'Session Time', 'Checked In At', 'Duration (Hours)'],
+         ['Booking ID', 'User', 'Date', 'Session Time', 'Checked In At', 'Duration (Hours)'],
          filteredLogs.map((log) => [
             log.booking_ref,
             log.user_name,

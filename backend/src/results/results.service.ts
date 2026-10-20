@@ -167,9 +167,9 @@ export class ResultsService {
 
       if (isUpdate) {
          // Updated result notification
-         const inAppMessage = `An updated laboratory result for Booking Ref: ${bookingRef}… is now available.`;
+         const inAppMessage = `An updated laboratory result for Booking ID: ${bookingRef}… is now available.`;
          const emailTitle = 'Your laboratory result is updated';
-         const emailContent = `An updated laboratory result for Booking Ref: ${bookingRef}… is now available in the LIMS portal.`;
+         const emailContent = `An updated laboratory result for Booking ID: ${bookingRef}… is now available in the LIMS portal.`;
 
          await this.notificationService.createResultNotification(
             booking.user_id,
@@ -179,9 +179,9 @@ export class ResultsService {
          );
       } else {
          // New result notification
-         const inAppMessage = `Your laboratory result for Booking Ref: ${bookingRef}… is now available. Complete the survey to access your result.`;
+         const inAppMessage = `Your laboratory result for Booking ID: ${bookingRef}… is now available. Complete the survey to access your result.`;
          const emailTitle = 'Your laboratory result is ready';
-         const emailContent = `Your laboratory result for Booking Ref: ${bookingRef}… is now available. Please complete the survey to access your result.`;
+         const emailContent = `Your laboratory result for Booking ID: ${bookingRef}… is now available. Please complete the survey to access your result.`;
 
          await this.notificationService.createResultNotification(
             booking.user_id,
