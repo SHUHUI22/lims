@@ -18,22 +18,26 @@ function translateNotificationMessage(message: string, currentLang: string): str
    const isBm = currentLang === 'bm' || currentLang === 'ms' || currentLang?.startsWith('ms');
    if (!isBm) return message;
 
-   // 1. Incoming booking application for [Equipment] in [Lab] by [User]
-   const pattern1 = /^Incoming booking application for (.*?) in (.*?) by (.*)$/;
+   // 1. Booking application for [Equipment] in [Lab] is awaiting your review.
+   const pattern1 = /^Booking application for (.*?) in (.*?) is awaiting your review\.$/;
    if (pattern1.test(message)) {
-      return message.replace(pattern1, 'Permohonan tempahan masuk untuk $1 di $2 oleh $3');
+      return message.replace(pattern1, 'Permohonan tempahan untuk $1 di $2 sedang menunggu semakan anda.');
+   }
+   const pattern1Old = /^Incoming booking application for (.*?) in (.*?) by (.*)$/;
+   if (pattern1Old.test(message)) {
+      return message.replace(pattern1Old, 'Permohonan tempahan masuk untuk $1 di $2 oleh $3');
    }
 
-   // 2. Your booking application for [Equipment] has been APPROVED
-   const pattern2 = /^Your booking application for (.*?) has been APPROVED$/;
+   // 2. Your booking application for [Equipment] has been approved / APPROVED
+   const pattern2 = /^Your booking application for (.*?) has been (?:approved|APPROVED)\.?$/;
    if (pattern2.test(message)) {
-      return message.replace(pattern2, 'Permohonan tempahan anda untuk $1 telah DILULUSKAN');
+      return message.replace(pattern2, 'Permohonan tempahan anda untuk $1 telah diluluskan.');
    }
 
-   // 3. Your booking application for [Equipment] has been REJECTED
-   const pattern3 = /^Your booking application for (.*?) has been REJECTED$/;
+   // 3. Your booking application for [Equipment] has been rejected / REJECTED
+   const pattern3 = /^Your booking application for (.*?) has been (?:rejected|REJECTED)\.?$/;
    if (pattern3.test(message)) {
-      return message.replace(pattern3, 'Permohonan tempahan anda untuk $1 telah DITOLAK');
+      return message.replace(pattern3, 'Permohonan tempahan anda untuk $1 telah ditolak.');
    }
 
    // 4. [User] has cancelled their booking for [Equipment] in [Lab]

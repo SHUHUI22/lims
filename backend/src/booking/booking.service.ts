@@ -593,11 +593,18 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
          select: { user_id: true },
       });
 
+      const shortBookingId = booking.booking_id.substring(0, 8).toUpperCase();
+      const picEmailContent = `A booking application for ${equipment.equipment_name} (Booking ID: ${shortBookingId}…) in ${equipment.lab.lab_name} submitted by ${userName} is awaiting your review.`;
+      const picInAppMessage = `Booking application for ${equipment.equipment_name} (Booking ID: ${shortBookingId}…) in ${equipment.lab.lab_name} is awaiting your review.`;
+
       for (const admin of labAdmins) {
-         await this.notificationService.createNotification(
+         await this.notificationService.createBookingNotification(
             admin.user_id,
-            `Incoming booking application for ${equipment.equipment_name} in ${equipment.lab.lab_name} by ${userName}`,
-            'BOOKING'
+            picInAppMessage,
+            'LIMS Notification: Booking Application Awaiting Your Review',
+            'Booking Application Awaiting Review',
+            picEmailContent,
+            'You can log in to the LIMS portal to view more details or manage the booking applications.'
          );
       }
 
@@ -859,11 +866,18 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
             select: { user_id: true },
          });
 
+         const shortBookingId = updated.booking_id.substring(0, 8).toUpperCase();
+         const picEmailContent = `A booking application for ${targetEquipment.equipment_name} (Booking ID: ${shortBookingId}…) in ${targetEquipment.lab.lab_name} submitted by ${userName} is awaiting your review.`;
+         const picInAppMessage = `Booking application for ${targetEquipment.equipment_name} (Booking ID: ${shortBookingId}…) in ${targetEquipment.lab.lab_name} is awaiting your review.`;
+
          for (const admin of labAdmins) {
-            await this.notificationService.createNotification(
+            await this.notificationService.createBookingNotification(
                admin.user_id,
-               `Incoming booking application for ${targetEquipment.equipment_name} in ${targetEquipment.lab.lab_name} by ${userName}`,
-               'BOOKING'
+               picInAppMessage,
+               'LIMS Notification: Booking Application Awaiting Your Review',
+               'Booking Application Awaiting Review',
+               picEmailContent,
+               'You can log in to the LIMS portal to view more details or manage the booking applications.'
             );
          }
       }
@@ -1135,10 +1149,16 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
             },
          });
 
-         await this.notificationService.createNotification(
+         const shortBookingId = booking.booking_id.substring(0, 8).toUpperCase();
+         const applicantMessage = `Your booking application for ${booking.equipment.equipment_name} (Booking ID: ${shortBookingId}…) has been rejected.`;
+
+         await this.notificationService.createBookingNotification(
             booking.user_id,
-            `Your booking application for ${booking.equipment.equipment_name} has been REJECTED`,
-            'BOOKING'
+            applicantMessage,
+            'LIMS Notification: Your Booking Application Is Rejected',
+            'Your Booking Application Is Rejected',
+            applicantMessage,
+            'You can log in to the LIMS portal to view more details or manage your bookings.'
          );
 
          return {
@@ -1198,10 +1218,16 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
             }
          }
 
-         await this.notificationService.createNotification(
+         const shortBookingId = booking.booking_id.substring(0, 8).toUpperCase();
+         const applicantMessage = `Your booking application for ${booking.equipment.equipment_name} (Booking ID: ${shortBookingId}…) has been approved.`;
+
+         await this.notificationService.createBookingNotification(
             booking.user_id,
-            `Your booking application for ${booking.equipment.equipment_name} has been APPROVED`,
-            'BOOKING'
+            applicantMessage,
+            'LIMS Notification: Your Booking Application Is Approved',
+            'Your Booking Application Is Approved',
+            applicantMessage,
+            'You can log in to the LIMS portal to view more details or manage your bookings.'
          );
 
          return {

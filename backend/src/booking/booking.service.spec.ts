@@ -32,6 +32,7 @@ describe('BookingService - Credit Expiration & Hold Unit Tests', () => {
 
    const mockNotification = {
       createNotification: jest.fn(),
+      createBookingNotification: jest.fn(),
       dispatchNotification: jest.fn(),
    };
 
