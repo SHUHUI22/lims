@@ -10,7 +10,16 @@ export class StorageService {
     */
    deleteFile(fileUrl?: string | null): void {
       if (!fileUrl) return;
-      const relativePath = fileUrl.startsWith('/') ? fileUrl.slice(1) : fileUrl;
+      let targetPath = fileUrl;
+      if (typeof targetPath === 'string' && targetPath.trim().startsWith('{')) {
+         try {
+            const parsed = JSON.parse(targetPath);
+            targetPath = parsed.file_url || parsed.url || targetPath;
+         } catch {
+            // treat as plain string
+         }
+      }
+      const relativePath = targetPath.startsWith('/') ? targetPath.slice(1) : targetPath;
       const absolutePath = join(process.cwd(), relativePath);
       if (existsSync(absolutePath)) {
          try {

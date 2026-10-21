@@ -55,6 +55,11 @@ export class ResultsService {
                   full_name: true,
                   email: true,
                   contact_number: true,
+                  role: {
+                     select: {
+                        role_name: true,
+                     },
+                  },
                },
             },
             equipment: {

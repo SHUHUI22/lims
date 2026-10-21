@@ -12,6 +12,7 @@ import {
    ArrowDown,
    Eye,
    EyeOff,
+   ChevronDown,
 } from 'lucide-react';
 import { getUser } from '../services/auth.storage';
 import {
@@ -313,8 +314,8 @@ export default function SurveyQuestionsManagement() {
                         className="bg-white rounded-2xl shadow-sm border border-light-gray overflow-hidden"
                      >
                         {/* Section Title */}
-                        <div className="bg-slate-50 px-6 py-4 border-b border-light-gray flex items-center justify-between">
-                           <h3 className="text-sm font-black text-primary tracking-wider uppercase">
+                        <div className="bg-slate-50 px-6 py-3 border-b border-light-gray flex items-center justify-between">
+                           <h3 className="text-sm font-black text-secondary tracking-wider uppercase">
                               {sec === 'OVERALL' ? '4. OVERALL SERVICE SATISFACTORY' : (standardSections.includes(sec) ? `${standardSections.indexOf(sec) + 1}. ${sec}` : sec)}
                            </h3>
                            <span className="px-2.5 py-0.5 text-xs font-bold bg-slate-200 text-slate-700 rounded-full">
@@ -332,13 +333,13 @@ export default function SurveyQuestionsManagement() {
                               {secQuestions.map((q) => (
                                  <div
                                     key={q.question_id}
-                                    className="px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-6 hover:bg-slate-50/20 transition"
+                                    className="px-6 py-3 flex flex-col md:flex-row md:items-center justify-between gap-6 hover:bg-slate-50/20 transition"
                                  >
-                                    <div className="flex items-start gap-4 flex-1">
-                                       <div className="h-8 w-8 rounded-lg bg-slate-100 border border-light-gray flex items-center justify-center text-primary font-bold text-xs shrink-0 mt-0.5">
+                                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                                       <span className="text-sm font-semibold text-primary shrink-0 select-none">
                                           {String.fromCharCode(97 + secQuestions.indexOf(q))}.
-                                       </div>
-                                       <p className="font-bold text-primary text-sm leading-relaxed">
+                                       </span>
+                                       <p className="text-sm font-semibold text-primary flex-1">
                                           {q.description}
                                        </p>
                                     </div>
@@ -347,13 +348,13 @@ export default function SurveyQuestionsManagement() {
                                     <div className="flex items-center gap-4 md:self-center self-end shrink-0">
                                        {/* Status Badge */}
                                        {q.is_active ? (
-                                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-light-green text-green border border-green/30 select-none">
-                                             <CheckCircle2 size={10} />
+                                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold leading-none bg-light-green text-green border border-green/20 select-none">
+                                             <CheckCircle2 size={12} />
                                              Active
                                           </span>
                                        ) : (
-                                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-light-gray text-secondary border border-light-gray/60 select-none">
-                                             <X size={10} />
+                                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold leading-none bg-light-gray text-secondary border border-light-gray/60 select-none">
+                                             <X size={12} />
                                              Inactive
                                           </span>
                                        )}
@@ -415,100 +416,114 @@ export default function SurveyQuestionsManagement() {
 
          {/* Add / Edit Question Modal */}
          {(isAddOpen || editQuestion) && (
-            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-primary/40 backdrop-blur-xs p-4">
-               <div className="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden border border-light-gray flex flex-col relative animate-in fade-in zoom-in-95 duration-200">
+            <div
+               className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 backdrop-blur-xs p-4"
+               onClick={() => {
+                  setIsAddOpen(false);
+                  setEditQuestion(null);
+               }}
+            >
+               <div
+                  className="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden border border-light-gray flex flex-col relative animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]"
+                  onClick={(e) => e.stopPropagation()}
+               >
                   {/* Modal Header */}
-                  <div className="flex items-start justify-between gap-4 p-6 border-b border-light-gray bg-field">
-                     <div>
-                        <h3 className="text-2xl font-semibold text-primary">
-                           {editQuestion ? 'Edit Question' : 'Add New Question'}
-                        </h3>
-                     </div>
+                  <div className="p-5 border-b border-light-gray bg-field shrink-0">
+                     <h3 className="text-2xl font-semibold text-primary">
+                        {editQuestion ? 'Edit Question' : 'Add New Question'}
+                     </h3>
                   </div>
 
-                  {/* Modal Body */}
-                  <form onSubmit={editQuestion ? handleEditSubmit : handleAddSubmit} className="p-6 space-y-4 overflow-y-auto">
-                     {formError && (
-                        <div className="flex items-center gap-2 p-3 bg-red/10 border border-red/20 text-red text-sm font-semibold rounded-xl animate-shake">
-                           <AlertCircle size={18} />
-                           <span>{formError}</span>
-                        </div>
-                     )}
-
-                     {editQuestion && editQuestion.has_answers && (
-                        <div className="flex gap-2.5 p-3 bg-light-yellow border border-yellow text-yellow text-xs font-semibold rounded-xl animate-shake">
-                           <AlertCircle size={16} className="shrink-0 mt-0.5" />
-                           <p className="text-secondary">
-                              <strong>Warning:</strong> This question has been used in existing surveys. Editing the question will affect how future surveys display it, while existing submitted answers will retain the original question text.
-                           </p>
-                        </div>
-                     )}
-
-                     {/* Section Selector */}
-                     {!editQuestion && (
-                        <>
-                           <div className="flex flex-col gap-2">
-                              <label className="text-sm font-semibold text-secondary">Form Section</label>
-                              <select
-                                 value={formSection}
-                                 onChange={(e) => {
-                                    setFormSection(e.target.value);
-                                    if (e.target.value === 'CUSTOM') {
-                                       setShowCustomSectionInput(true);
-                                    } else {
-                                       setShowCustomSectionInput(false);
-                                    }
-                                 }}
-                                 className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
-                              >
-                                 <option value="SERVICE">1. SERVICE</option>
-                                 <option value="STAFF">2. STAFF</option>
-                                 <option value="GENERAL">3. GENERAL</option>
-                                 <option value="OVERALL">4. OVERALL SERVICE SATISFACTORY</option>
-                                 {customSections.map((sec) => (
-                                    <option key={sec} value={sec}>
-                                       {sec}
-                                    </option>
-                                 ))}
-                                 <option value="CUSTOM">+ Create Custom Section...</option>
-                              </select>
+                  {/* Modal Body & Footer */}
+                  <form onSubmit={editQuestion ? handleEditSubmit : handleAddSubmit} className="flex flex-col flex-1 min-h-0">
+                     <div className="p-6 space-y-4 overflow-y-auto flex-1">
+                        {formError && (
+                           <div className="flex items-center gap-2 p-3 bg-red/10 border border-red/20 text-red text-sm font-semibold rounded-xl animate-shake">
+                              <AlertCircle size={18} />
+                              <span>{formError}</span>
                            </div>
+                        )}
 
-                           {/* Custom Section Input */}
-                           {showCustomSectionInput && (
-                              <div className="flex flex-col gap-2 animate-in fade-in slide-in-from-top-1 duration-150">
-                                 <label className="text-sm font-semibold text-primary">Custom Section Name</label>
-                                 <input
-                                    type="text"
-                                    placeholder="e.g. FACILITIES / ENVIRONMENT"
-                                    value={customSectionName}
-                                    onChange={(e) => setCustomSectionName(e.target.value.toUpperCase())}
-                                    className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
-                                 />
+                        {editQuestion && editQuestion.has_answers && (
+                           <div className="flex items-start gap-2.5 p-3 bg-light-yellow border border-yellow/40 rounded-xl text-xs font-medium text-amber-900 leading-relaxed">
+                              <AlertCircle size={16} className="shrink-0 text-yellow mt-0.5" />
+                              <p>
+                                 This question has been used in existing surveys. Changes will apply to future surveys only. Existing responses will keep the original question text.
+                              </p>
+                           </div>
+                        )}
+
+                        {/* Section Selector */}
+                        {!editQuestion && (
+                           <>
+                              <div className="flex flex-col gap-2">
+                                 <label className="text-sm font-semibold text-secondary">Form Section</label>
+                                 <div className="relative">
+                                    <select
+                                       value={formSection}
+                                       onChange={(e) => {
+                                          setFormSection(e.target.value);
+                                          if (e.target.value === 'CUSTOM') {
+                                             setShowCustomSectionInput(true);
+                                          } else {
+                                             setShowCustomSectionInput(false);
+                                          }
+                                       }}
+                                       className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
+                                    >
+                                       <option value="SERVICE">1. SERVICE</option>
+                                       <option value="STAFF">2. STAFF</option>
+                                       <option value="GENERAL">3. GENERAL</option>
+                                       <option value="OVERALL">4. OVERALL SERVICE SATISFACTORY</option>
+                                       {customSections.map((sec) => (
+                                          <option key={sec} value={sec}>
+                                             {sec}
+                                          </option>
+                                       ))}
+                                       <option value="CUSTOM">+ Create Custom Section...</option>
+                                    </select>
+                                    <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                                       <ChevronDown size={16} />
+                                    </span>
+                                 </div>
                               </div>
-                           )}
-                        </>
-                     )}
 
-                     {/* Question Description text */}
-                     <div className="flex flex-col gap-2">
-                        <label className="text-sm font-semibold text-secondary">Question description</label>
-                        <textarea
-                           rows={3}
-                           placeholder="e.g. Quality of reporting / Timeliness of work performed"
-                           value={formDescription}
-                           onChange={(e) => setFormDescription(e.target.value)}
-                           className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
-                        />
+                              {/* Custom Section Input */}
+                              {showCustomSectionInput && (
+                                 <div className="flex flex-col gap-2 animate-in fade-in slide-in-from-top-1 duration-150">
+                                    <label className="text-sm font-semibold text-secondary">Custom Section Name</label>
+                                    <input
+                                       type="text"
+                                       placeholder="e.g. FACILITIES / ENVIRONMENT"
+                                       value={customSectionName}
+                                       onChange={(e) => setCustomSectionName(e.target.value.toUpperCase())}
+                                       className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
+                                    />
+                                 </div>
+                              )}
+                           </>
+                        )}
+
+                        {/* Question Description text */}
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">Question Description</label>
+                           <textarea
+                              rows={3}
+                              placeholder="e.g. Quality of reporting / Timeliness of work performed"
+                              value={formDescription}
+                              onChange={(e) => setFormDescription(e.target.value)}
+                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
+                           />
+                        </div>
+
+                        {/* Rating Scale Info */}
+                        <p className="text-xs text-secondary font-medium">
+                           * Rating scale (1 - Very poor to 5 - Excellent) is fixed for all questions.
+                        </p>
                      </div>
 
-                     {/* Rating Scale Info */}
-                     <p className="text-xs text-secondary font-medium">
-                        * Rating scale (1 - Very poor to 5 - Excellent) is fixed for all questions.
-                     </p>
-
-                     {/* Modal Actions */}
-                     <div className="flex justify-end gap-2.5 pt-4 border-t border-light-gray">
+                     {/* Modal Actions Footer */}
+                     <div className="flex justify-end items-center gap-3 p-5 border-t border-light-gray shrink-0 bg-field">
                         <button
                            type="button"
                            onClick={() => {
@@ -523,7 +538,7 @@ export default function SurveyQuestionsManagement() {
                         <button
                            type="submit"
                            disabled={formLoading}
-                           className="rounded-xl bg-primary px-4 py-3 text-sm font-medium text-white transition hover:bg-selected active:scale-95 cursor-pointer disabled:opacity-50"
+                           className="px-4 py-2 bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 shadow-xs disabled:opacity-50"
                         >
                            {formLoading ? 'Saving...' : (editQuestion ? 'Save Changes' : 'Add Question')}
                         </button>

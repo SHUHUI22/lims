@@ -19,13 +19,19 @@ import {
    FileText,
    NotebookPen,
    TestTubeDiagonal,
+   ClipboardCheck,
+   FileUp,
+   Paperclip,
+   ExternalLink,
 } from 'lucide-react';
 import { getMyHistory } from '../services/booking';
 import { downloadResult, type ResultRow } from '../services/results';
 import { getAvailableLabs } from '../services/manage.labs';
 import { getActiveQuestions, submitSurvey, type SurveyQuestion } from '../services/surveys';
 import { resolveAssetUrl } from '../services/auth.api';
+import { parseEvidenceFile } from '../services/star';
 import StatusModal from '../components/StatusModal';
+import BookingDetailsModal from '../components/BookingDetailsModal';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
 import { formatDate, formatDatetime } from '../utils/dateUtils';
 
@@ -44,6 +50,22 @@ export default function Result() {
    const [startDate, setStartDate] = useState('');
    const [endDate, setEndDate] = useState('');
    const [labs, setLabs] = useState<any[]>([]);
+
+   const hasActiveFilters =
+      Boolean(searchQuery.trim()) ||
+      filterStatus !== 'ALL' ||
+      selectedLab !== 'ALL' ||
+      Boolean(startDate) ||
+      Boolean(endDate);
+
+   const resetFilters = () => {
+      setSearchQuery('');
+      setFilterStatus('ALL');
+      setSelectedLab('ALL');
+      setStartDate('');
+      setEndDate('');
+      setPage(1);
+   };
 
    // Query States
    const [searchParams, setSearchParams] = useSearchParams();
@@ -67,6 +89,7 @@ export default function Result() {
    const [detailsError, setDetailsError] = useState('');
 
    const [surveyBooking, setSurveyBooking] = useState<any | null>(null);
+   const [detailBooking, setDetailBooking] = useState<any | null>(null);
    const [statusModal, setStatusModal] = useState<{
       open: boolean;
       type: 'success' | 'error';
@@ -191,7 +214,10 @@ export default function Result() {
       }
    };
 
-   const handleDownloadFile = async (fileUrl: string) => {
+   const handleDownloadFile = async (rawUrl: string, explicitName?: string) => {
+      const doc = parseEvidenceFile(rawUrl);
+      const fileUrl = doc?.url || rawUrl;
+      const downloadName = explicitName || doc?.name || fileUrl.split('/').pop() || 'result_document';
       try {
          const response = await fetch(resolveAssetUrl(fileUrl));
          if (!response.ok) throw new Error('Network response was not ok');
@@ -199,8 +225,7 @@ export default function Result() {
          const url = window.URL.createObjectURL(blob);
          const link = document.createElement('a');
          link.href = url;
-         const filename = fileUrl.split('/').pop() || 'download';
-         link.setAttribute('download', filename);
+         link.setAttribute('download', downloadName);
          document.body.appendChild(link);
          link.click();
          link.remove();
@@ -330,35 +355,44 @@ export default function Result() {
                   </div>
                </div>
 
-               {/* Tab Navigation */}
-               <div className="flex border-b border-light-gray">
-                  <button
-                     onClick={() => setSearchParams({ bookingId: bookingIdParam!, tab: 'result' })}
-                     className={`px-6 py-3 font-bold text-sm border-b-2 transition cursor-pointer ${activeTab === 'result'
-                        ? 'border-primary text-primary'
-                        : 'border-transparent text-secondary hover:text-primary'
-                        }`}
-                  >
-                     Result Info
-                  </button>
-                  <button
-                     onClick={() => setSearchParams({ bookingId: bookingIdParam!, tab: 'survey' })}
-                     className={`px-6 py-3 font-bold text-sm border-b-2 transition cursor-pointer flex items-center gap-2 ${activeTab === 'survey'
-                        ? 'border-primary text-primary'
-                        : 'border-transparent text-secondary hover:text-primary'
-                        }`}
-                  >
-                     Survey Response
-                     {activeBooking.survey_response ? (
-                        <span className="px-2 py-0.5 text-[10px] font-bold bg-light-green text-green border border-green rounded-full">
-                           Submitted
-                        </span>
-                     ) : (
-                        <span className="px-2 py-0.5 text-[10px] font-bold bg-light-yellow text-yellow border border-yellow rounded-full">
-                           Pending
-                        </span>
-                     )}
-                  </button>
+               {/* Navigation Tabs Bar */}
+               <div className="flex items-center justify-between gap-3 border-b border-light-gray pb-1 flex-wrap sm:flex-nowrap">
+                  <div className="flex items-center gap-2 overflow-x-auto min-w-0">
+                     {/* Tab 1: Result Info */}
+                     <button
+                        type="button"
+                        onClick={() => setSearchParams({ bookingId: bookingIdParam!, tab: 'result' })}
+                        className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 transition cursor-pointer whitespace-nowrap ${activeTab === 'result'
+                           ? 'border-primary text-primary bg-white shadow-2xs'
+                           : 'border-transparent text-secondary hover:text-primary hover:bg-slate-50'
+                           }`}
+                     >
+                        <FileText size={15} className={activeTab === 'result' ? 'text-primary' : 'text-secondary'} />
+                        <span>Result Info</span>
+                     </button>
+
+                     {/* Tab 2: Survey Response */}
+                     <button
+                        type="button"
+                        onClick={() => setSearchParams({ bookingId: bookingIdParam!, tab: 'survey' })}
+                        className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 transition cursor-pointer whitespace-nowrap ${activeTab === 'survey'
+                           ? 'border-primary text-primary bg-white shadow-2xs'
+                           : 'border-transparent text-secondary hover:text-primary hover:bg-slate-50'
+                           }`}
+                     >
+                        <ClipboardCheck size={15} className={activeTab === 'survey' ? 'text-primary' : 'text-secondary'} />
+                        <span>Survey Response</span>
+                        {activeBooking.survey_response ? (
+                           <span className="inline-flex items-center justify-center font-bold text-green bg-light-green px-2.5 py-1 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
+                              Submitted
+                           </span>
+                        ) : (
+                           <span className="inline-flex items-center justify-center font-bold text-yellow bg-light-yellow px-2.5 py-1 leading-none rounded-full text-xs border border-yellow/20 whitespace-nowrap">
+                              Pending
+                           </span>
+                        )}
+                     </button>
+                  </div>
                </div>
             </div>
 
@@ -372,15 +406,22 @@ export default function Result() {
                            Booking Information
                         </h3>
 
-                        <div className="space-y-4 mt-4 font-semibold">
+                        <div className="space-y-4 mt-4">
                            {/* Booking ID */}
                            <div className="flex items-start gap-3">
                               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-field">
                                  <Hash className="h-5 w-5 text-secondary" />
                               </div>
-                              <div className="space-y-2">
-                                 <span className="block text-sm text-secondary font-semibold">Booking ID</span>
-                                 <span className="font-bold text-primary block uppercase">{activeBooking.booking_id}</span>
+                              <div className="space-y-0.5">
+                                 <span className="block text-xs text-secondary font-semibold">Booking ID</span>
+                                 <button
+                                    type="button"
+                                    onClick={() => setDetailBooking(activeBooking)}
+                                    className="font-mono text-sm font-bold text-primary border-b border-dashed border-primary/40 hover:border-indigo hover:text-indigo transition-all duration-150 cursor-pointer text-left pb-0.5 break-all inline-block uppercase"
+                                    title="View booking details"
+                                 >
+                                    {activeBooking.booking_id}
+                                 </button>
                               </div>
                            </div>
 
@@ -390,8 +431,8 @@ export default function Result() {
                                  <Microscope className="h-5 w-5 text-secondary" />
                               </div>
                               <div className="space-y-0.5">
-                                 <span className="block text-sm text-secondary font-semibold">Equipment</span>
-                                 <span className="font-bold text-primary block">{activeBooking.equipment?.equipment_name || 'N/A'}</span>
+                                 <span className="block text-xs text-secondary font-semibold">Equipment</span>
+                                 <span className="text-sm font-bold text-primary block">{activeBooking.equipment?.equipment_name || 'N/A'}</span>
                               </div>
                            </div>
 
@@ -401,8 +442,8 @@ export default function Result() {
                                  <MapPin className="h-5 w-5 text-secondary" />
                               </div>
                               <div className="space-y-0.5">
-                                 <span className="block text-sm text-secondary font-semibold">Lab & Location</span>
-                                 <span className="font-bold text-primary block">
+                                 <span className="block text-xs text-secondary font-semibold">Lab & Location</span>
+                                 <span className="text-sm font-bold text-primary block">
                                     {activeBooking.equipment?.lab?.lab_name || 'N/A'}
                                     {activeBooking.equipment?.lab?.location ? ` @ ${activeBooking.equipment.lab.location}` : ''}
                                  </span>
@@ -415,8 +456,8 @@ export default function Result() {
                                  <Calendar className="h-5 w-5 text-secondary" />
                               </div>
                               <div className="space-y-0.5">
-                                 <span className="block text-sm text-secondary font-semibold">Session Date</span>
-                                 <span className="font-bold text-primary block">{formatDate(activeBooking.date)}</span>
+                                 <span className="block text-xs text-secondary font-semibold">Session Date</span>
+                                 <span className="text-sm font-bold text-primary block">{formatDate(activeBooking.date)}</span>
                               </div>
                            </div>
 
@@ -426,8 +467,8 @@ export default function Result() {
                                  <Clock className="h-5 w-5 text-secondary" />
                               </div>
                               <div className="space-y-0.5">
-                                 <span className="block text-sm text-secondary font-semibold">Session Time</span>
-                                 <span className="font-bold text-primary block">
+                                 <span className="block text-xs text-secondary font-semibold">Session Time</span>
+                                 <span className="text-sm font-bold text-primary block">
                                     {new Date(activeBooking.start_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })} -{' '}
                                     {new Date(activeBooking.end_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
                                  </span>
@@ -441,8 +482,8 @@ export default function Result() {
                                     <TestTubeDiagonal className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5">
-                                    <span className="block text-sm text-secondary font-semibold">Number of Samples</span>
-                                    <span className="font-bold text-primary block">{activeBooking.num_samples}</span>
+                                    <span className="block text-xs text-secondary font-semibold">Number of Samples</span>
+                                    <span className="text-sm font-bold text-primary block">{activeBooking.num_samples}</span>
                                  </div>
                               </div>
                            )}
@@ -453,8 +494,8 @@ export default function Result() {
                                  <DollarSign className="h-5 w-5 text-secondary" />
                               </div>
                               <div className="space-y-0.5">
-                                 <span className="block text-sm text-secondary font-semibold">Cost</span>
-                                 <span className="font-bold text-primary block">RM {activeBooking.cost}</span>
+                                 <span className="block text-xs text-secondary font-semibold">Cost</span>
+                                 <span className="text-sm font-bold text-primary block">RM {activeBooking.cost}</span>
                               </div>
                            </div>
                         </div>
@@ -479,20 +520,23 @@ export default function Result() {
                            </div>
                         ) : activeResultDetails ? (
                            <div className="space-y-6 flex-1 flex flex-col justify-between">
-                              <div className="space-y-4 font-semibold">
+                              <div className="space-y-4">
                                  {/* Result Classification */}
                                  <div className="flex items-start gap-3">
                                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-field">
                                        <ShieldAlert className="h-5 w-5 text-secondary" />
                                     </div>
-                                    <div className="space-y-2">
-                                       <span className="block text-sm text-secondary font-semibold">Result Classification</span>
-                                       <span className={`inline-block px-3 py-0.5 text-xs font-bold rounded-full ${activeResultDetails.classification === 'NON_ISO' ? 'bg-light-teal text-teal border border-teal' :
-                                          activeResultDetails.classification === 'ISO' ? 'bg-light-indigo text-indigo border border-indigo' :
-                                             activeResultDetails.classification === 'INDUSTRIAL' ? 'bg-light-orange text-orange border border-orange' :
-                                                'bg-slate-100 text-slate-700 border border-slate-300'
+                                    <div className="space-y-1">
+                                       <span className="block text-xs text-secondary font-semibold">Result Classification</span>
+                                       <span className={`inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${activeResultDetails.classification === 'NON_ISO'
+                                             ? 'bg-light-teal text-teal border-teal/20'
+                                             : activeResultDetails.classification === 'ISO'
+                                                ? 'bg-light-indigo text-indigo border-indigo/20'
+                                                : activeResultDetails.classification === 'INDUSTRIAL'
+                                                   ? 'bg-light-orange text-orange border-orange/20'
+                                                   : 'bg-slate-100 text-slate-700 border-slate-200'
                                           }`}>
-                                          {activeResultDetails.classification === 'NON_ISO' ? 'NON-ISO' : activeResultDetails.classification}
+                                          {activeResultDetails.classification === 'NON_ISO' ? 'Non-ISO' : activeResultDetails.classification === 'INDUSTRIAL' ? 'Industrial' : activeResultDetails.classification}
                                        </span>
                                     </div>
                                  </div>
@@ -503,11 +547,11 @@ export default function Result() {
                                        <NotebookPen className="h-5 w-5 text-secondary" />
                                     </div>
                                     <div className="space-y-1 flex-1 min-w-0">
-                                       <span className="block text-sm text-secondary font-semibold">
+                                       <span className="block text-xs text-secondary font-semibold">
                                           {activeResultDetails.classification === 'NON_ISO' ? 'Remark' : 'Result Description'}
                                        </span>
-                                       <div className="p-3.5 bg-field rounded-lg text-sm font-medium text-primary border border-light-gray max-h-40 overflow-y-auto whitespace-pre-wrap break-words leading-relaxed max-w-full font-semibold">
-                                          {activeResultDetails.remark || <span className="italic text-secondary">-</span>}
+                                       <div className="p-3.5 bg-field/60 border border-slate-200/80 rounded-xl shadow-2xs text-sm font-medium text-primary max-h-40 overflow-y-auto whitespace-pre-wrap break-words max-w-full">
+                                          {activeResultDetails.remark || <span className="text-xs text-secondary/40 font-medium">—</span>}
                                        </div>
                                     </div>
                                  </div>
@@ -518,11 +562,11 @@ export default function Result() {
                                        <User className="h-5 w-5 text-secondary" />
                                     </div>
                                     <div className="space-y-0.5">
-                                       <span className="block text-sm text-secondary font-semibold">Uploaded By</span>
-                                       <span className="font-bold text-primary block">
+                                       <span className="block text-xs text-secondary font-semibold">Uploaded By</span>
+                                       <span className="text-sm font-bold text-primary block">
                                           {activeResultDetails.uploader?.full_name || 'Admin'}{' '}
                                           {activeResultDetails.uploader?.email && (
-                                             <span className="text-secondary text-sm font-normal">
+                                             <span className="text-secondary text-xs font-normal">
                                                 ({activeResultDetails.uploader.email})
                                              </span>
                                           )}
@@ -536,51 +580,61 @@ export default function Result() {
                                        <Clock className="h-5 w-5 text-secondary" />
                                     </div>
                                     <div className="space-y-0.5">
-                                       <span className="block text-sm text-secondary font-semibold">Uploaded At</span>
-                                       <span className="font-bold text-primary block">
+                                       <span className="block text-xs text-secondary font-semibold">Uploaded At</span>
+                                       <span className="text-sm font-bold text-primary block">
                                           {formatDatetime(activeResultDetails.submitted_at)}
                                        </span>
                                     </div>
                                  </div>
 
                                  {/* Uploaded Document (NON-ISO only) */}
-                                 {activeResultDetails.classification === 'NON_ISO' && activeResultDetails.file_url ? (
-                                    <div className="flex items-start gap-3">
-                                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-field">
-                                          <FileText className="h-5 w-5 text-secondary" />
-                                       </div>
-                                       <div className="space-y-1.5 flex-1">
-                                          <span className="block text-sm text-secondary font-semibold">Uploaded Document</span>
-                                          <div className="flex items-center justify-between p-3 bg-field border border-light-gray rounded-xl">
-                                             <div className="flex items-center gap-2 text-teal min-w-0 flex-1">
-                                                <FileText size={20} className="shrink-0" />
-                                                <span className="text-sm font-bold truncate pr-2">
-                                                   {activeResultDetails.file_url.split('/').pop() || 'result_document'}
-                                                </span>
-                                             </div>
-                                             <div className="flex items-center gap-2 shrink-0">
-                                                <a
-                                                   href={resolveAssetUrl(activeResultDetails.file_url)}
-                                                   target="_blank"
-                                                   rel="noreferrer"
-                                                   className="flex items-center gap-1.5 bg-primary text-white hover:bg-selected px-3 py-1.5 rounded-lg text-xs font-bold transition shadow-sm cursor-pointer"
-                                                >
-                                                   <Eye size={14} />
-                                                   Preview
-                                                </a>
-                                                <button
-                                                   type="button"
-                                                   onClick={() => handleDownloadFile(activeResultDetails.file_url!)}
-                                                   className="flex items-center gap-1.5 bg-primary text-white hover:bg-selected px-3 py-1.5 rounded-lg text-xs font-bold transition shadow-sm cursor-pointer"
-                                                >
-                                                   <Download size={14} />
-                                                   Download
-                                                </button>
+                                 {activeResultDetails.classification === 'NON_ISO' && activeResultDetails.file_url ? (() => {
+                                    const doc = parseEvidenceFile(activeResultDetails.file_url);
+                                    if (!doc?.url) return null;
+                                    return (
+                                       <div className="flex items-start gap-3">
+                                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-field">
+                                             <FileUp className="h-5 w-5 text-secondary" />
+                                          </div>
+                                          <div className="space-y-1.5 flex-1 min-w-0">
+                                             <span className="block text-xs text-secondary font-semibold">Uploaded Document</span>
+                                             <div className="group flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-field/60 hover:bg-white px-3 py-2 text-sm text-primary transition shadow-2xs w-full min-w-0">
+                                                <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
+                                                   <Paperclip size={14} className="shrink-0 text-primary" />
+                                                   <a
+                                                      href={resolveAssetUrl(doc.url)}
+                                                      target="_blank"
+                                                      rel="noreferrer"
+                                                      className="text-sm font-medium text-primary truncate hover:underline hover:text-selected block min-w-0 flex-1"
+                                                      title={doc.name}
+                                                    >
+                                                       {doc.name}
+                                                   </a>
+                                                </div>
+                                                <div className="flex items-center gap-1.5 shrink-0">
+                                                   <a
+                                                      href={resolveAssetUrl(doc.url)}
+                                                      target="_blank"
+                                                      rel="noreferrer"
+                                                      className="flex h-7 w-7 items-center justify-center rounded-lg border border-primary/25 bg-white text-primary shadow-2xs hover:bg-primary hover:text-white hover:border-primary active:scale-95 transition cursor-pointer shrink-0"
+                                                      title="Open file in new tab"
+                                                   >
+                                                      <ExternalLink size={13} />
+                                                   </a>
+                                                   <button
+                                                      type="button"
+                                                      onClick={() => handleDownloadFile(doc.url, doc.name)}
+                                                      className="flex h-7 w-7 items-center justify-center rounded-lg border border-primary/25 bg-white text-primary shadow-2xs hover:bg-primary hover:text-white hover:border-primary active:scale-95 transition cursor-pointer shrink-0"
+                                                      title="Download file"
+                                                   >
+                                                      <Download size={13} />
+                                                   </button>
+                                                </div>
                                              </div>
                                           </div>
                                        </div>
-                                    </div>
-                                 ) : null}
+                                    );
+                                 })() : null}
                               </div>
                            </div>
                         ) : null}
@@ -589,7 +643,7 @@ export default function Result() {
                </div>
             ) : (
                /* Survey Response Tab */
-               <div className="bg-white rounded-2xl p-6 shadow-sm border border-light-gray space-y-6 animate-in fade-in duration-200">
+               <div className="bg-white rounded-2xl p-5 shadow-sm border border-light-gray space-y-4 animate-in fade-in duration-200">
                   {activeBooking.survey_response ? (() => {
                      const answersBySection = activeBooking.survey_response.answers?.reduce((acc: any, ans: any) => {
                         const sectionName = ans.question?.section || 'GENERAL';
@@ -617,18 +671,18 @@ export default function Result() {
                      });
 
                      return (
-                        <div className="space-y-6">
-                           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-light-gray pb-4">
+                        <div className="space-y-4">
+                           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-light-gray pb-3">
                               <div>
-                                 <h3 className="text-lg font-bold text-primary">Customer Feedback Survey</h3>
+                                 <h3 className="text-base font-bold text-primary">Customer Feedback Survey</h3>
                                  <p className="text-xs text-secondary font-medium mt-0.5">
                                     Submitted on {formatDatetime(activeBooking.survey_response.submitted_at)}
                                  </p>
                               </div>
 
                               {/* Rating Scale Legend */}
-                              <div className="px-4 py-2.5 bg-slate-50 border border-light-gray rounded-xl flex flex-wrap items-center gap-4 text-[10px] font-bold text-secondary shrink-0">
-                                 <span className="text-primary uppercase tracking-wider">Evaluation Scale:</span>
+                              <div className="px-3.5 py-1.5 bg-slate-50 border border-light-gray rounded-xl flex flex-wrap items-center gap-3 text-[10px] font-bold text-secondary shrink-0">
+                                 <span className="text-primary font-bold">Evaluation Scale:</span>
                                  {['Very Poor', 'Poor', 'Satisfied', 'Good', 'Excellent'].map((label, idx) => (
                                     <div key={label} className="flex items-center gap-1">
                                        <span className="h-4 w-4 rounded-full bg-light-gray flex items-center justify-center text-primary font-bold text-[10px]">{idx + 1}</span>
@@ -639,12 +693,12 @@ export default function Result() {
                            </div>
 
                            {/* Grid of Section Cards */}
-                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
                               {sortedSections.map(([sectionName, answers]: any) => (
-                                 <div key={sectionName} className="bg-slate-50/50 border border-light-gray/60 rounded-2xl p-5 shadow-2xs hover:shadow-xs transition flex flex-col justify-between">
-                                    <div className="space-y-4">
+                                 <div key={sectionName} className="bg-slate-50/50 border border-light-gray/60 rounded-2xl p-4 shadow-2xs hover:shadow-xs transition flex flex-col justify-between">
+                                    <div className="space-y-3">
                                        {/* Section Header */}
-                                       <div className="flex items-center justify-between border-b border-light-gray/60 pb-3">
+                                       <div className="flex items-center justify-between border-b border-light-gray/60 pb-2">
                                           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wide bg-selected/90 text-white border border-selected">
                                              {sectionName}
                                           </span>
@@ -654,18 +708,20 @@ export default function Result() {
                                        </div>
 
                                        {/* Questions List */}
-                                       <div className="space-y-3 font-semibold">
+                                       <div className="space-y-2.5">
                                           {answers.map((ans: any) => {
                                              const displayWording = ans.question_text_snapshot || ans.question?.description || 'N/A';
                                              return (
-                                                <div key={ans.answer_id} className="flex justify-between items-start gap-4 text-sm border-b border-light-gray/30 pb-3 last:border-0 last:pb-0">
-                                                   <span className="text-primary break-words flex-1 leading-relaxed">
+                                                <div key={ans.answer_id} className="flex justify-between items-start gap-3 text-sm font-semibold border-b border-light-gray/30 pb-2.5 last:border-0 last:pb-0">
+                                                   <span className="text-primary flex-1">
                                                       {displayWording}
                                                    </span>
-                                                   <div className={`px-2 py-0.5 rounded-lg text-xs font-bold shrink-0 select-none border ${ans.rating >= 4 ? 'bg-light-teal text-teal border-teal/20' :
+                                                   <span className={`inline-flex items-center justify-center font-bold px-2.5 py-1 leading-none rounded-lg text-xs border shrink-0 select-none ${ans.rating >= 4 ? 'bg-light-teal text-teal border-teal/20' :
                                                       ans.rating === 3 ? 'bg-light-orange text-orange border-orange/20' :
                                                          'bg-light-red text-red border-red/20'
-                                                      }`}>{ans.rating} / 5</div>
+                                                      }`}>
+                                                      {ans.rating} / 5
+                                                   </span>
                                                 </div>
                                              );
                                           })}
@@ -676,11 +732,11 @@ export default function Result() {
                            </div>
 
                            {/* Comments */}
-                           <div className="space-y-2 w-full border-t border-light-gray pt-5 mt-2">
-                              <h4 className="text-sm font-bold text-primary">Additional Comments / Suggestions</h4>
-                              <div className="rounded-2xl border border-light-gray bg-slate-50/80 p-4 text-sm font-medium leading-relaxed text-primary whitespace-pre-wrap shadow-sm max-h-48 overflow-y-auto break-words max-w-full">
+                           <div className="space-y-1.5 w-full border-t border-light-gray pt-4">
+                              <h4 className="text-sm font-bold text-secondary">Additional Comments / Suggestions</h4>
+                              <div className="p-3.5 bg-field/60 border border-slate-200/80 rounded-xl shadow-2xs text-sm font-medium text-primary max-h-40 overflow-y-auto whitespace-pre-wrap break-words max-w-full">
                                  {activeBooking.survey_response.comment?.trim() || (
-                                    <span className="italic text-secondary">No comments or suggestions provided.</span>
+                                    <span className="text-xs text-secondary/40 font-medium">—</span>
                                  )}
                               </div>
                            </div>
@@ -743,30 +799,35 @@ export default function Result() {
                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 p-4 bg-slate-50 border border-light-gray rounded-xl">
                   {/* Date */}
                   <div className="space-y-0.5 min-w-0">
-                     <span className="text-xs font-medium text-secondary block whitespace-nowrap">
+                     <span className="text-xs font-semibold text-secondary block whitespace-nowrap">
                         Booking Date:
                      </span>
-                     <span className="text-sm font-medium text-primary block">
+                     <span className="text-sm font-bold text-primary block">
                         {formatDate(surveyBooking.date)}
                      </span>
                   </div>
 
                   {/* Booking ID */}
                   <div className="space-y-0.5 min-w-0">
-                     <span className="text-xs font-medium text-secondary block whitespace-nowrap">
+                     <span className="text-xs font-semibold text-secondary block whitespace-nowrap">
                         Booking ID:
                      </span>
-                     <span className="text-sm font-medium text-primary block break-all">
+                     <button
+                        type="button"
+                        onClick={() => setDetailBooking(surveyBooking)}
+                        className="font-mono text-sm font-bold text-primary border-b border-dashed border-primary/40 hover:border-indigo hover:text-indigo transition-all duration-150 cursor-pointer text-left pb-0.5 break-all inline-block uppercase"
+                        title="View booking details"
+                     >
                         {surveyBooking.booking_id.toUpperCase()}
-                     </span>
+                     </button>
                   </div>
 
                   {/* Lab & Location */}
                   <div className="space-y-0.5 min-w-0">
-                     <span className="text-xs font-medium text-secondary block whitespace-nowrap">
+                     <span className="text-xs font-semibold text-secondary block whitespace-nowrap">
                         Lab & Location:
                      </span>
-                     <span className="text-sm font-medium text-primary block break-words">
+                     <span className="text-sm font-bold text-primary block break-words">
                         {surveyBooking.equipment?.lab?.lab_name || 'N/A'}
                         {surveyBooking.equipment?.lab?.location ? ` @ ${surveyBooking.equipment.lab.location}` : ''}
                      </span>
@@ -774,22 +835,22 @@ export default function Result() {
 
                   {/* Equipment */}
                   <div className="space-y-0.5 min-w-0">
-                     <span className="text-xs font-medium text-secondary block whitespace-nowrap">
+                     <span className="text-xs font-semibold text-secondary block whitespace-nowrap">
                         Equipment:
                      </span>
-                     <span className="text-sm font-medium text-primary block break-words">
+                     <span className="text-sm font-bold text-primary block break-words">
                         {surveyBooking.equipment?.equipment_name || 'N/A'}
                      </span>
                   </div>
                </div>
 
                {/* Evaluation Scale Legend */}
-               <div className="p-3 bg-slate-50 border border-light-gray rounded-xl">
-                  <p className="text-xs font-bold text-primary uppercase tracking-wider mb-2">Evaluation scale:</p>
-                  <div className="grid grid-cols-5 text-center text-[10px] font-bold text-secondary">
+               <div className="px-3.5 py-2 bg-slate-50 border border-light-gray rounded-xl flex flex-wrap items-center justify-between gap-2.5 text-xs shrink-0">
+                  <span className="font-bold text-primary shrink-0">Evaluation Scale:</span>
+                  <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-secondary font-semibold text-[11px]">
                      {ratingLabels.map((label, idx) => (
-                        <div key={label} className="flex flex-col items-center">
-                           <span className="h-6 w-6 rounded-full bg-slate-200 flex items-center justify-center text-primary font-bold mb-1">
+                        <div key={label} className="flex items-center gap-1.5">
+                           <span className="h-5 w-5 rounded-full bg-slate-200 flex items-center justify-center font-bold text-primary text-[10px] shrink-0 select-none">
                               {idx + 1}
                            </span>
                            <span>{label}</span>
@@ -812,7 +873,7 @@ export default function Result() {
 
                            return (
                               <div key={sec} className="space-y-3">
-                                 <h4 className="text-sm font-black text-primary uppercase border-b border-light-gray pb-1.5 tracking-wider">
+                                 <h4 className="text-sm font-black text-secondary uppercase border-b border-light-gray pb-1.5 tracking-wider">
                                     {sec === 'OVERALL' ? '4. OVERALL SERVICE SATISFACTORY' : (standardSurveySections.includes(sec) ? `${standardSurveySections.indexOf(sec) + 1}. ${sec}` : sec)}
                                  </h4>
 
@@ -822,12 +883,12 @@ export default function Result() {
                                           key={q.question_id}
                                           className="p-3.5 bg-slate-50/50 border border-light-gray/60 rounded-xl flex flex-col lg:flex-row lg:items-center justify-between gap-3"
                                        >
-                                          <span className="text-sm font-semibold text-primary max-w-md">
+                                          <span className="text-sm font-semibold text-primary flex-1 pr-4">
                                              {String.fromCharCode(97 + idx)}. {q.description}
                                           </span>
 
                                           {/* 1 - 5 Ratings options */}
-                                          <div className="flex items-center gap-15 shrink-0">
+                                          <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
                                              {[1, 2, 3, 4, 5].map((val) => (
                                                 <label
                                                    key={val}
@@ -865,14 +926,14 @@ export default function Result() {
                         })}
 
                         {/* Comments input */}
-                        <div className="space-y-1.5">
-                           <label className="text-sm font-bold text-primary">Comment</label>
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">Comment / Additional Input</label>
                            <textarea
                               rows={3}
                               value={surveyComment}
                               onChange={(e) => setSurveyComment(e.target.value)}
                               placeholder="Please add any feedback or suggestions..."
-                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-2.5 text-primary text-sm focus:border-primary focus:outline-none font-medium resize-none"
+                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
                            />
                         </div>
                      </div>
@@ -908,7 +969,7 @@ export default function Result() {
          <div>
             <h1 className="text-3xl font-bold text-primary">My Results</h1>
             <p className="mt-1.5 text-secondary">
-               Results will be available once they are uploaded by lab administrator. Please complete the survey to access your result.
+               Results will be available once they are uploaded. Please complete the survey to access your result.
             </p>
          </div>
 
@@ -929,22 +990,21 @@ export default function Result() {
                </button>
             </div>
          ) : bookings.length === 0 ? (
-            <div className="flex h-64 flex-col items-center justify-center text-secondary p-6 rounded-2xl bg-white shadow-sm border border-light-gray">
-               <Inbox size={48} className="mb-4 opacity-40 text-primary" />
-               <p className="text-lg font-bold text-primary">No results available</p>
-               <p className="text-sm font-medium text-secondary mt-1 text-center max-w-sm">
-                  You do not have any completed bookings with testing services. Once a booking is completed, results will appear here.
+            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
+               <Inbox size={48} className="mb-2 opacity-40 text-primary" />
+               <p className="text-lg font-bold text-secondary">
+                  No results available
+               </p>
+               <p className="text-sm font-medium text-secondary mt-1">
+                  You do not have any completed bookings pending a result upload.
                </p>
             </div>
          ) : (
             <div className="space-y-6">
-               {/* Filter Options */}
-               <div className="bg-white p-6 rounded-2xl shadow-sm border border-light-gray flex flex-wrap items-center gap-4 w-full">
-                  {/* Search Bar */}
-                  <div className="relative min-w-[240px] flex-[1.5] flex">
-                     <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-secondary pointer-events-none">
-                        <Search size={18} />
-                     </span>
+               {/* Filter Section (Assign Approver style) */}
+               <div className="bg-white rounded-2xl border border-light-gray p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+                  {/* Search Input */}
+                  <div className="relative flex-1 min-w-[240px]">
                      <input
                         type="text"
                         placeholder="Search by Booking ID, Equipment, Lab"
@@ -953,39 +1013,45 @@ export default function Result() {
                            setSearchQuery(e.target.value);
                            setPage(1);
                         }}
-                        className="w-full rounded-xl border border-light-gray bg-white pl-10 pr-4 py-2.5 text-primary text-sm focus:border-primary focus:outline-none transition"
+                        className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
+                     />
+                     <Search
+                        size={16}
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none"
                      />
                   </div>
 
-                  {/* Status Filter */}
-                  <div className="relative flex-1 min-w-[150px] flex">
+                  {/* Status Dropdown Filter */}
+                  <div className="relative">
                      <select
                         value={filterStatus}
                         onChange={(e) => {
                            setFilterStatus(e.target.value);
                            setPage(1);
                         }}
-                        className="w-full rounded-xl border border-light-gray bg-white pl-4 pr-10 py-2.5 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
+                        aria-label="Filter by status"
+                        className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                      >
                         <option value="ALL">All Status</option>
-                        <option value="PENDING">Pending Upload By PIC</option>
+                        <option value="PENDING">Pending Upload by PIC</option>
                         <option value="SURVEY_REQUIRED">Survey Required</option>
                         <option value="AVAILABLE">Result Available</option>
                      </select>
-                     <span className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-secondary pointer-events-none">
-                        <ChevronDown size={16} />
+                     <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
+                        <ChevronDown size={14} />
                      </span>
                   </div>
 
-                  {/* Lab Filter */}
-                  <div className="relative flex-1 min-w-[150px] flex">
+                  {/* Lab Dropdown Filter */}
+                  <div className="relative">
                      <select
                         value={selectedLab}
                         onChange={(e) => {
                            setSelectedLab(e.target.value);
                            setPage(1);
                         }}
-                        className="w-full rounded-xl border border-light-gray bg-white pl-4 pr-10 py-2.5 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
+                        aria-label="Filter by lab"
+                        className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                      >
                         <option value="ALL">All Lab</option>
                         {labs.map((lab: any) => (
@@ -994,13 +1060,13 @@ export default function Result() {
                            </option>
                         ))}
                      </select>
-                     <span className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-secondary pointer-events-none">
-                        <ChevronDown size={16} />
+                     <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
+                        <ChevronDown size={14} />
                      </span>
                   </div>
 
                   {/* Date Range Filter */}
-                  <div className="flex-grow flex-1 min-w-[280px] flex items-center justify-center gap-2 rounded-xl border border-light-gray bg-white px-4 py-2.5 text-sm text-secondary shadow-xs font-semibold">
+                  <div className="relative flex items-center gap-2 rounded-xl border border-light-gray bg-white px-3 py-2 text-xs font-semibold text-secondary shadow-2xs">
                      <input
                         type="date"
                         value={startDate}
@@ -1008,7 +1074,8 @@ export default function Result() {
                            setStartDate(e.target.value);
                            setPage(1);
                         }}
-                        className="bg-transparent outline-none text-primary focus:text-primary transition cursor-default [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-125"
+                        aria-label="Start date"
+                        className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110 text-xs font-semibold"
                      />
                      <span className="text-secondary font-bold">-</span>
                      <input
@@ -1018,7 +1085,8 @@ export default function Result() {
                            setEndDate(e.target.value);
                            setPage(1);
                         }}
-                        className="bg-transparent outline-none text-primary focus:text-primary transition cursor-default [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-125"
+                        aria-label="End date"
+                        className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110 text-xs font-semibold"
                      />
                      {(startDate || endDate) && (
                         <button
@@ -1028,36 +1096,34 @@ export default function Result() {
                               setEndDate('');
                               setPage(1);
                            }}
-                           className="ml-2 font-bold text-red hover:text-red-max cursor-pointer text-xs shrink-0"
+                           className="ml-1 font-bold text-red hover:text-red-max cursor-pointer text-xs shrink-0"
                         >
                            Clear
                         </button>
                      )}
                   </div>
 
-                  {/* Reset Button */}
-                  <button
-                     type="button"
-                     onClick={() => {
-                        setSearchQuery('');
-                        setFilterStatus('ALL');
-                        setSelectedLab('ALL');
-                        setStartDate('');
-                        setEndDate('');
-                        setPage(1);
-                     }}
-                     className="px-6 py-2.5 bg-primary hover:bg-selected text-white font-bold rounded-xl transition cursor-pointer text-sm shadow-xs shrink-0 select-none"
-                  >
-                     Reset
-                  </button>
+                  {/* Reset Filters Button */}
+                  {hasActiveFilters && (
+                     <button
+                        type="button"
+                        onClick={resetFilters}
+                        className="bg-primary text-white hover:bg-selected px-5 py-2.5 rounded-xl font-bold text-xs shadow-xs hover:shadow-md transition cursor-pointer shrink-0 active:scale-95"
+                        title="Reset all filters"
+                     >
+                        <span>Reset</span>
+                     </button>
+                  )}
                </div>
 
                {filteredBookings.length === 0 ? (
-                  <div className="flex h-64 flex-col items-center justify-center text-secondary p-6 rounded-2xl bg-white shadow-sm border border-light-gray">
-                     <Search size={48} className="mb-4 opacity-40 text-primary animate-pulse" />
-                     <p className="text-lg font-bold text-primary">No matching results found</p>
-                     <p className="text-sm font-medium text-secondary mt-1 text-center max-w-sm">
-                        No results fit your search parameters. Try adjusting or clearing your filters.
+                  <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
+                     <Inbox size={48} className="mb-2 opacity-40 text-primary" />
+                     <p className="text-lg font-bold text-secondary">
+                        No result match the filter criteria.
+                     </p>
+                     <p className="text-sm font-medium text-secondary mt-1">
+                        Try clearing filters or changing your search term.
                      </p>
                   </div>
                ) : (
@@ -1065,15 +1131,15 @@ export default function Result() {
                      <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
                            <thead>
-                              <tr className="bg-slate-50 border-b border-light-gray text-sm font-bold text-secondary">
-                                 <th className="px-6 py-4">Booking ID</th>
-                                 <th className="px-6 py-4">Equipment & Lab</th>
-                                 <th className="px-6 py-4">Session Date & Time</th>
-                                 <th className="px-6 py-4">Status</th>
-                                 <th className="px-6 py-4 text-center">Action</th>
+                              <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
+                                 <th className="px-4 py-4">Booking ID</th>
+                                 <th className="px-4 py-4">Equipment & Lab</th>
+                                 <th className="px-4 py-4">Session Date & Time</th>
+                                 <th className="px-4 py-4 text-center">Status</th>
+                                 <th className="px-4 py-4 text-center">Actions</th>
                               </tr>
                            </thead>
-                           <tbody className="divide-y divide-light-gray text-primary">
+                           <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
                               {paginatedBookings.map((b) => {
                                  const hasResult = !!b.result;
                                  const hasCompletedSurvey = !!b.survey_response;
@@ -1081,22 +1147,30 @@ export default function Result() {
                                  return (
                                     <tr key={b.booking_id} className="hover:bg-slate-50/50 transition">
                                        {/* Booking ID */}
-                                       <td className="px-6 py-4 font-mono text-sm whitespace-nowrap text-primary">
-                                          {b.booking_id.substring(0, 8).toUpperCase()}...
+                                       <td className="px-4 py-4 align-middle font-mono text-xs whitespace-nowrap">
+                                          <button
+                                             type="button"
+                                             onClick={() => setDetailBooking(b)}
+                                             className="text-primary border-b border-dashed border-primary/40 hover:border-indigo hover:text-indigo transition-all duration-150 font-semibold cursor-pointer text-left pb-0.5"
+                                          >
+                                             {b.booking_id.slice(0, 8)}...
+                                          </button>
                                        </td>
 
                                        {/* Equipment & Lab */}
-                                       <td className="px-6 py-4">
-                                          <div className="font-semibold text-primary">{b.equipment?.equipment_name}</div>
-                                          <div className="text-xs text-secondary mt-0.5">
+                                       <td className="px-4 py-4 align-middle">
+                                          <div className="font-semibold text-xs text-primary leading-snug">
+                                             {b.equipment?.equipment_name}
+                                          </div>
+                                          <div className="text-[11px] text-secondary mt-0.5">
                                              {b.equipment?.lab?.lab_name}
                                           </div>
                                        </td>
 
                                        {/* Session Date & Time */}
-                                       <td className="px-6 py-4">
+                                       <td className="px-4 py-4 align-middle whitespace-nowrap text-xs">
                                           <div className="font-semibold text-primary">{formatDate(b.date)}</div>
-                                          <div className="text-xs text-secondary mt-0.5">
+                                          <div className="text-[11px] text-secondary mt-0.5">
                                              {new Date(b.start_time).toLocaleTimeString('en-US', {
                                                 hour: '2-digit',
                                                 minute: '2-digit',
@@ -1112,53 +1186,55 @@ export default function Result() {
                                        </td>
 
                                        {/* Status */}
-                                       <td className="px-6 py-4">
+                                       <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
                                           {!hasResult ? (
-                                             <span className="inline-flex items-center justify-center w-48 rounded-full border py-1 text-xs font-bold uppercase bg-light-yellow text-yellow border-yellow">
-                                                PENDING UPLOAD BY PIC
+                                             <span className="inline-flex items-center justify-center font-bold text-yellow bg-light-yellow w-44 py-1.5 leading-none rounded-full text-xs border border-yellow/20 whitespace-nowrap">
+                                                Pending Upload by PIC
                                              </span>
                                           ) : !hasCompletedSurvey ? (
-                                             <span className="inline-flex items-center justify-center w-48 rounded-full border py-1 text-xs font-bold uppercase bg-light-teal text-teal border-teal">
-                                                SURVEY REQUIRED
+                                             <span className="inline-flex items-center justify-center font-bold text-teal bg-light-teal w-44 py-1.5 leading-none rounded-full text-xs border border-teal/20 whitespace-nowrap">
+                                                Survey Required
                                              </span>
                                           ) : (
-                                             <span className="inline-flex items-center justify-center w-48 rounded-full border py-1 text-xs font-bold uppercase bg-light-green text-green border-green">
-                                                RESULT AVAILABLE
+                                             <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-44 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
+                                                Result Available
                                              </span>
                                           )}
                                        </td>
 
                                        {/* Action */}
-                                       <td className="px-6 py-4 text-center">
-                                          {!hasResult ? (
-                                             <button
-                                                disabled
-                                                className="flex items-center justify-center gap-1.5 font-bold px-4 py-2 rounded-xl text-xs bg-light-gray text-secondary cursor-not-allowed shadow-none mx-auto"
-                                             >
-                                                <Lock size={14} />
-                                                View Result
-                                             </button>
-                                          ) : (
-                                             <button
-                                                onClick={() => handleAccessResult(b)}
-                                                className={`flex items-center justify-center gap-1.5 font-bold px-4 py-2 rounded-xl text-xs transition cursor-pointer shadow-xs mx-auto ${hasCompletedSurvey
-                                                   ? 'bg-teal text-white hover:bg-green'
-                                                   : 'bg-primary text-white hover:bg-selected'
-                                                   }`}
-                                             >
-                                                {hasCompletedSurvey ? (
-                                                   <>
-                                                      <Eye size={14} />
-                                                      View Result
-                                                   </>
-                                                ) : (
-                                                   <>
-                                                      <Lock size={14} />
-                                                      Complete Survey to View
-                                                   </>
-                                                )}
-                                             </button>
-                                          )}
+                                       <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
+                                          <div className="flex justify-center gap-2.5">
+                                             {!hasResult ? (
+                                                <button
+                                                   disabled
+                                                   className="flex items-center justify-center gap-1.5 px-4 font-bold py-2 rounded-lg text-xs bg-light-gray text-secondary cursor-not-allowed shadow-none"
+                                                >
+                                                   <Lock size={14} />
+                                                   <span>View Result</span>
+                                                </button>
+                                             ) : (
+                                                <button
+                                                   onClick={() => handleAccessResult(b)}
+                                                   className={`flex items-center justify-center gap-1.5 font-bold px-4 py-2 rounded-lg text-xs transition cursor-pointer shadow-sm text-white ${hasCompletedSurvey
+                                                      ? 'bg-teal hover:bg-green'
+                                                      : 'bg-primary hover:bg-selected'
+                                                      }`}
+                                                >
+                                                   {hasCompletedSurvey ? (
+                                                      <>
+                                                         <Eye size={14} />
+                                                         <span>View Result</span>
+                                                      </>
+                                                   ) : (
+                                                      <>
+                                                         <Lock size={14} />
+                                                         <span>Complete Survey to View</span>
+                                                      </>
+                                                   )}
+                                                </button>
+                                             )}
+                                          </div>
                                        </td>
                                     </tr>
                                  );
@@ -1187,6 +1263,14 @@ export default function Result() {
          )}
 
 
+
+         {/* Booking Details Modal */}
+         <BookingDetailsModal
+            booking={detailBooking}
+            isOpen={!!detailBooking}
+            onClose={() => setDetailBooking(null)}
+            isAdmin={true}
+         />
 
          {/* Status Message Modal */}
          {statusModal && (

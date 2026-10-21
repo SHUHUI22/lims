@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { FileText, Loader2, Copy, Check } from 'lucide-react';
 import type { BookingRow } from '../services/booking';
 import { formatDate, formatDatetime } from '../utils/dateUtils';
+import { getUser } from '../services/auth.storage';
 
 export type BookingDetailsModalProps = {
    booking: BookingRow | null;
@@ -18,6 +19,38 @@ const getFileNameFromUrl = (value?: string | null) => {
    if (!value) return '';
    const fileName = value.split('/').pop() || '';
    return fileName ? decodeURIComponent(fileName) : '';
+};
+
+const getUserRoleName = (booking?: BookingRow | null) => {
+   if (!booking) return 'N/A';
+   const user = booking.user;
+   const rawRole =
+      (typeof (user as any)?.role === 'string'
+         ? (user as any).role
+         : user?.role?.role_name) ||
+      (booking as any).user_role ||
+      (booking as any).role;
+
+   if (rawRole) {
+      return String(rawRole).replace(/_/g, ' ');
+   }
+
+   // Fallback to session user if viewing own booking
+   const currentUser = getUser();
+   if (currentUser?.role && (!booking.user_id || booking.user_id === currentUser.user_id)) {
+      return String(currentUser.role).replace(/_/g, ' ');
+   }
+
+   return 'N/A';
+};
+
+const getApplicantName = (booking?: BookingRow | null) => {
+   if (booking?.user?.full_name) return booking.user.full_name;
+   const currentUser = getUser();
+   if (currentUser?.full_name && (!booking?.user_id || booking.user_id === currentUser.user_id)) {
+      return currentUser.full_name;
+   }
+   return 'N/A';
 };
 
 export default function BookingDetailsModal({
@@ -117,15 +150,15 @@ export default function BookingDetailsModal({
 
                   {/* Details Grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-5 gap-x-6">
-                      {isAdmin && (
+                      {(isAdmin || !!booking.user || !!getUser()) && (
                          <>
                             <div>
                                <span className="block text-sm font-semibold text-secondary mb-1">{t('applicant') || 'Applicant'}</span>
-                               <span className="block text-base font-bold text-primary leading-tight">{booking.user?.full_name}</span>
+                               <span className="block text-base font-bold text-primary leading-tight">{getApplicantName(booking)}</span>
                             </div>
                             <div>
                                <span className="block text-sm font-semibold text-secondary mb-1">{t('role_label_static') || 'Role'}</span>
-                               <span className="block text-base font-bold text-primary leading-tight">{booking.user?.role?.role_name?.replace('_', ' ')}</span>
+                               <span className="block text-base font-bold text-primary leading-tight">{getUserRoleName(booking)}</span>
                             </div>
                          </>
                       )}

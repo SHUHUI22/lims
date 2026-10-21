@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ClipboardList } from 'lucide-react';
 import { type SurveyQuestion } from '../services/surveys';
 
 type SurveyPreviewModalProps = {
@@ -39,22 +40,30 @@ export default function SurveyPreviewModal({ open, onClose, questions }: SurveyP
    const ratingLabels = ['Very Poor', 'Poor', 'Satisfied', 'Good', 'Excellent'];
 
    return (
-      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs overflow-y-auto">
-         <div className="w-full max-w-2xl bg-white rounded-2xl p-6 shadow-2xl relative my-8 animate-in fade-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
-
-            {/* Modal Header */}
-            <div className="border-b border-light-gray pb-4 shrink-0">
-               <div className="flex items-center gap-2">
-                  <h3 className="text-xl font-bold text-primary">Customer Survey Form</h3>
-                  <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-orange/10 text-orange border border-orange/20 rounded-full">
-                     Preview Mode
-                  </span>
+      <div
+         className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-dropdown-fade-in"
+         onClick={onClose}
+      >
+         <div
+            className="w-full max-w-7xl max-h-[90vh] flex flex-col rounded-3xl bg-white shadow-2xl overflow-hidden border border-light-gray"
+            onClick={(e) => e.stopPropagation()}
+         >
+            {/* Modal Header Banner */}
+            <div className="p-5 border-b border-light-gray bg-field flex items-center justify-between shrink-0">
+               <div className="flex items-center gap-2.5">
+                  <div className="h-7 w-7 rounded-lg bg-primary text-white flex items-center justify-center shadow-xs">
+                     <ClipboardList size={15} />
+                  </div>
+                  <div>
+                     <h2 className="text-xl font-bold text-primary">
+                        Preview Customer Survey Form
+                     </h2>
+                  </div>
                </div>
             </div>
 
             {/* Survey Form Scroll Area */}
-            <form onSubmit={(e) => e.preventDefault()} className="flex-1 overflow-y-auto pr-2 py-4 space-y-6 calendar-scrollbar">
-               {/* Meta Details */}
+            <form onSubmit={(e) => e.preventDefault()} className="flex-1 overflow-y-auto p-5 space-y-6">
                {/* Introductory Text */}
                <div className="text-xs text-secondary font-medium leading-relaxed w-full space-y-1">
                   <p className="font-bold text-primary">Dear valued customer,</p>
@@ -66,32 +75,34 @@ export default function SurveyPreviewModal({ open, onClose, questions }: SurveyP
                      input.
                   </p>
                </div>
-               <div className="grid grid-cols-2 gap-4 p-4 bg-slate-50 border border-light-gray rounded-xl text-xs font-semibold text-primary shrink-0">
-                  <div>
-                     <span className="text-secondary block">Booking Date:</span>
-                     <span>{new Date().toLocaleDateString()}</span>
+
+               {/* Meta Details */}
+               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 bg-slate-50 border border-light-gray rounded-xl shrink-0">
+                  <div className="space-y-0.5 min-w-0">
+                     <span className="text-xs font-semibold text-secondary block whitespace-nowrap">Booking Date:</span>
+                     <span className="text-sm font-bold text-primary block">{new Date().toLocaleDateString()}</span>
                   </div>
-                  <div>
-                     <span className="text-secondary block">Job No / Booking ID:</span>
-                     <span className="font-mono">EXAMPLE_BOOKING_REF</span>
+                  <div className="space-y-0.5 min-w-0">
+                     <span className="text-xs font-semibold text-secondary block whitespace-nowrap">Job No / Booking ID:</span>
+                     <span className="text-sm font-bold text-primary block font-mono">EXAMPLE_BOOKING_REF</span>
                   </div>
-                  <div>
-                     <span className="text-secondary block">Laboratory:</span>
-                     <span>Lab A @ UM</span>
+                  <div className="space-y-0.5 min-w-0">
+                     <span className="text-xs font-semibold text-secondary block whitespace-nowrap">Laboratory:</span>
+                     <span className="text-sm font-bold text-primary block break-words">Lab A @ UM</span>
                   </div>
-                  <div>
-                     <span className="text-secondary block">Type of Services/Facilities:</span>
-                     <span>Equipment A</span>
+                  <div className="space-y-0.5 min-w-0">
+                     <span className="text-xs font-semibold text-secondary block whitespace-nowrap">Type of Services/Facilities:</span>
+                     <span className="text-sm font-bold text-primary block break-words">Equipment A</span>
                   </div>
                </div>
 
                {/* Evaluation Scale Legend */}
-               <div className="p-3 bg-slate-50 border border-light-gray rounded-xl shrink-0">
-                  <p className="text-xs font-bold text-primary uppercase tracking-wider mb-2">Evaluation scale:</p>
-                  <div className="grid grid-cols-5 text-center text-[10px] font-bold text-secondary">
+               <div className="px-3.5 py-2 bg-slate-50 border border-light-gray rounded-xl flex flex-wrap items-center justify-between gap-2.5 text-xs shrink-0">
+                  <span className="font-bold text-primary shrink-0">Evaluation Scale:</span>
+                  <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-secondary font-semibold text-[11px]">
                      {ratingLabels.map((label, idx) => (
-                        <div key={label} className="flex flex-col items-center">
-                           <span className="h-6 w-6 rounded-full bg-slate-200 flex items-center justify-center text-primary font-bold mb-1">
+                        <div key={label} className="flex items-center gap-1.5">
+                           <span className="h-5 w-5 rounded-full bg-slate-200 flex items-center justify-center font-bold text-primary text-[10px] shrink-0 select-none">
                               {idx + 1}
                            </span>
                            <span>{label}</span>
@@ -108,7 +119,7 @@ export default function SurveyPreviewModal({ open, onClose, questions }: SurveyP
 
                      return (
                         <div key={sec} className="space-y-3">
-                           <h4 className="text-xs font-black text-primary uppercase border-b border-light-gray pb-1.5 tracking-wider">
+                           <h4 className="text-sm font-black text-secondary uppercase border-b border-light-gray pb-1.5 tracking-wider">
                               {sec === 'OVERALL' ? '4. OVERALL SERVICE SATISFACTORY' : (standardSections.includes(sec) ? `${standardSections.indexOf(sec) + 1}. ${sec}` : sec)}
                            </h4>
 
@@ -118,12 +129,12 @@ export default function SurveyPreviewModal({ open, onClose, questions }: SurveyP
                                     key={q.question_id}
                                     className="p-3.5 bg-slate-50/50 border border-light-gray/60 rounded-xl flex flex-col lg:flex-row lg:items-center justify-between gap-3"
                                  >
-                                    <span className="text-sm font-semibold text-primary max-w-md">
+                                    <span className="text-sm font-semibold text-primary flex-1 pr-4">
                                        {q.description}
                                     </span>
 
                                     {/* 1 - 5 Ratings options */}
-                                    <div className="flex items-center gap-15 shrink-0">
+                                    <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
                                        {[1, 2, 3, 4, 5].map((val) => (
                                           <label
                                              key={val}
@@ -156,27 +167,27 @@ export default function SurveyPreviewModal({ open, onClose, questions }: SurveyP
                   })}
 
                   {/* Comments input */}
-                  <div className="space-y-1.5">
-                     <label className="text-sm font-bold text-primary">Comment / Additional Input</label>
+                  <div className="flex flex-col gap-2">
+                     <label className="text-sm font-semibold text-secondary">Comment / Additional Input</label>
                      <textarea
                         rows={3}
                         value={comment}
                         onChange={(e) => setComment(e.target.value)}
                         placeholder="Please add any feedback or suggestions..."
-                        className="w-full rounded-xl border border-light-gray bg-white px-4 py-2.5 text-primary text-sm focus:border-primary focus:outline-none font-medium resize-none"
+                        className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
                      />
                   </div>
                </div>
             </form>
 
             {/* Modal Footer */}
-            <div className="border-t border-light-gray pt-4 flex gap-3 shrink-0">
+            <div className="p-5 border-t border-light-gray bg-field flex items-center justify-end shrink-0">
                <button
                   type="button"
                   onClick={onClose}
-                  className="flex-1 py-2.5 bg-primary text-white hover:bg-selected font-bold rounded-xl text-sm transition cursor-pointer"
+                  className="rounded-xl bg-primary hover:bg-selected px-6 py-2.5 text-sm font-bold text-white transition cursor-pointer shadow-sm active:scale-95"
                >
-                  Close Preview
+                  Close
                </button>
             </div>
          </div>

@@ -61,7 +61,12 @@ export class ResultsController {
          throw new ForbiddenException('Unauthorized access');
       }
 
-      const fileUrl = file ? `/uploads/results/${file.filename}` : null;
+      const fileUrl = file
+         ? JSON.stringify({
+              file_url: `/uploads/results/${file.filename}`,
+              original_name: file.originalname,
+           })
+         : null;
       return this.resultsService.uploadResult(
          req.user.user_id,
          body.booking_id,

@@ -1086,6 +1086,18 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       const bookings = await this.prisma.booking.findMany({
          where: { user_id: user.user_id },
          include: {
+            user: {
+               select: {
+                  full_name: true,
+                  email: true,
+                  contact_number: true,
+                  role: {
+                     select: {
+                        role_name: true,
+                     },
+                  },
+               },
+            },
             equipment: {
                include: {
                   lab: true,
