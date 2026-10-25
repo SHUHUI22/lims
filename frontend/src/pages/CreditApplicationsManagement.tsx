@@ -20,7 +20,6 @@ import {
    Hash,
    MessageSquare,
    X,
-   RotateCcw,
 } from 'lucide-react';
 import { getUser } from '../services/auth.storage';
 import {
@@ -468,7 +467,7 @@ export default function CreditApplicationsManagement() {
       return rawName || 'Not assigned';
    };
 
-   
+
 
    // Check if the current logged-in user is an active pending approver for this application
    const canUserReview = (app: CreditApplication) => {
@@ -550,20 +549,20 @@ export default function CreditApplicationsManagement() {
       switch (s) {
          case 'APPROVED':
             return (
-               <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-24 py-1 rounded-full text-xs border border-green/20">
+               <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-28 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
                   {t('status_approved', 'Approved')}
                </span>
             );
          case 'REJECTED':
             return (
-               <span className="inline-flex items-center justify-center font-bold text-red bg-light-red w-24 py-1 rounded-full text-xs border border-red/20">
+               <span className="inline-flex items-center justify-center font-bold text-red bg-light-red w-28 py-1.5 leading-none rounded-full text-xs border border-red/20 whitespace-nowrap">
                   {t('status_rejected', 'Rejected')}
                </span>
             );
          case 'PENDING':
          default:
             return (
-               <span className="inline-flex items-center justify-center font-bold text-yellow bg-light-yellow w-24 py-1 rounded-full text-xs border border-yellow/20">
+               <span className="inline-flex items-center justify-center font-bold text-yellow bg-light-yellow w-28 py-1.5 leading-none rounded-full text-xs border border-yellow/20 whitespace-nowrap">
                   {t('status_pending', 'Pending')}
                </span>
             );
@@ -576,14 +575,14 @@ export default function CreditApplicationsManagement() {
 
       if (myReview.status === 'APPROVED') {
          return (
-            <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-24 py-1 rounded-full text-xs border border-green/20">
+            <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-28 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
                {t('status_approved', 'Approved')}
             </span>
          );
       }
       if (myReview.status === 'REJECTED') {
          return (
-            <span className="inline-flex items-center justify-center font-bold text-red bg-light-red w-24 py-1 rounded-full text-xs border border-red/20">
+            <span className="inline-flex items-center justify-center font-bold text-red bg-light-red w-28 py-1.5 leading-none rounded-full text-xs border border-red/20 whitespace-nowrap">
                {t('status_rejected', 'Rejected')}
             </span>
          );
@@ -596,21 +595,21 @@ export default function CreditApplicationsManagement() {
       const s = String(app.status || 'PENDING').toUpperCase();
       if (s === 'APPROVED') {
          return (
-            <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-24 py-1 rounded-full text-xs border border-green/20">
+            <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-28 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
                {t('status_approved', 'Approved')}
             </span>
          );
       }
       if (s === 'REJECTED') {
          return (
-            <span className="inline-flex items-center justify-center font-bold text-red bg-light-red w-24 py-1 rounded-full text-xs border border-red/20">
+            <span className="inline-flex items-center justify-center font-bold text-red bg-light-red w-28 py-1.5 leading-none rounded-full text-xs border border-red/20 whitespace-nowrap">
                {t('status_rejected', 'Rejected')}
             </span>
          );
       }
 
       return (
-         <span className="inline-flex items-center justify-center font-bold text-yellow bg-light-yellow w-24 py-1 rounded-full text-xs border border-yellow/20">
+         <span className="inline-flex items-center justify-center font-bold text-yellow bg-light-yellow w-28 py-1.5 leading-none rounded-full text-xs border border-yellow/20 whitespace-nowrap">
             {t('status_pending', 'Pending')}
          </span>
       );
@@ -717,9 +716,9 @@ export default function CreditApplicationsManagement() {
                      </div>
                      <div className="min-w-0 flex-1">
                         <span className="text-xs font-semibold text-secondary block">{t('credit_application_id', 'Credit Application ID')}</span>
-                        <span className="text-sm font-bold text-primary block mt-0.5 whitespace-normal break-all">
+                        <code className="text-sm font-mono text-primary font-bold select-all block pt-0.5 break-all">
                            {currentActiveApp.credit_application_id || currentActiveApp.id}
-                        </span>
+                        </code>
                      </div>
                   </div>
 
@@ -732,28 +731,28 @@ export default function CreditApplicationsManagement() {
                         <span className="text-xs font-semibold text-secondary block">{t('user_category', 'User Category')}</span>
                         <span className="text-sm font-bold text-primary truncate block">
                            {formatUserCategory(
-                           (currentActiveApp as any).credit_rule?.user_category ||
-                           currentActiveApp.user?.role?.role_name ||
-                           currentActiveApp.user?.role
-                        )}
+                              (currentActiveApp as any).credit_rule?.user_category ||
+                              currentActiveApp.user?.role?.role_name ||
+                              currentActiveApp.user?.role
+                           )}
                         </span>
                      </div>
                   </div>
 
                   {/* Card 3: Submitted Date */}
-                   <div className="bg-slate-50 p-4 rounded-2xl border border-light-gray flex items-center gap-3.5">
-                      <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                         <Calendar size={20} />
-                      </div>
-                      <div className="min-w-0">
-                         <span className="text-xs font-semibold text-secondary block">{t('submitted_date', 'Submitted Date')}</span>
-                         <span className="text-sm font-bold text-primary truncate block">
-                            {formatSubmittedDate(currentActiveApp.submitted_at || currentActiveApp.dateTime)}
-                         </span>
-                      </div>
-                   </div>
+                  <div className="bg-slate-50 p-4 rounded-2xl border border-light-gray flex items-center gap-3.5">
+                     <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                        <Calendar size={20} />
+                     </div>
+                     <div className="min-w-0">
+                        <span className="text-xs font-semibold text-secondary block">{t('submitted_date', 'Submitted Date')}</span>
+                        <span className="text-sm font-bold text-primary truncate block">
+                           {formatSubmittedDate(currentActiveApp.submitted_at || currentActiveApp.dateTime)}
+                        </span>
+                     </div>
+                  </div>
 
-                   {/* Card 4: Academic Period */}
+                  {/* Card 4: Academic Period */}
                   <div className="bg-slate-50 p-4 rounded-2xl border border-light-gray flex items-center gap-3.5">
                      <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
                         <CalendarClock size={20} />
@@ -988,22 +987,19 @@ export default function CreditApplicationsManagement() {
 
                                     {stage.remarks && (
                                        <div
-                                          className={`mt-2 text-[11px] leading-snug break-words p-2 rounded-r-lg shadow-2xs ${
-                                             stage.status === 'REJECTED'
-                                                ? 'text-red bg-light-red/40 border border-red/20 border-l-2 border-l-red'
-                                                : 'text-secondary bg-white border border-slate-200/80 border-l-2 border-l-slate-400'
-                                          }`}
+                                          className={`mt-2 text-[11px] leading-snug break-words p-2 rounded-r-lg shadow-2xs ${stage.status === 'REJECTED'
+                                             ? 'text-red bg-light-red/40 border border-red/20 border-l-2 border-l-red'
+                                             : 'text-secondary bg-white border border-slate-200/80 border-l-2 border-l-slate-400'
+                                             }`}
                                        >
                                           <div
-                                             className={`flex items-start gap-1.5 ${
-                                                stage.status === 'REJECTED' ? 'text-red' : 'text-slate-700'
-                                             }`}
+                                             className={`flex items-start gap-1.5 ${stage.status === 'REJECTED' ? 'text-red' : 'text-slate-700'
+                                                }`}
                                           >
                                              <MessageSquare
                                                 size={11}
-                                                className={`shrink-0 mt-0.5 ${
-                                                   stage.status === 'REJECTED' ? 'text-red' : 'text-slate-600'
-                                                }`}
+                                                className={`shrink-0 mt-0.5 ${stage.status === 'REJECTED' ? 'text-red' : 'text-slate-600'
+                                                   }`}
                                              />
                                              <div>
                                                 <span className="font-semibold">
@@ -1097,9 +1093,8 @@ export default function CreditApplicationsManagement() {
                                     onChange={(e) => setApprovedAmountInput(e.target.value)}
                                     placeholder="e.g. 500.00"
                                     required
-                                    className={`w-full rounded-xl border bg-white px-4 py-3 text-primary text-sm focus:outline-none transition font-medium ${
-                                       approvedAmountError ? 'border-red focus:border-red' : 'border-light-gray focus:border-primary'
-                                    }`}
+                                    className={`w-full rounded-xl border bg-white px-4 py-3 text-primary text-sm focus:outline-none transition font-medium ${approvedAmountError ? 'border-red focus:border-red' : 'border-light-gray focus:border-primary'
+                                       }`}
                                  />
                                  {isRuleLowered && (
                                     <span className="text-xs text-amber-800 font-semibold flex items-center gap-1.5 mt-0.5">
@@ -1252,7 +1247,7 @@ export default function CreditApplicationsManagement() {
                   <Clock size={15} className={activeTab === 'pending' ? 'text-primary' : 'text-secondary'} />
                   <span>{t('pending_my_review', 'Pending My Review')}</span>
                   {pendingCount > 0 && (
-                     <span className="ml-2 px-2 py-0.5 text-xs rounded-full bg-orange/20 text-orange">
+                     <span className="ml-2 inline-flex items-center justify-center min-w-5 h-5 px-1.5 text-xs font-semibold rounded-full bg-orange/20 text-orange leading-none">
                         {pendingCount}
                      </span>
                   )}
@@ -1272,7 +1267,7 @@ export default function CreditApplicationsManagement() {
                >
                   <ClipboardCheck size={15} className={activeTab === 'all' ? 'text-primary' : 'text-secondary'} />
                   <span>{t('my_decisions', 'My Decisions')}</span>
-                  <span className="ml-2 px-2 py-0.5 text-xs font-semibold rounded-full bg-slate-100 text-secondary">
+                  <span className="ml-2 inline-flex items-center justify-center min-w-5 h-5 px-1.5 text-xs font-semibold rounded-full bg-slate-100 text-secondary leading-none">
                      {totalDecisionsCount}
                   </span>
                </button>
@@ -1409,175 +1404,175 @@ export default function CreditApplicationsManagement() {
                <button
                   type="button"
                   onClick={resetFilters}
-                  className="flex items-center gap-1.5 bg-primary text-white hover:bg-selected px-4 py-2.5 rounded-xl font-bold text-xs shadow-xs hover:shadow-md transition cursor-pointer shrink-0 active:scale-95"
+                  className="bg-primary text-white hover:bg-selected px-5 py-2.5 rounded-xl font-bold text-xs shadow-xs hover:shadow-md transition cursor-pointer shrink-0 active:scale-95"
                   title="Reset all filters"
                >
-                  <RotateCcw size={13} />
                   <span>{t('reset', 'Reset')}</span>
                </button>
             )}
          </div>
 
          {/* Applications Table Card */}
-         <div className="rounded-2xl bg-white border border-light-gray shadow-sm overflow-hidden flex-1 flex flex-col min-h-[360px]">
-            {loading ? (
-               <div className="flex-1 flex flex-col items-center justify-center py-16">
-                  <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-                  <p className="mt-3 text-xs text-secondary font-medium">{t('loading', 'Loading applications...')}</p>
-               </div>
-            ) : filteredApplications.length > 0 ? (
-               <>
-                  <div className="overflow-x-auto lg:overflow-y-auto lg:max-h-[520px]">
-                     <table className="w-full text-left border-collapse">
-                        <thead className="bg-field sticky top-0 z-10 shadow-2xs">
-                           <tr className="border-b border-light-gray text-xs font-extrabold text-secondary bg-field">
-                              <th className="px-6 py-3.5 bg-field">{t('credit_application_id', 'Credit Application ID')}</th>
-                              <th className="px-6 py-3.5 bg-field">{t('applicant', 'Applicant')}</th>
-                              <th className="px-6 py-3.5 bg-field">{t('submitted_date', 'Submitted Date')}</th>
-                              <th className="px-6 py-3.5 bg-field whitespace-nowrap">{t('requested_amount', 'Requested Amount (RM)')}</th>
-                              <th className="px-6 py-3.5 bg-field whitespace-nowrap">{t('approved_amount_rm', 'Approved Amount (RM)')}</th>
-                              {activeTab === 'all' ? (
-                                 <>
-                                    <th className="px-6 py-3.5 bg-field text-center">{t('my_decision', 'My Decision')}</th>
-                                    <th className="px-6 py-3.5 bg-field text-center">{t('current_status', 'Overall Application Status')}</th>
-                                 </>
-                              ) : (
-                                 <th className="px-6 py-3.5 bg-field text-center">{t('status', 'Status')}</th>
-                              )}
-                              <th className="px-6 py-3.5 bg-field text-right w-32">{t('actions', 'Actions')}</th>
-                           </tr>
-                        </thead>
-                        <tbody className="divide-y divide-light-gray bg-white text-xs">
-                           {paginatedApplications.map((app) => {
-                              const userCanReview = canUserReview(app);
+         {loading ? (
+            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center py-16 min-h-[360px]">
+               <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+               <p className="mt-3 text-xs text-secondary font-medium">{t('loading', 'Loading applications...')}</p>
+            </div>
+         ) : filteredApplications.length === 0 ? (
+            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
+               <Inbox size={48} className="mb-2 opacity-40 text-primary" />
+               <p className="text-lg font-bold text-secondary">
+                  {hasActiveFilters
+                     ? t('no_applications_match_filter', 'No credit applications match the filter criteria.')
+                     : (activeTab === 'pending'
+                        ? t('no_pending_reviews', 'No applications awaiting your review.')
+                        : t('no_reviewed_applications_yet', 'No reviewed applications yet'))}
+               </p>
+               <p className="text-sm font-medium text-secondary mt-1">
+                  {hasActiveFilters
+                     ? t('try_clearing_filters_applications', 'Try clearing filters or changing your search term.')
+                     : (activeTab === 'pending'
+                        ? t('all_caught_up', 'You are all caught up! New applications assigned to you will appear here.')
+                        : t('no_reviewed_applications_desc', 'Applications you have approved or rejected will appear here.'))}
+               </p>
+            </div>
+         ) : (
+            <div className="rounded-2xl bg-white border border-light-gray shadow-sm overflow-hidden">
+               <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                     <thead className="bg-field sticky top-0 z-10 shadow-2xs">
+                        <tr className="border-b border-light-gray text-xs font-extrabold text-secondary bg-field">
+                           <th className="px-6 py-3.5 bg-field">{t('credit_application_id', 'Credit Application ID')}</th>
+                           <th className="px-6 py-3.5 bg-field">{t('applicant', 'Applicant')}</th>
+                           <th className="px-6 py-3.5 bg-field">{t('submitted_date', 'Submitted Date')}</th>
+                           <th className="px-6 py-3.5 bg-field whitespace-nowrap">{t('requested_amount', 'Requested Amount (RM)')}</th>
+                           <th className="px-6 py-3.5 bg-field whitespace-nowrap">{t('approved_amount_rm', 'Approved Amount (RM)')}</th>
+                           {activeTab === 'all' ? (
+                              <>
+                                 <th className="px-6 py-3.5 bg-field text-center">{t('my_decision', 'My Decision')}</th>
+                                 <th className="px-6 py-3.5 bg-field text-center">{t('current_status', 'Overall Application Status')}</th>
+                              </>
+                           ) : (
+                              <th className="px-6 py-3.5 bg-field text-center">{t('status', 'Status')}</th>
+                           )}
+                           <th className="px-6 py-3.5 bg-field text-center w-32">{t('actions', 'Actions')}</th>
+                        </tr>
+                     </thead>
+                     <tbody className="divide-y divide-light-gray bg-white text-xs">
+                        {paginatedApplications.map((app) => {
+                           const userCanReview = canUserReview(app);
 
-                              return (
-                                 <tr
-                                    key={app.id}
-                                    onClick={() => {
-                                       if (userCanReview) {
-                                          handleOpenReview(app);
-                                       } else {
-                                          handleOpenView(app);
-                                       }
-                                    }}
-                                    className="cursor-pointer transition-colors hover:bg-slate-50/70 group"
-                                 >
-                                    {/* Credit Application ID */}
-                                    <td className="px-6 py-4 font-mono whitespace-nowrap">
-                                       <span
-                                          className="text-primary border-b border-dashed border-primary/40 group-hover:border-indigo group-hover:text-indigo transition-all duration-150 font-semibold cursor-pointer pb-0.5"
-                                          title={app.credit_application_id || app.id}
-                                       >
-                                          {(app.credit_application_id || app.id)?.length > 8
-                                             ? `${(app.credit_application_id || app.id).slice(0, 8)}...`
-                                             : (app.credit_application_id || app.id)}
+                           return (
+                              <tr
+                                 key={app.id}
+                                 onClick={() => {
+                                    if (userCanReview) {
+                                       handleOpenReview(app);
+                                    } else {
+                                       handleOpenView(app);
+                                    }
+                                 }}
+                                 className="cursor-pointer transition-colors hover:bg-slate-50/70 group"
+                              >
+                                 {/* Credit Application ID */}
+                                 <td className="px-6 py-4 font-mono whitespace-nowrap">
+                                    <span
+                                       className="text-primary border-b border-dashed border-primary/40 group-hover:border-indigo group-hover:text-indigo transition-all duration-150 font-semibold cursor-pointer pb-0.5"
+                                       title={app.credit_application_id || app.id}
+                                    >
+                                       {(app.credit_application_id || app.id)?.length > 8
+                                          ? `${(app.credit_application_id || app.id).slice(0, 8)}...`
+                                          : (app.credit_application_id || app.id)}
+                                    </span>
+                                 </td>
+
+                                 {/* Applicant */}
+                                 <td className="px-6 py-4 text-primary font-semibold whitespace-nowrap">
+                                    {app.user?.full_name || '—'}
+                                 </td>
+
+                                 {/* Submitted Date */}
+                                 <td className="px-6 py-4 text-primary font-semibold whitespace-nowrap">
+                                    {formatSubmittedDate(app.submitted_at || app.dateTime)}
+                                 </td>
+
+                                 {/* Requested Amount */}
+                                 <td className="px-6 py-4 text-primary font-bold whitespace-nowrap">
+                                    RM {Number(app.requestedAmount ?? 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                 </td>
+
+                                 {/* Approved Amount */}
+                                 <td className="px-6 py-4 whitespace-nowrap">
+                                    {app.status === 'APPROVED' && app.approvedAmount !== undefined && app.approvedAmount !== null ? (
+                                       <span className="font-bold text-green">
+                                          RM {Number(app.approvedAmount).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                        </span>
-                                    </td>
-
-                                    {/* Applicant */}
-                                    <td className="px-6 py-4 text-primary font-semibold whitespace-nowrap">
-                                       {app.user?.full_name || '—'}
-                                    </td>
-
-                                    {/* Submitted Date */}
-                                    <td className="px-6 py-4 text-primary font-semibold whitespace-nowrap">
-                                       {formatSubmittedDate(app.submitted_at || app.dateTime)}
-                                    </td>
-
-                                    {/* Requested Amount */}
-                                    <td className="px-6 py-4 text-primary font-bold whitespace-nowrap">
-                                       RM {Number(app.requestedAmount ?? 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                                    </td>
-
-                                    {/* Approved Amount */}
-                                    <td className="px-6 py-4 whitespace-nowrap">
-                                       {app.status === 'APPROVED' && app.approvedAmount !== undefined && app.approvedAmount !== null ? (
-                                          <span className="font-bold text-green">
-                                             RM {Number(app.approvedAmount).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                                          </span>
-                                       ) : (
-                                          <span className="text-secondary/60 font-medium">—</span>
-                                       )}
-                                    </td>
-
-                                    {/* Status Badge */}
-                                    {activeTab === 'all' ? (
-                                       <>
-                                          <td className="px-6 py-4 text-center whitespace-nowrap">
-                                             {renderMyDecisionBadge(app)}
-                                          </td>
-                                          <td className="px-6 py-4 text-center whitespace-nowrap">
-                                             {renderCurrentStatusBadge(app)}
-                                          </td>
-                                       </>
                                     ) : (
-                                       <td className="px-6 py-4 text-center">
-                                          {renderAppStatusBadge(app.status)}
-                                       </td>
+                                       <span className="text-secondary/60 font-medium">—</span>
                                     )}
+                                 </td>
 
-                                    {/* Action */}
-                                    <td className="px-6 py-4 text-right whitespace-nowrap">
-                                       <div className="flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
-                                          {userCanReview ? (
-                                             <button
-                                                type="button"
-                                                onClick={() => handleOpenReview(app)}
-                                                className="flex items-center justify-center gap-1.5 font-bold px-4 py-2 rounded-xl text-xs bg-primary text-white hover:bg-selected transition cursor-pointer shadow-xs active:scale-95 shrink-0"
-                                             >
-                                                <Eye size={14} />
-                                                <span>{t('review', 'Review')}</span>
-                                             </button>
-                                          ) : (
-                                             <button
-                                                type="button"
-                                                onClick={() => handleOpenView(app)}
-                                                className="flex items-center justify-center gap-1.5 font-bold px-4 py-2 rounded-xl text-xs bg-primary text-white hover:bg-selected transition cursor-pointer shadow-xs active:scale-95 shrink-0"
-                                             >
-                                                <Eye size={14} />
-                                                <span>{t('view', 'View')}</span>
-                                             </button>
-                                          )}
-                                       </div>
+                                 {/* Status Badge */}
+                                 {activeTab === 'all' ? (
+                                    <>
+                                       <td className="px-6 py-4 text-center whitespace-nowrap">
+                                          {renderMyDecisionBadge(app)}
+                                       </td>
+                                       <td className="px-6 py-4 text-center whitespace-nowrap">
+                                          {renderCurrentStatusBadge(app)}
+                                       </td>
+                                    </>
+                                 ) : (
+                                    <td className="px-6 py-4 text-center">
+                                       {renderAppStatusBadge(app.status)}
                                     </td>
-                                 </tr>
-                              );
-                           })}
-                        </tbody>
-                     </table>
-                  </div>
+                                 )}
 
-                  {/* Pagination Bar */}
-                  <div className="p-4 border-t border-light-gray bg-white">
+                                 {/* Action */}
+                                 <td className="px-6 py-4 text-center whitespace-nowrap">
+                                    <div className="flex items-center justify-center gap-2" onClick={(e) => e.stopPropagation()}>
+                                       {userCanReview ? (
+                                          <button
+                                             type="button"
+                                             onClick={() => handleOpenReview(app)}
+                                             className="flex items-center justify-center gap-1.5 font-bold px-4 py-2 rounded-xl text-xs bg-primary text-white hover:bg-selected transition cursor-pointer shadow-xs active:scale-95 shrink-0"
+                                          >
+                                             <Eye size={14} />
+                                             <span>{t('review', 'Review')}</span>
+                                          </button>
+                                       ) : (
+                                          <button
+                                             type="button"
+                                             onClick={() => handleOpenView(app)}
+                                             className="flex items-center justify-center gap-1.5 font-bold px-4 py-2 rounded-xl text-xs bg-primary text-white hover:bg-selected transition cursor-pointer shadow-xs active:scale-95 shrink-0"
+                                          >
+                                             <Eye size={14} />
+                                             <span>{t('view', 'View')}</span>
+                                          </button>
+                                       )}
+                                    </div>
+                                 </td>
+                              </tr>
+                           );
+                        })}
+                     </tbody>
+                  </table>
+               </div>
+
+               {/* Pagination Bar */}
+               {filteredApplications.length > PAGE_SIZE && (
+                  <div className="px-6 py-3.5 border-t border-light-gray bg-field/30">
                      <TablePagination
                         page={page}
                         pageSize={PAGE_SIZE}
                         total={filteredApplications.length}
                         onPageChange={setPage}
+                        className="w-full"
                      />
                   </div>
-               </>
-            ) : (
-               <div className="flex-1 flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
-                  <Inbox size={48} className="mb-2 opacity-40 text-primary" />
-                  <p className="text-lg font-bold text-secondary">
-                     {hasActiveFilters
-                        ? t('no_applications_match_filter', 'No credit applications match the filter criteria.')
-                        : (activeTab === 'pending'
-                           ? t('no_pending_reviews', 'No applications awaiting your review.')
-                           : t('no_reviewed_applications_yet', 'No reviewed applications yet'))}
-                  </p>
-                  <p className="text-sm font-medium text-secondary mt-1">
-                     {hasActiveFilters
-                        ? t('try_clearing_filters_applications', 'Try clearing filters or changing your search term.')
-                        : (activeTab === 'pending'
-                           ? t('all_caught_up', 'You are all caught up! New applications assigned to you will appear here.')
-                           : t('no_reviewed_applications_desc', 'Applications you have approved or rejected will appear here.'))}
-                  </p>
-               </div>
-            )}
-         </div>
+               )}
+            </div>
+         )}
 
          {/* Status Modal Notification */}
          {statusModal && (

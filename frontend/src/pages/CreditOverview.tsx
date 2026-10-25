@@ -943,20 +943,20 @@ export default function CreditOverview() {
       switch (s) {
          case 'APPROVED':
             return (
-               <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-24 py-1 rounded-full text-xs border border-green/20">
+               <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-28 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
                   {t('status_approved', 'Approved')}
                </span>
             );
          case 'REJECTED':
             return (
-               <span className="inline-flex items-center justify-center font-bold text-red bg-light-red w-24 py-1 rounded-full text-xs border border-red/20">
+               <span className="inline-flex items-center justify-center font-bold text-red bg-light-red w-28 py-1.5 leading-none rounded-full text-xs border border-red/20 whitespace-nowrap">
                   {t('status_rejected', 'Rejected')}
                </span>
             );
          case 'PENDING':
          default:
             return (
-               <span className="inline-flex items-center justify-center font-bold text-yellow bg-light-yellow w-24 py-1 rounded-full text-xs border border-yellow/20">
+               <span className="inline-flex items-center justify-center font-bold text-yellow bg-light-yellow w-28 py-1.5 leading-none rounded-full text-xs border border-yellow/20 whitespace-nowrap">
                   {t('status_pending', 'Pending')}
                </span>
             );
