@@ -26,6 +26,7 @@ import {
    ClipboardCheck,
    Paperclip,
    ExternalLink,
+   X,
 } from 'lucide-react';
 
 import { getUser } from '../services/auth.storage';
@@ -41,6 +42,7 @@ import { parseEvidenceFile } from '../services/star';
 import ConfirmModal from '../components/ConfirmModal';
 import StatusModal from '../components/StatusModal';
 import BookingDetailsModal from '../components/BookingDetailsModal';
+import ImagePreviewModal from '../components/ImagePreviewModal';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
 import { formatDate, formatDatetime } from '../utils/dateUtils';
 
@@ -50,6 +52,7 @@ export default function ResultManagement() {
    const navigate = useNavigate();
    const user = getUser();
    const isSuperAdmin = user?.role === 'SUPER_ADMIN';
+   const isLabAdmin = user?.role === 'LAB_ADMIN';
 
    // Data States
    const [bookings, setBookings] = useState<any[]>([]);
@@ -66,12 +69,17 @@ export default function ResultManagement() {
    const [endDate, setEndDate] = useState('');
    const [selectedLab, setSelectedLab] = useState('ALL');
 
+   // Option 1:
+   // Super Admin: always show if labs exist
+   // Lab Admin: hide if 1 lab, show if 2 or more labs
+   const showLabFilter = isSuperAdmin || (isLabAdmin && labs.length >= 2);
+
    const hasActiveFilters =
       Boolean(searchQuery.trim()) ||
       filterStatus !== 'ALL' ||
       filterClassification !== 'ALL' ||
       filterSurveyStatus !== 'ALL' ||
-      selectedLab !== 'ALL' ||
+      (showLabFilter && selectedLab !== 'ALL') ||
       Boolean(startDate) ||
       Boolean(endDate);
 
@@ -122,6 +130,22 @@ export default function ResultManagement() {
    const [uploadRemark, setUploadRemark] = useState('');
    const [uploadError, setUploadError] = useState('');
    const [uploadLoading, setUploadLoading] = useState(false);
+   const [previewImage, setPreviewImage] = useState<{ src: string; title: string } | null>(null);
+
+   const handleOpenFile = (file: File) => {
+      if (file.type.startsWith('image/')) {
+         const url = URL.createObjectURL(file);
+         setPreviewImage({ src: url, title: file.name });
+      } else {
+         const url = URL.createObjectURL(file);
+         window.open(url, '_blank');
+      }
+   };
+
+   const handleOpenInNewTab = (file: File) => {
+      const url = URL.createObjectURL(file);
+      window.open(url, '_blank');
+   };
 
    const [detailBooking, setDetailBooking] = useState<any | null>(null);
    const [statusModal, setStatusModal] = useState<{
@@ -185,14 +209,12 @@ export default function ResultManagement() {
 
       if (!activeBooking) return;
 
-      // Validation
+      // Validation fallback (native browser form validation handles required fields)
       if (uploadClassification === 'NON_ISO' && !uploadFile) {
-         setUploadError('Please upload a result file for NON-ISO classification.');
          return;
       }
 
       if ((uploadClassification === 'ISO' || uploadClassification === 'INDUSTRIAL') && !uploadRemark.trim()) {
-         setUploadError(`A remark or description is required for ${uploadClassification} classification.`);
          return;
       }
 
@@ -230,8 +252,8 @@ export default function ResultManagement() {
 
    // Filtering logic for stats cards (Lab and Date Range only)
    const cardBookings = bookings.filter((b) => {
-      // 1. Lab Filter (Super Admin only)
-      if (isSuperAdmin && selectedLab !== 'ALL') {
+      // 1. Lab Filter
+      if (showLabFilter && selectedLab !== 'ALL') {
          if (b.equipment?.lab_id !== selectedLab) return false;
       }
 
@@ -281,8 +303,8 @@ export default function ResultManagement() {
          if (!b.result || b.result.classification !== filterClassification) return false;
       }
 
-      // 4. Lab Filter (Super Admin only)
-      if (isSuperAdmin && selectedLab !== 'ALL') {
+      // 4. Lab Filter
+      if (showLabFilter && selectedLab !== 'ALL') {
          if (b.equipment?.lab_id !== selectedLab) return false;
       }
 
@@ -317,25 +339,25 @@ export default function ResultManagement() {
       switch (classification) {
          case 'NON_ISO':
             return (
-               <span className="inline-flex items-center justify-center font-bold text-teal bg-light-teal w-28 py-1.5 leading-none rounded-full text-xs border border-teal/20 whitespace-nowrap">
+               <span className="inline-flex items-center justify-center font-bold bg-light-teal text-teal w-28 py-1.5 leading-none rounded-full text-xs border border-teal/20 whitespace-nowrap">
                   Non-ISO
                </span>
             );
          case 'ISO':
             return (
-               <span className="inline-flex items-center justify-center font-bold text-indigo bg-light-indigo w-28 py-1.5 leading-none rounded-full text-xs border border-indigo/20 whitespace-nowrap">
+               <span className="inline-flex items-center justify-center font-bold bg-light-indigo text-indigo w-28 py-1.5 leading-none rounded-full text-xs border border-indigo/20 whitespace-nowrap">
                   ISO
                </span>
             );
          case 'INDUSTRIAL':
             return (
-               <span className="inline-flex items-center justify-center font-bold text-orange bg-light-orange w-28 py-1.5 leading-none rounded-full text-xs border border-orange/20 whitespace-nowrap">
+               <span className="inline-flex items-center justify-center font-bold bg-light-orange text-orange w-28 py-1.5 leading-none rounded-full text-xs border border-orange/20 whitespace-nowrap">
                   Industrial
                </span>
             );
          default:
             return (
-               <span className="inline-flex items-center justify-center font-bold text-slate-700 bg-slate-100 w-28 py-1.5 leading-none rounded-full text-xs border border-slate-200 whitespace-nowrap">
+               <span className="inline-flex items-center justify-center font-bold bg-slate-100 text-slate-700 w-28 py-1.5 leading-none rounded-full text-xs border border-slate-200 whitespace-nowrap">
                   {classification}
                </span>
             );
@@ -365,11 +387,11 @@ export default function ResultManagement() {
    };
 
    return (
-      <div className="space-y-6">
+      <div className="space-y-4 flex-1 flex flex-col">
          {activeBooking ? (
             /* INLINE 2-TAB DETAIL & UPLOAD VIEW */
             <div className="space-y-6">
-               <div className="space-y-2">
+               <div className="space-y-4">
                   {/* Back Navigation */}
                   <div className="flex items-center gap-3">
                      <button
@@ -414,11 +436,11 @@ export default function ResultManagement() {
                            <ClipboardCheck size={15} className={activeTab === 'survey' ? 'text-primary' : 'text-secondary'} />
                            <span>Survey Response</span>
                            {activeBooking.survey_response ? (
-                              <span className="inline-flex items-center justify-center font-bold text-green bg-light-green px-2.5 py-1 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
+                              <span className="inline-flex items-center justify-center font-bold bg-light-green text-green px-2.5 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
                                  Completed
                               </span>
                            ) : (
-                              <span className="inline-flex items-center justify-center font-bold text-yellow bg-light-yellow px-2.5 py-1 leading-none rounded-full text-xs border border-yellow/20 whitespace-nowrap">
+                              <span className="inline-flex items-center justify-center font-bold bg-light-yellow text-yellow px-2.5 py-1.5 leading-none rounded-full text-xs border border-yellow/20 whitespace-nowrap">
                                  Not Completed
                               </span>
                            )}
@@ -572,17 +594,21 @@ export default function ResultManagement() {
                                     )}
 
                                     {/* Classification Selection */}
-                                    <div className="space-y-1">
-                                       <label className="block text-xs text-secondary font-semibold">Result Classification</label>
+                                    <div className="space-y-2">
+                                       <label className="text-xs text-secondary font-semibold flex items-center gap-1">
+                                          <span>Result Classification</span>
+                                          <span className="text-red">*</span>
+                                       </label>
                                        <div className="relative flex">
                                           <select
+                                             required
                                              value={uploadClassification}
                                              onChange={(e) => {
                                                 setUploadClassification(e.target.value as any);
                                                 setUploadFile(null);
                                                 setUploadError('');
                                              }}
-                                             className="w-full rounded-lg border border-light-gray bg-field pl-4 pr-10 py-2.5 text-sm text-primary focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
+                                             className="w-full rounded-lg border border-light-gray bg-white pl-4 pr-10 py-2.5 text-sm text-primary focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
                                           >
                                              <option value="NON_ISO">Non-ISO</option>
                                              <option value="ISO">ISO</option>
@@ -596,23 +622,63 @@ export default function ResultManagement() {
 
                                     {/* File Input (Only for NON-ISO) */}
                                     {uploadClassification === 'NON_ISO' ? (
-                                       <div className="space-y-1">
-                                          <label className="block text-xs text-secondary font-semibold">Result File</label>
-                                          <div className="border-2 border-dashed border-light-gray rounded-xl p-8 flex flex-col items-center justify-center gap-2 hover:border-primary transition relative bg-slate-50/50">
-                                             <FileUp size={36} className="text-secondary" />
-                                             <span className="text-sm font-semibold text-secondary">
-                                                {uploadFile ? uploadFile.name : 'Select or drop file here'}
-                                             </span>
-                                             <input
-                                                type="file"
-                                                onChange={(e) => {
-                                                   if (e.target.files && e.target.files.length > 0) {
-                                                      setUploadFile(e.target.files[0]);
-                                                   }
-                                                }}
-                                                className="absolute inset-0 opacity-0 cursor-pointer"
-                                             />
-                                          </div>
+                                       <div className="space-y-2">
+                                          <label className="text-xs text-secondary font-semibold flex items-center gap-1">
+                                             <span>Result File</span>
+                                             <span className="text-red">*</span>
+                                          </label>
+                                          {uploadFile ? (
+                                             <div className="flex items-center justify-between gap-2 rounded-xl border border-primary/20 bg-field/60 hover:bg-white hover:border-primary/40 px-3 py-2.5 text-xs text-primary transition shadow-2xs">
+                                                <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
+                                                   <Paperclip size={13} className="shrink-0 text-primary" />
+                                                   <button
+                                                      type="button"
+                                                      onClick={() => handleOpenFile(uploadFile)}
+                                                      className="font-medium truncate hover:underline hover:text-selected text-xs text-left block min-w-0 flex-1 cursor-pointer text-primary"
+                                                      title={uploadFile.name}
+                                                   >
+                                                      {uploadFile.name}
+                                                   </button>
+                                                </div>
+                                                <div className="flex items-center gap-1 shrink-0">
+                                                   <button
+                                                      type="button"
+                                                      onClick={() => handleOpenInNewTab(uploadFile)}
+                                                      className="text-secondary/70 hover:text-primary transition p-1 rounded hover:bg-light-gray/60 cursor-pointer"
+                                                      title="Open file in new tab"
+                                                   >
+                                                      <ExternalLink size={13} />
+                                                   </button>
+                                                   <button
+                                                      type="button"
+                                                      onClick={() => setUploadFile(null)}
+                                                      className="text-secondary/70 hover:text-red transition p-1 rounded hover:bg-light-red/30 cursor-pointer ml-1"
+                                                      title="Remove file"
+                                                   >
+                                                      <X size={13} />
+                                                   </button>
+                                                </div>
+                                             </div>
+                                          ) : (
+                                             <div className="border-2 border-dashed border-light-gray rounded-xl px-4 py-5 flex items-center justify-center gap-2.5 hover:border-primary transition relative bg-slate-50/50 cursor-pointer group">
+                                                <FileUp size={20} className="text-secondary group-hover:text-primary transition-colors shrink-0" />
+                                                <span className="text-sm font-semibold text-secondary group-hover:text-primary transition-colors truncate">
+                                                   Select or drop file here
+                                                </span>
+                                                <input
+                                                   type="file"
+                                                   required={uploadClassification === 'NON_ISO'}
+                                                   className="absolute inset-0 opacity-0 cursor-pointer"
+                                                   onChange={(e) => {
+                                                      if (e.target.files && e.target.files.length > 0) {
+                                                         setUploadFile(e.target.files[0]);
+                                                         setUploadError('');
+                                                         e.target.value = '';
+                                                      }
+                                                   }}
+                                                />
+                                             </div>
+                                          )}
                                        </div>
                                     ) : (
                                        <div className="flex gap-3 p-4 bg-light-yellow/40 border border-yellow/20 text-yellow text-sm font-semibold rounded-xl animate-shake">
@@ -627,12 +693,16 @@ export default function ResultManagement() {
                                     )}
 
                                     {/* Remark Textarea */}
-                                    <div className="space-y-1">
-                                       <label className="block text-xs text-secondary font-semibold">
-                                          {uploadClassification === 'NON_ISO' ? 'Remark (Optional)' : 'Remark / Result Description (Required)'}
+                                    <div className="space-y-2">
+                                       <label className="text-xs text-secondary font-semibold flex items-center gap-1">
+                                          <span>
+                                             {uploadClassification === 'NON_ISO' ? 'Remark (Optional)' : 'Remark / Result Description'}
+                                          </span>
+                                          {uploadClassification !== 'NON_ISO' && <span className="text-red">*</span>}
                                        </label>
                                        <textarea
                                           rows={5}
+                                          required={uploadClassification !== 'NON_ISO'}
                                           value={uploadRemark}
                                           onChange={(e) => setUploadRemark(e.target.value)}
                                           placeholder={
@@ -640,7 +710,7 @@ export default function ResultManagement() {
                                                 ? 'Add any additional notes about this upload...'
                                                 : 'Provide result details, values, parameters...'
                                           }
-                                          className="w-full rounded-lg border border-light-gray bg-field px-4 py-2.5 text-sm text-primary focus:border-primary focus:outline-none transition font-medium resize-none placeholder:text-secondary/60"
+                                          className="w-full rounded-lg border border-light-gray bg-white px-4 py-2.5 text-sm text-primary focus:border-primary focus:outline-none transition font-medium resize-none placeholder:text-secondary/60"
                                        />
                                     </div>
                                  </div>
@@ -672,7 +742,7 @@ export default function ResultManagement() {
                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-field">
                                           <ShieldAlert className="h-5 w-5 text-secondary" />
                                        </div>
-                                       <div className="space-y-1">
+                                       <div className="space-y-2">
                                           <span className="block text-xs text-secondary font-semibold">Result Classification</span>
                                           <span className={`inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${activeBooking.result.classification === 'NON_ISO'
                                              ? 'bg-light-teal text-teal border-teal/20'
@@ -692,7 +762,7 @@ export default function ResultManagement() {
                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-field">
                                           <NotebookPen className="h-5 w-5 text-secondary" />
                                        </div>
-                                       <div className="space-y-1 flex-1 min-w-0">
+                                       <div className="space-y-2 flex-1 min-w-0">
                                           <span className="block text-xs text-secondary font-semibold">
                                              {activeBooking.result.classification === 'NON_ISO' ? 'Remark' : 'Result Description'}
                                           </span>
@@ -707,7 +777,7 @@ export default function ResultManagement() {
                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-field">
                                           <User className="h-5 w-5 text-secondary" />
                                        </div>
-                                       <div className="space-y-0.5">
+                                       <div className="space-y-2">
                                           <span className="block text-xs text-secondary font-semibold">Uploaded By</span>
                                           <span className="text-sm font-bold text-primary block">
                                              {activeBooking.result.uploader?.full_name || 'Admin'}{' '}
@@ -725,7 +795,7 @@ export default function ResultManagement() {
                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-field">
                                           <Clock className="h-5 w-5 text-secondary" />
                                        </div>
-                                       <div className="space-y-0.5">
+                                       <div className="space-y-2">
                                           <span className="block text-xs text-secondary font-semibold">Uploaded At</span>
                                           <span className="text-sm font-bold text-primary block">
                                              {formatDatetime(activeBooking.result.submitted_at)}
@@ -742,7 +812,7 @@ export default function ResultManagement() {
                                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-field">
                                                 <FileUp className="h-5 w-5 text-secondary" />
                                              </div>
-                                             <div className="space-y-1.5 flex-1 min-w-0">
+                                             <div className="space-y-2 flex-1 min-w-0">
                                                 <span className="block text-xs text-secondary font-semibold">Uploaded Document</span>
                                                 <div className="group flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-field/60 hover:bg-white px-3 py-2 text-sm text-primary transition shadow-2xs w-full min-w-0">
                                                    <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
@@ -799,10 +869,10 @@ export default function ResultManagement() {
                         </div>
                      </div>
                   </div>
-               ) : (
+               ) : activeBooking.survey_response ? (
                   /* 2nd Tab Content: Survey Response */
                   <div className="bg-white rounded-2xl p-5 shadow-sm border border-light-gray space-y-4 animate-in fade-in duration-200">
-                     {activeBooking.survey_response ? (() => {
+                     {(() => {
                         const answersBySection = activeBooking.survey_response.answers?.reduce((acc: any, ans: any) => {
                            const sectionName = ans.question?.section || 'GENERAL';
                            if (!acc[sectionName]) {
@@ -900,16 +970,16 @@ export default function ResultManagement() {
                               </div>
                            </div>
                         );
-                     })() : (
-                        /* EMPTY STATE FOR SURVEY */
-                        <div className="flex flex-col items-center justify-center text-center p-12 py-20">
-                           <Inbox size={48} className="text-secondary opacity-40 mb-4" />
-                           <h4 className="text-lg font-bold text-primary">No Survey Feedback Submitted</h4>
-                           <p className="text-sm text-secondary font-medium mt-1 max-w-md">
-                              The customer has not completed the feedback survey for this booking yet.
-                           </p>
-                        </div>
-                     )}
+                     })()}
+                  </div>
+               ) : (
+                  /* EMPTY STATE FOR SURVEY */
+                  <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px] animate-in fade-in duration-200">
+                     <Inbox size={48} className="mb-2 opacity-40 text-primary" />
+                     <p className="text-lg font-bold text-secondary">No Survey Feedback Submitted</p>
+                     <p className="text-sm font-medium text-secondary mt-1">
+                        The customer has not completed the feedback survey yet.
+                     </p>
                   </div>
                )}
             </div>
@@ -1053,8 +1123,8 @@ export default function ResultManagement() {
                      </span>
                   </div>
 
-                  {/* Lab Dropdown Filter (Super Admin only) */}
-                  {isSuperAdmin && (
+                  {/* Lab Dropdown Filter */}
+                  {showLabFilter && (
                      <div className="relative">
                         <select
                            value={selectedLab}
@@ -1230,11 +1300,11 @@ export default function ResultManagement() {
                                     {/* Result Status */}
                                     <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
                                        {b.result ? (
-                                          <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-32 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
+                                          <span className="inline-flex items-center justify-center font-bold bg-light-green text-green w-32 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
                                              Uploaded
                                           </span>
                                        ) : (
-                                          <span className="inline-flex items-center justify-center font-bold text-yellow bg-light-yellow w-32 py-1.5 leading-none rounded-full text-xs border border-yellow/20 whitespace-nowrap">
+                                          <span className="inline-flex items-center justify-center font-bold bg-light-yellow text-yellow w-32 py-1.5 leading-none rounded-full text-xs border border-yellow/20 whitespace-nowrap">
                                              Pending Upload
                                           </span>
                                        )}
@@ -1243,11 +1313,11 @@ export default function ResultManagement() {
                                     {/* Survey Status */}
                                     <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
                                        {b.survey_response ? (
-                                          <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-32 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
+                                          <span className="inline-flex items-center justify-center font-bold bg-light-green text-green w-32 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
                                              Completed
                                           </span>
                                        ) : (
-                                          <span className="inline-flex items-center justify-center font-bold text-yellow bg-light-yellow w-32 py-1.5 leading-none rounded-full text-xs border border-yellow/20 whitespace-nowrap">
+                                          <span className="inline-flex items-center justify-center font-bold bg-light-yellow text-yellow w-32 py-1.5 leading-none rounded-full text-xs border border-yellow/20 whitespace-nowrap">
                                              Not Completed
                                           </span>
                                        )}
@@ -1344,6 +1414,17 @@ export default function ResultManagement() {
                title={statusModal.title}
                message={statusModal.message}
                onClose={() => setStatusModal(null)}
+            />
+         )}
+
+         {/* Image Preview Modal */}
+         {previewImage && (
+            <ImagePreviewModal
+               open={!!previewImage}
+               src={previewImage.src}
+               alt={previewImage.title}
+               title={previewImage.title}
+               onClose={() => setPreviewImage(null)}
             />
          )}
       </div>

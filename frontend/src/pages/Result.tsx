@@ -340,7 +340,7 @@ export default function Result() {
    if (activeBooking) {
       return (
          <div className="space-y-6">
-            <div className="space-y-2">
+            <div className="space-y-4">
                {/* Back Navigation */}
                <div className="flex items-center gap-3">
                   <button
@@ -383,11 +383,11 @@ export default function Result() {
                         <ClipboardCheck size={15} className={activeTab === 'survey' ? 'text-primary' : 'text-secondary'} />
                         <span>Survey Response</span>
                         {activeBooking.survey_response ? (
-                           <span className="inline-flex items-center justify-center font-bold text-green bg-light-green px-2.5 py-1 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
+                           <span className="inline-flex items-center justify-center font-bold bg-light-green text-green px-2.5 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
                               Submitted
                            </span>
                         ) : (
-                           <span className="inline-flex items-center justify-center font-bold text-yellow bg-light-yellow px-2.5 py-1 leading-none rounded-full text-xs border border-yellow/20 whitespace-nowrap">
+                           <span className="inline-flex items-center justify-center font-bold bg-light-yellow text-yellow px-2.5 py-1.5 leading-none rounded-full text-xs border border-yellow/20 whitespace-nowrap">
                               Pending
                            </span>
                         )}
@@ -526,15 +526,15 @@ export default function Result() {
                                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-field">
                                        <ShieldAlert className="h-5 w-5 text-secondary" />
                                     </div>
-                                    <div className="space-y-1">
+                                    <div className="space-y-2">
                                        <span className="block text-xs text-secondary font-semibold">Result Classification</span>
                                        <span className={`inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${activeResultDetails.classification === 'NON_ISO'
-                                             ? 'bg-light-teal text-teal border-teal/20'
-                                             : activeResultDetails.classification === 'ISO'
-                                                ? 'bg-light-indigo text-indigo border-indigo/20'
-                                                : activeResultDetails.classification === 'INDUSTRIAL'
-                                                   ? 'bg-light-orange text-orange border-orange/20'
-                                                   : 'bg-slate-100 text-slate-700 border-slate-200'
+                                          ? 'bg-light-teal text-teal border-teal/20'
+                                          : activeResultDetails.classification === 'ISO'
+                                             ? 'bg-light-indigo text-indigo border-indigo/20'
+                                             : activeResultDetails.classification === 'INDUSTRIAL'
+                                                ? 'bg-light-orange text-orange border-orange/20'
+                                                : 'bg-slate-100 text-slate-700 border-slate-200'
                                           }`}>
                                           {activeResultDetails.classification === 'NON_ISO' ? 'Non-ISO' : activeResultDetails.classification === 'INDUSTRIAL' ? 'Industrial' : activeResultDetails.classification}
                                        </span>
@@ -546,7 +546,7 @@ export default function Result() {
                                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-field">
                                        <NotebookPen className="h-5 w-5 text-secondary" />
                                     </div>
-                                    <div className="space-y-1 flex-1 min-w-0">
+                                    <div className="space-y-2 flex-1 min-w-0">
                                        <span className="block text-xs text-secondary font-semibold">
                                           {activeResultDetails.classification === 'NON_ISO' ? 'Remark' : 'Result Description'}
                                        </span>
@@ -561,7 +561,7 @@ export default function Result() {
                                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-field">
                                        <User className="h-5 w-5 text-secondary" />
                                     </div>
-                                    <div className="space-y-0.5">
+                                    <div className="space-y-2">
                                        <span className="block text-xs text-secondary font-semibold">Uploaded By</span>
                                        <span className="text-sm font-bold text-primary block">
                                           {activeResultDetails.uploader?.full_name || 'Admin'}{' '}
@@ -579,7 +579,7 @@ export default function Result() {
                                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-field">
                                        <Clock className="h-5 w-5 text-secondary" />
                                     </div>
-                                    <div className="space-y-0.5">
+                                    <div className="space-y-2">
                                        <span className="block text-xs text-secondary font-semibold">Uploaded At</span>
                                        <span className="text-sm font-bold text-primary block">
                                           {formatDatetime(activeResultDetails.submitted_at)}
@@ -596,7 +596,7 @@ export default function Result() {
                                           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-field">
                                              <FileUp className="h-5 w-5 text-secondary" />
                                           </div>
-                                          <div className="space-y-1.5 flex-1 min-w-0">
+                                          <div className="space-y-2 flex-1 min-w-0">
                                              <span className="block text-xs text-secondary font-semibold">Uploaded Document</span>
                                              <div className="group flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-field/60 hover:bg-white px-3 py-2 text-sm text-primary transition shadow-2xs w-full min-w-0">
                                                 <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
@@ -607,8 +607,8 @@ export default function Result() {
                                                       rel="noreferrer"
                                                       className="text-sm font-medium text-primary truncate hover:underline hover:text-selected block min-w-0 flex-1"
                                                       title={doc.name}
-                                                    >
-                                                       {doc.name}
+                                                   >
+                                                      {doc.name}
                                                    </a>
                                                 </div>
                                                 <div className="flex items-center gap-1.5 shrink-0">
@@ -641,10 +641,10 @@ export default function Result() {
                      </div>
                   </div>
                </div>
-            ) : (
+            ) : activeBooking.survey_response ? (
                /* Survey Response Tab */
                <div className="bg-white rounded-2xl p-5 shadow-sm border border-light-gray space-y-4 animate-in fade-in duration-200">
-                  {activeBooking.survey_response ? (() => {
+                  {(() => {
                      const answersBySection = activeBooking.survey_response.answers?.reduce((acc: any, ans: any) => {
                         const sectionName = ans.question?.section || 'GENERAL';
                         if (!acc[sectionName]) {
@@ -742,16 +742,16 @@ export default function Result() {
                            </div>
                         </div>
                      );
-                  })() : (
-                     /* EMPTY STATE FOR SURVEY */
-                     <div className="flex flex-col items-center justify-center text-center p-12 py-20">
-                        <Inbox size={48} className="text-secondary opacity-40 mb-4" />
-                        <h4 className="text-lg font-bold text-primary">No Survey Feedback Submitted</h4>
-                        <p className="text-sm text-secondary font-medium mt-1 max-w-md">
-                           No feedback has been submitted for this booking.
-                        </p>
-                     </div>
-                  )}
+                  })()}
+               </div>
+            ) : (
+               /* EMPTY STATE FOR SURVEY */
+               <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px] animate-in fade-in duration-200">
+                  <Inbox size={48} className="mb-2 opacity-40 text-primary" />
+                  <p className="text-lg font-bold text-secondary">No Survey Feedback Submitted</p>
+                  <p className="text-sm font-medium text-secondary mt-1">
+                     No feedback has been submitted for this booking yet.
+                  </p>
                </div>
             )}
          </div>
@@ -796,17 +796,7 @@ export default function Result() {
                )}
 
                {/* Meta Details */}
-               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 p-4 bg-slate-50 border border-light-gray rounded-xl">
-                  {/* Date */}
-                  <div className="space-y-0.5 min-w-0">
-                     <span className="text-xs font-semibold text-secondary block whitespace-nowrap">
-                        Booking Date:
-                     </span>
-                     <span className="text-sm font-bold text-primary block">
-                        {formatDate(surveyBooking.date)}
-                     </span>
-                  </div>
-
+               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.2fr_0.9fr_1.6fr_1fr] gap-6 p-4 bg-slate-50 border border-light-gray rounded-xl">
                   {/* Booking ID */}
                   <div className="space-y-0.5 min-w-0">
                      <span className="text-xs font-semibold text-secondary block whitespace-nowrap">
@@ -820,6 +810,16 @@ export default function Result() {
                      >
                         {surveyBooking.booking_id.toUpperCase()}
                      </button>
+                  </div>
+
+                  {/* Date */}
+                  <div className="space-y-0.5 min-w-0">
+                     <span className="text-xs font-semibold text-secondary block whitespace-nowrap">
+                        Booking Date:
+                     </span>
+                     <span className="text-sm font-bold text-primary block">
+                        {formatDate(surveyBooking.date)}
+                     </span>
                   </div>
 
                   {/* Lab & Location */}
@@ -964,7 +964,7 @@ export default function Result() {
    }
 
    return (
-      <div className="space-y-6">
+      <div className="space-y-4 flex-1 flex flex-col">
          {/* Page Header */}
          <div>
             <h1 className="text-3xl font-bold text-primary">My Results</h1>
@@ -1000,7 +1000,7 @@ export default function Result() {
                </p>
             </div>
          ) : (
-            <div className="space-y-6">
+            <div className="space-y-4 flex-1 flex flex-col">
                {/* Filter Section (Assign Approver style) */}
                <div className="bg-white rounded-2xl border border-light-gray p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
                   {/* Search Input */}
@@ -1188,15 +1188,15 @@ export default function Result() {
                                        {/* Status */}
                                        <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
                                           {!hasResult ? (
-                                             <span className="inline-flex items-center justify-center font-bold text-yellow bg-light-yellow w-44 py-1.5 leading-none rounded-full text-xs border border-yellow/20 whitespace-nowrap">
+                                             <span className="inline-flex items-center justify-center font-bold bg-light-yellow text-yellow w-44 py-1.5 leading-none rounded-full text-xs border border-yellow/20 whitespace-nowrap">
                                                 Pending Upload by PIC
                                              </span>
                                           ) : !hasCompletedSurvey ? (
-                                             <span className="inline-flex items-center justify-center font-bold text-teal bg-light-teal w-44 py-1.5 leading-none rounded-full text-xs border border-teal/20 whitespace-nowrap">
+                                             <span className="inline-flex items-center justify-center font-bold bg-light-teal text-teal w-44 py-1.5 leading-none rounded-full text-xs border border-teal/20 whitespace-nowrap">
                                                 Survey Required
                                              </span>
                                           ) : (
-                                             <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-44 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
+                                             <span className="inline-flex items-center justify-center font-bold bg-light-green text-green w-44 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
                                                 Result Available
                                              </span>
                                           )}

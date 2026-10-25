@@ -77,14 +77,14 @@ export default function SurveyPreviewModal({ open, onClose, questions }: SurveyP
                </div>
 
                {/* Meta Details */}
-               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 bg-slate-50 border border-light-gray rounded-xl shrink-0">
-                  <div className="space-y-0.5 min-w-0">
-                     <span className="text-xs font-semibold text-secondary block whitespace-nowrap">Booking Date:</span>
-                     <span className="text-sm font-bold text-primary block">{new Date().toLocaleDateString()}</span>
-                  </div>
+               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.2fr_0.9fr_1.6fr_1fr] gap-4 p-4 bg-slate-50 border border-light-gray rounded-xl shrink-0">
                   <div className="space-y-0.5 min-w-0">
                      <span className="text-xs font-semibold text-secondary block whitespace-nowrap">Job No / Booking ID:</span>
                      <span className="text-sm font-bold text-primary block font-mono">EXAMPLE_BOOKING_REF</span>
+                  </div>
+                  <div className="space-y-0.5 min-w-0">
+                     <span className="text-xs font-semibold text-secondary block whitespace-nowrap">Booking Date:</span>
+                     <span className="text-sm font-bold text-primary block">{new Date().toLocaleDateString()}</span>
                   </div>
                   <div className="space-y-0.5 min-w-0">
                      <span className="text-xs font-semibold text-secondary block whitespace-nowrap">Laboratory:</span>
