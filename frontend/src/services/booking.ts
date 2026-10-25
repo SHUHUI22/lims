@@ -138,3 +138,63 @@ export const getBookingDetails = (bookingId: string) => {
    return api.get<BookingRow>(`/equipment-booking/${bookingId}`);
 };
 
+export type SupportingDocumentItem = {
+   file_url: string;
+   original_name: string;
+};
+
+export const parseSupportingDocItems = (raw?: string | null): SupportingDocumentItem[] => {
+   if (!raw) return [];
+   try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+         return parsed
+            .map((item) => {
+               if (typeof item === 'string') {
+                  const name = decodeURIComponent(item.split('/').pop() || 'Document');
+                  return { file_url: item, original_name: name };
+               }
+               if (item && typeof item === 'object') {
+                  const url = item.file_url || item.url;
+                  if (!url) return null;
+                  const name = item.original_name || item.name || decodeURIComponent(url.split('/').pop() || 'Document');
+                  return { file_url: url, original_name: name };
+               }
+               return null;
+            })
+            .filter((item): item is SupportingDocumentItem => item !== null && !!item.file_url);
+      }
+      if (parsed && typeof parsed === 'object') {
+         const url = parsed.file_url || parsed.url;
+         if (url) {
+            const name = parsed.original_name || parsed.name || decodeURIComponent(url.split('/').pop() || 'Document');
+            return [{ file_url: url, original_name: name }];
+         }
+      }
+   } catch {}
+   const trimmed = raw.trim();
+   if (!trimmed) return [];
+   return [{ file_url: trimmed, original_name: decodeURIComponent(trimmed.split('/').pop() || 'Document') }];
+};
+
+export const parseSupportingDocUrls = (raw?: string | null): string[] => {
+   return parseSupportingDocItems(raw).map((item) => item.file_url);
+};
+
+export const parsePaymentProof = (raw?: string | null): { file_url: string; original_name: string } | null => {
+   if (!raw) return null;
+   try {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+         const url = parsed.file_url || parsed.url;
+         if (url) {
+            const name = parsed.original_name || parsed.name || decodeURIComponent(url.split('/').pop() || 'Receipt');
+            return { file_url: url, original_name: name };
+         }
+      }
+   } catch {}
+   const trimmed = raw.trim();
+   if (!trimmed) return null;
+   return { file_url: trimmed, original_name: decodeURIComponent(trimmed.split('/').pop() || 'Receipt') };
+};
+

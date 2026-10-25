@@ -9,31 +9,23 @@ import {
    cancelBooking,
    type BookingRow,
 } from '../services/booking';
-import { getUser } from '../services/auth.storage';
-import { formatDate, formatDatetime } from '../utils/dateUtils';
+import { getAvailableLabs, type LaboratorySummary } from '../services/manage.labs';
+import { formatDate } from '../utils/dateUtils';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
 import {
-   Calendar,
    Eye,
    Mail,
-   FileText,
    Search,
+   ChevronDown,
+   Inbox,
 } from 'lucide-react';
 
 const PAGE_SIZE = 10;
-const STUDENT_AND_STAFF_ROLES = ['UG_STUDENT', 'PG_COURSEWORK_STUDENT', 'PG_RESEARCH_STUDENT', 'STAFF'];
-
-
-
-
-
 
 export default function MyBookings() {
    const { t } = useTranslation();
    const navigate = useNavigate();
    const location = useLocation();
-   const currentUser = getUser();
-   const isInternal = currentUser?.role ? STUDENT_AND_STAFF_ROLES.includes(currentUser.role) || currentUser.role === 'LAB_ADMIN' || currentUser.role === 'SUPER_ADMIN' : false;
 
    const [bookings, setBookings] = useState<BookingRow[]>([]);
    const [loading, setLoading] = useState(true);
@@ -59,14 +51,40 @@ export default function MyBookings() {
       onConfirm: () => void;
    } | null>(null);
 
-   const [filterStatus, setFilterStatus] = useState<'PENDING' | 'APPROVED' | 'COMPLETED' | 'REJECTED' | 'CANCELLED' | 'EXPIRED' | 'NO_SHOW' | 'ALL'>('PENDING');
+   const [filterStatus, setFilterStatus] = useState<'PENDING' | 'APPROVED' | 'COMPLETED' | 'REJECTED' | 'CANCELLED' | 'EXPIRED' | 'NO_SHOW' | 'ALL'>('ALL');
+   const [labs, setLabs] = useState<LaboratorySummary[]>([]);
+   const [selectedLab, setSelectedLab] = useState('ALL');
    const [searchQuery, setSearchQuery] = useState('');
+   const [startDate, setStartDate] = useState('');
+   const [endDate, setEndDate] = useState('');
+
+   const hasActiveFilters =
+      Boolean(searchQuery.trim()) ||
+      filterStatus !== 'ALL' ||
+      selectedLab !== 'ALL' ||
+      Boolean(startDate) ||
+      Boolean(endDate);
+
+   const resetFilters = () => {
+      setSearchQuery('');
+      setFilterStatus('ALL');
+      setSelectedLab('ALL');
+      setStartDate('');
+      setEndDate('');
+      setPage(1);
+   };
 
    const loadHistory = async () => {
       setLoading(true);
       try {
-         const res = await getMyHistory();
+         const [res, labsRes] = await Promise.all([
+            getMyHistory(),
+            getAvailableLabs().catch(() => ({ data: [] })),
+         ]);
          setBookings(res.data);
+         if (labsRes.data) {
+            setLabs(labsRes.data);
+         }
          setError('');
 
          const targetBookingId = (location.state as any)?.bookingId;
@@ -166,51 +184,58 @@ export default function MyBookings() {
       navigate('/book-equipment', { state: { bookingToModify } });
    };
 
-   // ==========================================
-   const getFileNameFromUrl = (value?: string | null) => {
-      if (!value) return '';
-      const fileName = value.split('/').pop() || '';
-      return fileName ? decodeURIComponent(fileName) : '';
+
+
+   // Filtering logic
+   const filteredBookings = bookings
+      .filter((b) => {
+         // Status Filter
+         if (filterStatus !== 'ALL' && b.status !== filterStatus) {
+            return false;
+         }
+         // Lab Filter
+         if (selectedLab !== 'ALL' && b.equipment?.lab_id !== selectedLab) {
+            return false;
+         }
+         // Search Query Filter (Booking ID, Equipment name, Lab name, Category)
+         if (searchQuery.trim()) {
+            const query = searchQuery.toLowerCase();
+            const matchRef = b.booking_id.toLowerCase().includes(query);
+            const matchEquip =
+               b.equipment?.equipment_name?.toLowerCase().includes(query) ||
+               b.equipment?.lab?.lab_name?.toLowerCase().includes(query) ||
+               b.equipment?.category?.toLowerCase().includes(query);
+            if (!matchRef && !matchEquip) return false;
+         }
+         // Date Range Filter
+         if (startDate) {
+            const target = b.start_time ? new Date(b.start_time) : new Date(b.date);
+            const filterStart = new Date(startDate);
+            filterStart.setHours(0, 0, 0, 0);
+            if (target < filterStart) return false;
+         }
+         if (endDate) {
+            const target = b.start_time ? new Date(b.start_time) : new Date(b.date);
+            const filterEnd = new Date(endDate);
+            filterEnd.setHours(23, 59, 59, 999);
+            if (target > filterEnd) return false;
+         }
+         return true;
+      })
+      .sort((a, b) => new Date(b.start_time).getTime() - new Date(a.start_time).getTime());
+
+   // Pagination & sorting logic
+   const total = filteredBookings.length;
+   const paginatedBookings = filteredBookings.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+   const handleBookAgain = () => {
+      if (!selectedBooking) return;
+      navigate('/book-equipment', { state: { bookingToRepeat: selectedBooking } });
+      setSelectedBooking(null);
    };
 
-     // Filtering logic
-     const filteredBookings = bookings
-        .filter((b) => {
-           // Status Filter
-           if (filterStatus !== 'ALL' && b.status !== filterStatus) {
-              return false;
-           }
-            // Search Query Filter (Booking ID, Equipment name, Lab name, Category)
-            if (searchQuery.trim()) {
-               const query = searchQuery.toLowerCase();
-               const matchRef = b.booking_id.toLowerCase().includes(query);
-               const matchEquip = b.equipment?.equipment_name?.toLowerCase().includes(query) ||
-                  b.equipment?.lab?.lab_name?.toLowerCase().includes(query) ||
-                  b.equipment?.category?.toLowerCase().includes(query);
-               return matchRef || matchEquip;
-            }
-           return true;
-        })
-        .sort((a, b) => new Date(b.start_time).getTime() - new Date(a.start_time).getTime());
-
-     // Pagination & sorting logic
-     const total = filteredBookings.length;
-     const paginatedBookings = filteredBookings.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-
-      const handleTabChange = (status: 'PENDING' | 'APPROVED' | 'COMPLETED' | 'REJECTED' | 'CANCELLED' | 'EXPIRED' | 'NO_SHOW' | 'ALL') => {
-         setFilterStatus(status);
-         setPage(1);
-         void loadHistory();
-      };
-
-      const handleBookAgain = () => {
-         if (!selectedBooking) return;
-         navigate('/book-equipment', { state: { bookingToRepeat: selectedBooking } });
-         setSelectedBooking(null);
-      };
-
    return (
-      <div className="flex flex-col gap-6">
+      <div className="space-y-4 flex-1 flex flex-col">
          {/* Header */}
          <div>
             <h1 className="text-3xl font-bold text-primary">{t('menu_my_bookings')}</h1>
@@ -221,212 +246,267 @@ export default function MyBookings() {
 
          {/* Content */}
          {loading ? (
-            <div className="flex h-64 items-center justify-center rounded-2xl bg-white shadow-sm">
+            <div className="flex h-64 items-center justify-center rounded-2xl bg-white shadow-sm border border-light-gray">
                <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
             </div>
          ) : error ? (
-            <div className="flex h-64 flex-col items-center justify-center rounded-2xl bg-white shadow-sm text-red-max p-6">
+            <div className="flex h-64 flex-col items-center justify-center rounded-2xl bg-white shadow-sm text-red-max p-6 border border-light-gray">
                <p className="font-semibold text-lg">{error}</p>
                <button onClick={loadHistory} className="mt-4 bg-primary text-white font-semibold px-4 py-2 rounded-lg hover:bg-selected cursor-pointer">
                   {t('try_again')}
                </button>
             </div>
          ) : bookings.length === 0 ? (
-            <div className="flex h-64 flex-col items-center justify-center rounded-2xl bg-white shadow-sm text-secondary">
-               <Calendar size={48} className="mb-4 opacity-50" />
-               <p className="text-lg">{t('no_bookings_submitted')}</p>
+            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
+               <Inbox size={48} className="mb-2 opacity-40 text-primary" />
+               <p className="text-lg font-bold text-secondary">
+                  {t('no_bookings_found', 'No bookings found')}
+               </p>
+               <p className="text-sm font-medium text-secondary mt-1">
+                  {t('no_bookings_submitted_sub', "You haven't made any equipment bookings yet.")}
+               </p>
             </div>
          ) : (
-            <div className="rounded-2xl bg-white shadow-sm border border-light-gray overflow-hidden">
-               {/* Filter and Search Bar Combined inside the table card */}
-               <div className="p-6 border-b border-light-gray flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  {/* Tabs */}
-                  <div className="flex border-b border-light-gray">
-                     {(['PENDING', 'APPROVED', 'COMPLETED', 'NO_SHOW', 'CANCELLED', 'REJECTED', 'EXPIRED', 'ALL'] as const).map((status) => (
-                        <button
-                           key={status}
-                           onClick={() => handleTabChange(status)}
-                           className={`pb-3 px-4 text-sm font-semibold border-b-2 transition-all cursor-pointer ${
-                              filterStatus === status
-                                 ? 'border-primary text-primary'
-                                 : 'border-transparent text-secondary hover:text-primary'
-                           }`}
-                        >
-                           {String(
-                              status === 'ALL'
-                                 ? t('tab_all')
-                                 : status === 'PENDING'
-                                 ? t('pending')
-                                 : status === 'APPROVED'
-                                 ? t('status_approved')
-                                 : status === 'COMPLETED'
-                                 ? t('status_completed')
-                                 : status === 'REJECTED'
-                                 ? t('status_rejected')
-                                 : status === 'CANCELLED'
-                                 ? t('status_cancelled')
-                                 : status === 'NO_SHOW'
-                                 ? t('status_no_show')
-                                 : t('expired')
-                           ).toLocaleUpperCase()}
-                           {bookings.filter((b) => status === 'ALL' || b.status === status).length > 0 && (
-                              <span className={`ml-2 px-2 py-0.5 text-xs rounded-full ${
-                                 status === 'PENDING'
-                                    ? 'bg-yellow/20 text-yellow'
-                                    : status === 'APPROVED'
-                                    ? 'bg-green/20 text-green'
-                                    : status === 'COMPLETED'
-                                    ? 'bg-light-teal text-teal'
-                                    : status === 'REJECTED'
-                                    ? 'bg-red/20 text-red'
-                                    : status === 'CANCELLED'
-                                    ? 'bg-orange/20 text-orange'
-                                    : status === 'NO_SHOW'
-                                    ? 'bg-light-indigo text-indigo'
-                                    : status === 'EXPIRED'
-                                    ? 'bg-brown/20 text-brown'
-                                    : 'bg-slate-200 text-slate-700'
-                              }`}>
-                                 {bookings.filter((b) => status === 'ALL' || b.status === status).length}
-                              </span>
-                           )}
-                        </button>
-                     ))}
-                  </div>
-
+            <div className="space-y-4 flex-1 flex flex-col">
+               {/* Filter Toolbar (Result Management style) */}
+               <div className="bg-white rounded-2xl border border-light-gray p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
                   {/* Search Input */}
-                  <div className="flex-1 max-w-md relative w-full">
-                     <span className="absolute inset-y-0 left-0 pl-4 flex items-center text-secondary pointer-events-none">
-                        <Search size={18} />
-                     </span>
+                  <div className="relative flex-1 min-w-[240px]">
                      <input
                         type="text"
-                        placeholder={t('search_booking_placeholder')}
                         value={searchQuery}
                         onChange={(e) => {
                            setSearchQuery(e.target.value);
                            setPage(1);
                         }}
-                        className="w-full rounded-xl border border-light-gray bg-white pl-11 pr-4 py-3 text-primary focus:border-primary focus:outline-none transition"
+                        placeholder={t('search_booking_placeholder')}
+                        className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
+                     />
+                     <Search
+                        size={16}
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none"
                      />
                   </div>
+
+                  {/* Status Dropdown Filter */}
+                  <div className="relative">
+                     <select
+                        value={filterStatus}
+                        onChange={(e) => {
+                           setFilterStatus(e.target.value as any);
+                           setPage(1);
+                        }}
+                        aria-label="Filter by booking status"
+                        className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                     >
+                        <option value="ALL">{t('all_statuses', 'All Statuses')}</option>
+                        <option value="PENDING">{t('status_pending', 'Pending')}</option>
+                        <option value="APPROVED">{t('status_approved', 'Approved')}</option>
+                        <option value="COMPLETED">{t('status_completed', 'Completed')}</option>
+                        <option value="NO_SHOW">{t('status_no_show', 'No Show')}</option>
+                        <option value="CANCELLED">{t('status_cancelled', 'Cancelled')}</option>
+                        <option value="REJECTED">{t('status_rejected', 'Rejected')}</option>
+                        <option value="EXPIRED">{t('status_expired', 'Expired')}</option>
+                     </select>
+                     <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
+                        <ChevronDown size={14} />
+                     </span>
+                  </div>
+
+                  {/* Lab Dropdown Filter */}
+                  <div className="relative">
+                     <select
+                        value={selectedLab}
+                        onChange={(e) => {
+                           setSelectedLab(e.target.value);
+                           setPage(1);
+                        }}
+                        aria-label="Filter by lab"
+                        className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                     >
+                        <option value="ALL">{t('all_labs', 'All Labs')}</option>
+                        {labs.map((lab) => (
+                           <option key={lab.lab_id} value={lab.lab_id}>
+                              {lab.lab_name}
+                           </option>
+                        ))}
+                     </select>
+                     <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
+                        <ChevronDown size={14} />
+                     </span>
+                  </div>
+
+                  {/* Date Range Filter */}
+                  <div className="relative flex items-center gap-2 rounded-xl border border-light-gray bg-white px-3 py-2 text-xs font-semibold text-secondary shadow-2xs">
+                     <input
+                        type="date"
+                        value={startDate}
+                        onChange={(e) => {
+                           setStartDate(e.target.value);
+                           setPage(1);
+                        }}
+                        aria-label="Start date"
+                        className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110 text-xs font-semibold"
+                     />
+                     <span className="text-secondary font-bold">-</span>
+                     <input
+                        type="date"
+                        value={endDate}
+                        onChange={(e) => {
+                           setEndDate(e.target.value);
+                           setPage(1);
+                        }}
+                        aria-label="End date"
+                        className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110 text-xs font-semibold"
+                     />
+                     {(startDate || endDate) && (
+                        <button
+                           type="button"
+                           onClick={() => {
+                              setStartDate('');
+                              setEndDate('');
+                              setPage(1);
+                           }}
+                           className="ml-1 font-bold text-red hover:text-red-max cursor-pointer text-xs shrink-0"
+                        >
+                           Clear
+                        </button>
+                     )}
+                  </div>
+
+                  {/* Reset Filters Button */}
+                  {hasActiveFilters && (
+                     <button
+                        type="button"
+                        onClick={resetFilters}
+                        className="bg-primary text-white hover:bg-selected px-5 py-2.5 rounded-xl font-bold text-xs shadow-xs hover:shadow-md transition cursor-pointer shrink-0 active:scale-95"
+                        title="Reset all filters"
+                     >
+                        <span>Reset</span>
+                     </button>
+                  )}
                </div>
 
+               {/* Content Results */}
                {filteredBookings.length === 0 ? (
-                  <div className="flex h-64 flex-col items-center justify-center text-secondary p-6">
-                     <FileText size={48} className="mb-4 opacity-50" />
-                     <p className="text-lg">{t('no_bookings_found_apps')}</p>
+                  <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
+                     <Inbox size={48} className="mb-2 opacity-40 text-primary" />
+                     <p className="text-lg font-bold text-secondary">
+                        {hasActiveFilters
+                           ? t('no_bookings_match_filter', 'No bookings match the filter criteria.')
+                           : t('no_bookings_found', 'No bookings found')}
+                     </p>
+                     <p className="text-sm font-medium text-secondary mt-1">
+                        {hasActiveFilters
+                           ? t('try_clearing_filters_applications', 'Try clearing filters or changing your search term.')
+                           : t('no_bookings_submitted_sub', "You haven't made any equipment bookings yet.")}
+                     </p>
                   </div>
                ) : (
-                  <>
+                  <div className="rounded-2xl bg-white shadow-sm border border-light-gray overflow-hidden">
                      <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
-                     <thead>
-                        <tr className="bg-field border-b border-light-gray text-sm font-bold text-secondary">
-                           <th className="px-6 py-4">{t('booking_ref') || 'Booking ID'}</th>
-                           <th className="px-6 py-4">{t('equipment')}</th>
-                           <th className="px-6 py-4">{t('lab_location_header')}</th>
-                           <th className="px-6 py-4">{t('booking_date_time')}</th>
-                           <th className="px-6 py-4 text-right">{t('cost')}</th>
-                           <th className="px-6 py-4">{t('method')}</th>
-                           <th className="px-6 py-4">{t('status')}</th>
-                           <th className="px-6 py-4 text-center">{t('actions')}</th>
-                        </tr>
-                     </thead>
-                     <tbody className="divide-y divide-light-gray text-primary">
-                        {paginatedBookings.map((b) => {
-                           const getStatusBadgeStyle = (status: string) => {
-                              switch (status) {
-                                 case 'APPROVED':
-                                    return 'bg-light-green text-green border-green';
-                                 case 'COMPLETED':
-                                    return 'bg-light-teal text-teal border-teal';
-                                 case 'REJECTED':
-                                    return 'bg-light-red text-red border-red';
-                                 case 'CANCELLED':
-                                    return 'bg-light-orange text-orange border-orange';
-                                 case 'NO_SHOW':
-                                    return 'bg-light-indigo text-indigo border-indigo';
-                                 case 'EXPIRED':
-                                    return 'bg-light-brown text-brown border-brown';
-                                 case 'PENDING':
-                                 default:
-                                    return 'bg-light-yellow text-yellow border-yellow';
-                              }
-                           };
-
-                           return (
-                              <tr key={b.booking_id} className="hover:bg-slate-50/50 transition">
-                                 <td className="px-6 py-4 font-mono text-sm whitespace-nowrap">
-                                    <button
-                                       onClick={() => setSelectedBooking(b)}
-                                       className="text-primary border-b border-dashed border-primary/40 hover:border-indigo hover:text-indigo transition-all duration-150 font-semibold cursor-pointer text-left pb-0.5"
-                                    >
-                                       {b.booking_id.slice(0, 8)}...
-                                    </button>
-                                 </td>
-                                 <td className="px-6 py-4 text-primary font-semibold">
-                                    {b.equipment?.equipment_name}
-                                 </td>
-                                 <td className="px-6 py-4 text-primary">
-                                    <div className="font-semibold">{b.equipment?.lab?.lab_name}</div>
-                                    <div className="text-xs text-secondary">{b.equipment?.lab?.location}</div>
-                                 </td>
-                                 <td className="px-6 py-4 text-primary">
-                                    <div className="font-semibold">{formatDate(b.start_time)}</div>
-                                    <div className="text-xs text-secondary">
-                                       {new Date(b.start_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })} - {new Date(b.end_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}
-                                    </div>
-                                    {b.num_samples && (
-                                       <div className="mt-1 text-primary text-xs font-semibold bg-primary/10 rounded px-1.5 py-0.5 w-max">
-                                          {b.num_samples} {t('samples')}
-                                       </div>
-                                    )}
-                                 </td>
-                                 <td className="px-6 py-4 text-right font-semibold text-primary">
-                                    RM {Number(b.cost).toFixed(2)}
-                                 </td>
-                                 <td className="px-6 py-4 text-primary font-semibold">
-                                    {b.booking_method === 'CREDIT' ? t('lims_credit') : t('payment_proof')}
-                                 </td>
-                                 <td className="px-6 py-4">
-                                    <div className="flex flex-col gap-1">
-                                        <span className={`inline-flex items-center justify-center w-28 rounded-full border py-1 text-xs font-bold uppercase ${getStatusBadgeStyle(b.status)}`}>
-                                           {String(t('status_' + b.status.toLowerCase())).toLocaleUpperCase()}
-                                        </span>
-                                    </div>
-                                 </td>
-                                 <td className="px-6 py-4">
-                                    <div className="flex items-center justify-center gap-2">
-                                       <button
-                                          onClick={() => setSelectedBooking(b)}
-                                          disabled={actionLoading}
-                                          title={t('view_details')}
-                                          className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer"
-                                       >
-                                          <Eye size={18} />
-                                       </button>
-                                    </div>
-                                 </td>
+                        <table className="w-full text-left border-collapse">
+                           <thead>
+                              <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
+                                 <th className="px-4 py-4">{t('booking_ref') || 'Booking ID'}</th>
+                                 <th className="px-4 py-4">{t('table_equipment_lab') || 'Equipment & Lab'}</th>
+                                 <th className="px-4 py-4">{t('session_date_time') || 'Session Date & Time'}</th>
+                                 <th className="px-4 py-4">{t('cost')}</th>
+                                 <th className="px-4 py-4">{t('method')}</th>
+                                 <th className="px-4 py-4 text-center">{t('status')}</th>
+                                 <th className="px-4 py-4 text-center">{t('actions')}</th>
                               </tr>
-                           );
-                        })}
-                     </tbody>
-                  </table>
-               </div>
+                           </thead>
+                           <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
+                              {paginatedBookings.map((b) => {
+                                 const getStatusBadgeStyle = (status: string) => {
+                                    switch (status) {
+                                       case 'APPROVED':
+                                          return 'bg-light-green text-green border-green/20';
+                                       case 'COMPLETED':
+                                          return 'bg-light-teal text-teal border-teal/20';
+                                       case 'REJECTED':
+                                          return 'bg-light-red text-red border-red/20';
+                                       case 'CANCELLED':
+                                          return 'bg-light-orange text-orange border-orange/20';
+                                       case 'NO_SHOW':
+                                          return 'bg-light-indigo text-indigo border-indigo/20';
+                                       case 'EXPIRED':
+                                          return 'bg-brown/20 text-brown border-brown/20';
+                                       case 'PENDING':
+                                       default:
+                                          return 'bg-light-yellow text-yellow border-yellow/20';
+                                    }
+                                 };
 
-               <TablePagination
-                  page={page}
-                  pageSize={PAGE_SIZE}
-                  total={total}
-                  onPageChange={setPage}
-                  onPrev={() => setPage((p) => Math.max(p - 1, 1))}
-                  onNext={() => setPage((p) => Math.min(p + 1, Math.ceil(total / PAGE_SIZE)))}
-               />
-            </>
+                                 return (
+                                    <tr key={b.booking_id} className="hover:bg-slate-50/50 transition">
+                                       <td className="px-4 py-4 align-middle font-mono text-xs whitespace-nowrap">
+                                          <button
+                                             type="button"
+                                             onClick={() => setSelectedBooking(b)}
+                                             className="text-primary border-b border-dashed border-primary/40 hover:border-indigo hover:text-indigo transition-all duration-150 font-semibold cursor-pointer text-left pb-0.5"
+                                          >
+                                             {b.booking_id.slice(0, 8)}...
+                                          </button>
+                                       </td>
+                                       <td className="px-4 py-4 align-middle">
+                                          <div className="font-semibold text-xs text-primary leading-snug">{b.equipment?.equipment_name}</div>
+                                          <div className="text-[11px] text-secondary mt-0.5">{b.equipment?.lab?.lab_name} @ {b.equipment?.lab?.location}</div>
+                                       </td>
+                                       <td className="px-4 py-4 align-middle whitespace-nowrap text-xs">
+                                          <div className="font-semibold text-primary">{formatDate(b.start_time)}</div>
+                                          <div className="text-[11px] text-secondary mt-0.5">
+                                             {new Date(b.start_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })} - {new Date(b.end_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}
+                                          </div>
+                                       </td>
+                                       <td className="px-4 py-4 align-middle font-semibold text-xs text-primary whitespace-nowrap">
+                                          RM {Number(b.cost).toFixed(2)}
+                                       </td>
+                                       <td className="px-4 py-4 align-middle font-semibold text-xs text-primary whitespace-nowrap">
+                                          {b.booking_method === 'CREDIT' ? t('lims_credit') : t('payment_proof')}
+                                       </td>
+                                       <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
+                                          <span className={`inline-flex items-center justify-center font-bold w-28 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${getStatusBadgeStyle(b.status)}`}>
+                                             {t('status_' + b.status.toLowerCase(), b.status)}
+                                          </span>
+                                       </td>
+                                       <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
+                                          <div className="flex items-center justify-center gap-2">
+                                             <button
+                                                type="button"
+                                                onClick={() => setSelectedBooking(b)}
+                                                disabled={actionLoading}
+                                                title={t('view_details')}
+                                                className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center"
+                                             >
+                                                <Eye size={18} />
+                                             </button>
+                                          </div>
+                                       </td>
+                                    </tr>
+                                 );
+                              })}
+                           </tbody>
+                        </table>
+                     </div>
+
+                     {/* Pagination (card footer) */}
+                     {total > PAGE_SIZE && (
+                        <div className="px-6 py-3.5 border-t border-light-gray bg-field/30">
+                           <TablePagination
+                              page={page}
+                              pageSize={PAGE_SIZE}
+                              total={total}
+                              onPageChange={setPage}
+                              className="w-full"
+                           />
+                        </div>
+                     )}
+                  </div>
+               )}
+            </div>
          )}
-      </div>
-   )}
 
          <BookingDetailsModal
             booking={selectedBooking}
@@ -437,7 +517,7 @@ export default function MyBookings() {
                <button
                   type="button"
                   onClick={handleContactPic}
-                  className="px-4 py-2 border border-light-gray bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer flex items-center gap-1.5 active:scale-95 transition"
+                  className="px-4 py-2 border border-primary/30 bg-white text-primary hover:bg-primary/5 hover:border-primary text-sm font-bold rounded-lg cursor-pointer flex items-center gap-1.5 active:scale-95 transition shadow-2xs"
                >
                   <Mail size={14} /> {t('contact_pic')}
                </button>
@@ -474,15 +554,7 @@ export default function MyBookings() {
                    {t('cancel_booking')}
                 </button>
              )}
-
-            <button
-               type="button"
-               onClick={() => setSelectedBooking(null)}
-               className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95"
-            >
-               {t('close')}
-            </button>
-         </BookingDetailsModal>
+          </BookingDetailsModal>
          <StatusModal
             open={!!statusModal?.open}
             type={statusModal?.type || 'success'}

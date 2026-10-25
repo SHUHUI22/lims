@@ -19,11 +19,9 @@ export class NotificationService {
          },
       });
 
-      try {
-         await this.sendNotificationEmail(userId, message);
-      } catch (err) {
+      this.sendNotificationEmail(userId, message).catch((err) => {
          console.error('Failed to send notification email:', err);
-      }
+      });
 
       return dbNotification;
    }
@@ -46,11 +44,9 @@ export class NotificationService {
          },
       });
 
-      try {
-         await this.sendResultNotificationEmail(userId, emailTitle, emailContent, emailSubject, footerText);
-      } catch (err) {
+      this.sendResultNotificationEmail(userId, emailTitle, emailContent, emailSubject, footerText).catch((err) => {
          console.error('Failed to send result notification email:', err);
-      }
+      });
 
       return dbNotification;
    }
@@ -72,11 +68,9 @@ export class NotificationService {
          },
       });
 
-      try {
-         await this.sendCreditNotificationEmail(userId, emailSubject, emailContent, footerText);
-      } catch (err) {
+      this.sendCreditNotificationEmail(userId, emailSubject, emailContent, footerText).catch((err) => {
          console.error('Failed to send credit notification email:', err);
-      }
+      });
 
       return dbNotification;
    }
@@ -99,17 +93,15 @@ export class NotificationService {
          },
       });
 
-      try {
-         await this.sendBookingNotificationEmail(
-            userId,
-            emailSubject,
-            emailHeaderTitle,
-            emailContent,
-            footerText
-         );
-      } catch (err) {
+      this.sendBookingNotificationEmail(
+         userId,
+         emailSubject,
+         emailHeaderTitle,
+         emailContent,
+         footerText
+      ).catch((err) => {
          console.error('Failed to send booking notification email:', err);
-      }
+      });
 
       return dbNotification;
    }

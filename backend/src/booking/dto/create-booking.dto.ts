@@ -37,4 +37,8 @@ export class CreateBookingDto {
    @IsString()
    @IsOptional()
    processing_slot_id?: string;
+
+   @IsString()
+   @IsOptional()
+   clear_supporting_documents?: string;
 }

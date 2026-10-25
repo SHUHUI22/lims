@@ -631,10 +631,17 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       let supportingDocumentUrl: string | null = null;
 
       if (files?.payment_proof && files.payment_proof.length > 0) {
-         paymentProofUrl = `/uploads/bookings/proofs/${files.payment_proof[0].filename}`;
+         paymentProofUrl = JSON.stringify({
+            file_url: `/uploads/bookings/proofs/${files.payment_proof[0].filename}`,
+            original_name: files.payment_proof[0].originalname,
+         });
       }
       if (files?.supporting_document && files.supporting_document.length > 0) {
-         supportingDocumentUrl = `/uploads/bookings/documents/${files.supporting_document[0].filename}`;
+         const docItems = files.supporting_document.map((file) => ({
+            file_url: `/uploads/bookings/documents/${file.filename}`,
+            original_name: file.originalname,
+         }));
+         supportingDocumentUrl = JSON.stringify(docItems);
       }
 
       // Payment logic
@@ -902,11 +909,21 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
 
       if (files?.payment_proof && files.payment_proof.length > 0) {
          this.removeStoredFile(booking.payment_proof_url);
-         paymentProofUrl = `/uploads/bookings/proofs/${files.payment_proof[0].filename}`;
+         paymentProofUrl = JSON.stringify({
+            file_url: `/uploads/bookings/proofs/${files.payment_proof[0].filename}`,
+            original_name: files.payment_proof[0].originalname,
+         });
       }
       if (files?.supporting_document && files.supporting_document.length > 0) {
-         this.removeStoredFile(booking.supporting_document_url);
-         supportingDocumentUrl = `/uploads/bookings/documents/${files.supporting_document[0].filename}`;
+         this.removeSupportingDocuments(booking.supporting_document_url);
+         const docItems = files.supporting_document.map((file) => ({
+            file_url: `/uploads/bookings/documents/${file.filename}`,
+            original_name: file.originalname,
+         }));
+         supportingDocumentUrl = JSON.stringify(docItems);
+      } else if (body.clear_supporting_documents === 'true') {
+         this.removeSupportingDocuments(booking.supporting_document_url);
+         supportingDocumentUrl = null;
       }
 
       // Payment logic
@@ -994,7 +1011,43 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
 
     // Helper: delete old files
     private removeStoredFile(fileUrl?: string | null) {
+       if (!fileUrl) return;
+       try {
+          const parsed = JSON.parse(fileUrl);
+          if (parsed && typeof parsed === 'object') {
+             const u = parsed.file_url || parsed.url;
+             if (u) {
+                this.storageService.deleteFile(u);
+                return;
+             }
+          }
+       } catch {}
        this.storageService.deleteFile(fileUrl);
+    }
+
+    private removeSupportingDocuments(docUrlOrJson?: string | null) {
+       if (!docUrlOrJson) return;
+       try {
+          const parsed = JSON.parse(docUrlOrJson);
+          if (Array.isArray(parsed)) {
+             for (const item of parsed) {
+                if (typeof item === 'string' && item) {
+                   this.storageService.deleteFile(item);
+                } else if (item && typeof item === 'object') {
+                   const u = item.file_url || item.url;
+                   if (u) this.storageService.deleteFile(u);
+                }
+             }
+             return;
+          } else if (parsed && typeof parsed === 'object') {
+             const u = parsed.file_url || parsed.url;
+             if (u) {
+                this.storageService.deleteFile(u);
+                return;
+             }
+          }
+       } catch {}
+       this.storageService.deleteFile(docUrlOrJson);
     }
 
    // 6. Cancel booking
@@ -1405,8 +1458,8 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       }
 
       // Clean up files if they exist
-      this.storageService.deleteFile(booking.payment_proof_url);
-      this.storageService.deleteFile(booking.supporting_document_url);
+      this.removeStoredFile(booking.payment_proof_url);
+      this.removeSupportingDocuments(booking.supporting_document_url);
 
       // Delete any credit transactions referencing this booking first
       await this.prisma.creditTransaction.deleteMany({

@@ -2,31 +2,59 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getAdminApplications, decideBooking, deleteBooking, type BookingRow } from '../services/booking';
+import { getUser } from '../services/auth.storage';
+import { getAvailableLabs, type LaboratorySummary } from '../services/manage.labs';
 import StatusModal from '../components/StatusModal';
 import ConfirmModal from '../components/ConfirmModal';
 import BookingDetailsModal from '../components/BookingDetailsModal';
-import { formatDate, formatDatetime } from '../utils/dateUtils';
+import { formatDate } from '../utils/dateUtils';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
-import { FileText, ShieldAlert, Eye, MessageSquare, Search, Trash2 } from 'lucide-react';
+import { ShieldAlert, Eye, AlertCircle, Search, Trash2, ChevronDown, Inbox, Clock, ClipboardList } from 'lucide-react';
 
 const PAGE_SIZE = 10;
-
-const getFileNameFromUrl = (value?: string | null) => {
-   if (!value) return '';
-   const fileName = value.split('/').pop() || '';
-   return fileName ? decodeURIComponent(fileName) : '';
-};
 
 export default function BookingApplications() {
    const { t } = useTranslation();
    const [searchParams] = useSearchParams();
    const bookingIdParam = searchParams.get('booking_id');
+   const user = getUser();
+   const isSuperAdmin = user?.role === 'SUPER_ADMIN';
+   const isLabAdmin = user?.role === 'LAB_ADMIN';
+
    const [bookings, setBookings] = useState<BookingRow[]>([]);
+   const [labs, setLabs] = useState<LaboratorySummary[]>([]);
+   const [selectedLab, setSelectedLab] = useState('ALL');
    const [loading, setLoading] = useState(true);
    const [error, setError] = useState('');
-   const [filterStatus, setFilterStatus] = useState<'PENDING' | 'APPROVED' | 'COMPLETED' | 'REJECTED' | 'CANCELLED' | 'EXPIRED' | 'NO_SHOW' | 'ALL'>('PENDING');
+   const [activeTab, setActiveTab] = useState<'pending' | 'all'>('pending');
+   const [filterStatus, setFilterStatus] = useState<'PENDING' | 'APPROVED' | 'COMPLETED' | 'REJECTED' | 'CANCELLED' | 'EXPIRED' | 'NO_SHOW' | 'ALL'>('ALL');
    const [page, setPage] = useState(1);
    const [searchQuery, setSearchQuery] = useState('');
+   const [startDate, setStartDate] = useState('');
+   const [endDate, setEndDate] = useState('');
+
+   const pendingCount = bookings.filter((b) => b.status === 'PENDING').length;
+
+   // Option 1:
+   // Super Admin: always show if labs exist
+   // Lab Admin: hide if 1 lab, show if 2 or more labs
+   const showLabFilter = isSuperAdmin || (isLabAdmin && labs.length >= 2);
+
+   const hasActiveFilters =
+      Boolean(searchQuery.trim()) ||
+      (activeTab === 'all' && filterStatus !== 'ALL') ||
+      (showLabFilter && selectedLab !== 'ALL') ||
+      Boolean(startDate) ||
+      Boolean(endDate);
+
+   const resetFilters = () => {
+      setSearchQuery('');
+      setFilterStatus('ALL');
+      setSelectedLab('ALL');
+      setStartDate('');
+      setEndDate('');
+      setPage(1);
+   };
 
    // Rejection Modal State
    const [rejectId, setRejectId] = useState<string | null>(null);
@@ -55,8 +83,14 @@ export default function BookingApplications() {
    const loadApplications = async () => {
       setLoading(true);
       try {
-         const response = await getAdminApplications();
+         const [response, labsResponse] = await Promise.all([
+            getAdminApplications(),
+            getAvailableLabs().catch(() => ({ data: [] })),
+         ]);
          setBookings(response.data);
+         if (labsResponse.data) {
+            setLabs(labsResponse.data);
+         }
          setError('');
       } catch (err: any) {
          setError(t('unable_to_load_bookings'));
@@ -74,6 +108,11 @@ export default function BookingApplications() {
          const found = bookings.find(b => b.booking_id === bookingIdParam);
          if (found) {
             setDetailBooking(found);
+            if (found.status === 'PENDING') {
+               setActiveTab('pending');
+            } else {
+               setActiveTab('all');
+            }
             setFilterStatus('ALL');
          }
       }
@@ -85,10 +124,11 @@ export default function BookingApplications() {
          title: t('confirm_booking'),
          message: t('confirm_approve_booking'),
          onConfirm: async () => {
-            setConfirmModal(null);
             setActionLoading(true);
             try {
                await decideBooking(bookingId, 'APPROVE');
+               setConfirmModal(null);
+               setDetailBooking(null);
                setStatusModal({
                   open: true,
                   type: 'success',
@@ -97,6 +137,7 @@ export default function BookingApplications() {
                   onClose: () => loadApplications(),
                });
             } catch (err: any) {
+               setConfirmModal(null);
                const errData = err.response?.data;
                const code = errData?.code || errData?.message || 'error';
                if (code === 'insufficient_credits_for_approval' || code === 'insufficient_credits') {
@@ -129,10 +170,10 @@ export default function BookingApplications() {
          title: t('delete_booking'),
          message: t('confirm_delete_booking'),
          onConfirm: async () => {
-            setConfirmModal(null);
             setActionLoading(true);
             try {
                await deleteBooking(bookingId);
+               setConfirmModal(null);
                setStatusModal({
                   open: true,
                   type: 'success',
@@ -141,6 +182,7 @@ export default function BookingApplications() {
                   onClose: () => loadApplications(),
                });
             } catch (err: any) {
+               setConfirmModal(null);
                const code = err.response?.data?.code || err.response?.data?.message || 'error';
                setStatusModal({
                   open: true,
@@ -179,6 +221,7 @@ export default function BookingApplications() {
       try {
          await decideBooking(rejectId, 'REJECT', rejectionRemark);
          closeRejectModal();
+         setDetailBooking(null);
          setStatusModal({
             open: true,
             type: 'success',
@@ -202,8 +245,17 @@ export default function BookingApplications() {
    // Filtering logic
    const filteredBookings = bookings
       .filter((b) => {
-         // Status Filter
-         if (filterStatus !== 'ALL' && b.status !== filterStatus) {
+         // Tab Partition
+         if (activeTab === 'pending') {
+            if (b.status !== 'PENDING') return false;
+         } else {
+            // Status Filter in All Bookings tab
+            if (filterStatus !== 'ALL' && b.status !== filterStatus) {
+               return false;
+            }
+         }
+         // Lab Filter
+         if (showLabFilter && selectedLab !== 'ALL' && b.equipment?.lab_id !== selectedLab) {
             return false;
          }
          // Search Query Filter (Booking ID, User Name, Email, Equipment Name)
@@ -212,7 +264,20 @@ export default function BookingApplications() {
             const matchRef = b.booking_id.toLowerCase().includes(query);
             const matchUser = b.user?.full_name?.toLowerCase().includes(query) || b.user?.email?.toLowerCase().includes(query);
             const matchEquip = b.equipment?.equipment_name?.toLowerCase().includes(query) || b.equipment?.lab?.lab_name?.toLowerCase().includes(query);
-            return matchRef || matchUser || matchEquip;
+            if (!matchRef && !matchUser && !matchEquip) return false;
+         }
+         // Date Range Filter
+         if (startDate) {
+            const target = b.start_time ? new Date(b.start_time) : new Date(b.date);
+            const filterStart = new Date(startDate);
+            filterStart.setHours(0, 0, 0, 0);
+            if (target < filterStart) return false;
+         }
+         if (endDate) {
+            const target = b.start_time ? new Date(b.start_time) : new Date(b.date);
+            const filterEnd = new Date(endDate);
+            filterEnd.setHours(23, 59, 59, 999);
+            if (target > filterEnd) return false;
          }
          return true;
       })
@@ -222,23 +287,64 @@ export default function BookingApplications() {
    const total = filteredBookings.length;
    const paginatedBookings = filteredBookings.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-   const handleTabChange = (status: 'PENDING' | 'APPROVED' | 'COMPLETED' | 'REJECTED' | 'CANCELLED' | 'EXPIRED' | 'NO_SHOW' | 'ALL') => {
-      setFilterStatus(status);
-      setPage(1);
-      void loadApplications();
-   };
-
    return (
-      <div className="space-y-6">
+      <div className="space-y-4 flex-1 flex flex-col">
          {/* Page Header */}
-         <div className="flex flex-col gap-4">
-            <div className="max-w-2xl">
-               <h1 className="text-3xl font-bold text-primary">{t('menu_booking_applications')}</h1>
-               <p className="mt-2 text-secondary">
-                  {t('booking_applications_desc')}
-               </p>
+         <div>
+            <h1 className="text-3xl font-bold text-primary">{t('menu_booking_applications')}</h1>
+         </div>
+
+         {/* Navigation Tabs Bar */}
+         <div className="flex items-center justify-between gap-3 border-b border-light-gray pb-1 flex-wrap sm:flex-nowrap">
+            <div className="flex items-center gap-2 overflow-x-auto min-w-0">
+               {/* Tab 1: Pending Approval */}
+               <button
+                  type="button"
+                  onClick={() => {
+                     setActiveTab('pending');
+                     setPage(1);
+                  }}
+                  className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 transition cursor-pointer whitespace-nowrap ${activeTab === 'pending'
+                     ? 'border-primary text-primary bg-white shadow-2xs'
+                     : 'border-transparent text-secondary hover:text-primary hover:bg-slate-50'
+                     }`}
+               >
+                  <Clock size={15} className={activeTab === 'pending' ? 'text-primary' : 'text-secondary'} />
+                  <span>{t('pending_approval', 'Pending Approval')}</span>
+                  {pendingCount > 0 && (
+                     <span className="ml-2 inline-flex items-center justify-center min-w-5 h-5 px-1.5 text-xs font-semibold rounded-full bg-orange/20 text-orange leading-none">
+                        {pendingCount}
+                     </span>
+                  )}
+               </button>
+
+               {/* Tab 2: All Bookings */}
+               <button
+                  type="button"
+                  onClick={() => {
+                     setActiveTab('all');
+                     setPage(1);
+                  }}
+                  className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 transition cursor-pointer whitespace-nowrap ${activeTab === 'all'
+                     ? 'border-primary text-primary bg-white shadow-2xs'
+                     : 'border-transparent text-secondary hover:text-primary hover:bg-slate-50'
+                     }`}
+               >
+                  <ClipboardList size={15} className={activeTab === 'all' ? 'text-primary' : 'text-secondary'} />
+                  <span>{t('all_bookings', 'All Bookings')}</span>
+                  <span className="ml-2 inline-flex items-center justify-center min-w-5 h-5 px-1.5 text-xs font-semibold rounded-full bg-slate-100 text-secondary leading-none">
+                     {bookings.length}
+                  </span>
+               </button>
             </div>
          </div>
+
+         {/* Tab Subtitle */}
+         <p className="text-sm text-secondary">
+            {activeTab === 'pending'
+               ? t('pending_bookings_subtitle', 'Booking requests waiting for review and approval.')
+               : t('all_bookings_subtitle', 'All booking applications across laboratories.')}
+         </p>
 
          {/* Content Area */}
          {loading ? (
@@ -254,168 +360,227 @@ export default function BookingApplications() {
                </button>
             </div>
          ) : (
-            <div className="rounded-2xl bg-white shadow-sm border border-light-gray overflow-hidden">
-               {/* Filter and Search Bar Combined inside the table card */}
-               <div className="p-6 border-b border-light-gray flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  {/* Tabs */}
-                  <div className="flex border-b border-light-gray">
-                     {(['PENDING', 'APPROVED', 'COMPLETED', 'NO_SHOW', 'CANCELLED', 'REJECTED', 'EXPIRED', 'ALL'] as const).map((status) => (
-                        <button
-                           key={status}
-                           onClick={() => handleTabChange(status)}
-                           className={`pb-3 px-4 text-sm font-semibold border-b-2 transition-all cursor-pointer ${
-                              filterStatus === status
-                                 ? 'border-primary text-primary'
-                                 : 'border-transparent text-secondary hover:text-primary'
-                           }`}
-                        >
-                           {String(
-                              status === 'ALL'
-                                 ? t('tab_all')
-                                 : status === 'PENDING'
-                                 ? t('pending')
-                                 : status === 'APPROVED'
-                                 ? t('status_approved')
-                                 : status === 'COMPLETED'
-                                 ? t('status_completed')
-                                 : status === 'REJECTED'
-                                 ? t('status_rejected')
-                                 : status === 'CANCELLED'
-                                 ? t('status_cancelled')
-                                 : status === 'NO_SHOW'
-                                 ? t('status_no_show')
-                                 : t('expired')
-                           ).toLocaleUpperCase()}
-                           {bookings.filter((b) => status === 'ALL' || b.status === status).length > 0 && (
-                              <span className={`ml-2 px-2 py-0.5 text-xs rounded-full ${
-                                 status === 'PENDING'
-                                    ? 'bg-yellow/20 text-yellow'
-                                    : status === 'APPROVED'
-                                    ? 'bg-green/20 text-green'
-                                    : status === 'COMPLETED'
-                                    ? 'bg-light-teal text-teal'
-                                    : status === 'REJECTED'
-                                    ? 'bg-red/20 text-red'
-                                    : status === 'CANCELLED'
-                                    ? 'bg-orange/20 text-orange'
-                                    : status === 'NO_SHOW'
-                                    ? 'bg-light-indigo text-indigo'
-                                    : status === 'EXPIRED'
-                                    ? 'bg-brown/20 text-brown'
-                                    : 'bg-slate-200 text-slate-700'
-                              }`}>
-                                 {bookings.filter((b) => status === 'ALL' || b.status === status).length}
-                              </span>
-                           )}
-                        </button>
-                     ))}
-                  </div>
-
+            <div className="space-y-4 flex-1 flex flex-col">
+               {/* Filter Toolbar (Result Management style) */}
+               <div className="bg-white rounded-2xl border border-light-gray p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
                   {/* Search Input */}
-                  <div className="flex-1 max-w-md relative w-full">
-                     <span className="absolute inset-y-0 left-0 pl-4 flex items-center text-secondary pointer-events-none">
-                        <Search size={18} />
-                     </span>
+                  <div className="relative flex-1 min-w-[240px]">
                      <input
                         type="text"
-                        placeholder={t('search_booking_placeholder')}
                         value={searchQuery}
                         onChange={(e) => {
                            setSearchQuery(e.target.value);
                            setPage(1);
                         }}
-                        className="w-full rounded-xl border border-light-gray bg-white pl-11 pr-4 py-3 text-primary focus:border-primary focus:outline-none transition"
+                        placeholder={t('search_booking_placeholder')}
+                        className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
+                     />
+                     <Search
+                        size={16}
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none"
                      />
                   </div>
+
+                  {/* Status Dropdown Filter (Visible only in All Bookings tab) */}
+                  {activeTab === 'all' && (
+                     <div className="relative">
+                        <select
+                           value={filterStatus}
+                           onChange={(e) => {
+                              setFilterStatus(e.target.value as any);
+                              setPage(1);
+                           }}
+                           aria-label="Filter by booking status"
+                           className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                        >
+                           <option value="ALL">{t('all_statuses', 'All Statuses')}</option>
+                           <option value="PENDING">{t('status_pending', 'Pending')}</option>
+                           <option value="APPROVED">{t('status_approved', 'Approved')}</option>
+                           <option value="COMPLETED">{t('status_completed', 'Completed')}</option>
+                           <option value="NO_SHOW">{t('status_no_show', 'No Show')}</option>
+                           <option value="CANCELLED">{t('status_cancelled', 'Cancelled')}</option>
+                           <option value="REJECTED">{t('status_rejected', 'Rejected')}</option>
+                           <option value="EXPIRED">{t('status_expired', 'Expired')}</option>
+                        </select>
+                        <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
+                           <ChevronDown size={14} />
+                        </span>
+                     </div>
+                  )}
+
+                  {/* Lab Dropdown Filter */}
+                  {showLabFilter && (
+                     <div className="relative">
+                        <select
+                           value={selectedLab}
+                           onChange={(e) => {
+                              setSelectedLab(e.target.value);
+                              setPage(1);
+                           }}
+                           aria-label="Filter by lab"
+                           className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                        >
+                           <option value="ALL">{t('all_labs', 'All Labs')}</option>
+                           {labs.map((lab) => (
+                              <option key={lab.lab_id} value={lab.lab_id}>
+                                 {lab.lab_name}
+                              </option>
+                           ))}
+                        </select>
+                        <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
+                           <ChevronDown size={14} />
+                        </span>
+                     </div>
+                  )}
+
+                  {/* Date Range Filter */}
+                  <div className="relative flex items-center gap-2 rounded-xl border border-light-gray bg-white px-3 py-2 text-xs font-semibold text-secondary shadow-2xs">
+                     <input
+                        type="date"
+                        value={startDate}
+                        onChange={(e) => {
+                           setStartDate(e.target.value);
+                           setPage(1);
+                        }}
+                        aria-label="Start date"
+                        className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110 text-xs font-semibold"
+                     />
+                     <span className="text-secondary font-bold">-</span>
+                     <input
+                        type="date"
+                        value={endDate}
+                        onChange={(e) => {
+                           setEndDate(e.target.value);
+                           setPage(1);
+                        }}
+                        aria-label="End date"
+                        className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110 text-xs font-semibold"
+                     />
+                     {(startDate || endDate) && (
+                        <button
+                           type="button"
+                           onClick={() => {
+                              setStartDate('');
+                              setEndDate('');
+                              setPage(1);
+                           }}
+                           className="ml-1 font-bold text-red hover:text-red-max cursor-pointer text-xs shrink-0"
+                        >
+                           Clear
+                        </button>
+                     )}
+                  </div>
+
+                  {/* Reset Filters Button */}
+                  {hasActiveFilters && (
+                     <button
+                        type="button"
+                        onClick={resetFilters}
+                        className="bg-primary text-white hover:bg-selected px-5 py-2.5 rounded-xl font-bold text-xs shadow-xs hover:shadow-md transition cursor-pointer shrink-0 active:scale-95"
+                        title="Reset all filters"
+                     >
+                        <span>Reset</span>
+                     </button>
+                  )}
                </div>
 
                {/* Table Content */}
                {filteredBookings.length === 0 ? (
-                  <div className="flex h-64 flex-col items-center justify-center text-secondary p-6">
-                     <FileText size={48} className="mb-4 opacity-50" />
-                     <p className="text-lg">{t('no_bookings_found_apps')}</p>
+                  <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
+                     <Inbox size={48} className="mb-2 opacity-40 text-primary" />
+                     <p className="text-lg font-bold text-secondary">
+                        {hasActiveFilters
+                           ? t('no_booking_apps_match_filter', 'No booking applications match the filter criteria.')
+                           : (activeTab === 'pending'
+                              ? t('no_pending_bookings', 'No pending bookings awaiting your approval.')
+                              : t('no_booking_apps', 'No booking applications'))}
+                     </p>
+                     <p className="text-sm font-medium text-secondary mt-1">
+                        {hasActiveFilters
+                           ? t('try_clearing_filters_applications', 'Try clearing filters or changing your search term.')
+                           : (activeTab === 'pending'
+                              ? t('all_caught_up_bookings', 'You are all caught up! New booking requests will appear here once submitted.')
+                              : t('no_booking_apps_sub', 'New equipment booking requests will appear here once submitted.'))}
+                     </p>
                   </div>
                ) : (
-                  <>
+                  <div className="rounded-2xl bg-white shadow-sm border border-light-gray overflow-hidden">
                      <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
                            <thead>
-                              <tr className="bg-slate-50 border-b border-light-gray text-sm font-bold text-secondary">
-                                 <th className="px-6 py-4">{t('booking_ref') || 'Booking ID'}</th>
-                                 <th className="px-6 py-4">{t('applicant')}</th>
-                                 <th className="px-6 py-4">{t('table_equipment_lab')}</th>
-                                 <th className="px-6 py-4">{t('booking_date_time')}</th>
-                                 <th className="px-6 py-4 text-right">{t('cost')}</th>
-                                 <th className="px-6 py-4">{t('method')}</th>
-                                 <th className="px-6 py-4">{t('status')}</th>
-                                 <th className="px-6 py-4 text-center">{t('actions')}</th>
+                              <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
+                                 <th className="px-4 py-4">{t('booking_ref') || 'Booking ID'}</th>
+                                 <th className="px-4 py-4">{t('table_user') || 'User'}</th>
+                                 <th className="px-4 py-4">{t('table_equipment_lab') || 'Equipment & Lab'}</th>
+                                 <th className="px-4 py-4">{t('session_date_time') || 'Session Date & Time'}</th>
+                                 <th className="px-4 py-4">{t('cost')}</th>
+                                 <th className="px-4 py-4">{t('method')}</th>
+                                 <th className="px-4 py-4 text-center">{t('status')}</th>
+                                 <th className="px-4 py-4 text-center">{t('actions')}</th>
                               </tr>
                            </thead>
-                           <tbody className="divide-y divide-light-gray text-primary">
+                           <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
                               {paginatedBookings.map((b) => {
                                  const isCredit = b.booking_method === 'CREDIT';
                                  const getStatusBadgeStyle = (status: string) => {
                                     switch (status) {
                                        case 'APPROVED':
-                                          return 'bg-light-green text-green border-green';
+                                          return 'bg-light-green text-green border-green/20';
                                        case 'COMPLETED':
-                                          return 'bg-light-teal text-teal border-teal';
+                                          return 'bg-light-teal text-teal border-teal/20';
                                        case 'REJECTED':
-                                          return 'bg-light-red text-red border-red';
+                                          return 'bg-light-red text-red border-red/20';
                                        case 'CANCELLED':
-                                          return 'bg-light-orange text-orange border-orange';
+                                          return 'bg-light-orange text-orange border-orange/20';
                                        case 'NO_SHOW':
-                                          return 'bg-light-indigo text-indigo border-indigo';
+                                          return 'bg-light-indigo text-indigo border-indigo/20';
                                        case 'EXPIRED':
-                                          return 'bg-light-brown text-brown border-brown';
+                                          return 'bg-brown/20 text-brown border-brown/20';
                                        case 'PENDING':
                                        default:
-                                          return 'bg-light-yellow text-yellow border-yellow';
+                                          return 'bg-light-yellow text-yellow border-yellow/20';
                                     }
                                  };
-                                  return (
-                                     <tr key={b.booking_id} className="hover:bg-slate-50/50 transition">
-                                        <td className="px-6 py-4 font-mono text-sm whitespace-nowrap">
-                                           <button
-                                              onClick={() => setDetailBooking(b)}
-                                              className="text-primary border-b border-dashed border-primary/40 hover:border-indigo hover:text-indigo transition-all duration-150 font-semibold cursor-pointer text-left pb-0.5"
-                                           >
-                                              {b.booking_id.slice(0, 8)}...
-                                           </button>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                           <div className="font-semibold">{b.user?.full_name}</div>
-                                           <div className="text-xs text-secondary">{b.user?.email}</div>
-                                        </td>
-                                       <td className="px-6 py-4">
-                                          <div className="font-semibold">{b.equipment?.equipment_name}</div>
-                                          <div className="text-xs text-secondary">{b.equipment?.lab?.lab_name} @ {b.equipment?.lab?.location}</div>
+                                 return (
+                                    <tr key={b.booking_id} className="hover:bg-slate-50/50 transition">
+                                       <td className="px-4 py-4 align-middle font-mono text-xs whitespace-nowrap">
+                                          <button
+                                             type="button"
+                                             onClick={() => setDetailBooking(b)}
+                                             className="text-primary border-b border-dashed border-primary/40 hover:border-indigo hover:text-indigo transition-all duration-150 font-semibold cursor-pointer text-left pb-0.5"
+                                          >
+                                             {b.booking_id.slice(0, 8)}...
+                                          </button>
                                        </td>
-                                       <td className="px-6 py-4">
-                                          <div className="font-semibold">{formatDate(b.start_time)}</div>
-                                          <div className="text-xs text-secondary">
+                                       <td className="px-4 py-4 align-middle">
+                                          <div className="font-semibold text-xs text-primary">{b.user?.full_name}</div>
+                                          <div className="text-[11px] text-secondary mt-0.5">{b.user?.email}</div>
+                                       </td>
+                                       <td className="px-4 py-4 align-middle">
+                                          <div className="font-semibold text-xs text-primary leading-snug">{b.equipment?.equipment_name}</div>
+                                          <div className="text-[11px] text-secondary mt-0.5">{b.equipment?.lab?.lab_name} @ {b.equipment?.lab?.location}</div>
+                                       </td>
+                                       <td className="px-4 py-4 align-middle whitespace-nowrap text-xs">
+                                          <div className="font-semibold text-primary">{formatDate(b.start_time)}</div>
+                                          <div className="text-[11px] text-secondary mt-0.5">
                                              {new Date(b.start_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })} - {new Date(b.end_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}
                                           </div>
-                                          {b.num_samples && (
-                                             <div className="mt-1 text-primary text-xs font-semibold bg-primary/10 rounded px-1.5 py-0.5 w-max">
-                                                {b.num_samples} {t('samples')}
-                                             </div>
-                                          )}
                                        </td>
-                                       <td className="px-6 py-4 text-right font-semibold text-primary">
+                                       <td className="px-4 py-4 align-middle font-semibold text-xs text-primary whitespace-nowrap">
                                           RM {Number(b.cost).toFixed(2)}
                                        </td>
-                                       <td className="px-6 py-4">
-                                          <span className="font-semibold">{isCredit ? t('lims_credit') : t('payment_proof')}</span>
+                                       <td className="px-4 py-4 align-middle font-semibold text-xs text-primary whitespace-nowrap">
+                                          {isCredit ? t('lims_credit') : t('payment_proof')}
                                        </td>
-                                       <td className="px-6 py-4">
-                                           <span className={`inline-flex items-center justify-center w-28 rounded-full border py-1 text-xs font-bold uppercase ${getStatusBadgeStyle(b.status)}`}>
-                                              {String(t('status_' + b.status.toLowerCase())).toLocaleUpperCase()}
-                                           </span>
+                                       <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
+                                          <span className={`inline-flex items-center justify-center font-bold w-28 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${getStatusBadgeStyle(b.status)}`}>
+                                             {t('status_' + b.status.toLowerCase(), b.status)}
+                                          </span>
                                        </td>
-                                       <td className="px-6 py-4">
+                                       <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
                                           <div className="flex items-center justify-center gap-2">
                                              <button
+                                                type="button"
                                                 onClick={() => setDetailBooking(b)}
                                                 title={t('view')}
                                                 className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center"
@@ -423,6 +588,7 @@ export default function BookingApplications() {
                                                 <Eye size={18} />
                                              </button>
                                              <button
+                                                type="button"
                                                 onClick={() => handleDelete(b.booking_id)}
                                                 title={t('delete')}
                                                 className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-red hover:text-white active:scale-95 cursor-pointer flex items-center justify-center"
@@ -438,65 +604,88 @@ export default function BookingApplications() {
                         </table>
                      </div>
 
-                     <TablePagination
-                        page={page}
-                        pageSize={PAGE_SIZE}
-                        total={total}
-                        onPageChange={setPage}
-                        onPrev={() => setPage((p) => Math.max(p - 1, 1))}
-                        onNext={() => setPage((p) => Math.min(p + 1, Math.ceil(total / PAGE_SIZE)))}
-                     />
-                  </>
+                     {/* Pagination (card footer) */}
+                     {total > PAGE_SIZE && (
+                        <div className="px-6 py-3.5 border-t border-light-gray bg-field/30">
+                           <TablePagination
+                              page={page}
+                              pageSize={PAGE_SIZE}
+                              total={total}
+                              onPageChange={setPage}
+                              className="w-full"
+                           />
+                        </div>
+                     )}
+                  </div>
                )}
             </div>
          )}
 
          {/* Rejection Remarks Modal */}
          {rejectId && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-fade-in">
-               <form onSubmit={handleRejectSubmit} className="w-full max-w-md bg-white rounded-2xl p-6 shadow-xl animate-scale-up">
-                  <div className="flex items-center gap-3 mb-4">
-                     <div className="p-2 bg-red/10 text-red rounded-lg">
-                        <MessageSquare size={20} />
-                     </div>
-                     <h3 className="text-xl font-bold text-primary">{t('reject_booking_title')}</h3>
+            <div
+               className="fixed inset-0 z-[110] flex items-center justify-center bg-primary/40 backdrop-blur-xs p-4"
+               onClick={closeRejectModal}
+            >
+               <div
+                  className="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden border border-light-gray flex flex-col relative animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]"
+                  onClick={(e) => e.stopPropagation()}
+               >
+                  {/* Modal Header */}
+                  <div className="p-5 border-b border-light-gray bg-field shrink-0">
+                     <h3 className="text-2xl font-semibold text-primary">
+                        {t('reject_booking_title')}
+                     </h3>
                   </div>
 
-                  {rejectionError && (
-                     <div className="mb-4 bg-red/10 text-red text-xs p-3 rounded-lg font-semibold">
-                        {rejectionError}
+                  {/* Modal Body & Footer */}
+                  <form onSubmit={handleRejectSubmit} className="flex flex-col flex-1 min-h-0">
+                     <div className="p-6 space-y-4 overflow-y-auto flex-1">
+                        {rejectionError && (
+                           <div className="flex items-center gap-2 p-3 bg-red/10 border border-red/20 text-red text-sm font-semibold rounded-xl animate-shake">
+                              <AlertCircle size={18} className="shrink-0" />
+                              <span>{rejectionError}</span>
+                           </div>
+                        )}
+
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">
+                              {t('rejection_reason_label')} <span className="text-red">*</span>
+                           </label>
+                           <textarea
+                              required
+                              rows={4}
+                              value={rejectionRemark}
+                              onChange={(e) => {
+                                 setRejectionRemark(e.target.value);
+                                 if (rejectionError) setRejectionError('');
+                              }}
+                              placeholder={t('specify_rejection_reason')}
+                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
+                           />
+                        </div>
                      </div>
-                  )}
 
-                  <label className="block text-sm font-semibold text-secondary mb-2">
-                     {t('rejection_reason_label')} *
-                  </label>
-                  <textarea
-                     required
-                     rows={4}
-                     value={rejectionRemark}
-                     onChange={(e) => setRejectionRemark(e.target.value)}
-                     placeholder={t('specify_rejection_reason')}
-                     className="w-full border border-light-gray rounded-lg p-3 text-sm text-primary bg-field focus:border-red focus:outline-none resize-none"
-                  />
-
-                  <div className="flex justify-end gap-2.5 mt-6">
-                     <button
-                        type="button"
-                        onClick={closeRejectModal}
-                        className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95"
-                     >
-                        {t('close')}
-                     </button>
-                     <button
-                        type="submit"
-                        disabled={actionLoading}
-                        className="px-4 py-2 bg-red-max text-white hover:bg-red text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
-                     >
-                        {t('reject')}
-                     </button>
-                  </div>
-               </form>
+                     {/* Modal Actions Footer */}
+                     <div className="flex justify-end items-center gap-3 p-5 border-t border-light-gray shrink-0 bg-field">
+                        <button
+                           type="button"
+                           onClick={closeRejectModal}
+                           disabled={actionLoading}
+                           className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
+                        >
+                           {t('cancel')}
+                        </button>
+                        <button
+                           type="submit"
+                           disabled={actionLoading}
+                           className="px-4 py-2 bg-red-max text-white hover:bg-red text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 shadow-xs disabled:opacity-50"
+                        >
+                           {actionLoading ? t('submitting') : t('reject')}
+                        </button>
+                     </div>
+                  </form>
+               </div>
             </div>
          )}
 
@@ -512,32 +701,25 @@ export default function BookingApplications() {
                   <button
                      onClick={() => {
                         const id = detailBooking.booking_id;
-                        setDetailBooking(null);
                         openRejectModal(id);
                      }}
-                     className="px-4 py-2 bg-red-max text-white hover:bg-red text-sm font-bold rounded-lg cursor-pointer transition active:scale-95"
+                     disabled={actionLoading}
+                     className="px-4 py-2 bg-red-max text-white hover:bg-red text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
                   >
                      {t('reject')}
                   </button>
                   <button
                      onClick={() => {
                         const id = detailBooking.booking_id;
-                        setDetailBooking(null);
                         handleApprove(id);
                      }}
-                     className="px-4 py-2 bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer transition active:scale-95"
+                     disabled={actionLoading}
+                     className="px-4 py-2 bg-green text-white hover:bg-[#256629] text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
                   >
                      {t('approve')}
                   </button>
                </>
             )}
-            <button
-               type="button"
-               onClick={() => setDetailBooking(null)}
-               className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer active:scale-95 transition"
-            >
-               {t('close')}
-            </button>
          </BookingDetailsModal>
          <StatusModal
             open={!!statusModal?.open}
@@ -554,8 +736,11 @@ export default function BookingApplications() {
             open={!!confirmModal?.open}
             title={confirmModal?.title || ''}
             message={confirmModal?.message || ''}
+            loading={actionLoading}
             onConfirm={confirmModal?.onConfirm || (() => {})}
-            onCancel={() => setConfirmModal(null)}
+            onCancel={() => {
+               if (!actionLoading) setConfirmModal(null);
+            }}
          />
       </div>
    );

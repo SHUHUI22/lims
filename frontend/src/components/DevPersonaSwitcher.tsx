@@ -73,8 +73,8 @@ export default function DevPersonaSwitcher() {
 
    return (
       <>
-         {/* Floating Pill Button in Bottom Right */}
-         <div className="fixed bottom-5 right-5 z-[9999]">
+         {/* Floating Pill Button in Top Center */}
+         <div className="fixed top-3.5 left-1/2 -translate-x-1/2 z-[9999]">
             <button
                type="button"
                onClick={() => setIsOpen(true)}

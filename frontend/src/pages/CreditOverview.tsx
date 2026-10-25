@@ -2360,13 +2360,6 @@ export default function CreditOverview() {
                   {t('menu_my_bookings', 'View in My Bookings')}
                </button>
             )}
-            <button
-               type="button"
-               onClick={() => setIsBookingModalOpen(false)}
-               className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer active:scale-95 transition"
-            >
-               {t('close', 'Close')}
-            </button>
          </BookingDetailsModal>
       </div>
    );

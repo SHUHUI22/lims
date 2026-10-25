@@ -6,6 +6,7 @@ type ImagePreviewModalProps = {
    alt: string;
    title: string;
    onClose: () => void;
+   zIndex?: string;
 };
 
 export default function ImagePreviewModal({
@@ -14,12 +15,13 @@ export default function ImagePreviewModal({
    alt,
    title,
    onClose,
+   zIndex = 'z-[110]',
 }: ImagePreviewModalProps) {
    if (!open) return null;
 
    return (
       <div
-         className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 px-4"
+         className={`fixed inset-0 ${zIndex} flex items-center justify-center bg-slate-950/75 px-4`}
          role="presentation"
          onClick={onClose}
       >

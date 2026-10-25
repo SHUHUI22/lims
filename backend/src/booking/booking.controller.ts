@@ -81,7 +81,7 @@ export class BookingController {
       FileFieldsInterceptor(
          [
             { name: 'payment_proof', maxCount: 1 },
-            { name: 'supporting_document', maxCount: 1 },
+            { name: 'supporting_document', maxCount: 5 },
          ],
          uploadInterceptorOptions
       )
@@ -101,7 +101,7 @@ export class BookingController {
       FileFieldsInterceptor(
          [
             { name: 'payment_proof', maxCount: 1 },
-            { name: 'supporting_document', maxCount: 1 },
+            { name: 'supporting_document', maxCount: 5 },
          ],
          uploadInterceptorOptions
       )
