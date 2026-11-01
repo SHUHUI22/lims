@@ -1,13 +1,13 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
    Building2,
    Search,
-   Check,
+   CheckCircle2,
    AlertCircle,
+   AlertTriangle,
    Loader2,
    ShieldCheck,
-   ChevronDown,
    X,
 } from 'lucide-react';
 import {
@@ -26,6 +26,13 @@ interface AssignAuditorModalProps {
    departmentName?: string;
    location?: string;
    currentAssignedAuditorId?: string | null;
+   currentAssignedAuditor?: {
+      user_id: string;
+      full_name: string;
+      email: string;
+      faculty_name?: string;
+      department_name?: string;
+   } | null;
    onAssigned: (verificationAudit: VerificationAuditInfo | null) => void;
 }
 
@@ -38,6 +45,7 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
    departmentName,
    location,
    currentAssignedAuditorId,
+   currentAssignedAuditor,
    onAssigned,
 }) => {
    const { t } = useTranslation();
@@ -49,6 +57,11 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
    const [selectedAuditorId, setSelectedAuditorId] = useState<string>('');
    const [searchQuery, setSearchQuery] = useState('');
    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+   const [answeredCount, setAnsweredCount] = useState<number>(0);
+   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
+
+   const auditorDropdownRef = useRef<HTMLDivElement>(null);
+   const inputRef = useRef<HTMLInputElement>(null);
 
    useEffect(() => {
       if (!isOpen || !labId) return;
@@ -59,6 +72,8 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
             setErrorMsg('');
             const res = await getEligibleCrossPtjAuditors(labId);
             setAuditors(res.data?.auditors || []);
+            setAnsweredCount(res.data?.answered_count || 0);
+            setIsSubmitted(Boolean(res.data?.is_submitted));
             if (currentAssignedAuditorId) {
                setSelectedAuditorId(currentAssignedAuditorId);
             } else {
@@ -77,30 +92,88 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
       void loadAuditors();
    }, [isOpen, labId, currentAssignedAuditorId]);
 
+   // Close dropdown when clicking outside
+   useEffect(() => {
+      const handleClickOutside = (event: MouseEvent) => {
+         if (
+            auditorDropdownRef.current &&
+            !auditorDropdownRef.current.contains(event.target as Node)
+         ) {
+            setIsDropdownOpen(false);
+         }
+      };
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+   }, []);
+
    const filteredAuditors = useMemo(() => {
       if (!searchQuery.trim()) return auditors;
-      const q = searchQuery.toLowerCase();
+      const q = searchQuery.toLowerCase().trim();
       return auditors.filter(
          (a) =>
             a.full_name.toLowerCase().includes(q) ||
             a.email.toLowerCase().includes(q) ||
-            a.faculty_name.toLowerCase().includes(q)
+            a.faculty_name.toLowerCase().includes(q) ||
+            (a.department_name && a.department_name.toLowerCase().includes(q))
       );
    }, [auditors, searchQuery]);
 
    const selectedAuditor = useMemo(() => {
-      return auditors.find((a) => a.user_id === selectedAuditorId) || null;
-   }, [auditors, selectedAuditorId]);
+      if (!selectedAuditorId) return null;
+      const found = auditors.find((a) => a.user_id === selectedAuditorId);
+      if (found) return found;
+      if (currentAssignedAuditor && currentAssignedAuditor.user_id === selectedAuditorId) {
+         return {
+            user_id: currentAssignedAuditor.user_id,
+            full_name: currentAssignedAuditor.full_name,
+            email: currentAssignedAuditor.email,
+            faculty_name: currentAssignedAuditor.faculty_name || '',
+            department_name: currentAssignedAuditor.department_name || '',
+         };
+      }
+      return null;
+   }, [auditors, selectedAuditorId, currentAssignedAuditor]);
 
+   const isChangingAuditor = Boolean(
+      currentAssignedAuditorId &&
+      selectedAuditorId &&
+      selectedAuditorId !== currentAssignedAuditorId
+   );
    const isUnassigning = Boolean(currentAssignedAuditorId && !selectedAuditorId);
-   const canSubmit = Boolean(selectedAuditorId || isUnassigning);
+   const willResetDraft = answeredCount > 0 && (isChangingAuditor || isUnassigning);
+   const canSubmit = Boolean((selectedAuditorId || isUnassigning) && !isSubmitted);
+
+   const handleSelectAuditor = (auditor: EligibleAuditor) => {
+      setSelectedAuditorId(auditor.user_id);
+      setSearchQuery('');
+      setIsDropdownOpen(false);
+      setErrorMsg('');
+   };
+
+   const handleClearAuditor = () => {
+      setSelectedAuditorId('');
+      setSearchQuery('');
+      setIsDropdownOpen(true);
+      setErrorMsg('');
+      setTimeout(() => {
+         inputRef.current?.focus();
+      }, 50);
+   };
 
    const handleSubmit = async () => {
       if (!selectedAuditorId && !currentAssignedAuditorId) {
          setErrorMsg(t('star_select_auditor_error', 'Please select an auditor to assign.'));
          return;
       }
-
+      if (isSubmitted) {
+         setErrorMsg(
+            t(
+               'star_already_submitted_no_reassign',
+               'Verification has already been submitted to the Committee and cannot be re-assigned or unassigned.'
+            )
+         );
+         return;
+      }
       try {
          setSubmitting(true);
          setErrorMsg('');
@@ -127,7 +200,7 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
          onClick={onClose}
       >
          <div
-            className="bg-white rounded-2xl w-full max-w-xl min-h-[500px] shadow-xl overflow-hidden border border-light-gray flex flex-col relative animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]"
+            className="bg-white rounded-2xl w-full max-w-2xl min-h-[620px] shadow-xl overflow-hidden border border-light-gray flex flex-col relative animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]"
             onClick={(e) => e.stopPropagation()}
          >
             {/* Modal Header */}
@@ -144,7 +217,7 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 space-y-6 overflow-y-auto flex-1">
+            <div className="p-6 space-y-6 overflow-y-auto flex-1 min-h-[460px]">
                {/* Laboratory Info Section */}
                <div className="flex flex-col gap-2">
                   <label className="text-sm font-semibold text-secondary">
@@ -156,11 +229,11 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
                            <Building2 size={17} />
                         </div>
                         <div className="min-w-0 flex-1 space-y-1">
-                           <p className="text-sm font-bold text-primary truncate">
+                           <p className="text-sm font-bold text-primary break-words leading-snug">
                               {labName}
                            </p>
                            {(facultyName || departmentName || location) && (
-                              <p className="text-xs text-secondary leading-relaxed">
+                              <p className="text-xs text-secondary leading-relaxed break-words">
                                  {[facultyName, departmentName, location].filter(Boolean).join(' · ')}
                               </p>
                            )}
@@ -168,6 +241,39 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
                      </div>
                   </div>
                </div>
+
+               {/* Submission Lock Notice */}
+               {isSubmitted && (
+                  <div className="rounded-2xl border border-yellow/40 bg-light-yellow p-4 flex items-start gap-3 text-xs text-amber-900 font-medium">
+                     <AlertCircle size={18} className="text-yellow shrink-0 mt-0.5" />
+                     <p className="leading-relaxed">
+                        {t(
+                           'star_already_submitted_no_reassign',
+                           'Verification has already been submitted to the Committee and cannot be re-assigned or unassigned.'
+                        )}
+                     </p>
+                  </div>
+               )}
+
+               {/* Draft Reset Warning Notice when Auditor Changed/Unassigned */}
+               {willResetDraft && !isSubmitted && (
+                  <div className="rounded-2xl border border-red/20 bg-light-red/40 p-3.5 flex items-start gap-2.5 text-xs leading-relaxed">
+                     <AlertTriangle size={16} className="text-red shrink-0 mt-0.5" />
+                     <p className="text-red font-medium leading-relaxed text-xs">
+                        {isUnassigning
+                           ? t(
+                                'star_unassign_reset_warning',
+                                'The current auditor has already started verification ({{count}} of 158 items answered). Unassigning will reset all in-progress draft responses.',
+                                { count: answeredCount }
+                             )
+                           : t(
+                                'star_reassign_reset_warning',
+                                'The current auditor has already started verification ({{count}} of 158 items answered). Re-assigning will reset all in-progress draft responses so the new auditor can conduct a new verification.',
+                                { count: answeredCount }
+                             )}
+                     </p>
+                  </div>
+               )}
 
                {/* Error Alert */}
                {errorMsg && (
@@ -177,7 +283,7 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
                   </div>
                )}
 
-               {/* Auditor Selection Field */}
+               {/* Appointed Auditor Search & Selection */}
                <div className="flex flex-col gap-2">
                   <label className="text-sm font-semibold text-secondary flex items-center gap-1">
                      <span>{t('star_select_appointed_auditor', 'Appointed Auditor')}</span>
@@ -196,128 +302,111 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
                         <p className="text-xs font-bold text-primary">
                            {t('star_no_auditors_found', '⚠️ No eligible cross-faculty auditors found')}
                         </p>
+                        <p className="text-xs text-secondary mt-1">
+                           {t('star_no_auditors_desc', 'No lab administrators available from other faculties to serve as cross-faculty auditor.')}
+                        </p>
                      </div>
-                  ) : (
-                     <div className="relative">
-                        {/* Custom Select Trigger showing full profile with badge & email */}
-                        <div
-                           onClick={() => setIsDropdownOpen((prev) => !prev)}
-                           className="w-full text-left rounded-2xl border border-light-gray bg-white px-4 py-3 text-xs flex items-center justify-between gap-2 hover:border-teal/50 focus:border-teal focus:ring-2 focus:ring-teal/20 transition cursor-pointer"
-                        >
-                           {selectedAuditor ? (
-                              <div className="min-w-0 flex-1">
-                                 <div className="flex items-center gap-2">
-                                    <span className="font-bold text-primary truncate">
-                                       {selectedAuditor.full_name}
-                                    </span>
-                                    <span className="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal/10 text-teal border border-teal/20">
-                                       {selectedAuditor.faculty_name}
-                                    </span>
-                                 </div>
-                                 <p className="text-[11px] font-medium text-secondary truncate mt-0.5">
-                                    Email: {selectedAuditor.email}
-                                 </p>
+                  ) : selectedAuditor ? (
+                     /* Confirmed Auditor Card (Exact same style as Academic Supervisor in apply credit form) */
+                     <div className="p-4 rounded-xl border border-light-green bg-light-green/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in duration-150">
+                        <div className="flex items-start gap-3 min-w-0 flex-1">
+                           <div className="h-10 w-10 rounded-full bg-light-green text-green flex items-center justify-center shrink-0 border border-green/20 mt-0.5">
+                              <CheckCircle2 size={20} className="text-green" />
+                           </div>
+                           <div className="min-w-0 flex-1">
+                              <div className="text-sm font-bold text-primary break-words leading-snug">
+                                 {selectedAuditor.full_name}
                               </div>
-                           ) : (
-                              <span className="text-secondary/70 font-medium flex-1">
-                                 {t('star_choose_auditor_placeholder', 'Choose an auditor')}
-                              </span>
-                           )}
-                           <div className="flex items-center gap-1.5 shrink-0">
-                              {selectedAuditor && (
-                                 <button
-                                    type="button"
-                                    onClick={(e) => {
-                                       e.stopPropagation();
-                                       setSelectedAuditorId('');
-                                       setErrorMsg('');
-                                    }}
-                                    className="p-1 rounded-full text-secondary hover:text-red hover:bg-light-red/40 transition cursor-pointer"
-                                    title={t('star_deselect_auditor', 'Deselect Auditor')}
-                                 >
-                                    <X size={14} />
-                                 </button>
-                              )}
-                              <ChevronDown
-                                 size={16}
-                                 className={`text-secondary transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`}
-                              />
+                              <div className="text-xs text-secondary mt-1 font-medium leading-relaxed break-words">
+                                 {selectedAuditor.faculty_name}
+                                 {selectedAuditor.department_name ? ` (${selectedAuditor.department_name})` : ''}
+                              </div>
+                              <div className="text-xs font-mono text-primary/80 mt-1 break-all">
+                                 {selectedAuditor.email}
+                              </div>
                            </div>
                         </div>
+                        <button
+                           type="button"
+                           onClick={handleClearAuditor}
+                           className="text-xs font-bold text-secondary hover:text-red hover:bg-light-red/30 px-3 py-1.5 rounded-lg border border-light-gray transition cursor-pointer shrink-0 self-start sm:self-center"
+                        >
+                           {t('change_auditor', 'Change')}
+                        </button>
+                     </div>
+                  ) : (
+                     /* Search Input & Dropdown (Exact same style as Academic Supervisor in apply credit form) */
+                     <div ref={auditorDropdownRef} className="relative">
+                        <div className="relative">
+                           <Search
+                              size={18}
+                              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none"
+                           />
+                           <input
+                              ref={inputRef}
+                              type="text"
+                              value={searchQuery}
+                              onChange={(e) => {
+                                 setSearchQuery(e.target.value);
+                                 setIsDropdownOpen(true);
+                                 if (errorMsg) setErrorMsg('');
+                              }}
+                              onFocus={() => {
+                                 setIsDropdownOpen(true);
+                              }}
+                              placeholder={t(
+                                 'star_search_auditor_placeholder',
+                                 'Search auditor by name or email (e.g. Ahmad or ahmad@um.edu.my)...'
+                              )}
+                              className="w-full rounded-xl border border-light-gray bg-white pl-10 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
+                           />
+                           {searchQuery && (
+                              <button
+                                 type="button"
+                                 onClick={() => {
+                                    setSearchQuery('');
+                                    inputRef.current?.focus();
+                                 }}
+                                 className="absolute right-3.5 top-1/2 -translate-y-1/2 text-secondary hover:text-primary transition cursor-pointer"
+                              >
+                                 <X size={16} />
+                              </button>
+                           )}
+                        </div>
 
-                        {/* Dropdown Menu */}
+                        {/* Dropdown Results */}
                         {isDropdownOpen && (
-                           <div className="absolute top-full left-0 right-0 mt-2 z-20 rounded-2xl border border-light-gray bg-white shadow-xl overflow-hidden animate-dropdown-fade-in max-h-64 flex flex-col">
-                              {/* Search Box */}
-                              <div className="p-2.5 border-b border-light-gray bg-field">
-                                 <div className="relative">
-                                    <Search
-                                       size={14}
-                                       className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary"
-                                    />
-                                    <input
-                                       type="text"
-                                       placeholder={t('search', 'Search...')}
-                                       value={searchQuery}
-                                       onChange={(e) => setSearchQuery(e.target.value)}
-                                       className="w-full pl-8 pr-3 py-1.5 text-xs bg-white rounded-xl border border-light-gray focus:outline-none focus:border-teal"
-                                       autoFocus
-                                    />
-                                 </div>
-                              </div>
-
-                              {/* Options List */}
-                              <div className="overflow-y-auto flex-1 p-1 space-y-0.5">
-                                 {filteredAuditors.map((auditor) => {
-                                    const isSelected = auditor.user_id === selectedAuditorId;
-                                    return (
-                                       <div
-                                          key={auditor.user_id}
-                                          onClick={(e) => {
-                                             e.preventDefault();
-                                             e.stopPropagation();
-                                             if (isSelected) {
-                                                setSelectedAuditorId('');
-                                             } else {
-                                                setSelectedAuditorId(auditor.user_id);
-                                             }
-                                             setIsDropdownOpen(false);
-                                             setErrorMsg('');
-                                          }}
-                                          className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs flex items-center justify-between transition cursor-pointer ${
-                                             isSelected
-                                                ? 'bg-teal/10 text-primary font-bold'
-                                                : 'hover:bg-field text-secondary hover:text-primary'
-                                          }`}
-                                       >
-                                          <div className="min-w-0 pr-2">
-                                             <div className="flex items-center gap-2">
-                                                <span className="font-bold text-primary truncate">
-                                                   {auditor.full_name}
-                                                </span>
-                                                <span className="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-field text-secondary border border-light-gray">
-                                                   {auditor.faculty_name}
-                                                </span>
-                                             </div>
-                                             <p className="text-[11px] font-medium text-secondary truncate mt-0.5">
-                                                Email: {auditor.email}
-                                             </p>
+                           <div className="absolute z-20 mt-1.5 w-full bg-white rounded-xl border border-light-gray shadow-xl max-h-64 overflow-y-auto divide-y divide-light-gray animate-in fade-in duration-100">
+                              {filteredAuditors.length > 0 ? (
+                                 filteredAuditors.map((auditor) => (
+                                    <button
+                                       key={auditor.user_id}
+                                       type="button"
+                                       onClick={() => handleSelectAuditor(auditor)}
+                                       className="w-full text-left p-3 hover:bg-slate-50 transition flex items-center justify-between gap-3 group cursor-pointer"
+                                    >
+                                       <div className="min-w-0 flex-1">
+                                          <div className="text-sm font-bold text-primary group-hover:text-selected transition-colors break-words leading-snug">
+                                             {auditor.full_name}
                                           </div>
-                                          {isSelected && (
-                                             <span className="inline-flex items-center gap-1 text-[11px] font-bold text-teal bg-white px-2 py-0.5 rounded-md border border-teal/20 shadow-2xs">
-                                                <Check size={12} />
-                                                <span>Selected</span>
-                                             </span>
-                                          )}
+                                          <div className="text-xs text-secondary mt-1 font-medium leading-relaxed break-words">
+                                             {auditor.faculty_name}
+                                             {auditor.department_name ? ` • ${auditor.department_name}` : ''}
+                                          </div>
+                                          <div className="text-xs font-mono text-primary/70 mt-1 break-all">
+                                             {auditor.email}
+                                          </div>
                                        </div>
-                                    );
-                                 })}
-                                 {filteredAuditors.length === 0 && (
-                                    <div className="p-4 text-center text-xs text-secondary font-medium">
-                                       {t('no_results_found', 'No matching auditors found.')}
-                                    </div>
-                                 )}
-                              </div>
+                                       <span className="text-xs font-semibold text-primary group-hover:text-selected opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                                          {t('select', 'Select')} &rarr;
+                                       </span>
+                                    </button>
+                                 ))
+                              ) : (
+                                 <div className="p-4 text-center text-xs text-secondary font-medium">
+                                    {t('star_no_matching_auditor_found', 'No matching eligible auditor found')}
+                                 </div>
+                              )}
                            </div>
                         )}
                      </div>
@@ -327,7 +416,7 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
                   <p className="text-[11px] font-medium text-secondary/80 flex items-center gap-1.5 mt-1">
                      <ShieldCheck size={13} className="text-teal shrink-0" />
                      <span>
-                        {t('star_filtered_automatically', 'Filtered automatically: Showing eligible auditors outside')}{' '}
+                        {t('star_filtered_automatically', 'Filtered automatically: Showing eligible lab administrators outside')}{' '}
                         <strong className="text-primary font-bold">{facultyName || 'target Faculty'}</strong>.
                      </span>
                   </p>

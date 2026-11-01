@@ -1,7 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+   Clock,
    ExternalLink,
+   Eye,
    FileClock,
    MessageSquare,
    Paperclip,
@@ -12,6 +14,7 @@ import {
    parseEvidenceFile,
    type StarAuditHistoryItem,
 } from '../../../services/star';
+import RtpModal from './RtpModal';
 
 interface ScAuditHistoryModalProps {
    isOpen: boolean;
@@ -19,6 +22,8 @@ interface ScAuditHistoryModalProps {
    historySnapshots: StarAuditHistoryItem[];
    initialAttempt?: number;
    labName?: string;
+   labId?: string;
+   masterItems?: any[];
 }
 
 const cleanRemark = (str?: string | null) => {
@@ -32,12 +37,15 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
    historySnapshots,
    initialAttempt,
    labName: _labName,
+   labId,
+   masterItems,
 }) => {
    const { t, i18n } = useTranslation();
 
    const [selectedAttempt, setSelectedAttempt] = useState<number>(
       initialAttempt || historySnapshots[0]?.attempt || 1
    );
+   const [selectedRtp, setSelectedRtp] = useState<any | null>(null);
 
    const activeSnapshot = useMemo(() => {
       return (
@@ -51,26 +59,102 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
 
    const snapshotItems: any[] = useMemo(() => {
       if (!activeSnapshot?.sc_snapshot) return [];
-      if (Array.isArray(activeSnapshot.sc_snapshot)) return activeSnapshot.sc_snapshot;
-      return [];
+      const rawList = Array.isArray(activeSnapshot.sc_snapshot) ? activeSnapshot.sc_snapshot : [];
+      if (masterItems && masterItems.length > 0) {
+         const snapMap = new Map<string, any>();
+         for (const s of rawList) {
+            if (s.sc_id) snapMap.set(String(s.sc_id), s);
+            if (s.sc_code) snapMap.set(String(s.sc_code).trim().toLowerCase(), s);
+            if (s.sc_item) snapMap.set(String(s.sc_item).trim().toLowerCase(), s);
+            if (s.title) snapMap.set(String(s.title).trim().toLowerCase(), s);
+         }
+         return masterItems.map((m: any) => {
+            const snap =
+               snapMap.get(String(m.sc_id)) ||
+               (m.sc_code ? snapMap.get(String(m.sc_code).trim().toLowerCase()) : null) ||
+               (m.sc_item ? snapMap.get(String(m.sc_item).trim().toLowerCase()) : null);
+            if (snap) {
+               return {
+                  ...snap,
+                  sc_id: m.sc_id || snap.sc_id,
+                  sc_code: m.sc_code || snap.sc_code,
+                  sc_item: snap.sc_item || m.sc_item || '',
+                  sc_item_en: snap.sc_item_en || m.sc_item_en || '',
+               };
+            }
+            return {
+               sc_id: m.sc_id,
+               sc_code: m.sc_code,
+               sc_item: m.sc_item,
+               sc_item_en: m.sc_item_en,
+               is_violate: null,
+               evidence_url: null,
+               remark: null,
+               rtp: null,
+            };
+         });
+      }
+      return rawList;
+   }, [activeSnapshot, masterItems]);
+
+   const isSnapshotScSubmitted = useMemo(() => {
+      if (!activeSnapshot) return true;
+      if (
+         activeSnapshot.reaudit_stage === 'SELF_AUDIT' ||
+         activeSnapshot.reaudit_stage === 'VERIFICATION_AUDIT' ||
+         activeSnapshot.reaudit_stage === 'COMMITTEE_DECISION'
+      ) {
+         return true;
+      }
+      const scList = Array.isArray(activeSnapshot.sc_snapshot) ? activeSnapshot.sc_snapshot : [];
+      const answeredCount = scList.filter((i: any) => i.is_violate !== null && i.is_violate !== undefined).length;
+      const hasSubmittedAt = scList.some((i: any) => Boolean(i.submitted_at));
+      return Boolean(hasSubmittedAt && answeredCount >= 15);
    }, [activeSnapshot]);
 
    const metrics = useMemo(() => {
       let complied = 0;
       let violated = 0;
+      let openRtps = 0;
+      let answered = 0;
+      const rtpsList = Array.isArray(activeSnapshot?.rtps_snapshot) ? activeSnapshot.rtps_snapshot : [];
+
       snapshotItems.forEach((item) => {
-         if (item.is_violate === false) complied++;
-         else if (item.is_violate === true) violated++;
+         if (item.is_violate !== null && item.is_violate !== undefined) {
+            answered++;
+         }
+         if (item.is_violate === false) {
+            complied++;
+         } else if (item.is_violate === true) {
+            violated++;
+            const rtp =
+               item.rtp ||
+               rtpsList.find(
+                  (r: any) =>
+                     (r.sc_response_id && r.sc_response_id === item.sc_response_id) ||
+                     (r.sc_id && r.sc_id === (item.sc_id || item.sc_item_id)) ||
+                     (r.sc_item_id && r.sc_item_id === (item.sc_id || item.sc_item_id)) ||
+                     (r.statement_code && r.statement_code === item.sc_code)
+               );
+            if (!rtp || rtp.status === 'OPEN') {
+               openRtps++;
+            }
+         }
       });
       return {
          total: snapshotItems.length,
+         answered,
          complied,
          violated,
+         openRtps,
       };
-   }, [snapshotItems]);
+   }, [snapshotItems, activeSnapshot]);
 
    const passedDateStr = useMemo(() => {
       if (!activeSnapshot) return null;
+      if (!isSnapshotScSubmitted) {
+         return activeSnapshot.reaudit_requested_at || activeSnapshot.submitted_at || activeSnapshot.created_at;
+      }
       if (Array.isArray(activeSnapshot.sc_snapshot)) {
          const withTime = activeSnapshot.sc_snapshot.find((i: any) => i.submitted_at);
          if (withTime?.submitted_at) return withTime.submitted_at;
@@ -82,7 +166,7 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
          return activeSnapshot.sc_snapshot.submitted_at;
       }
       return null;
-   }, [activeSnapshot]);
+   }, [activeSnapshot, isSnapshotScSubmitted]);
 
    if (!isOpen || !activeSnapshot) return null;
 
@@ -114,7 +198,10 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
                         <button
                            key={snap.history_id || snap.attempt}
                            type="button"
-                           onClick={() => setSelectedAttempt(snap.attempt)}
+                           onClick={() => {
+                              setSelectedAttempt(snap.attempt);
+                              setSelectedRtp(null);
+                           }}
                            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${selectedAttempt === snap.attempt
                                  ? 'bg-primary text-white shadow-xs'
                                  : 'text-secondary hover:text-primary hover:bg-white/80'
@@ -133,18 +220,20 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
                <div className="rounded-2xl border border-light-gray bg-white px-4 py-3 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
                   {/* Zone 1: Status & Submission Metadata */}
                   <div className="flex items-center gap-2.5 min-w-[220px]">
-                     <div className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 border bg-light-green text-green border-green/20">
-                        <ShieldCheck size={18} className="stroke-[2.2]" />
+                     <div className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 border ${
+                        !isSnapshotScSubmitted ? 'bg-light-orange text-orange border-orange/20' : 'bg-light-green text-green border-green/20'
+                     }`}>
+                        {!isSnapshotScSubmitted ? <Clock size={18} className="stroke-[2.2]" /> : <ShieldCheck size={18} className="stroke-[2.2]" />}
                      </div>
                      <div>
                         <div className="flex items-center gap-2">
                            <span className="text-xs font-bold text-primary">
-                              {t('star_sc_submitted_title', 'Safety Compliance Submitted')}
+                              {!isSnapshotScSubmitted ? t('star_sc_incomplete_title', 'Safety Compliance Incomplete') : t('star_sc_submitted_title', 'Safety Compliance Submitted')}
                            </span>
                         </div>
-                        <p className="text-[11px] text-secondary font-medium">
+                        <p className="text-xs text-secondary mt-0.5">
                            {passedDateStr
-                              ? `${new Date(passedDateStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}, ${new Date(passedDateStr).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`
+                              ? `${!isSnapshotScSubmitted ? `${t('star_archived_on', 'Archived on')}: ` : ''}${new Date(passedDateStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}, ${new Date(passedDateStr).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`
                               : '15 Safety Compliance Items Compliant'}
                         </p>
                      </div>
@@ -153,25 +242,36 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
                   {/* Zone 2: Compliance Metrics Counter Badges */}
                   <div className="flex flex-wrap items-center h-9 gap-2 px-3 bg-field rounded-xl border border-light-gray/60">
                      {/* Total Items */}
-                     <div className="flex items-center gap-1.5 px-2 py-1 text-xs">
+                     <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
                         <span className="text-secondary font-medium">Total:</span>
-                        <span className="font-bold text-primary">{metrics.total} Items</span>
+                        <span className="font-bold text-primary">
+                           {!isSnapshotScSubmitted
+                              ? `${metrics.answered} / ${metrics.total} Items Answered`
+                              : `${metrics.total} Items`}
+                        </span>
                      </div>
 
                      <div className="h-3.5 w-px bg-light-gray/80" />
 
                      {/* Compliant */}
-                     <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-light-green text-green text-xs font-bold border border-green/20">
-                        <span className="w-1.5 h-1.5 rounded-full bg-green" />
+                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
+                        <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
                         <span className="font-medium text-secondary">Compliant:</span>
                         <span>{metrics.complied}</span>
                      </div>
 
                      {/* Violations */}
-                     <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-light-red text-red text-xs font-bold border border-red/20">
-                        <span className="w-1.5 h-1.5 rounded-full bg-red" />
+                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-red text-red text-xs font-bold leading-none border border-red/20 whitespace-nowrap">
+                        <span className="w-1.5 h-1.5 rounded-full bg-red shrink-0" />
                         <span className="font-medium text-secondary">Violations:</span>
                         <span>{metrics.violated}</span>
+                     </div>
+
+                     {/* Open RTP */}
+                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-orange text-orange text-xs font-bold leading-none border border-orange/20 whitespace-nowrap">
+                        <span className="w-1.5 h-1.5 rounded-full bg-orange shrink-0" />
+                        <span className="font-medium text-secondary">Open RTP:</span>
+                        <span>{metrics.openRtps}</span>
                      </div>
                   </div>
                </div>
@@ -179,7 +279,7 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
                {/* 15 Safety Compliance Evaluation Table (Exact same style as RFaC Monitoring SC Tab) */}
                <div className="rounded-2xl border border-light-gray bg-white shadow-xs overflow-hidden">
                   <div className="overflow-x-auto">
-                     <table className="w-full text-left border-collapse min-w-[850px]">
+                     <table className="w-full text-left border-collapse min-w-[960px]">
                         {/* Table Header */}
                         <thead>
                            <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
@@ -193,6 +293,9 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
                               <th className="py-3.5 px-3.5 min-w-[260px] border-l border-light-gray/50">
                                  {t('star_th_evidence_remark', 'Evidence & Remark')}
                               </th>
+                              <th className="py-3.5 px-2 w-[115px] min-w-[105px] text-center border-l border-light-gray/50">
+                                 {t('star_th_rtp', 'RTP')}
+                              </th>
                            </tr>
                         </thead>
 
@@ -200,7 +303,7 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
                         <tbody className="divide-y divide-light-gray/60 text-xs">
                            {snapshotItems.length === 0 ? (
                               <tr>
-                                 <td colSpan={4} className="py-8 text-center text-secondary font-medium">
+                                 <td colSpan={5} className="py-8 text-center text-secondary font-medium">
                                     No evaluation snapshot found for this attempt.
                                  </td>
                               </tr>
@@ -214,6 +317,30 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
 
                                  const parsedEv = parseEvidenceFile(item.evidence_url);
                                  const clean = cleanRemark(item.remark);
+
+                                 const rtpsList = Array.isArray(activeSnapshot?.rtps_snapshot)
+                                    ? activeSnapshot.rtps_snapshot
+                                    : [];
+                                 const matchedRtp =
+                                    item.rtp ||
+                                    rtpsList.find(
+                                       (r: any) =>
+                                          (r.sc_response_id && r.sc_response_id === item.sc_response_id) ||
+                                          (r.sc_id && r.sc_id === (item.sc_id || item.sc_item_id)) ||
+                                          (r.sc_item_id && r.sc_item_id === (item.sc_id || item.sc_item_id)) ||
+                                          (r.statement_code && r.statement_code === item.sc_code)
+                                    ) ||
+                                    null;
+
+                                 const fullRtp = matchedRtp
+                                    ? {
+                                         ...matchedRtp,
+                                         statement_code: matchedRtp.statement_code || item.sc_code,
+                                         statement_text: matchedRtp.statement_text || item.sc_item,
+                                         statement_text_en: matchedRtp.statement_text_en || item.sc_item_en || item.sc_item,
+                                         violation_remark: matchedRtp.violation_remark || clean,
+                                      }
+                                    : null;
 
                                  return (
                                     <tr key={item.sc_item_id || item.sc_code || index} className="hover:bg-slate-50/50 transition">
@@ -233,11 +360,11 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
                                        <td className="py-3.5 px-3 align-top text-center w-[150px] min-w-[140px] border-l border-light-gray/50">
                                           <div className="flex items-center justify-center">
                                              {hasViolation ? (
-                                                <span className="inline-flex items-center justify-center font-bold text-red bg-light-red w-[120px] py-1 rounded-full text-xs border border-red/20 whitespace-nowrap">
+                                                <span className="inline-flex items-center justify-center font-bold text-red bg-light-red w-[120px] py-1.5 leading-none rounded-full text-xs border border-red/20 whitespace-nowrap">
                                                    <span>{t('star_violation', 'Violation')}</span>
                                                 </span>
                                              ) : isNoViolation ? (
-                                                <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-[120px] py-1 rounded-full text-xs border border-green/20 whitespace-nowrap">
+                                                <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-[120px] py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
                                                    <span>{t('star_no_violation', 'No Violation')}</span>
                                                 </span>
                                              ) : (
@@ -305,6 +432,34 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
                                              );
                                           })()}
                                        </td>
+
+                                       {/* 5. RTP (Eye icon + Status text, no dot) */}
+                                       <td className="py-3.5 px-2 text-center align-top whitespace-nowrap w-[115px] min-w-[105px] border-l border-light-gray/50">
+                                          {fullRtp ? (
+                                             <button
+                                                type="button"
+                                                onClick={() => setSelectedRtp(fullRtp)}
+                                                className={`inline-flex items-center justify-center gap-1.5 font-bold text-[10.5px] w-24 py-1 rounded-lg border transition shadow-2xs cursor-pointer active:scale-95 ${fullRtp.status === 'VERIFIED'
+                                                   ? 'bg-light-green text-green border-green/30 hover:bg-green/15'
+                                                   : fullRtp.status === 'COMPLETED'
+                                                      ? 'bg-light-purple text-purple border-purple/30 hover:bg-purple/15'
+                                                      : 'bg-light-orange text-orange border-orange/30 hover:bg-orange/15'
+                                                   }`}
+                                                title={t('star_click_view_rtp', 'Click to view & manage Corrective Action Plan')}
+                                             >
+                                                <Eye size={12} className="shrink-0" />
+                                                <span>
+                                                   {fullRtp.status === 'COMPLETED'
+                                                      ? t('star_rtp_status_submitted', 'Submitted')
+                                                      : fullRtp.status === 'VERIFIED'
+                                                         ? t('star_rtp_status_verified', 'Verified')
+                                                         : t('star_rtp_status_open', 'Open')}
+                                                </span>
+                                             </button>
+                                          ) : (
+                                             <span className="text-xs text-secondary/40 font-medium">—</span>
+                                          )}
+                                       </td>
                                     </tr>
                                  );
                               })
@@ -326,6 +481,19 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
                </button>
             </div>
          </div>
+
+         {/* Quick RTP Inspection Modal */}
+         {selectedRtp && (
+            <RtpModal
+               isOpen={Boolean(selectedRtp)}
+               onClose={() => setSelectedRtp(null)}
+               rtp={selectedRtp}
+               labId={labId || ''}
+               statementCode={selectedRtp.statement_code || ''}
+               statementText={selectedRtp.statement_text || ''}
+               readOnly={true}
+            />
+         )}
       </div>
    );
 };

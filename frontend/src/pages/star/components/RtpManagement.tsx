@@ -43,6 +43,7 @@ export default function RtpManagement({
    const currentUser = getUser();
    const isSuperAdmin = currentUser?.role === 'SUPER_ADMIN' || currentUser?.role === 'PTJ_ADMIN';
    const canReviewAndVerify = isRfacAuditor || isSuperAdmin;
+   const isRfacMode = isRfacAuditor || (canReviewAndVerify && !readOnly);
 
    const [data, setData] = useState<GetCycleRtpsResponse | null>(null);
    const [loading, setLoading] = useState(!snapshotRtps);
@@ -202,7 +203,7 @@ export default function RtpManagement({
             {/* Zone 2: Compliance Metrics Counter Badges */}
             <div className="flex flex-wrap items-center h-9 gap-2 px-3 bg-field rounded-xl border border-light-gray/60">
                {/* Total RTPs */}
-               <div className="flex items-center gap-1.5 px-2 py-1 text-xs">
+               <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
                   <span className="text-secondary font-medium">Total:</span>
                   <span className="font-bold text-primary">{stats.total} Items</span>
                </div>
@@ -210,22 +211,22 @@ export default function RtpManagement({
                <div className="h-3.5 w-px bg-light-gray/80" />
 
                {/* Open */}
-               <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-light-orange text-orange text-xs font-bold border border-orange/20">
-                  <span className="w-1.5 h-1.5 rounded-full bg-orange" />
+               <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-orange text-orange text-xs font-bold leading-none border border-orange/20 whitespace-nowrap">
+                  <span className="w-1.5 h-1.5 rounded-full bg-orange shrink-0" />
                   <span className="font-medium text-secondary">Open:</span>
                   <span>{stats.open}</span>
                </div>
 
                {/* Submitted */}
-               <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-light-purple text-purple text-xs font-bold border border-purple/20">
-                  <span className="w-1.5 h-1.5 rounded-full bg-purple" />
+               <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-purple text-purple text-xs font-bold leading-none border border-purple/20 whitespace-nowrap">
+                  <span className="w-1.5 h-1.5 rounded-full bg-purple shrink-0" />
                   <span className="font-medium text-secondary">Submitted:</span>
                   <span>{stats.completed}</span>
                </div>
 
                {/* Verified */}
-               <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-light-green text-green text-xs font-bold border border-green/20">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green" />
+               <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
+                  <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
                   <span className="font-medium text-secondary">Verified:</span>
                   <span>{stats.verified}</span>
                </div>
@@ -324,11 +325,11 @@ export default function RtpManagement({
                </button>
             </div>
          ) : filteredRtps.length === 0 ? (
-            <div className="flex h-64 flex-col items-center justify-center text-secondary p-6 rounded-2xl bg-white shadow-sm border border-light-gray">
-               <Inbox size={48} className="mb-4 opacity-40 text-primary" />
-               <p className="text-lg font-bold text-primary">
+            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
+               <Inbox size={48} className="mb-2 opacity-40 text-primary" />
+               <p className="text-lg font-bold text-secondary">
                   {stats.total === 0
-                  ? t('star_rtp_empty_title', 'No Corrective Action Plans Found')
+                  ? t('star_rtp_empty_title', 'No corrective action plans found')
                   : t('star_no_rtps_match_filter', 'No corrective action plans match the filter criteria')}
                </p>
                <p className="text-sm font-medium text-secondary mt-1">
@@ -437,15 +438,15 @@ export default function RtpManagement({
                                  {/* Status Badge */}
                                  <td className="py-3.5 px-4 align-middle text-center whitespace-nowrap">
                                     {isVerified ? (
-                                       <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-28 py-1 rounded-full text-xs border border-green/20 whitespace-nowrap">
+                                       <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-28 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
                                           {t('star_rtp_status_verified', 'Verified')}
                                        </span>
                                     ) : isCompleted ? (
-                                       <span className="inline-flex items-center justify-center font-bold text-purple bg-light-purple w-28 py-1 rounded-full text-xs border border-purple/20 whitespace-nowrap">
+                                       <span className="inline-flex items-center justify-center font-bold text-purple bg-light-purple w-28 py-1.5 leading-none rounded-full text-xs border border-purple/20 whitespace-nowrap">
                                           {t('star_rtp_status_submitted', 'Submitted')}
                                        </span>
                                     ) : (
-                                       <span className="inline-flex items-center justify-center font-bold text-orange bg-light-orange w-28 py-1 rounded-full text-xs border border-orange/20 whitespace-nowrap">
+                                       <span className="inline-flex items-center justify-center font-bold text-orange bg-light-orange w-28 py-1.5 leading-none rounded-full text-xs border border-orange/20 whitespace-nowrap">
                                           {t('star_rtp_status_open', 'Open')}
                                        </span>
                                     )}
@@ -458,38 +459,35 @@ export default function RtpManagement({
                                           <button
                                              type="button"
                                              onClick={() => handleOpenModal(r)}
-                                             className="flex items-center justify-center gap-1.5 w-[130px] bg-teal text-white hover:bg-green font-bold py-2 rounded-lg text-xs transition cursor-pointer shadow-sm"
+                                             className="flex items-center justify-center gap-1.5 w-[130px] bg-teal text-white hover:bg-[#008f82] font-bold py-2 rounded-lg text-xs transition active:scale-95 cursor-pointer shadow-sm"
                                           >
                                              <Eye size={14} />
                                              <span>{t('star_rtp_view_btn', 'View RTP')}</span>
                                           </button>
-                                       ) : isCompleted ? (
+                                       ) : isRfacMode ? (
                                           <button
                                              type="button"
-                                             onClick={() => handleOpenModal(r)}
-                                             className="flex items-center justify-center gap-1.5 w-[130px] bg-primary text-white hover:bg-selected font-bold py-2 rounded-lg text-xs transition cursor-pointer shadow-sm"
+                                             disabled={!isCompleted}
+                                             onClick={() => {
+                                                if (isCompleted) handleOpenModal(r);
+                                             }}
+                                             title={!isCompleted
+                                                ? t('star_rtp_open_cannot_verify_tip', 'Awaiting laboratory submission before verification')
+                                                : t('star_rtp_review_verify_tooltip', 'Review and verify this Corrective Action Plan')}
+                                             className={`flex items-center justify-center gap-1.5 w-[130px] bg-primary text-white font-bold py-2 rounded-lg text-xs transition shadow-sm ${
+                                                isCompleted
+                                                   ? 'hover:bg-selected active:scale-95 cursor-pointer'
+                                                   : 'opacity-50 cursor-not-allowed select-none'
+                                             }`}
                                           >
-                                             {canReviewAndVerify ? (
-                                                <>
-                                                   <ShieldCheck size={14} />
-                                                   <span>{t('star_rtp_review_verify_btn', 'Review & Verify')}</span>
-                                                </>
-                                             ) : (
-                                                <>
-                                                   <Eye size={14} />
-                                                   <span>{t('star_rtp_view_btn', 'View RTP')}</span>
-                                                </>
-                                             )}
+                                             <ShieldCheck size={14} />
+                                             <span>{t('star_rtp_review_verify_btn', 'Review & Verify')}</span>
                                           </button>
                                        ) : (
                                           <button
                                              type="button"
                                              onClick={() => handleOpenModal(r)}
-                                             className={`flex items-center justify-center gap-1.5 w-[130px] font-bold py-2 rounded-lg text-xs transition cursor-pointer shadow-sm text-white ${
-                                                isRfacAuditor
-                                                   ? 'bg-secondary/60 hover:bg-secondary/80'
-                                                   : 'bg-primary hover:bg-selected'
-                                             }`}
+                                             className="flex items-center justify-center gap-1.5 w-[130px] font-bold py-2 rounded-lg text-xs transition cursor-pointer shadow-sm text-white bg-primary hover:bg-selected active:scale-95"
                                           >
                                              <Eye size={14} />
                                              <span>{t('star_rtp_view_btn', 'View RTP')}</span>

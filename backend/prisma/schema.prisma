@@ -46,6 +46,8 @@ model User {
   star_audits_assigned     StarAudit[]                    @relation("StarAuditAuditor")
   star_audit_responses     StarAuditResponse[]            @relation("StarAuditAnswerer")
   star_audit_histories     StarAuditHistory[]             @relation("StarAuditHistorySubmitter")
+  cycle_reaudits_requested LabAuditCycle[]                @relation("CycleReauditRequester")
+  star_committee_decisions StarCommitteeDecision[]        @relation("StarCommitteeDecisionRecorder")
 }
 
 model Faculty {
@@ -263,11 +265,11 @@ model Booking {
   expired_at              DateTime?     @db.Timestamptz
   remark                  String?
 
-  num_samples        Int?
-  processing_slot_id String?
-  processing_slot    EquipmentProcessingSlot? @relation(fields: [processing_slot_id], references: [slot_id], onDelete: SetNull)
-  result             Result?
-  survey_response    SurveyResponse?
+  num_samples         Int?
+  processing_slot_id  String?
+  processing_slot     EquipmentProcessingSlot? @relation(fields: [processing_slot_id], references: [slot_id], onDelete: SetNull)
+  result              Result?
+  survey_response     SurveyResponse?
   credit_transactions CreditTransaction[]
 }
 
@@ -330,70 +332,70 @@ enum AcademicPeriodStatus {
 }
 
 model CreditRule {
-  config_id           String              @id @default(uuid())
-  user_category       String              @unique // e.g. 'UG_STUDENT', 'PG_COURSEWORK_STUDENT', 'PG_RESEARCH_STUDENT', 'STAFF'
-  max_credit_limit    Decimal             @db.Decimal(10, 2)
+  config_id           String             @id @default(uuid())
+  user_category       String             @unique // e.g. 'UG_STUDENT', 'PG_COURSEWORK_STUDENT', 'PG_RESEARCH_STUDENT', 'STAFF'
+  max_credit_limit    Decimal            @db.Decimal(10, 2)
   validity_type       CreditValidityType
-  max_application     Int                 // cap WITHIN each period (per semester/year)
-  max_lifetime_grants Int?                // total cap across the whole study period, nullable
+  max_application     Int // cap WITHIN each period (per semester/year)
+  max_lifetime_grants Int? // total cap across the whole study period, nullable
 
-  applications        CreditApplication[]
+  applications CreditApplication[]
 }
 
 model AcademicPeriod {
-  period_id           String               @id @default(uuid())
-  period_name         String
-  period_type         AcademicPeriodType
-  start_date          DateTime             @db.Date
-  end_date            DateTime             @db.Date
-  status              AcademicPeriodStatus
+  period_id   String               @id @default(uuid())
+  period_name String
+  period_type AcademicPeriodType
+  start_date  DateTime             @db.Date
+  end_date    DateTime             @db.Date
+  status      AcademicPeriodStatus
 
   credit_applications CreditApplication[]
 }
 
 model CreditBalance {
-  credit_balance_id String    @id @default(uuid())
-  user_id           String    @unique
-  user              User      @relation(fields: [user_id], references: [user_id], onDelete: Restrict)
+  credit_balance_id String @id @default(uuid())
+  user_id           String @unique
+  user              User   @relation(fields: [user_id], references: [user_id], onDelete: Restrict)
 
-  balance           Decimal   @default(0.00) @db.Decimal(10, 2)
-  total_approved    Decimal   @default(0.00) @db.Decimal(10, 2)
-  total_used        Decimal   @default(0.00) @db.Decimal(10, 2)
+  balance        Decimal @default(0.00) @db.Decimal(10, 2)
+  total_approved Decimal @default(0.00) @db.Decimal(10, 2)
+  total_used     Decimal @default(0.00) @db.Decimal(10, 2)
 
-  valid_from        DateTime? @db.Date
-  valid_until       DateTime? @db.Date
-  last_updated      DateTime  @default(now()) @updatedAt
+  valid_from   DateTime? @db.Date
+  valid_until  DateTime? @db.Date
+  last_updated DateTime  @default(now()) @updatedAt
 }
 
 model CreditApplication {
-  credit_application_id String                  @id @default(uuid())
+  credit_application_id String @id @default(uuid())
   user_id               String
-  user                  User                    @relation("CreditApplicant", fields: [user_id], references: [user_id], onDelete: Restrict)
+  user                  User   @relation("CreditApplicant", fields: [user_id], references: [user_id], onDelete: Restrict)
 
-  credit_rule_id        String?
-  credit_rule           CreditRule?             @relation(fields: [credit_rule_id], references: [config_id], onDelete: Restrict)
+  credit_rule_id String?
+  credit_rule    CreditRule? @relation(fields: [credit_rule_id], references: [config_id], onDelete: Restrict)
 
-  academic_period_id    String?
-  academic_period       AcademicPeriod?         @relation(fields: [academic_period_id], references: [period_id], onDelete: Restrict)
+  academic_period_id String?
+  academic_period    AcademicPeriod? @relation(fields: [academic_period_id], references: [period_id], onDelete: Restrict)
 
-  project_title         String
-  requested_amount      Decimal                 @db.Decimal(10, 2)
-  approved_amount       Decimal?                @db.Decimal(10, 2)
-  rule_limit_at_submission Decimal?             @db.Decimal(10, 2)
-  justification         String                  @db.Text
+  project_title            String
+  requested_amount         Decimal  @db.Decimal(10, 2)
+  approved_amount          Decimal? @db.Decimal(10, 2)
+  rule_limit_at_submission Decimal? @db.Decimal(10, 2)
+  justification            String   @db.Text
 
   // Text snapshot of supervisor input for Student Stage 1
-  supervisor_name       String?
-  supervisor_email      String?
+  supervisor_name  String?
+  supervisor_email String?
 
-  status                CreditApplicationStatus @default(PENDING)
+  status CreditApplicationStatus @default(PENDING)
 
-  submitted_at          DateTime                @default(now())
-  finalized_at          DateTime?
-  updated_at            DateTime                @updatedAt
+  submitted_at DateTime  @default(now())
+  finalized_at DateTime?
+  updated_at   DateTime  @updatedAt
 
-  stage_reviews         CreditApplicationStageReview[]
-  transactions          CreditTransaction[]
+  stage_reviews CreditApplicationStageReview[]
+  transactions  CreditTransaction[]
 }
 
 model CreditApplicationStageReview {
@@ -401,41 +403,41 @@ model CreditApplicationStageReview {
   credit_application_id String
   credit_application    CreditApplication @relation(fields: [credit_application_id], references: [credit_application_id], onDelete: Restrict)
 
-  stage_id              String?
-  stage                 ApprovalStage?    @relation(fields: [stage_id], references: [stage_id], onDelete: Restrict)
+  stage_id String?
+  stage    ApprovalStage? @relation(fields: [stage_id], references: [stage_id], onDelete: Restrict)
 
-  stage_order           Int               // 1, 2, or 3
-  assigned_approver_id  String?
-  assigned_approver     User?             @relation("AssignedStageApprover", fields: [assigned_approver_id], references: [user_id], onDelete: Restrict)
+  stage_order          Int // 1, 2, or 3
+  assigned_approver_id String?
+  assigned_approver    User?   @relation("AssignedStageApprover", fields: [assigned_approver_id], references: [user_id], onDelete: Restrict)
 
-  status                StageReviewStatus @default(WAITING)
-  remarks               String?           @db.Text
-  decided_at            DateTime?
+  status     StageReviewStatus @default(WAITING)
+  remarks    String?           @db.Text
+  decided_at DateTime?
 
-  created_at            DateTime          @default(now())
-  updated_at            DateTime          @updatedAt
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
 
   @@unique([credit_application_id, stage_order])
 }
 
 model CreditTransaction {
-  transaction_id        String                @id @default(uuid())
-  user_id               String
-  user                  User                  @relation(fields: [user_id], references: [user_id], onDelete: Restrict)
+  transaction_id String @id @default(uuid())
+  user_id        String
+  user           User   @relation(fields: [user_id], references: [user_id], onDelete: Restrict)
 
-  transaction_type      CreditTransactionType
-  amount                Decimal               @db.Decimal(10, 2)
-  balance_before        Decimal               @db.Decimal(10, 2)
-  balance_after         Decimal               @db.Decimal(10, 2)
+  transaction_type CreditTransactionType
+  amount           Decimal               @db.Decimal(10, 2)
+  balance_before   Decimal               @db.Decimal(10, 2)
+  balance_after    Decimal               @db.Decimal(10, 2)
 
   credit_application_id String?
-  credit_application    CreditApplication?    @relation(fields: [credit_application_id], references: [credit_application_id], onDelete: Restrict)
+  credit_application    CreditApplication? @relation(fields: [credit_application_id], references: [credit_application_id], onDelete: Restrict)
 
-  booking_id            String?
-  booking               Booking?              @relation(fields: [booking_id], references: [booking_id], onDelete: Restrict)
+  booking_id String?
+  booking    Booking? @relation(fields: [booking_id], references: [booking_id], onDelete: Restrict)
 
-  description           String
-  created_at            DateTime              @default(now())
+  description String
+  created_at  DateTime @default(now())
 }
 
 enum ResultClassification {
@@ -543,27 +545,34 @@ enum AuditStage {
   SAFETY_COMPLIANCE
   SELF_AUDIT
   VERIFICATION_AUDIT
-  COMMITTEE_ENDORSEMENT
+  COMMITTEE_DECISION
 }
 
 model LabAuditCycle {
-  audit_cycle_id    String             @id @default(uuid())
-  lab_id            String
-  lab               Laboratory         @relation(fields: [lab_id], references: [lab_id], onDelete: Cascade)
-  cycle_year        Int
-  current_stage     AuditStage         @default(SAFETY_COMPLIANCE)
-  current_attempt   Int                @default(1)
-  is_sc_pass        Boolean            @default(false)
-  sc_passed_at      DateTime?
-  started_at        DateTime           @default(now())
-  completed_at      DateTime?
-  created_at        DateTime           @default(now())
-  updated_at        DateTime           @updatedAt
+  audit_cycle_id       String      @id @default(uuid())
+  lab_id               String
+  lab                  Laboratory  @relation(fields: [lab_id], references: [lab_id], onDelete: Cascade)
+  cycle_year           Int
+  current_stage        AuditStage  @default(SAFETY_COMPLIANCE)
+  current_attempt      Int         @default(1)
+  is_sc_pass           Boolean     @default(false)
+  sc_submitted_at      DateTime?
+  sc_passed_at         DateTime?
+  started_at           DateTime    @default(now())
+  completed_at         DateTime?
+  reaudit_reason       String?
+  reaudit_requested_by String?
+  reaudit_requester    User?       @relation("CycleReauditRequester", fields: [reaudit_requested_by], references: [user_id], onDelete: SetNull)
+  reaudit_requested_at DateTime?
+  reaudit_stage        AuditStage?
+  created_at           DateTime    @default(now())
+  updated_at           DateTime    @updatedAt
 
-  sc_responses      StarSafetyComplianceResponse[]
-  rtps              StarRtp[]
-  audits            StarAudit[]
-  history_snapshots StarAuditHistory[]
+  sc_responses       StarSafetyComplianceResponse[]
+  rtps               StarRtp[]
+  audits             StarAudit[]
+  history_snapshots  StarAuditHistory[]
+  committee_decision StarCommitteeDecision?
 
   @@unique([lab_id, cycle_year])
 }
@@ -610,11 +619,6 @@ enum StarAuditStatus {
   SUBMITTED
 }
 
-enum AuditOutcome {
-  VERIFIED
-  FAILED
-}
-
 model StarChecklistElement {
   element_id          String   @id @default(uuid())
   element_code        String   @unique
@@ -653,8 +657,6 @@ model StarAudit {
   assigned_auditor_at DateTime?
   submitted_at        DateTime?
   status              StarAuditStatus @default(IN_PROGRESS)
-  outcome             AuditOutcome?
-  return_reason       String?
   created_at          DateTime        @default(now())
   updated_at          DateTime        @updatedAt
 
@@ -740,27 +742,59 @@ model StarRtp {
 }
 
 model StarAuditHistory {
-  history_id            String        @id @default(uuid())
-  audit_cycle_id        String
-  audit_cycle           LabAuditCycle @relation(fields: [audit_cycle_id], references: [audit_cycle_id], onDelete: Cascade)
+  history_id     String        @id @default(uuid())
+  audit_cycle_id String
+  audit_cycle    LabAuditCycle @relation(fields: [audit_cycle_id], references: [audit_cycle_id], onDelete: Cascade)
 
-  attempt               Int           @default(1)
-  outcome               AuditOutcome? // VERIFIED | FAILED
-  return_reason         String?
-  star_rating           Decimal?      @db.Decimal(4, 2)
+  attempt                Int         @default(1)
+  reaudit_reason         String?
+  reaudit_stage          AuditStage?
+  reaudit_requested_at   DateTime?
+  self_audit_submitted   Boolean     @default(false)
+  verification_submitted Boolean     @default(false)
+  star_rating            Decimal?    @db.Decimal(4, 2)
 
-  sc_snapshot           Json          // 15 Safety Compliance items & answers
-  self_audit_snapshot   Json          // 10-Element checklist items & lab answers
-  verification_snapshot Json?         // Auditor verification responses & findings
-  scores_snapshot       Json?         // Element scores & total contributions
-  rtps_snapshot         Json?         // All RTPs associated with this attempt
+  sc_snapshot           Json // 15 Safety Compliance items & answers
+  self_audit_snapshot   Json // 10-Element checklist items & lab answers
+  verification_snapshot Json? // Auditor verification responses & findings
+  scores_snapshot       Json? // Element scores & total contributions
+  rtps_snapshot         Json? // All RTPs associated with this attempt
 
-  submitted_by          String?
-  submitter             User?         @relation("StarAuditHistorySubmitter", fields: [submitted_by], references: [user_id], onDelete: SetNull)
-  submitted_at          DateTime      @default(now())
-  created_at            DateTime      @default(now())
+  submitted_by String?
+  submitter    User?    @relation("StarAuditHistorySubmitter", fields: [submitted_by], references: [user_id], onDelete: SetNull)
+  submitted_at DateTime @default(now())
+  created_at   DateTime @default(now())
 
   @@unique([audit_cycle_id, attempt])
   @@index([audit_cycle_id, attempt])
 }
 
+enum CommitteeDecisionOutcome {
+  AWARD_AS_PROPOSED
+  CHANGE_STAR_RATING
+}
+
+model StarCommitteeDecision {
+  decision_id String @id @default(uuid())
+
+  audit_cycle_id String
+  audit_cycle    LabAuditCycle @relation(fields: [audit_cycle_id], references: [audit_cycle_id], onDelete: Restrict)
+
+  decision      CommitteeDecisionOutcome
+  proposed_star Decimal                  @db.Decimal(4, 2)
+  awarded_star  Decimal                  @db.Decimal(4, 2)
+
+  meeting_date    DateTime @db.Date
+  meeting_minutes String?
+  remarks         String?  @db.Text
+
+  valid_from  DateTime @db.Date
+  valid_until DateTime @db.Date
+
+  recorded_by String
+  recorder    User     @relation("StarCommitteeDecisionRecorder", fields: [recorded_by], references: [user_id], onDelete: Restrict)
+  recorded_at DateTime @default(now()) @db.Timestamptz
+
+  @@unique([audit_cycle_id])
+  @@index([valid_until])
+}

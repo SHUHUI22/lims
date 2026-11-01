@@ -1,20 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import {
    Building2,
    Star,
-   CheckCircle2,
-   XCircle,
    Loader2,
    AlertCircle,
 } from 'lucide-react';
 
-export type VerificationRecommendation = 'PROCEED_TO_COMMITTEE' | 'RETURN_TO_LAB';
-
 interface SubmitVerificationModalProps {
    isOpen: boolean;
    onClose: () => void;
-   onConfirm: (recommendation: VerificationRecommendation, returnReason?: string) => Promise<void>;
+   onConfirm: () => Promise<void>;
    isSubmitting: boolean;
    labName: string;
    facultyName?: string;
@@ -39,25 +35,12 @@ export const SubmitVerificationModal: React.FC<SubmitVerificationModalProps> = (
    discrepancyCount,
 }) => {
    const { t } = useTranslation();
-   const [recommendation, setRecommendation] = useState<VerificationRecommendation | null>(null);
-   const [returnReason, setReturnReason] = useState<string>('');
-
-   // Reset state whenever modal is opened
-   useEffect(() => {
-      if (isOpen) {
-         setRecommendation(null);
-         setReturnReason('');
-      }
-   }, [isOpen]);
 
    if (!isOpen) return null;
 
    const handleSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
-      if (!recommendation) return;
-      if (recommendation === 'RETURN_TO_LAB' && !returnReason.trim()) return;
-
-      await onConfirm(recommendation, recommendation === 'RETURN_TO_LAB' ? returnReason.trim() : undefined);
+      await onConfirm();
    };
 
    return (
@@ -69,12 +52,12 @@ export const SubmitVerificationModal: React.FC<SubmitVerificationModalProps> = (
             className="w-full max-w-xl bg-white rounded-2xl p-6 shadow-2xl relative flex flex-col items-center gap-4 animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]"
             onClick={(e) => e.stopPropagation()}
          >
-            {/* Circular Alert / Question Icon Badge at the top (matches ConfirmModal) */}
+            {/* Circular Alert / Question Icon Badge at the top */}
             <div className="h-16 w-16 bg-primary/10 text-primary rounded-full flex items-center justify-center shrink-0">
                <AlertCircle size={36} />
             </div>
 
-            {/* Modal Title (matches ConfirmModal style) */}
+            {/* Modal Title */}
             <h3 className="text-xl font-bold text-primary text-center">
                {t('star_submit_verification_title', 'Submit Audit Verification?')}
             </h3>
@@ -82,6 +65,17 @@ export const SubmitVerificationModal: React.FC<SubmitVerificationModalProps> = (
             {/* Modal Content & Form */}
             <form onSubmit={handleSubmit} className="flex flex-col w-full flex-1 min-h-0 overflow-hidden">
                <div className="space-y-4 overflow-y-auto pr-1 flex-1 text-left py-1">
+                  <div className="text-center text-sm text-secondary font-medium px-2">
+                     <p>
+                        {t(
+                           'star_confirm_submit_verification_question',
+                           'Are you sure you want to submit your audit verification findings?'
+                        )}
+                     </p>
+                  </div>
+
+                  <div className="flex gap-3 w-full mt-4 pt-3 border-t border-light-gray shrink-0"></div>
+
                   {/* Laboratory Info Section */}
                   <div className="flex flex-col gap-2">
                      <label className="text-sm font-semibold text-secondary">
@@ -106,7 +100,7 @@ export const SubmitVerificationModal: React.FC<SubmitVerificationModalProps> = (
                      </div>
                   </div>
 
-                  {/* 1. Informational Metrics Summary */}
+                  {/* Informational Metrics Summary */}
                   <div className="flex flex-col gap-2">
                      <label className="text-sm font-semibold text-secondary">
                         {t('star_audit_summary', 'Audit Summary')}
@@ -156,128 +150,12 @@ export const SubmitVerificationModal: React.FC<SubmitVerificationModalProps> = (
                      </div>
                   </div>
 
-                  {/* 2. Explicit Recommendation Selection */}
-                  <div className="flex flex-col gap-2">
-                     <label className="text-sm font-semibold text-secondary flex items-center gap-1">
-                        <span>{t('star_your_recommendation', 'Your Recommendation')}</span>
-                        <span className="text-red">*</span>
-                     </label>
-
-                     <div className="space-y-2.5">
-                        {/* Option 1: Proceed to committee */}
-                        <div
-                           className={`p-3.5 rounded-2xl border-2 transition cursor-pointer ${
-                              recommendation === 'PROCEED_TO_COMMITTEE'
-                                 ? 'border-green bg-green/5 shadow-xs'
-                                 : 'border-light-gray bg-white hover:bg-slate-50/70'
-                           }`}
-                           onClick={() => {
-                              setRecommendation('PROCEED_TO_COMMITTEE');
-                           }}
-                        >
-                           <div className="flex items-start gap-3">
-                              <input
-                                 type="radio"
-                                 name="auditor_recommendation"
-                                 value="PROCEED_TO_COMMITTEE"
-                                 checked={recommendation === 'PROCEED_TO_COMMITTEE'}
-                                 onChange={() => {
-                                    setRecommendation('PROCEED_TO_COMMITTEE');
-                                 }}
-                                 required
-                                 className="mt-1 h-4 w-4 text-green focus:ring-green shrink-0 cursor-pointer"
-                              />
-                              <div className="flex-1 space-y-1">
-                                 <div className="flex items-center gap-2 flex-wrap">
-                                    <span className="text-sm font-bold text-primary">
-                                       {t('star_rec_proceed_title', 'Proceed to committee')}
-                                    </span>
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-light-green text-green border border-green/20">
-                                       <CheckCircle2 size={10} />
-                                       <span>{t('star_rec_verified_tag', 'Verified')}</span>
-                                    </span>
-                                 </div>
-                                 <p className="text-xs text-secondary leading-relaxed">
-                                    {t(
-                                       'star_rec_proceed_desc',
-                                       'The lab meets the requirements. RFaC compiles the report and forwards your proposed star to the committee for decision.'
-                                    )}
-                                 </p>
-                              </div>
-                           </div>
-                        </div>
-
-                        {/* Option 2: Re-audit required */}
-                        <div
-                           className={`p-3.5 rounded-2xl border-2 transition cursor-pointer flex flex-col gap-2.5 ${
-                              recommendation === 'RETURN_TO_LAB'
-                                 ? 'border-red bg-red/5 shadow-xs'
-                                 : 'border-light-gray bg-white hover:bg-slate-50/70'
-                           }`}
-                           onClick={() => {
-                              if (recommendation !== 'RETURN_TO_LAB') {
-                                 setRecommendation('RETURN_TO_LAB');
-                              }
-                           }}
-                        >
-                           <div className="flex items-start gap-3">
-                              <input
-                                 type="radio"
-                                 name="auditor_recommendation"
-                                 value="RETURN_TO_LAB"
-                                 checked={recommendation === 'RETURN_TO_LAB'}
-                                 onChange={() => {
-                                    setRecommendation('RETURN_TO_LAB');
-                                 }}
-                                 required
-                                 className="mt-1 h-4 w-4 text-red focus:ring-red shrink-0 cursor-pointer"
-                              />
-                              <div className="flex-1 space-y-1">
-                                 <div className="flex items-center gap-2 flex-wrap">
-                                    <span className="text-sm font-bold text-primary">
-                                       {t('star_rec_return_title', 'Re-audit required')}
-                                    </span>
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-light-red text-red border border-red/20">
-                                       <XCircle size={10} />
-                                       <span>{t('star_rec_failed_tag', 'Failed')}</span>
-                                    </span>
-                                 </div>
-                                 <p className="text-xs text-secondary leading-relaxed">
-                                    {t(
-                                       'star_rec_return_desc',
-                                       'The lab does not meet the requirements and must redo the SC check and self-audit.'
-                                    )}
-                                 </p>
-                              </div>
-                           </div>
-
-                           {/* Reason field placed inside the radio container when selected */}
-                           {recommendation === 'RETURN_TO_LAB' && (
-                              <div
-                                 className="pl-7 pt-1 animate-in fade-in slide-in-from-top-1 duration-150"
-                                 onClick={(e) => e.stopPropagation()}
-                              >
-                                 <textarea
-                                    rows={3}
-                                    value={returnReason}
-                                    onChange={(e) => setReturnReason(e.target.value)}
-                                    placeholder={t(
-                                       'star_return_reason_placeholder',
-                                       'Reason for re-audit (required)'
-                                    )}
-                                    required
-                                    className="w-full rounded-xl border border-light-gray focus:border-primary bg-white p-3 text-xs text-primary focus:outline-none transition resize-none"
-                                    autoFocus
-                                 />
-                              </div>
-                           )}
-                        </div>
-                     </div>
-                  </div>
                </div>
 
-               {/* Modal Actions Footer (matches ConfirmModal buttons) */}
-               <div className="flex gap-3 w-full mt-4 pt-3 border-t border-light-gray shrink-0">
+               <div className="flex gap-3 w-full mt-4 pt-3 border-t border-light-gray shrink-0"></div>
+
+               {/* Modal Actions Footer */}
+               <div className="flex gap-3 w-full mt-4 shrink-0">
                   <button
                      type="button"
                      onClick={onClose}

@@ -11,11 +11,4 @@ export class SubmitVerificationAuditDto {
 
    @IsArray()
    responses: VerificationAuditItemResponseDto[];
-
-   @IsString()
-   recommendation: 'PROCEED_TO_COMMITTEE' | 'RETURN_TO_LAB';
-
-   @IsOptional()
-   @IsString()
-   return_reason?: string;
 }

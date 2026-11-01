@@ -2,16 +2,15 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-   ChevronLeft,
+   Building2,
    ChevronDown,
-   FileCheck,
-   Inbox,
-   Loader2,
-   RotateCcw,
+   ChevronLeft,
+   Eye,
    Search,
    ShieldAlert,
 } from 'lucide-react';
 import { getMyAssignedAudits, type AssignedAuditItem } from '../../services/star';
+import TablePagination from '../../components/equipment/tabs/shared/TablePagination';
 
 export const AssignedAuditsPage: React.FC = () => {
    const { t } = useTranslation();
@@ -21,26 +20,38 @@ export const AssignedAuditsPage: React.FC = () => {
    const [loading, setLoading] = useState(true);
    const [error, setError] = useState('');
 
-   // Filter States (Matching RTP table filters)
+   // Filter States (Matching RFAC Monitoring Dashboard)
    const [searchQuery, setSearchQuery] = useState('');
-   const [statusFilter, setStatusFilter] = useState<'ALL' | 'PENDING' | 'VERIFIED' | 'FAILED'>('ALL');
+   const [statusFilter, setStatusFilter] = useState<'ALL' | 'PENDING' | 'VERIFIED' | 'RE_AUDIT'>('ALL');
+
+   // Pagination State
+   const [page, setPage] = useState(1);
+   const pageSize = 10;
 
    useEffect(() => {
-      const loadAssignedAudits = async () => {
-         try {
-            setLoading(true);
+      let isMounted = true;
+      getMyAssignedAudits()
+         .then((res) => {
+            if (!isMounted) return;
             setError('');
-            const res = await getMyAssignedAudits();
             setAudits(res.data || []);
-         } catch (err: any) {
+         })
+         .catch((err: unknown) => {
+            if (!isMounted) return;
             console.error('Failed to load assigned audits:', err);
-            setError(err.response?.data?.message || 'Failed to load assigned audit verifications.');
-         } finally {
-            setLoading(false);
-         }
-      };
+            const message =
+               err && typeof err === 'object' && 'response' in err
+                  ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+                  : undefined;
+            setError(message || 'Failed to load assigned audit verifications.');
+         })
+         .finally(() => {
+            if (isMounted) setLoading(false);
+         });
 
-      void loadAssignedAudits();
+      return () => {
+         isMounted = false;
+      };
    }, []);
 
    const formatDate = (dateStr?: string | null) => {
@@ -49,34 +60,43 @@ export const AssignedAuditsPage: React.FC = () => {
       if (isNaN(d.getTime())) return '—';
       return d.toLocaleDateString('en-GB', {
          day: 'numeric',
-         month: 'short',
+         month: 'long',
          year: 'numeric',
       });
+   };
+
+   // Helper to extract clean verification lifecycle status
+   const getItemStatus = (item: AssignedAuditItem): 'VERIFIED' | 'RE_AUDIT' | 'PENDING' => {
+      if (item.verification_status) return item.verification_status;
+      const isReAuditLocked = Boolean(
+         (item.current_attempt || 1) > 1 &&
+         !item.is_verification_ready &&
+         item.current_stage !== 'VERIFICATION_AUDIT' &&
+         item.current_stage !== 'COMMITTEE_DECISION' &&
+         item.status !== 'SUBMITTED'
+      );
+      if (item.status === 'SUBMITTED') return 'VERIFIED';
+      if (isReAuditLocked) return 'RE_AUDIT';
+      return 'PENDING';
+   };
+
+   const hasActiveFilters = Boolean(searchQuery.trim() || statusFilter !== 'ALL');
+
+   const resetFilters = () => {
+      setSearchQuery('');
+      setStatusFilter('ALL');
+      setPage(1);
    };
 
    // Compute filtered audits based on search query & status filter
    const filteredAudits = useMemo(() => {
       return audits.filter((item) => {
-         const isReAuditLocked = Boolean(
-            (item.current_attempt || 1) > 1 &&
-            !item.is_verification_ready &&
-            item.current_stage !== 'VERIFICATION_AUDIT' &&
-            item.current_stage !== 'COMMITTEE_ENDORSEMENT' &&
-            item.status !== 'SUBMITTED'
-         );
-         const isFailed = item.outcome === 'FAILED' || item.status === 'FAILED' || isReAuditLocked;
-         const isCompleted =
-            item.status === 'SUBMITTED' ||
-            item.outcome === 'VERIFIED' ||
-            item.current_stage === 'COMMITTEE_ENDORSEMENT' ||
-            isFailed;
-         const isVerified = isCompleted && !isFailed;
-         const isPending = !isCompleted;
+         const itemStatus = getItemStatus(item);
 
          // Status Filter
-         if (statusFilter === 'PENDING' && !isPending) return false;
-         if (statusFilter === 'VERIFIED' && !isVerified) return false;
-         if (statusFilter === 'FAILED' && !isFailed) return false;
+         if (statusFilter !== 'ALL' && itemStatus !== statusFilter) {
+            return false;
+         }
 
          // Search Query Filter
          if (searchQuery.trim()) {
@@ -94,9 +114,15 @@ export const AssignedAuditsPage: React.FC = () => {
       });
    }, [audits, searchQuery, statusFilter]);
 
+   // Paginated items
+   const paginatedAudits = useMemo(() => {
+      const start = (page - 1) * pageSize;
+      return filteredAudits.slice(start, start + pageSize);
+   }, [filteredAudits, page, pageSize]);
+
    return (
       <div className="space-y-6">
-         {/* Page Header (Matching Survey Questions style) */}
+         {/* Page Header */}
          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
                <button
@@ -121,221 +147,220 @@ export const AssignedAuditsPage: React.FC = () => {
             </div>
          </div>
 
-         {/* Content Area */}
+         {/* Filter Section (Matching RFAC Monitoring Dashboard) */}
+         <div className="bg-white rounded-2xl border border-light-gray p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+            {/* Search Input */}
+            <div className="relative flex-1 min-w-[280px]">
+               <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => {
+                     setSearchQuery(e.target.value);
+                     setPage(1);
+                  }}
+                  placeholder={t(
+                     'star_search_assigned_audits_placeholder',
+                     'Search by laboratory name, faculty, department, location...'
+                  )}
+                  className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
+               />
+               <Search
+                  size={16}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none"
+               />
+            </div>
+
+            {/* Status Dropdown Filter */}
+            <div className="relative">
+               <select
+                  value={statusFilter}
+                  onChange={(e) => {
+                     setStatusFilter(e.target.value as 'ALL' | 'PENDING' | 'VERIFIED' | 'RE_AUDIT');
+                     setPage(1);
+                  }}
+                  aria-label="Filter by status"
+                  className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+               >
+                  <option value="ALL">{t('star_status_all', 'All Statuses')}</option>
+                  <option value="PENDING">{t('star_status_pending', 'Pending')}</option>
+                  <option value="VERIFIED">{t('star_status_verified', 'Verified')}</option>
+                  <option value="RE_AUDIT">{t('star_re_audit_in_progress', 'Re-Audit in progress')}</option>
+               </select>
+               <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
+                  <ChevronDown size={14} />
+               </span>
+            </div>
+
+            {/* Reset Filters Button */}
+            {hasActiveFilters && (
+               <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="bg-primary text-white hover:bg-selected px-5 py-2.5 rounded-xl font-bold text-sm shadow-xs hover:shadow-md transition cursor-pointer shrink-0"
+                  title="Reset all filters"
+               >
+                  <span>{t('reset', 'Reset')}</span>
+               </button>
+            )}
+         </div>
+
+         {/* Content Area (Matching RFAC Monitoring Dashboard) */}
          {loading ? (
-            <div className="flex flex-col items-center justify-center py-20 rounded-2xl border border-light-gray bg-white shadow-xs">
-               <Loader2 size={32} className="animate-spin text-primary mb-3" />
-               <p className="text-xs font-semibold text-secondary">
+            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center p-12 text-center min-h-[360px]">
+               <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
+               <p className="mt-4 text-sm text-secondary font-medium">
                   {t('loading', 'Loading assigned laboratories...')}
                </p>
             </div>
          ) : error ? (
-            <div className="rounded-2xl border border-red/30 bg-light-red p-6 text-center space-y-3">
-               <ShieldAlert size={32} className="mx-auto text-red" />
-               <p className="text-xs font-bold text-red">{error}</p>
+            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center p-12 text-center min-h-[360px] text-red">
+               <ShieldAlert size={48} className="mb-4 text-red" />
+               <p className="font-semibold text-lg">{error}</p>
                <button
                   type="button"
                   onClick={() => window.location.reload()}
-                  className="px-4 py-2 text-xs font-bold text-white bg-red hover:bg-red-max rounded-xl transition shadow-xs cursor-pointer"
+                  className="mt-4 bg-primary text-white font-semibold px-4 py-2 rounded-lg hover:bg-selected cursor-pointer text-sm"
                >
-                  {t('retry', 'Retry')}
+                  {t('retry', 'Try Again')}
                </button>
             </div>
          ) : audits.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 px-4 text-center rounded-2xl border border-light-gray bg-white shadow-xs space-y-3">
-               <div className="h-14 w-14 rounded-2xl bg-field flex items-center justify-center text-secondary border border-light-gray/80 shadow-2xs">
-                  <FileCheck size={28} />
-               </div>
-               <h3 className="text-sm font-bold text-primary">
+            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
+               <Building2 size={48} className="mb-2 opacity-40 text-primary" />
+               <p className="text-lg font-bold text-secondary">
                   {t('star_no_assigned_audits_title', 'No Assigned Audit Verifications')}
-               </h3>
-               <p className="text-xs text-secondary max-w-md leading-relaxed">
+               </p>
+               <p className="text-sm font-medium text-secondary mt-1">
                   {t(
                      'star_no_assigned_audits_desc',
                      'You currently have no pending verification audits assigned to you for this cycle year.'
                   )}
                </p>
             </div>
+         ) : filteredAudits.length === 0 ? (
+            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
+               <Building2 size={48} className="mb-2 opacity-40 text-primary" />
+               <p className="text-lg font-bold text-secondary">
+                  {t('star_no_labs_match_filter', 'No laboratories match the filter criteria.')}
+               </p>
+               <p className="text-sm font-medium text-secondary mt-1">
+                  {t('try_clearing_filters', 'Try clearing filters or changing your search term.')}
+               </p>
+            </div>
          ) : (
-            <div className="space-y-4">
-               {/* Filter Toolbar (Matching RTP table styling) */}
-               <div className="bg-white p-3 rounded-2xl shadow-xs border border-light-gray flex flex-wrap items-center gap-3 w-full">
-                  {/* Search Bar */}
-                  <div className="relative min-w-[240px] flex-[1.5] flex">
-                     <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-secondary pointer-events-none">
-                        <Search size={16} />
-                     </span>
-                     <input
-                        type="text"
-                        placeholder={t(
-                           'star_search_assigned_audits_placeholder',
-                           'Search by laboratory, faculty, department, location...'
-                        )}
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full rounded-xl border border-light-gray bg-white pl-9 pr-3 py-2 text-primary text-xs focus:border-primary focus:outline-none transition"
-                     />
-                  </div>
+            <div className="rounded-2xl bg-white shadow-sm border border-light-gray overflow-hidden">
+               <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                     <thead>
+                        <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
+                           <th className="pl-6 pr-4 py-4 w-16 text-left">#</th>
+                           <th className="px-4 py-4">{t('star_th_lab_info', 'Laboratory')}</th>
+                           <th className="px-4 py-4 text-center">{t('star_th_assigned_on', 'Assigned On')}</th>
+                           <th className="px-4 py-4 text-center">{t('star_th_status', 'Status')}</th>
+                           <th className="px-4 py-4 text-center">{t('actions', 'Actions')}</th>
+                        </tr>
+                     </thead>
 
-                  {/* Status Filter Dropdown */}
-                  <div className="relative flex-1 min-w-[140px] flex">
-                     <select
-                        value={statusFilter}
-                        onChange={(e) => setStatusFilter(e.target.value as any)}
-                        className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
-                     >
-                        <option value="ALL">{t('star_status_all', 'All Statuses')}</option>
-                        <option value="PENDING">{t('star_status_pending', 'Pending')}</option>
-                        <option value="VERIFIED">{t('star_audit_verified', 'Verified')}</option>
-                        <option value="FAILED">{t('star_audit_failed', 'Audit Failed')}</option>
-                     </select>
-                     <span className="absolute inset-y-0 right-3 flex items-center text-secondary pointer-events-none">
-                        <ChevronDown size={14} />
-                     </span>
-                  </div>
+                     <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
+                        {paginatedAudits.map((item, index) => {
+                           const rowNum = (page - 1) * pageSize + index + 1;
+                           const itemStatus = getItemStatus(item);
+                           const assignedDate = formatDate(item.assigned_auditor_at);
 
-                  {/* Reset Button */}
-                  {(searchQuery || statusFilter !== 'ALL') && (
-                     <button
-                        type="button"
-                        onClick={() => {
-                           setSearchQuery('');
-                           setStatusFilter('ALL');
-                        }}
-                        className="bg-primary hover:bg-selected text-white px-3.5 py-2 rounded-xl font-bold text-xs shadow-xs transition active:scale-95 cursor-pointer shrink-0"
-                     >
-                        {t('reset', 'Reset')}
-                     </button>
-                  )}
+                           return (
+                              <tr
+                                 key={item.audit_id}
+                                 className="hover:bg-slate-50/50 transition"
+                              >
+                                 {/* Row Index */}
+                                 <td className="pl-6 pr-4 py-4 text-left font-bold text-primary align-middle">
+                                    {rowNum}
+                                 </td>
+
+                                 {/* Lab & PTJ */}
+                                 <td className="px-4 py-4 align-middle">
+                                    <div className="font-bold text-primary text-xs leading-snug">
+                                       {item.lab.lab_name}
+                                    </div>
+                                    <div className="text-[11px] text-secondary mt-0.5 flex flex-wrap items-center gap-1.5">
+                                       <span>{item.lab.faculty_name}</span>
+                                       {item.lab.department_name && (
+                                          <>
+                                             <span>•</span>
+                                             <span>{item.lab.department_name}</span>
+                                          </>
+                                       )}
+                                       {item.lab.location && (
+                                          <>
+                                             <span>•</span>
+                                             <span>{item.lab.location}</span>
+                                          </>
+                                       )}
+                                    </div>
+                                 </td>
+
+                                 {/* Assigned On */}
+                                 <td className="px-4 py-4 text-center whitespace-nowrap align-middle">
+                                    {assignedDate}
+                                 </td>
+
+                                 {/* Status (Matching Booking table pill style) */}
+                                 <td className="px-4 py-4 text-center whitespace-nowrap align-middle">
+                                    {itemStatus === 'VERIFIED' ? (
+                                       <span className="inline-flex items-center justify-center font-bold text-teal bg-light-teal min-w-28 px-3 py-1.5 leading-none rounded-full border border-teal/20 text-xs whitespace-nowrap">
+                                          {t('star_status_verified', 'Verified')}
+                                       </span>
+                                    ) : itemStatus === 'RE_AUDIT' ? (
+                                       <span className="inline-flex items-center justify-center font-bold text-orange bg-light-orange min-w-28 px-3 py-1.5 leading-none rounded-full border border-orange/20 text-xs whitespace-nowrap">
+                                          {t('star_re_audit_in_progress', 'Re-Audit in Progress')}
+                                       </span>
+                                    ) : (
+                                       <span className="inline-flex items-center justify-center font-bold text-yellow bg-light-yellow min-w-28 px-3 py-1.5 leading-none rounded-full border border-yellow/20 text-xs whitespace-nowrap">
+                                          {t('star_status_pending', 'Pending')}
+                                       </span>
+                                    )}
+                                 </td>
+
+                                 {/* Actions */}
+                                 <td className="px-4 py-4 text-center whitespace-nowrap align-middle">
+                                    <div className="flex items-center justify-center">
+                                       <button
+                                          type="button"
+                                          onClick={() =>
+                                             navigate(
+                                                `/star/audit-verification/${item.lab.lab_id}?year=${item.cycle_year}`
+                                             )
+                                          }
+                                          className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center"
+                                          title={
+                                             itemStatus === 'VERIFIED'
+                                                ? t('star_view_verification_findings', 'View Verification Findings')
+                                                : itemStatus === 'RE_AUDIT'
+                                                   ? t('star_view_details', 'View Details')
+                                                   : t('star_start_verification', 'Start Verification')
+                                          }
+                                       >
+                                          <Eye size={18} />
+                                       </button>
+                                    </div>
+                                 </td>
+                              </tr>
+                           );
+                        })}
+                     </tbody>
+                  </table>
                </div>
 
-               {/* Laboratories Table or Empty Filter Results */}
-               {filteredAudits.length === 0 ? (
-                  <div className="flex h-64 flex-col items-center justify-center text-secondary p-6 rounded-2xl bg-white shadow-sm border border-light-gray">
-                     <Inbox size={48} className="mb-4 opacity-40 text-primary" />
-                     <p className="text-lg font-bold text-primary">
-                        {t('star_no_labs_match_filter', 'No laboratories match the filter criteria.')}
-                     </p>
-                     <p className="text-sm font-medium text-secondary mt-1 text-center max-w-sm">
-                        {t('try_clearing_filters', 'Try clearing filters or changing your search term.')}
-                     </p>
-                  </div>
-               ) : (
-                  <div className="rounded-2xl bg-white shadow-sm border border-light-gray overflow-hidden">
-                     <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse">
-                           {/* Table Header */}
-                           <thead>
-                              <tr className="bg-field border-b border-light-gray text-sm font-bold text-secondary">
-                                 <th className="px-6 py-4">{t('star_th_laboratory', 'Laboratory')}</th>
-                                 <th className="px-6 py-4 text-center w-[170px]">
-                                    {t('star_th_assigned_on', 'Assigned On')}
-                                 </th>
-                                 <th className="px-6 py-4 text-center w-[170px]">
-                                    {t('star_th_status', 'Status')}
-                                 </th>
-                                 <th className="px-6 py-4 text-center w-[220px]">
-                                    {t('star_th_action', 'Action')}
-                                 </th>
-                              </tr>
-                           </thead>
-
-                           {/* Table Body */}
-                           <tbody className="divide-y divide-light-gray text-primary">
-                              {filteredAudits.map((item) => {
-                                 const isReAuditLocked = Boolean(
-                                    (item.current_attempt || 1) > 1 &&
-                                    !item.is_verification_ready &&
-                                    item.current_stage !== 'VERIFICATION_AUDIT' &&
-                                    item.current_stage !== 'COMMITTEE_ENDORSEMENT' &&
-                                    item.status !== 'SUBMITTED'
-                                 );
-                                 const isFailed = item.outcome === 'FAILED' || item.status === 'FAILED' || isReAuditLocked;
-                                 const isCompleted =
-                                    item.status === 'SUBMITTED' ||
-                                    item.outcome === 'VERIFIED' ||
-                                    item.current_stage === 'COMMITTEE_ENDORSEMENT' ||
-                                    isFailed;
-                                 const assignedDate = formatDate(item.assigned_auditor_at);
-
-                                 return (
-                                    <tr key={item.audit_id} className="hover:bg-slate-50/50 transition">
-                                       {/* 1. Laboratory & Hierarchy */}
-                                       <td className="px-6 py-4 align-middle">
-                                          <div className="space-y-1">
-                                             <div className="font-bold text-sm text-primary leading-snug">
-                                                {item.lab.lab_name}
-                                             </div>
-                                             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-semibold text-primary/80">
-                                                <span>
-                                                   {item.lab.faculty_name || t('unspecified_faculty', 'Faculty of Engineering')}
-                                                </span>
-                                                {item.lab.department_name && (
-                                                   <>
-                                                      <span className="text-light-gray font-normal">•</span>
-                                                      <span>{item.lab.department_name}</span>
-                                                   </>
-                                                )}
-                                                {item.lab.location && (
-                                                   <>
-                                                      <span className="text-light-gray font-normal">•</span>
-                                                      <span>{item.lab.location}</span>
-                                                   </>
-                                                )}
-                                             </div>
-                                          </div>
-                                       </td>
-
-                                       {/* 2. Assigned On */}
-                                       <td className="px-6 py-4 align-middle text-center whitespace-nowrap text-sm font-medium text-primary">
-                                          {assignedDate}
-                                       </td>
-
-                                       {/* 3. Status Badge (Icon-free pill matching RTP table) */}
-                                       <td className="px-6 py-4 align-middle text-center whitespace-nowrap">
-                                          {isCompleted ? (
-                                             isFailed ? (
-                                                <div className="flex flex-col items-center justify-center gap-1">
-                                                   <span className="inline-flex items-center justify-center font-bold text-red bg-light-red min-w-28 px-3 py-1 rounded-full text-xs border border-red/20 whitespace-nowrap">
-                                                       {t('star_audit_failed', 'Audit Failed')}
-                                                    </span>
-                                                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-secondary">
-                                                       <RotateCcw size={11} className="text-secondary" />
-                                                       <span>{t('star_re_audit_requested', 'Re-Audit Requested')}</span>
-                                                    </span>
-                                                 </div>
-                                             ) : (
-                                                <span className="inline-flex items-center justify-center font-bold text-teal bg-light-teal w-28 py-1 rounded-full text-xs border border-teal/30 whitespace-nowrap">
-                                                   {t('star_audit_verified', 'Verified')}
-                                                </span>
-                                             )
-                                          ) : (
-                                             <span className="inline-flex items-center justify-center font-bold text-yellow bg-light-yellow w-28 py-1 rounded-full text-xs border border-yellow/40 whitespace-nowrap">
-                                                {t('star_status_pending', 'Pending')}
-                                             </span>
-                                          )}
-                                       </td>
-
-                                       {/* 4. Action Button (No Icon) */}
-                                       <td className="px-6 py-4 align-middle text-center whitespace-nowrap">
-                                          <button
-                                             type="button"
-                                             onClick={() =>
-                                                navigate(`/star/audit-verification/${item.lab.lab_id}`)
-                                             }
-                                             className="inline-flex items-center justify-center h-8.5 px-4 rounded-xl bg-primary hover:bg-selected text-white text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer whitespace-nowrap"
-                                          >
-                                             {isCompleted
-                                                ? t('star_view_verification_findings', 'View Verification Findings')
-                                                : t('star_start_verification', 'Start Verification')}
-                                          </button>
-                                       </td>
-                                    </tr>
-                                 );
-                              })}
-                           </tbody>
-                        </table>
-                     </div>
+               {/* Pagination footer */}
+               {filteredAudits.length > pageSize && (
+                  <div className="px-6 py-3.5 border-t border-light-gray bg-field/30">
+                     <TablePagination
+                        page={page}
+                        pageSize={pageSize}
+                        total={filteredAudits.length}
+                        onPageChange={setPage}
+                        className="w-full"
+                     />
                   </div>
                )}
             </div>

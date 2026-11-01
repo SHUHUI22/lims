@@ -17,7 +17,9 @@ import { RequestRtpRevisionDto } from './dto/request-rtp-revision.dto';
 import { AssignAuditorDto } from './dto/assign-auditor.dto';
 import { SaveVerificationAuditDraftDto } from './dto/save-verification-audit-draft.dto';
 import { SubmitVerificationAuditDto } from './dto/submit-verification-audit.dto';
-import { AuditStage, StarRtpStatus, StarAuditStatus, AuditOutcome } from '@prisma/client';
+import { RequestReauditDto } from './dto/request-reaudit.dto';
+import { RecordCommitteeDecisionDto } from './dto/record-committee-decision.dto';
+import { AuditStage, CommitteeDecisionOutcome, StarRtpStatus, StarAuditStatus } from '@prisma/client';
 
 const DEFAULT_SC_ITEMS = [
    {
@@ -160,6 +162,11 @@ export class StarService {
          rtp_id: rtp.rtp_id,
          audit_cycle_id: rtp.audit_cycle_id,
          source: isSelfAudit ? 'SELF_AUDIT' : 'SAFETY_COMPLIANCE',
+         is_flagged_by_rfac: !isSelfAudit && Boolean(
+            resp?.is_flagged_by_rfac ||
+            resp?.remark?.includes('Flagged as violation by RFaC') ||
+            rtp.sc_response?.remark?.includes('Flagged as violation by RFaC')
+         ),
          sc_response_id: rtp.sc_response_id || null,
          audit_response_id: rtp.audit_response_id || null,
          statement_code: isSelfAudit ? item?.item_number || 'SA' : item?.sc_code || 'SC',
@@ -183,6 +190,7 @@ export class StarService {
          revision_requester: rtp.revision_requester || null,
          verified_by: rtp.verified_by || null,
          verified_by_name: rtp.verifier?.full_name || '',
+         verified_by_email: rtp.verifier?.email || '',
          verifier: rtp.verifier || null,
          verified_at: rtp.verified_at ? (typeof rtp.verified_at === 'string' ? rtp.verified_at : rtp.verified_at.toISOString()) : null,
          verification_remark: rtp.verification_remark || '',
@@ -292,8 +300,9 @@ export class StarService {
     * Get laboratories accessible to the current user with their active audit cycle status.
     * Lab PIC / Lab Admin only sees their specifically assigned laboratories.
     */
-   async getUserLabs(user: any) {
+   async getUserLabs(user: any, year?: number) {
       const currentYear = new Date().getFullYear();
+      const targetYear = year || currentYear;
 
       let labs: any[] = [];
 
@@ -303,9 +312,17 @@ export class StarService {
                faculty: true,
                department: true,
                audit_cycles: {
-                  where: { cycle_year: currentYear },
+                  where: { cycle_year: targetYear },
                   include: {
                      audits: true,
+                     rtps: true,
+                     sc_responses: true,
+                     committee_decision: {
+                        include: { recorder: { select: { user_id: true, full_name: true, email: true } } },
+                     },
+                     reaudit_requester: {
+                        select: { user_id: true, full_name: true, email: true },
+                     },
                   },
                },
             },
@@ -329,9 +346,17 @@ export class StarService {
                faculty: true,
                department: true,
                audit_cycles: {
-                  where: { cycle_year: currentYear },
+                  where: { cycle_year: targetYear },
                   include: {
                      audits: true,
+                     rtps: true,
+                     sc_responses: true,
+                     committee_decision: {
+                        include: { recorder: { select: { user_id: true, full_name: true, email: true } } },
+                     },
+                     reaudit_requester: {
+                        select: { user_id: true, full_name: true, email: true },
+                     },
                   },
                },
             },
@@ -357,15 +382,45 @@ export class StarService {
                faculty: true,
                department: true,
                audit_cycles: {
-                  where: { cycle_year: currentYear },
+                  where: { cycle_year: targetYear },
                   include: {
                      audits: true,
+                     rtps: true,
+                     sc_responses: true,
+                     committee_decision: {
+                        include: { recorder: { select: { user_id: true, full_name: true, email: true } } },
+                     },
+                     reaudit_requester: {
+                        select: { user_id: true, full_name: true, email: true },
+                     },
                   },
                },
             },
             orderBy: { lab_name: 'asc' },
          });
       }
+
+      const allLabIds = labs.map((l) => l.lab_id);
+      const allCycles = allLabIds.length > 0
+         ? await this.prisma.labAuditCycle.findMany({
+              where: { lab_id: { in: allLabIds } },
+              select: {
+                 lab_id: true,
+                 cycle_year: true,
+                 completed_at: true,
+                 current_stage: true,
+                 committee_decision: {
+                    select: {
+                       awarded_star: true,
+                       decision: true,
+                       valid_from: true,
+                       valid_until: true,
+                    },
+                 },
+              },
+              orderBy: { cycle_year: 'desc' },
+           })
+         : [];
 
       return labs.map((lab) => {
          const activeCycle = lab.audit_cycles?.[0] || null;
@@ -375,6 +430,48 @@ export class StarService {
          const verificationAudit = audits.find((a) => a.stage === AuditStage.VERIFICATION_AUDIT) || null;
          const isVerificationSubmitted = verificationAudit?.status === StarAuditStatus.SUBMITTED;
 
+         const isScSubmitted = Boolean(
+            activeCycle?.sc_submitted_at ||
+            (activeCycle?.is_sc_pass && activeCycle?.sc_passed_at) ||
+            (activeCycle && activeCycle.current_stage !== AuditStage.SAFETY_COMPLIANCE)
+         );
+         const unverifiedScRtps = (activeCycle?.rtps || []).filter(
+            (r: any) => r.sc_response_id && r.status !== StarRtpStatus.VERIFIED
+         );
+         const hasUnverifiedScRtps = unverifiedScRtps.length > 0;
+         const isScActuallyPassed = isScSubmitted && !hasUnverifiedScRtps && Boolean(
+            activeCycle?.is_sc_pass
+         );
+
+         const labCycles = allCycles.filter((c) => c.lab_id === lab.lab_id);
+
+         if (activeCycle) {
+            if (hasUnverifiedScRtps && activeCycle.is_sc_pass) {
+               void this.prisma.labAuditCycle.update({
+                  where: { audit_cycle_id: activeCycle.audit_cycle_id },
+                  data: {
+                     is_sc_pass: false,
+                     current_stage:
+                        !isSelfAuditSubmitted && activeCycle.current_stage === AuditStage.SELF_AUDIT
+                           ? AuditStage.SAFETY_COMPLIANCE
+                           : activeCycle.current_stage,
+                  },
+               }).catch(() => {});
+            } else if (isScSubmitted && !hasUnverifiedScRtps && !activeCycle.is_sc_pass && (activeCycle?.sc_responses?.length || 0) >= 15) {
+               void this.prisma.labAuditCycle.update({
+                  where: { audit_cycle_id: activeCycle.audit_cycle_id },
+                  data: {
+                     is_sc_pass: true,
+                     sc_passed_at: activeCycle.sc_passed_at || new Date(),
+                     current_stage:
+                        activeCycle.current_stage === AuditStage.SAFETY_COMPLIANCE
+                           ? AuditStage.SELF_AUDIT
+                           : activeCycle.current_stage,
+                  },
+               }).catch(() => {});
+            }
+         }
+
          return {
             lab_id: lab.lab_id,
             lab_name: lab.lab_name,
@@ -383,20 +480,28 @@ export class StarService {
             department: lab.department?.department_name || '',
             faculty_name: lab.faculty?.faculty_name || '',
             department_name: lab.department?.department_name || '',
-            cycle_year: currentYear,
-            current_stage: activeCycle?.current_stage || AuditStage.SAFETY_COMPLIANCE,
-            is_sc_pass: Boolean(
-               activeCycle?.is_sc_pass ||
-               activeCycle?.sc_passed_at ||
-               (activeCycle && activeCycle.current_stage !== AuditStage.SAFETY_COMPLIANCE)
-            ),
-            sc_passed_at: activeCycle?.sc_passed_at || null,
+            cycle_year: targetYear,
+            available_cycles: labCycles,
+            current_stage:
+               hasUnverifiedScRtps && !isSelfAuditSubmitted && activeCycle?.current_stage === AuditStage.SELF_AUDIT
+                  ? AuditStage.SAFETY_COMPLIANCE
+                  : (activeCycle?.current_stage || ('NOT_STARTED' as any)),
+            is_sc_pass: isScActuallyPassed,
+            sc_submitted_at: activeCycle?.sc_submitted_at || (isScActuallyPassed ? activeCycle?.sc_passed_at : null),
+            sc_passed_at: activeCycle?.sc_passed_at || (isScActuallyPassed ? new Date() : null),
+            is_sc_submitted: isScSubmitted,
             audit_cycle_id: activeCycle?.audit_cycle_id || null,
             is_self_audit_submitted: isSelfAuditSubmitted,
             is_verification_submitted: isVerificationSubmitted,
+            completed_at: activeCycle?.completed_at || null,
+            committee_decision: activeCycle?.committee_decision || null,
             assigned_auditor_id: verificationAudit?.assigned_auditor_id || selfAudit?.assigned_auditor_id || null,
             current_attempt: activeCycle?.current_attempt || 1,
-            return_reason: verificationAudit?.return_reason || null,
+            reaudit_reason: activeCycle?.reaudit_reason || null,
+            reaudit_requested_at: activeCycle?.reaudit_requested_at || null,
+            reaudit_stage: activeCycle?.reaudit_stage || null,
+            reaudit_requested_by: activeCycle?.reaudit_requested_by || null,
+            reaudit_requester_name: activeCycle?.reaudit_requester?.full_name || null,
          };
       });
    }
@@ -433,6 +538,7 @@ export class StarService {
                include: {
                   rtps: true,
                   sc_responses: true,
+                  committee_decision: true,
                   audits: {
                      include: {
                         element_scores: true,
@@ -450,14 +556,26 @@ export class StarService {
             lab_id: { in: labs.map((l) => l.lab_id) },
             cycle_year: { lt: cycleYear },
          },
+         include: { committee_decision: true },
          orderBy: { cycle_year: 'desc' },
       });
 
+      const now = new Date();
+      const isValidAwardedDecision = (decision: any) => Boolean(
+         decision &&
+         decision.valid_from &&
+         decision.valid_until &&
+         new Date(decision.valid_from) <= now &&
+         new Date(decision.valid_until) >= now
+      );
+
       const pastCycleMap = new Map<string, any>();
+      const expiredPastCycleMap = new Map<string, any>();
       for (const pc of allPastCycles) {
-         if (!pastCycleMap.has(pc.lab_id)) {
-            const isCompleted = pc.current_stage === AuditStage.COMMITTEE_ENDORSEMENT || Boolean(pc.completed_at);
-            const rating = isCompleted ? 6 : pc.is_sc_pass ? 5 : 4;
+         const isCompleted = Boolean(pc.committee_decision) && Boolean(pc.completed_at);
+         const decision = pc.committee_decision;
+         if (!pastCycleMap.has(pc.lab_id) && isCompleted && decision && isValidAwardedDecision(decision)) {
+            const rating = Number(decision.awarded_star);
             pastCycleMap.set(pc.lab_id, {
                cycle_year: pc.cycle_year,
                star_rating: rating,
@@ -471,6 +589,30 @@ export class StarService {
                            : rating === 3
                               ? '3 Stars (60-69%)'
                               : '1-2 Stars (< 60%)',
+               valid_until: decision.valid_until,
+            });
+         } else if (
+            !pastCycleMap.has(pc.lab_id) &&
+            !expiredPastCycleMap.has(pc.lab_id) &&
+            isCompleted &&
+            decision &&
+            !isValidAwardedDecision(decision)
+         ) {
+            const rating = Number(decision.awarded_star);
+            expiredPastCycleMap.set(pc.lab_id, {
+               cycle_year: pc.cycle_year,
+               star_rating: rating,
+               star_tier:
+                  rating === 6
+                     ? '6 Stars (90-100%)'
+                     : rating === 5
+                        ? '5 Stars (80-89%)'
+                        : rating === 4
+                           ? '4 Stars (70-79%)'
+                           : rating === 3
+                              ? '3 Stars (60-69%)'
+                              : '1-2 Stars (< 60%)',
+               valid_until: decision.valid_until,
             });
          }
       }
@@ -493,36 +635,46 @@ export class StarService {
 
       const labRows = labs.map((lab) => {
          const activeCycle = lab.audit_cycles?.[0] || null;
-         const currentStage = activeCycle?.current_stage || AuditStage.SAFETY_COMPLIANCE;
-         const isScPass = Boolean(activeCycle?.is_sc_pass);
+         const audits = activeCycle?.audits || [];
+         const selfAudit = audits.find((a) => a.stage === AuditStage.SELF_AUDIT) || null;
+         const isSelfAuditSubmitted = selfAudit?.status === StarAuditStatus.SUBMITTED;
+         const verificationAudit = audits.find((a) => a.stage === AuditStage.VERIFICATION_AUDIT) || null;
+         const isVerificationSubmitted = verificationAudit?.status === StarAuditStatus.SUBMITTED;
+
+         const isScSubmitted = Boolean(
+            activeCycle?.sc_submitted_at ||
+            (activeCycle?.is_sc_pass && activeCycle?.sc_passed_at) ||
+            (activeCycle && activeCycle.current_stage !== AuditStage.SAFETY_COMPLIANCE)
+         );
+         const unverifiedScRtps = (activeCycle?.rtps || []).filter(
+            (r: any) => r.sc_response_id && r.status !== StarRtpStatus.VERIFIED
+         );
+         const hasUnverifiedScRtps = unverifiedScRtps.length > 0;
+         const isScPass = isScSubmitted && !hasUnverifiedScRtps && Boolean(
+            activeCycle?.is_sc_pass
+         );
+         const currentStage =
+            hasUnverifiedScRtps && !isSelfAuditSubmitted && activeCycle?.current_stage === AuditStage.SELF_AUDIT
+               ? AuditStage.SAFETY_COMPLIANCE
+               : (activeCycle?.current_stage || AuditStage.SAFETY_COMPLIANCE);
 
          if (isScPass) {
             scPassedCount++;
          }
 
-         if (currentStage === AuditStage.SAFETY_COMPLIANCE) stageBreakdown.stage_1_safety_compliance++;
-         else if (currentStage === AuditStage.SELF_AUDIT) stageBreakdown.stage_2_self_audit++;
-         else if (currentStage === AuditStage.VERIFICATION_AUDIT) stageBreakdown.stage_3_verification_audit++;
-         else if (currentStage === AuditStage.COMMITTEE_ENDORSEMENT) stageBreakdown.stage_4_committee_endorsement++;
+         if (activeCycle) {
+            if (currentStage === AuditStage.SAFETY_COMPLIANCE) stageBreakdown.stage_1_safety_compliance++;
+            else if (currentStage === AuditStage.SELF_AUDIT) stageBreakdown.stage_2_self_audit++;
+            else if (currentStage === AuditStage.VERIFICATION_AUDIT) stageBreakdown.stage_3_verification_audit++;
+            else if (currentStage === AuditStage.COMMITTEE_DECISION) stageBreakdown.stage_4_committee_endorsement++;
+         }
 
          const rtps = activeCycle?.rtps || [];
          const scResponses = activeCycle?.sc_responses || [];
-         const audits = activeCycle?.audits || [];
-
-         const selfAudit = audits.find((a) => a.stage === AuditStage.SELF_AUDIT) || null;
-         const isSelfAuditSubmitted = selfAudit?.status === StarAuditStatus.SUBMITTED;
-
-         const verificationAudit = audits.find((a) => a.stage === AuditStage.VERIFICATION_AUDIT) || null;
-         const isVerificationSubmitted = verificationAudit?.status === StarAuditStatus.SUBMITTED;
          const labRtpTotal = rtps.length;
          const labRtpOpen = rtps.filter((r) => r.status === StarRtpStatus.OPEN).length;
          const labRtpCompleted = rtps.filter((r) => r.status === StarRtpStatus.COMPLETED).length;
          const labRtpVerified = rtps.filter((r) => r.status === StarRtpStatus.VERIFIED).length;
-
-         const isScSubmitted =
-            isScPass ||
-            Boolean(activeCycle?.sc_passed_at) ||
-            currentStage !== AuditStage.SAFETY_COMPLIANCE;
 
          // An RTP is only ready for RFaC verification if the corresponding stage has been submitted by the lab
          const completedRtpsAwaitingVerify = rtps.filter((r) => {
@@ -560,7 +712,18 @@ export class StarService {
             cycle_year: cycleYear,
             current_stage: currentStage,
             is_sc_pass: isScPass,
+            sc_submitted_at: activeCycle?.sc_submitted_at || (isScPass ? activeCycle?.sc_passed_at : null),
             sc_passed_at: activeCycle?.sc_passed_at || null,
+            is_sc_submitted: isScSubmitted,
+            current_attempt: activeCycle?.current_attempt || 1,
+            attempt: activeCycle?.current_attempt || 1,
+            reaudit_reason: activeCycle?.reaudit_reason || null,
+            reaudit_requested_at: activeCycle?.reaudit_requested_at || null,
+            reaudit_stage: activeCycle?.reaudit_stage || null,
+            is_self_audit_submitted: isSelfAuditSubmitted,
+            is_verification_submitted: isVerificationSubmitted,
+            completed_at: activeCycle?.completed_at || null,
+            committee_decision: activeCycle?.committee_decision || null,
             sc_stats: {
                total_answered: scResponses.length,
                violations_count: violationsCount,
@@ -588,6 +751,24 @@ export class StarService {
                needs_verification: hasCompletedAwaitingVerify,
             },
             latest_past_achievement: pastCycleMap.get(lab.lab_id) || null,
+            expired_past_achievement:
+               activeCycle?.committee_decision && activeCycle?.completed_at && !isValidAwardedDecision(activeCycle.committee_decision)
+                  ? {
+                       cycle_year: activeCycle.cycle_year,
+                       star_rating: Number(activeCycle.committee_decision.awarded_star),
+                       star_tier:
+                          Number(activeCycle.committee_decision.awarded_star) === 6
+                             ? '6 Stars (90-100%)'
+                             : Number(activeCycle.committee_decision.awarded_star) === 5
+                                ? '5 Stars (80-89%)'
+                                : Number(activeCycle.committee_decision.awarded_star) === 4
+                                   ? '4 Stars (70-79%)'
+                                   : Number(activeCycle.committee_decision.awarded_star) === 3
+                                      ? '3 Stars (60-69%)'
+                                      : '1-2 Stars (< 60%)',
+                       valid_until: activeCycle.committee_decision.valid_until,
+                    }
+                  : expiredPastCycleMap.get(lab.lab_id) || null,
          };
       });
 
@@ -621,14 +802,15 @@ export class StarService {
                const noAuditorAssigned =
                   !lab.verification_stats?.assigned_auditor_id &&
                   !lab.self_audit_stats?.assigned_auditor_id;
-               if (allRtpsVerified && noAuditorAssigned) {
+               const notCompleted = !(lab.completed_at && lab.committee_decision);
+               if (allRtpsVerified && noAuditorAssigned && notCompleted) {
                   stage2ReadyToAssign++;
                }
             } else {
                stage2InProgress++;
             }
 
-            if (lab.current_stage === AuditStage.VERIFICATION_AUDIT || lab.current_stage === AuditStage.COMMITTEE_ENDORSEMENT) {
+            if (lab.current_stage === AuditStage.VERIFICATION_AUDIT || lab.current_stage === AuditStage.COMMITTEE_DECISION) {
                if (lab.verification_stats?.is_verified) {
                   stage3Verified++;
                } else {
@@ -636,8 +818,10 @@ export class StarService {
                }
             }
 
-            if (lab.current_stage === AuditStage.COMMITTEE_ENDORSEMENT) {
+            if (lab.current_stage === AuditStage.COMMITTEE_DECISION && !lab.committee_decision) {
                stage4Pending++;
+            } else if (lab.committee_decision) {
+               stage4Endorsed++;
             }
          }
       }
@@ -648,22 +832,31 @@ export class StarService {
          five_star: 0,
          four_star: 0,
          three_star: 0,
-         one_two_star: 0,
+         two_star: 0,
+         one_star: 0,
          in_progress: 0,
       };
 
       for (const lab of labRows) {
-         const rating = lab.latest_past_achievement?.star_rating;
-         if (rating === 6) {
+         const decision = lab.committee_decision;
+         const rating = lab.completed_at && decision && isValidAwardedDecision(decision)
+            ? Number(decision.awarded_star)
+            : lab.latest_past_achievement?.star_rating;
+         const ratingBucket = typeof rating === 'number' && Number.isFinite(rating)
+            ? Math.floor(rating)
+            : null;
+         if (ratingBucket === 6) {
             starDistribution.six_star++;
-         } else if (rating === 5) {
+         } else if (ratingBucket === 5) {
             starDistribution.five_star++;
-         } else if (rating === 4) {
+         } else if (ratingBucket === 4) {
             starDistribution.four_star++;
-         } else if (rating === 3) {
+         } else if (ratingBucket === 3) {
             starDistribution.three_star++;
-         } else if (rating === 2 || rating === 1) {
-            starDistribution.one_two_star++;
+         } else if (ratingBucket === 2) {
+            starDistribution.two_star++;
+         } else if (ratingBucket === 1) {
+            starDistribution.one_star++;
          } else {
             starDistribution.in_progress++;
          }
@@ -726,6 +919,16 @@ export class StarService {
    }
 
    /**
+    * Initiate a new audit cycle for a lab (1st audit or renewal after expiry)
+    */
+   async initiateAuditCycle(user: any, labId: string, year?: number) {
+      await this.validateUserLabAccess(user, labId);
+      const targetYear = year || new Date().getFullYear();
+      const cycle = await this.getOrCreateAuditCycle(labId, targetYear);
+      return { success: true, cycle };
+   }
+
+   /**
     * Find or create cycle for a lab and year
     */
    async getOrCreateAuditCycle(labId: string, year?: number) {
@@ -768,6 +971,15 @@ export class StarService {
             lab_id_cycle_year: {
                lab_id: labId,
                cycle_year: cycleYear,
+            },
+         },
+         include: {
+            reaudit_requester: {
+               select: {
+                  user_id: true,
+                  full_name: true,
+                  email: true,
+               },
             },
          },
       });
@@ -832,15 +1044,9 @@ export class StarService {
             compliantCount++;
          }
 
-         const roleName = resp.submitter?.role?.role_name;
          const isFlaggedByRfac = Boolean(
             resp.is_violate &&
-            (roleName === 'SUPER_ADMIN' ||
-               roleName === 'PTJ_ADMIN' ||
-               roleName === 'RFAC_CHAIR' ||
-               roleName === 'RFAC_SECRETARIAT' ||
-               roleName === 'RFAC_REVIEWER' ||
-               resp.remark?.includes('Flagged as violation by RFaC'))
+            resp.remark?.includes('Flagged as violation by RFaC')
          );
 
          return {
@@ -870,8 +1076,8 @@ export class StarService {
       };
 
       const isScSubmitted = Boolean(
-         cycle?.is_sc_pass ||
-         cycle?.sc_passed_at ||
+         cycle?.sc_submitted_at ||
+         (cycle?.is_sc_pass && cycle?.sc_passed_at) ||
          (cycle && cycle.current_stage !== AuditStage.SAFETY_COMPLIANCE)
       );
 
@@ -893,6 +1099,46 @@ export class StarService {
            })
          : null;
 
+      const unverifiedScRtps = allRtps.filter((r) => r.sc_response_id && r.status !== StarRtpStatus.VERIFIED);
+      const hasUnverifiedScRtps = unverifiedScRtps.length > 0;
+      const isScActuallyPassed = isScSubmitted && !hasUnverifiedScRtps && Boolean(
+         cycle?.is_sc_pass
+      );
+
+      if (cycle) {
+         const isSelfAuditAlreadySubmitted = selfAudit?.status === StarAuditStatus.SUBMITTED;
+         if (hasUnverifiedScRtps && (cycle.is_sc_pass || (!isSelfAuditAlreadySubmitted && cycle.current_stage === AuditStage.SELF_AUDIT))) {
+            const newStage = !isSelfAuditAlreadySubmitted && cycle.current_stage === AuditStage.SELF_AUDIT
+               ? AuditStage.SAFETY_COMPLIANCE
+               : cycle.current_stage;
+            await this.prisma.labAuditCycle.update({
+               where: { audit_cycle_id: cycle.audit_cycle_id },
+               data: {
+                  is_sc_pass: false,
+                  current_stage: newStage,
+               },
+            });
+            cycle.is_sc_pass = false;
+            cycle.current_stage = newStage;
+         } else if (isScSubmitted && !hasUnverifiedScRtps && !cycle.is_sc_pass && existingResponses.length >= masterItems.length) {
+            await this.prisma.labAuditCycle.update({
+               where: { audit_cycle_id: cycle.audit_cycle_id },
+               data: {
+                  is_sc_pass: true,
+                  sc_passed_at: cycle.sc_passed_at || new Date(),
+                  current_stage:
+                     cycle.current_stage === AuditStage.SAFETY_COMPLIANCE
+                        ? AuditStage.SELF_AUDIT
+                        : cycle.current_stage,
+               },
+            });
+            cycle.is_sc_pass = true;
+            if (cycle.current_stage === AuditStage.SAFETY_COMPLIANCE) {
+               cycle.current_stage = AuditStage.SELF_AUDIT;
+            }
+         }
+      }
+
       // Check if Verification Audit exists and who is assigned
       const verificationAudit = cycle
          ? await this.prisma.starAudit.findUnique({
@@ -903,6 +1149,7 @@ export class StarService {
                  },
               },
               include: {
+                 element_scores: true,
                  assigned_auditor: {
                     select: {
                        user_id: true,
@@ -943,16 +1190,51 @@ export class StarService {
          verificationAudit?.assigned_auditor?.internal_user?.department?.department_name ||
          '';
 
+      const allCycles = await this.prisma.labAuditCycle.findMany({
+         where: { lab_id: labId },
+         select: {
+            cycle_year: true,
+            completed_at: true,
+            current_stage: true,
+            committee_decision: {
+               select: {
+                  awarded_star: true,
+                  decision: true,
+                  valid_from: true,
+                  valid_until: true,
+               },
+            },
+         },
+         orderBy: { cycle_year: 'desc' },
+      });
+
+
+
       return {
          cycle: {
             audit_cycle_id: cycle?.audit_cycle_id || null,
             cycle_year: cycleYear,
-            current_stage: cycle?.current_stage || AuditStage.SAFETY_COMPLIANCE,
+            current_stage: cycle?.current_stage || ('NOT_STARTED' as any),
             current_attempt: cycle?.current_attempt || 1,
-            is_sc_pass: Boolean(cycle?.is_sc_pass || cycle?.sc_passed_at),
+            is_sc_pass: Boolean(cycle?.is_sc_pass),
+            sc_submitted_at: cycle?.sc_submitted_at || (cycle?.is_sc_pass ? cycle?.sc_passed_at : null),
             sc_passed_at: cycle?.sc_passed_at || null,
             is_sc_submitted: isScSubmitted,
+            reaudit_reason: cycle?.reaudit_reason || null,
+            reaudit_requested_at: cycle?.reaudit_requested_at || null,
+            reaudit_stage: cycle?.reaudit_stage || null,
+            reaudit_requested_by: cycle?.reaudit_requested_by || null,
+            reaudit_requester_name: (cycle as any)?.reaudit_requester?.full_name || null,
+            started_at: cycle?.started_at || null,
+            completed_at: cycle?.completed_at || null,
+            committee_decision: cycle
+               ? await this.prisma.starCommitteeDecision.findUnique({
+                    where: { audit_cycle_id: cycle.audit_cycle_id },
+                    include: { recorder: { select: { user_id: true, full_name: true, email: true } } },
+                 })
+               : null,
          },
+         available_cycles: allCycles,
          lab: {
             lab_id: lab.lab_id,
             lab_name: lab.lab_name,
@@ -966,7 +1248,7 @@ export class StarService {
             compliant_count: compliantCount,
             unanswered_count: unansweredCount,
             is_all_answered: unansweredCount === 0,
-            is_sc_pass: Boolean(cycle?.is_sc_pass || cycle?.sc_passed_at || isScSubmitted),
+            is_sc_pass: Boolean(cycle?.is_sc_pass),
             is_sc_submitted: isScSubmitted,
             rtp_summary: rtpSummary,
          },
@@ -980,13 +1262,13 @@ export class StarService {
                  submitted_at: selfAudit.submitted_at,
                  is_submitted: selfAudit.status === StarAuditStatus.SUBMITTED,
               }
+
             : null,
          verification_audit: verificationAudit
             ? {
                  audit_id: verificationAudit.audit_id,
                  stage: verificationAudit.stage,
                  status: verificationAudit.status,
-                 outcome: verificationAudit.outcome,
                  submitted_at: verificationAudit.submitted_at,
                  assigned_auditor_id: verificationAudit.assigned_auditor_id,
                  assigned_auditor_at: verificationAudit.assigned_auditor_at,
@@ -1002,6 +1284,102 @@ export class StarService {
               }
             : null,
       };
+   }
+
+   async recordCommitteeDecision(user: any, body: RecordCommitteeDecisionDto) {
+      if (user.role !== 'SUPER_ADMIN') {
+         throw new ForbiddenException('Only Super Admin can record a committee decision.');
+      }
+
+      const targetYear = body.cycle_year || new Date().getFullYear();
+      const meetingDate = new Date(`${body.meeting_date}T00:00:00.000Z`);
+      if (Number.isNaN(meetingDate.getTime())) {
+         throw new BadRequestException('A valid committee meeting date is required.');
+      }
+
+      const validUntil = new Date(meetingDate);
+      const meetingMonth = validUntil.getUTCMonth();
+      validUntil.setUTCFullYear(validUntil.getUTCFullYear() + 2);
+      if (validUntil.getUTCMonth() !== meetingMonth) {
+         validUntil.setUTCMonth(meetingMonth + 1, 0);
+      }
+
+      return this.prisma.$transaction(async (tx) => {
+         const cycle = await tx.labAuditCycle.findUnique({
+            where: {
+               lab_id_cycle_year: {
+                  lab_id: body.lab_id,
+                  cycle_year: targetYear,
+               },
+            },
+            include: {
+               audits: {
+                  where: { stage: AuditStage.VERIFICATION_AUDIT },
+                  include: { element_scores: true },
+               },
+               committee_decision: true,
+            },
+         });
+
+         if (!cycle) {
+            throw new NotFoundException('No audit cycle found for this laboratory and year.');
+         }
+         if (cycle.completed_at || cycle.committee_decision) {
+            throw new BadRequestException('A committee decision has already been recorded for this audit cycle.');
+         }
+         if (cycle.current_stage !== AuditStage.COMMITTEE_DECISION) {
+            throw new BadRequestException('Audit Verification must be completed before recording the committee decision.');
+         }
+
+         const verificationAudit = cycle.audits[0];
+         if (!verificationAudit || verificationAudit.status !== StarAuditStatus.SUBMITTED) {
+            throw new BadRequestException('Audit Verification must be submitted before recording the committee decision.');
+         }
+
+         const proposedStar = Number(
+            verificationAudit.element_scores.reduce((sum, score) => sum + Number(score.contribution_rating), 0).toFixed(2)
+         );
+         if (!Number.isFinite(proposedStar) || proposedStar < 1 || proposedStar > 6) {
+            throw new BadRequestException('The auditor proposed star rating is invalid.');
+         }
+
+         const awardedStar = body.decision === CommitteeDecisionOutcome.AWARD_AS_PROPOSED
+            ? proposedStar
+            : Number(body.awarded_star);
+         if (
+            !Number.isFinite(awardedStar) ||
+            awardedStar < 1 ||
+            awardedStar > 6 ||
+            Math.round(awardedStar * 100) !== awardedStar * 100
+         ) {
+            throw new BadRequestException('A final awarded star rating from 1.00 to 6.00 with up to two decimal places is required.');
+         }
+
+         const decision = await tx.starCommitteeDecision.create({
+            data: {
+               audit_cycle_id: cycle.audit_cycle_id,
+               decision: body.decision,
+               proposed_star: proposedStar,
+               awarded_star: awardedStar,
+               meeting_date: meetingDate,
+               meeting_minutes: body.meeting_minutes?.trim() || null,
+               remarks: body.remarks?.trim() || null,
+               valid_from: meetingDate,
+               valid_until: validUntil,
+               recorded_by: user.user_id,
+            },
+            include: {
+               recorder: { select: { user_id: true, full_name: true, email: true } },
+            },
+         });
+
+         await tx.labAuditCycle.update({
+            where: { audit_cycle_id: cycle.audit_cycle_id },
+            data: { completed_at: new Date() },
+         });
+
+         return { success: true, decision };
+      });
    }
 
    /**
@@ -1034,16 +1412,10 @@ export class StarService {
             },
          });
 
-         const existingRoleName = existing?.submitter?.role?.role_name;
          const isExistingRfacFlag = Boolean(
             existing &&
             existing.is_violate === true &&
-            (existingRoleName === 'SUPER_ADMIN' ||
-               existingRoleName === 'PTJ_ADMIN' ||
-               existingRoleName === 'RFAC_CHAIR' ||
-               existingRoleName === 'RFAC_SECRETARIAT' ||
-               existingRoleName === 'RFAC_REVIEWER' ||
-               existing.remark?.includes('Flagged as violation by RFaC'))
+            existing.remark?.includes('Flagged as violation by RFaC')
          );
 
          // If item is unanswered (is_violate === null), remove the response record
@@ -1079,10 +1451,25 @@ export class StarService {
          let targetRemark = item.remark || null;
          let targetSubmittedBy = user.user_id;
 
+         // If the item already exists and neither its violation status, remark, nor evidence changed,
+         // preserve the original submitter so RFaC actions on other items don't overwrite this item's author!
+         if (
+            existing &&
+            existing.is_violate === targetIsViolate &&
+            (existing.remark || null) === targetRemark &&
+            (existing.evidence_url || null) === (item.evidence_url || null)
+         ) {
+            targetSubmittedBy = existing.submitted_by || user.user_id;
+         }
+
          // Prevent lab users / PIC from overriding or removing an RFaC auditor flag
          if (isExistingRfacFlag && !isRfacOrAdmin) {
             targetIsViolate = true;
             targetSubmittedBy = existing?.submitted_by || user.user_id;
+            if (!targetRemark?.includes('Flagged as violation by RFaC')) {
+               const clean = targetRemark?.replace(/\[\s*Flagged as violation by RFaC\s*\]/gi, '').trim() || '';
+               targetRemark = clean ? `${clean} [Flagged as violation by RFaC]` : '[Flagged as violation by RFaC]';
+            }
          }
 
          // Clean up old evidence file if evidence_url is updated/removed
@@ -1102,7 +1489,6 @@ export class StarService {
                evidence_url: item.evidence_url || null,
                remark: targetRemark,
                submitted_by: targetSubmittedBy,
-               submitted_at: new Date(),
             },
             create: {
                audit_cycle_id: cycle.audit_cycle_id,
@@ -1111,7 +1497,7 @@ export class StarService {
                evidence_url: item.evidence_url || null,
                remark: targetRemark,
                submitted_by: user.user_id,
-               submitted_at: new Date(),
+               submitted_at: null,
             },
          });
 
@@ -1165,15 +1551,57 @@ export class StarService {
 
       // In draft mode, unsubmitted cycles (current_stage === SAFETY_COMPLIANCE and no sc_passed_at)
       // must NOT auto-pass without explicitly clicking the "Submit Safety Compliance" button.
-      if (openScRtpsCount > 0) {
-         if (cycle.current_stage === AuditStage.SAFETY_COMPLIANCE && !cycle.sc_passed_at) {
+      const unverifiedScRtpsCount = await this.prisma.starRtp.count({
+         where: {
+            audit_cycle_id: cycle.audit_cycle_id,
+            sc_response_id: { not: null },
+            status: { not: StarRtpStatus.VERIFIED },
+         },
+      });
+
+      const isAlreadySubmitted = Boolean(
+         cycle.sc_submitted_at ||
+         cycle.sc_passed_at ||
+         cycle.current_stage !== AuditStage.SAFETY_COMPLIANCE
+      );
+
+      if (unverifiedScRtpsCount > 0) {
+         const selfAudit = await this.prisma.starAudit.findUnique({
+            where: {
+               audit_cycle_id_stage: {
+                  audit_cycle_id: cycle.audit_cycle_id,
+                  stage: AuditStage.SELF_AUDIT,
+               },
+            },
+         });
+         const isSelfAuditAlreadySubmitted = selfAudit?.status === StarAuditStatus.SUBMITTED;
+         const newStage = !isSelfAuditAlreadySubmitted && cycle.current_stage === AuditStage.SELF_AUDIT
+            ? AuditStage.SAFETY_COMPLIANCE
+            : cycle.current_stage;
+
+         if (cycle.is_sc_pass || cycle.current_stage !== newStage) {
             await this.prisma.labAuditCycle.update({
                where: { audit_cycle_id: cycle.audit_cycle_id },
                data: {
                   is_sc_pass: false,
+                  current_stage: newStage,
                },
             });
+            cycle.is_sc_pass = false;
+            cycle.current_stage = newStage;
          }
+      } else if (unverifiedScRtpsCount === 0 && isAlreadySubmitted && totalResponsesCount >= totalMasterCount && !cycle.is_sc_pass) {
+         await this.prisma.labAuditCycle.update({
+            where: { audit_cycle_id: cycle.audit_cycle_id },
+            data: {
+               is_sc_pass: true,
+               sc_passed_at: cycle.sc_passed_at || new Date(),
+               current_stage:
+                  cycle.current_stage === AuditStage.SAFETY_COMPLIANCE
+                     ? AuditStage.SELF_AUDIT
+                     : cycle.current_stage,
+            },
+         });
       }
 
       return this.getSafetyComplianceOverview(user, dto.lab_id, dto.cycle_year);
@@ -1197,25 +1625,25 @@ export class StarService {
       // Save all responses
       await this.saveDraft(user, dto);
 
-      const violations = dto.responses.filter((r) => r.is_violate === true);
-
-      // Check if all violations have COMPLETED or VERIFIED RTPs
-      const openScRtps = await this.prisma.starRtp.count({
-         where: {
-            audit_cycle_id: cycle.audit_cycle_id,
-            sc_response_id: { not: null },
-            status: StarRtpStatus.OPEN,
+      // Mark all responses as submitted_at = new Date()
+      await this.prisma.starSafetyComplianceResponse.updateMany({
+         where: { audit_cycle_id: cycle.audit_cycle_id },
+         data: {
+            submitted_at: new Date(),
          },
       });
 
+      const violations = dto.responses.filter((r) => r.is_violate === true);
+
       let updatedCycle = cycle;
 
-      if (violations.length === 0 || openScRtps === 0) {
-         // Zero tolerance passed or all violations resolved via RTP!
+      if (violations.length === 0) {
+         // Zero tolerance passed immediately!
          updatedCycle = await this.prisma.labAuditCycle.update({
             where: { audit_cycle_id: cycle.audit_cycle_id },
             data: {
                is_sc_pass: true,
+               sc_submitted_at: new Date(),
                sc_passed_at: new Date(),
                current_stage:
                   cycle.current_stage === AuditStage.SAFETY_COMPLIANCE
@@ -1224,12 +1652,26 @@ export class StarService {
             },
          });
       } else {
-         // Has unresolved violations -> remains unpassed until RTPs are completed
+         // Has violations -> lab can submit, but stage 2 remains locked until all RTPs are verified by RFaC
+         const unverifiedScRtps = await this.prisma.starRtp.count({
+            where: {
+               audit_cycle_id: cycle.audit_cycle_id,
+               sc_response_id: { not: null },
+               status: { not: StarRtpStatus.VERIFIED },
+            },
+         });
+         const isAllVerified = unverifiedScRtps === 0;
+
          updatedCycle = await this.prisma.labAuditCycle.update({
             where: { audit_cycle_id: cycle.audit_cycle_id },
             data: {
-               is_sc_pass: false,
-               sc_passed_at: null,
+               is_sc_pass: isAllVerified,
+               sc_submitted_at: new Date(),
+               sc_passed_at: isAllVerified ? new Date() : null,
+               current_stage:
+                  isAllVerified && cycle.current_stage === AuditStage.SAFETY_COMPLIANCE
+                     ? AuditStage.SELF_AUDIT
+                     : cycle.current_stage,
             },
          });
       }
@@ -1261,15 +1703,6 @@ export class StarService {
                   },
                },
             },
-            department: {
-               include: {
-                  users: {
-                     include: {
-                        user: true,
-                     },
-                  },
-               },
-            },
          },
       });
 
@@ -1280,25 +1713,13 @@ export class StarService {
       const staffMap = new Map<string, { user_id: string; full_name: string; email: string; staff_id?: string; role?: string }>();
 
       for (const admin of lab.lab_admins) {
-         if (admin.user?.user) {
+         if (admin.user?.user && admin.user.user.is_active !== false) {
             staffMap.set(admin.user.user.user_id, {
                user_id: admin.user.user.user_id,
                full_name: admin.user.user.full_name,
                email: admin.user.user.email,
                staff_id: admin.user.matric_or_staff_id,
                role: 'LAB_ADMIN',
-            });
-         }
-      }
-
-      for (const deptUser of lab.department?.users || []) {
-         if (deptUser.user && !staffMap.has(deptUser.user.user_id)) {
-            staffMap.set(deptUser.user.user_id, {
-               user_id: deptUser.user.user_id,
-               full_name: deptUser.user.full_name,
-               email: deptUser.user.email,
-               staff_id: deptUser.matric_or_staff_id,
-               role: 'STAFF',
             });
          }
       }
@@ -1318,6 +1739,15 @@ export class StarService {
             lab_id_cycle_year: {
                lab_id: labId,
                cycle_year: cycleYear,
+            },
+         },
+         include: {
+            reaudit_requester: {
+               select: {
+                  user_id: true,
+                  full_name: true,
+                  email: true,
+               },
             },
          },
       });
@@ -1471,6 +1901,12 @@ export class StarService {
          );
       }
 
+      if (!dto.fix_evidence_url) {
+         throw new BadRequestException(
+            'Proof of fix document is required before submitting corrective action.'
+         );
+      }
+
       if (
          dto.fix_evidence_url !== undefined &&
          rtp.fix_evidence_url &&
@@ -1506,43 +1942,7 @@ export class StarService {
          },
       });
 
-      // Check if ALL SC RTPs for this cycle are now COMPLETED or VERIFIED
-      const remainingOpenScRtps = await this.prisma.starRtp.count({
-         where: {
-            audit_cycle_id: rtp.audit_cycle_id,
-            sc_response_id: { not: null },
-            status: StarRtpStatus.OPEN,
-         },
-      });
-
-      if (remainingOpenScRtps === 0) {
-         const cycle = await this.prisma.labAuditCycle.findUnique({
-            where: { audit_cycle_id: rtp.audit_cycle_id },
-         });
-
-         const scResponseCount = await this.prisma.starSafetyComplianceResponse.count({
-            where: { audit_cycle_id: rtp.audit_cycle_id },
-         });
-
-         const totalMaster = await this.prisma.starSafetyComplianceItem.count();
-
-         // Only update pass status & timestamp if the cycle was ALREADY submitted previously
-         // (e.g. RFaC flagged a violation post-submission).
-         // If still in unsubmitted draft mode, the lab MUST submit manually via "Submit Safety Compliance".
-         const isAlreadySubmitted = Boolean(
-            cycle && (cycle.sc_passed_at || cycle.current_stage !== AuditStage.SAFETY_COMPLIANCE)
-         );
-
-         if (isAlreadySubmitted && scResponseCount >= totalMaster && cycle) {
-            await this.prisma.labAuditCycle.update({
-               where: { audit_cycle_id: rtp.audit_cycle_id },
-               data: {
-                  is_sc_pass: true,
-                  sc_passed_at: new Date(),
-               },
-            });
-         }
-      }
+      // Lab submitted fix -> awaiting RFaC reviewer verification
 
       return {
          success: true,
@@ -1600,6 +2000,45 @@ export class StarService {
          },
       });
 
+      // Check if ALL SC RTPs for this cycle are now VERIFIED
+      const remainingUnverifiedSc = await this.prisma.starRtp.count({
+         where: {
+            audit_cycle_id: rtp.audit_cycle_id,
+            sc_response_id: { not: null },
+            status: { not: StarRtpStatus.VERIFIED },
+         },
+      });
+
+      if (remainingUnverifiedSc === 0) {
+         const cycle = await this.prisma.labAuditCycle.findUnique({
+            where: { audit_cycle_id: rtp.audit_cycle_id },
+         });
+
+         const scResponseCount = await this.prisma.starSafetyComplianceResponse.count({
+            where: { audit_cycle_id: rtp.audit_cycle_id },
+         });
+
+         const totalMaster = await this.prisma.starSafetyComplianceItem.count();
+
+         const isAlreadySubmitted = Boolean(
+            cycle && (cycle.sc_submitted_at || cycle.sc_passed_at || cycle.current_stage !== AuditStage.SAFETY_COMPLIANCE)
+         );
+
+         if (isAlreadySubmitted && scResponseCount >= totalMaster && cycle) {
+            await this.prisma.labAuditCycle.update({
+               where: { audit_cycle_id: rtp.audit_cycle_id },
+               data: {
+                  is_sc_pass: true,
+                  sc_passed_at: cycle.sc_passed_at || new Date(),
+                  current_stage:
+                     cycle.current_stage === AuditStage.SAFETY_COMPLIANCE
+                        ? AuditStage.SELF_AUDIT
+                        : cycle.current_stage,
+               },
+            });
+         }
+      }
+
       // Check if ALL RTPs for this cycle are now VERIFIED
       const remainingUnverified = await this.prisma.starRtp.count({
          where: {
@@ -1620,7 +2059,7 @@ export class StarService {
          const totalMaster = await this.prisma.starSafetyComplianceItem.count();
 
          const isAlreadySubmitted = Boolean(
-            cycle && (cycle.sc_passed_at || cycle.current_stage !== AuditStage.SAFETY_COMPLIANCE)
+            cycle && (cycle.sc_submitted_at || cycle.sc_passed_at || cycle.current_stage !== AuditStage.SAFETY_COMPLIANCE)
          );
 
          if (isAlreadySubmitted && scResponseCount >= totalMaster && cycle) {
@@ -1664,8 +2103,6 @@ export class StarService {
                },
                data: {
                   status: StarAuditStatus.IN_PROGRESS,
-                  outcome: null,
-                  return_reason: null,
                   submitted_at: null,
                },
             });
@@ -1753,6 +2190,7 @@ export class StarService {
          orderBy: { cycle_year: 'desc' },
          include: {
             rtps: true,
+            committee_decision: true,
          },
       });
 
@@ -1761,8 +2199,12 @@ export class StarService {
          .filter((c) => c.cycle_year < currentYear)
          .map((c) => {
             // Compute realistic tier info based on cycle stage/data
-            const isCompleted = c.current_stage === AuditStage.COMMITTEE_ENDORSEMENT || Boolean(c.completed_at);
-            const rating = isCompleted ? 6 : c.is_sc_pass ? 5 : 4;
+            const isCompleted = Boolean(c.completed_at && c.committee_decision);
+            const rating = c.committee_decision && isCompleted
+               ? Number(c.committee_decision.awarded_star)
+               : c.is_sc_pass
+                  ? 5
+                  : 4;
             const tierName =
                rating === 6
                   ? '6 Stars (90-100%)'
@@ -1782,7 +2224,7 @@ export class StarService {
                completed_at: c.completed_at,
                star_rating: rating,
                star_tier: tierName,
-               overall_score: rating === 6 ? 94.5 : rating === 5 ? 86.0 : rating === 4 ? 74.0 : 65.0,
+               overall_score: Number(((rating / 6) * 100).toFixed(2)),
                total_rtps: c.rtps.length,
                verified_rtps: c.rtps.filter((r) => r.status === StarRtpStatus.VERIFIED).length,
                lead_auditor: 'UM Safety & Health Accreditation Panel',
@@ -1923,30 +2365,135 @@ export class StarService {
       }
 
       // Check active audit cycle
-      let cycle = await this.prisma.labAuditCycle.findUnique({
+      let cycle: any = await this.prisma.labAuditCycle.findUnique({
          where: {
             lab_id_cycle_year: {
                lab_id: labId,
                cycle_year: targetYear,
             },
          },
+         include: {
+            reaudit_requester: {
+               select: {
+                  user_id: true,
+                  full_name: true,
+                  email: true,
+               },
+            },
+         },
       });
 
       if (!cycle) {
-         cycle = await this.prisma.labAuditCycle.create({
-            data: {
-               lab_id: labId,
-               cycle_year: targetYear,
-               current_stage: AuditStage.SAFETY_COMPLIANCE,
-               is_sc_pass: false,
-               current_attempt: 1,
+         const allCycles = await this.prisma.labAuditCycle.findMany({
+            where: { lab_id: labId },
+            include: {
+               committee_decision: true,
             },
+            orderBy: { cycle_year: 'desc' },
          });
+
+         const elements = await this.prisma.starChecklistElement.findMany({
+            include: {
+               checklist_items: {
+                  orderBy: { item_number: 'asc' },
+               },
+            },
+            orderBy: { element_code: 'asc' },
+         });
+
+         const isUserAppointedAuditorForLab = Boolean(
+            await this.prisma.starAudit.findFirst({
+               where: {
+                  assigned_auditor_id: user.user_id,
+                  audit_cycle: {
+                     lab_id: labId,
+                  },
+               },
+            }) ||
+            user.role === 'SUPER_ADMIN' ||
+            user.role === 'PTJ_ADMIN'
+         );
+
+         return {
+            lab: {
+               lab_id: lab.lab_id,
+               lab_name: lab.lab_name,
+               location: lab.location,
+               faculty_name: lab.faculty?.faculty_name || '',
+               department_name: lab.department?.department_name || '',
+            },
+            available_cycles: allCycles,
+            cycle: {
+               audit_cycle_id: null,
+               cycle_year: targetYear,
+               current_stage: 'NOT_STARTED' as any,
+               current_attempt: 1,
+               is_sc_pass: false,
+               sc_passed_at: null,
+               reaudit_reason: null,
+               reaudit_requested_at: null,
+               reaudit_stage: null,
+               reaudit_requested_by: null,
+               reaudit_requester_name: null,
+               started_at: null,
+               completed_at: null,
+            },
+            self_audit: {
+               audit_id: null,
+               stage: AuditStage.SELF_AUDIT,
+               status: 'NOT_STARTED' as any,
+               submitted_at: null,
+               responses: {},
+               scores: [],
+               star_rating: 0,
+            },
+            verification_audit: {
+               audit_id: null,
+               stage: AuditStage.VERIFICATION_AUDIT,
+               status: 'NOT_STARTED' as any,
+               submitted_at: null,
+               assigned_auditor_id: null,
+               assigned_auditor_at: null,
+               assigned_auditor: null,
+               responses: {},
+               scores: [],
+               star_rating: 0,
+            },
+            elements: elements.map((el) => ({
+               element_id: el.element_id,
+               element_code: el.element_code,
+               element_name: el.element_name,
+               weightage: Number(el.weightage),
+               total_items: el.checklist_items.length,
+               items: el.checklist_items.map((item) => ({
+                  checklist_item_id: item.checklist_item_id,
+                  element_id: item.element_id,
+                  item_number: item.item_number,
+                  sub_element_title: item.sub_element_title,
+                  checklist_item: item.checklist_item,
+                  expected_evidence: item.expected_evidence,
+                  evidence_group_id: item.evidence_group_id,
+                  self_response: null,
+                  verification_response: null,
+                  rtp: null,
+               })),
+            })),
+            summary: {
+               total_items: 0,
+               answered_count: 0,
+               unanswered_count: 0,
+               is_all_answered: false,
+               discrepancy_count: 0,
+               rtp_count: 0,
+               star_rating: 0,
+            },
+            has_unverified_rtps: false,
+            is_appointed_auditor: isUserAppointedAuditorForLab,
+         };
       }
 
       const isScPassed = Boolean(
          cycle?.is_sc_pass ||
-         cycle?.sc_passed_at ||
          (cycle?.current_attempt && cycle.current_attempt > 1) ||
          (cycle && cycle.current_stage !== AuditStage.SAFETY_COMPLIANCE)
       );
@@ -1967,7 +2514,7 @@ export class StarService {
       }
 
       // Ensure StarAudit with stage SELF_AUDIT exists
-      let audit = await this.prisma.starAudit.findUnique({
+      let audit: any = await this.prisma.starAudit.findUnique({
          where: {
             audit_cycle_id_stage: {
                audit_cycle_id: cycle.audit_cycle_id,
@@ -2005,41 +2552,16 @@ export class StarService {
       });
 
       if (!audit) {
-         audit = await this.prisma.starAudit.create({
-            data: {
-               audit_cycle_id: cycle.audit_cycle_id,
-               stage: AuditStage.SELF_AUDIT,
-               status: StarAuditStatus.IN_PROGRESS,
-            },
-            include: {
-               responses: {
-                  include: {
-                     checklist_item: true,
-                     rtp: {
-                        include: {
-                           responsible_user: {
-                              select: { user_id: true, full_name: true, email: true },
-                           },
-                           verifier: {
-                              select: { user_id: true, full_name: true, email: true },
-                           },
-                           revision_requester: {
-                              select: { user_id: true, full_name: true, email: true },
-                           },
-                        },
-                     },
-                  },
-               },
-               element_scores: {
-                  include: {
-                     element: true,
-                  },
-                  orderBy: {
-                     element: { element_code: 'asc' },
-                  },
-               },
-            },
-         });
+         audit = {
+            audit_id: '',
+            audit_cycle_id: cycle.audit_cycle_id,
+            stage: AuditStage.SELF_AUDIT,
+            status: StarAuditStatus.IN_PROGRESS,
+            submitted_at: null,
+            assigned_auditor_id: null,
+            responses: [],
+            element_scores: [],
+         };
       }
 
       // Load all 10 elements with 158 checklist items
@@ -2062,7 +2584,9 @@ export class StarService {
       });
 
       // Recalculate scores to ensure fresh calculation
-      const scoreCalculation = await this.recalculateSelfAuditScores(audit.audit_id);
+      const scoreCalculation: any = audit.audit_id
+         ? await this.recalculateSelfAuditScores(audit.audit_id)
+         : { scores: [], total_contribution: 0, star_rating: 0, star_tier: '0.00 ★' };
 
       // Build responses map for fast lookup
       const responsesMap: Record<string, any> = {};
@@ -2159,6 +2683,24 @@ export class StarService {
          verificationAudit?.assigned_auditor?.internal_user?.department?.department_name ||
          '';
 
+      const isVerificationAdmin = user.role === 'SUPER_ADMIN' || user.role === 'PTJ_ADMIN';
+      const allCyclesWhereClause: any = { lab_id: labId };
+      if (!isVerificationAdmin) {
+         allCyclesWhereClause.audits = {
+            some: {
+               stage: AuditStage.VERIFICATION_AUDIT,
+               assigned_auditor_id: user.user_id,
+            },
+         };
+      }
+      const allCycles = await this.prisma.labAuditCycle.findMany({
+         where: allCyclesWhereClause,
+         include: {
+            committee_decision: true,
+         },
+         orderBy: { cycle_year: 'desc' },
+      });
+
       return {
          lab: {
             lab_id: lab.lab_id,
@@ -2167,6 +2709,7 @@ export class StarService {
             faculty_name: lab.faculty?.faculty_name || '',
             department_name: lab.department?.department_name || '',
          },
+         available_cycles: allCycles,
          cycle: {
             audit_cycle_id: cycle.audit_cycle_id,
             cycle_year: cycle.cycle_year,
@@ -2174,6 +2717,13 @@ export class StarService {
             current_attempt: cycle.current_attempt || 1,
             is_sc_pass: cycle.is_sc_pass,
             sc_passed_at: cycle.sc_passed_at,
+            reaudit_reason: cycle.reaudit_reason || null,
+            reaudit_requested_at: cycle.reaudit_requested_at || null,
+            reaudit_stage: cycle.reaudit_stage || null,
+            reaudit_requested_by: cycle.reaudit_requested_by || null,
+            reaudit_requester_name: (cycle as any).reaudit_requester?.full_name || null,
+            started_at: cycle.started_at || null,
+            completed_at: cycle.completed_at || null,
          },
          audit: {
             audit_id: audit.audit_id,
@@ -2187,8 +2737,6 @@ export class StarService {
                  audit_id: verificationAudit.audit_id,
                  stage: verificationAudit.stage,
                  status: verificationAudit.status,
-                 outcome: verificationAudit.outcome,
-                 return_reason: verificationAudit.return_reason || null,
                  submitted_at: verificationAudit.submitted_at,
                  assigned_auditor_id: verificationAudit.assigned_auditor_id,
                  assigned_auditor_at: verificationAudit.assigned_auditor_at,
@@ -2264,7 +2812,6 @@ export class StarService {
 
       const isScPassed = Boolean(
          cycle.is_sc_pass ||
-         cycle.sc_passed_at ||
          (cycle.current_attempt && cycle.current_attempt > 1) ||
          cycle.current_stage !== AuditStage.SAFETY_COMPLIANCE
       );
@@ -2397,6 +2944,9 @@ export class StarService {
          }
       }
 
+      if (!overview.audit?.audit_id) {
+         throw new BadRequestException('Cannot submit Self-Audit: cycle has not been initiated.');
+      }
       const auditId = overview.audit.audit_id;
 
       // Update StarAudit status to SUBMITTED
@@ -2438,8 +2988,6 @@ export class StarService {
                },
                data: {
                   status: StarAuditStatus.IN_PROGRESS,
-                  outcome: null,
-                  return_reason: null,
                   submitted_at: null,
                },
             });
@@ -2488,10 +3036,124 @@ export class StarService {
                cycle_year: targetYear,
             },
          },
+         include: {
+            reaudit_requester: {
+               select: {
+                  user_id: true,
+                  full_name: true,
+                  email: true,
+               },
+            },
+         },
       });
 
       if (!cycle) {
-         throw new NotFoundException(`No active audit cycle found for laboratory in year ${targetYear}.`);
+         const allCycles = await this.prisma.labAuditCycle.findMany({
+            where: { lab_id: labId },
+            include: {
+               committee_decision: true,
+            },
+            orderBy: { cycle_year: 'desc' },
+         });
+
+         const elements = await this.prisma.starChecklistElement.findMany({
+            include: {
+               checklist_items: {
+                  orderBy: { item_number: 'asc' },
+               },
+            },
+            orderBy: { element_code: 'asc' },
+         });
+
+         const isUserAppointedAuditorForLab = Boolean(
+            await this.prisma.starAudit.findFirst({
+               where: {
+                  assigned_auditor_id: user.user_id,
+                  audit_cycle: {
+                     lab_id: labId,
+                  },
+               },
+            }) ||
+            user.role === 'SUPER_ADMIN' ||
+            user.role === 'PTJ_ADMIN'
+         );
+
+         return {
+            lab: {
+               lab_id: lab.lab_id,
+               lab_name: lab.lab_name,
+               location: lab.location,
+               faculty_name: lab.faculty?.faculty_name || '',
+               department_name: lab.department?.department_name || '',
+            },
+            available_cycles: allCycles,
+            cycle: {
+               audit_cycle_id: null,
+               cycle_year: targetYear,
+               current_stage: 'NOT_STARTED' as any,
+               current_attempt: 1,
+               is_sc_pass: false,
+               sc_passed_at: null,
+               reaudit_reason: null,
+               reaudit_requested_at: null,
+               reaudit_stage: null,
+               reaudit_requested_by: null,
+               reaudit_requester_name: null,
+               started_at: null,
+               completed_at: null,
+            },
+            self_audit: {
+               audit_id: null,
+               stage: AuditStage.SELF_AUDIT,
+               status: 'NOT_STARTED' as any,
+               submitted_at: null,
+               responses: {},
+               scores: [],
+               star_rating: 0,
+            },
+            verification_audit: {
+               audit_id: null,
+               stage: AuditStage.VERIFICATION_AUDIT,
+               status: 'NOT_STARTED' as any,
+               submitted_at: null,
+               assigned_auditor_id: null,
+               assigned_auditor_at: null,
+               assigned_auditor: null,
+               responses: {},
+               scores: [],
+               star_rating: 0,
+            },
+            elements: elements.map((el) => ({
+               element_id: el.element_id,
+               element_code: el.element_code,
+               element_name: el.element_name,
+               weightage: Number(el.weightage),
+               total_items: el.checklist_items.length,
+               items: el.checklist_items.map((item) => ({
+                  checklist_item_id: item.checklist_item_id,
+                  element_id: item.element_id,
+                  item_number: item.item_number,
+                  sub_element_title: item.sub_element_title,
+                  checklist_item: item.checklist_item,
+                  expected_evidence: item.expected_evidence,
+                  evidence_group_id: item.evidence_group_id,
+                  self_response: null,
+                  verification_response: null,
+                  rtp: null,
+               })),
+            })),
+            summary: {
+               total_items: 0,
+               answered_count: 0,
+               unanswered_count: 0,
+               is_all_answered: false,
+               discrepancy_count: 0,
+               rtp_count: 0,
+               star_rating: 0,
+            },
+            has_unverified_rtps: false,
+            is_appointed_auditor: isUserAppointedAuditorForLab,
+         };
       }
 
       // 1. Fetch Stage 02: Self-Audit and its responses
@@ -2611,50 +3273,6 @@ export class StarService {
                },
             },
          });
-      } else if (cycle.current_stage === AuditStage.VERIFICATION_AUDIT && verificationAudit.status === StarAuditStatus.SUBMITTED) {
-         verificationAudit = await this.prisma.starAudit.update({
-            where: { audit_id: verificationAudit.audit_id },
-            data: {
-               status: StarAuditStatus.IN_PROGRESS,
-               outcome: null,
-               return_reason: null,
-               submitted_at: null,
-            },
-            include: {
-               assigned_auditor: {
-                  select: {
-                     user_id: true,
-                     full_name: true,
-                     email: true,
-                     internal_user: {
-                        include: {
-                           faculty: true,
-                           department: true,
-                        },
-                     },
-                  },
-               },
-               responses: {
-                  include: {
-                     checklist_item: true,
-                     rtp: {
-                        include: {
-                           responsible_user: {
-                              select: { user_id: true, full_name: true, email: true },
-                           },
-                           verifier: {
-                              select: { user_id: true, full_name: true, email: true },
-                           },
-                        },
-                     },
-                  },
-               },
-               element_scores: {
-                  include: { element: true },
-                  orderBy: { element: { element_code: 'asc' } },
-               },
-            },
-         });
       }
 
       // 3. Fetch Master Elements & Items
@@ -2722,7 +3340,17 @@ export class StarService {
       const auditorDepartmentName = verificationAudit.assigned_auditor?.internal_user?.department?.department_name || '';
 
       const isAppointedAuditor = Boolean(
-         verificationAudit.assigned_auditor_id && verificationAudit.assigned_auditor_id === user.user_id
+         (verificationAudit.assigned_auditor_id && verificationAudit.assigned_auditor_id === user.user_id) ||
+         (await this.prisma.starAudit.findFirst({
+            where: {
+               assigned_auditor_id: user.user_id,
+               audit_cycle: {
+                  lab_id: labId,
+               },
+            },
+         })) ||
+         user.role === 'SUPER_ADMIN' ||
+         user.role === 'PTJ_ADMIN'
       );
 
       // Fetch all cycle RTPs and history snapshots to link resolved / previous RTPs to items
@@ -2755,6 +3383,45 @@ export class StarService {
          },
       });
 
+      const formatScoreList = (scores: any[]) =>
+         (scores || []).map((s) => ({
+            element_score_id: s.element_score_id,
+            element_id: s.element_id,
+            element_code: s.element?.element_code || s.element_code || '',
+            element_name: s.element?.element_name || s.element_name || '',
+            weightage: Number(s.element?.weightage ?? s.weightage ?? 0),
+            total_original_list:
+               s.element?.total_original_list !== undefined
+                  ? Number(s.element.total_original_list)
+                  : s.total_original_list !== undefined
+                  ? Number(s.total_original_list)
+                  : Number(s.total_list_after_deduct_na || 0) + Number(s.num_of_na || 0),
+            num_of_na: Number(s.num_of_na || 0),
+            total_list_after_deduct_na: Number(s.total_list_after_deduct_na || 0),
+            num_yes_only: Number(s.num_yes_only || 0),
+            percentage_yes: Number(s.percentage_yes || 0),
+            rating: Number(s.rating || 0),
+            contribution_rating: Number(s.contribution_rating || 0),
+         }));
+
+      const isVerificationAdmin = user.role === 'SUPER_ADMIN' || user.role === 'PTJ_ADMIN';
+      const allCyclesWhereClause: any = { lab_id: labId };
+      if (!isVerificationAdmin) {
+         allCyclesWhereClause.audits = {
+            some: {
+               stage: AuditStage.VERIFICATION_AUDIT,
+               assigned_auditor_id: user.user_id,
+            },
+         };
+      }
+      const allCycles = await this.prisma.labAuditCycle.findMany({
+         where: allCyclesWhereClause,
+         include: {
+            committee_decision: true,
+         },
+         orderBy: { cycle_year: 'desc' },
+      });
+
       return {
          lab: {
             lab_id: lab.lab_id,
@@ -2763,6 +3430,7 @@ export class StarService {
             faculty_name: lab.faculty?.faculty_name || '',
             department_name: lab.department?.department_name || '',
          },
+         available_cycles: allCycles,
          cycle: {
             audit_cycle_id: cycle.audit_cycle_id,
             cycle_year: cycle.cycle_year,
@@ -2770,6 +3438,13 @@ export class StarService {
             current_attempt: cycle.current_attempt || 1,
             is_sc_pass: cycle.is_sc_pass,
             sc_passed_at: cycle.sc_passed_at,
+            reaudit_reason: cycle.reaudit_reason || null,
+            reaudit_requested_at: cycle.reaudit_requested_at || null,
+            reaudit_stage: cycle.reaudit_stage || null,
+            reaudit_requested_by: cycle.reaudit_requested_by || null,
+            reaudit_requester_name: (cycle as any).reaudit_requester?.full_name || null,
+            started_at: cycle.started_at || null,
+            completed_at: cycle.completed_at || null,
          },
          self_audit: {
             audit_id: selfAudit?.audit_id || null,
@@ -2777,15 +3452,13 @@ export class StarService {
             status: selfAudit?.status || StarAuditStatus.IN_PROGRESS,
             submitted_at: selfAudit?.submitted_at || null,
             responses: selfResponsesMap,
-            scores: selfAuditScoreCalc.scores,
+            scores: formatScoreList(selfAuditScoreCalc.scores),
             star_rating: selfAuditScoreCalc.star_rating,
          },
          verification_audit: {
             audit_id: verificationAudit.audit_id,
             stage: verificationAudit.stage,
             status: verificationAudit.status,
-            outcome: verificationAudit.outcome,
-            return_reason: verificationAudit.return_reason || null,
             submitted_at: verificationAudit.submitted_at,
             assigned_auditor_id: verificationAudit.assigned_auditor_id,
             assigned_auditor_at: verificationAudit.assigned_auditor_at,
@@ -2799,7 +3472,7 @@ export class StarService {
                  }
                : null,
             responses: verificationResponsesMap,
-            scores: verificationScoreCalc.scores,
+            scores: formatScoreList(verificationScoreCalc.scores),
             star_rating: verificationScoreCalc.star_rating,
          },
          elements: elements.map((el) => ({
@@ -2860,8 +3533,6 @@ export class StarService {
             discrepancy_count: discrepancyCount,
             is_all_answered: totalItems > 0 && verifiedAnsweredCount === totalItems,
             is_submitted: verificationAudit.status === StarAuditStatus.SUBMITTED,
-            outcome: verificationAudit.outcome,
-            return_reason: verificationAudit.return_reason || null,
             star_rating: verificationScoreCalc.star_rating,
             self_audit_star_rating: selfAuditScoreCalc.star_rating,
          },
@@ -2974,13 +3645,18 @@ export class StarService {
    }
 
    /**
-    * Submit Stage 03 Verification Audit evaluation with explicit auditor recommendation
+    * Submit Verification Audit findings (Auditors only submit verification findings, forwards to Committee Endorsement)
     */
    async submitVerificationAudit(user: any, body: SubmitVerificationAuditDto) {
       await this.validateUserLabAccess(user, body.lab_id);
-
       const targetYear = body.cycle_year || new Date().getFullYear();
-      await this.saveVerificationAuditDraft(user, body);
+
+      // Save latest draft responses first
+      await this.saveVerificationAuditDraft(user, {
+         lab_id: body.lab_id,
+         cycle_year: targetYear,
+         responses: body.responses,
+      });
 
       const overview = await this.getVerificationAuditOverview(user, body.lab_id, targetYear);
 
@@ -2990,89 +3666,71 @@ export class StarService {
          );
       }
 
-      if (!body.recommendation) {
-         throw new BadRequestException('An explicit auditor recommendation is required before submission.');
+      if (!overview.verification_audit?.audit_id || !overview.cycle?.audit_cycle_id) {
+         throw new BadRequestException('Verification audit cannot be submitted for uninitiated cycle.');
       }
-
-      const isProceed = body.recommendation === 'PROCEED_TO_COMMITTEE';
-      const isReturn = body.recommendation === 'RETURN_TO_LAB';
-
-      if (!isProceed && !isReturn) {
-         throw new BadRequestException('Invalid recommendation. Please select either "Proceed to committee" or "Return to lab".');
-      }
-
-      if (isReturn && (!body.return_reason || !body.return_reason.trim())) {
-         throw new BadRequestException('A reason for returning to lab is required when recommending Return to Lab.');
-      }
-
-      const outcome = isProceed ? AuditOutcome.VERIFIED : AuditOutcome.FAILED;
-      const returnReason = isReturn ? body.return_reason?.trim() : null;
       const auditId = overview.verification_audit.audit_id;
       const cycleId = overview.cycle.audit_cycle_id;
 
       await this.prisma.$transaction(async (tx) => {
-         const currentCycle = await tx.labAuditCycle.findUniqueOrThrow({
-            where: { audit_cycle_id: cycleId },
+         // 1. Mark Stage 03 StarAudit as SUBMITTED
+         await tx.starAudit.update({
+            where: { audit_id: auditId },
+            data: {
+               status: StarAuditStatus.SUBMITTED,
+               submitted_at: new Date(),
+            },
          });
-         const currentAttempt = currentCycle.current_attempt;
 
-         if (outcome === AuditOutcome.FAILED) {
-            // 1. Compile immutable snapshots for current attempt
-            // Safety Compliance Snapshot
-            const scResponses = await tx.starSafetyComplianceResponse.findMany({
-               where: { audit_cycle_id: cycleId },
+         // 2. Advance cycle to Stage 04 (COMMITTEE_DECISION)
+         await tx.labAuditCycle.update({
+            where: { audit_cycle_id: cycleId },
+            data: {
+               current_stage: AuditStage.COMMITTEE_DECISION,
+            },
+         });
+      });
+
+      return {
+         success: true,
+         message: 'Audit verification findings submitted successfully and forwarded to Stage 04 (Committee Decision).',
+         overview: await this.getVerificationAuditOverview(user, body.lab_id, targetYear),
+      };
+   }
+
+   /**
+    * Request a re-audit for a laboratory (Super Admin only).
+    * Can be requested at any stage once the audit cycle has started and before completion.
+    * Compiles current responses into an immutable snapshot in StarAuditHistory,
+    * resets the cycle to Stage 1 (Safety Compliance) with is_sc_pass = false,
+    * increments current_attempt, and records reaudit_reason, reaudit_requested_by, reaudit_requested_at, and reaudit_stage.
+    */
+   async requestReaudit(user: any, body: RequestReauditDto) {
+      if (user.role !== 'SUPER_ADMIN') {
+         throw new ForbiddenException('Only Super Admin can request a re-audit.');
+      }
+
+      if (!body.lab_id) {
+         throw new BadRequestException('Laboratory ID is required.');
+      }
+
+      if (!body.reaudit_reason || !body.reaudit_reason.trim()) {
+         throw new BadRequestException('A reason for re-audit is required.');
+      }
+
+      const targetYear = body.cycle_year || new Date().getFullYear();
+
+      const cycle = await this.prisma.labAuditCycle.findUnique({
+         where: {
+            lab_id_cycle_year: {
+               lab_id: body.lab_id,
+               cycle_year: targetYear,
+            },
+         },
+         include: {
+            audits: {
                include: {
-                  sc_item: true,
-               },
-               orderBy: { sc_item: { sc_code: 'asc' } },
-            });
-
-            const scSnapshot = scResponses.map((r) => ({
-               sc_response_id: r.sc_response_id,
-               sc_id: r.sc_item?.sc_id || r.sc_item_id,
-               sc_code: r.sc_item?.sc_code || '',
-               sc_item: r.sc_item?.sc_item || '',
-               sc_item_en: r.sc_item?.sc_item_en || '',
-               is_violate: r.is_violate,
-               evidence_url: r.evidence_url,
-               remark: r.remark,
-               submitted_at: r.submitted_at || r.updated_at || r.created_at || currentCycle.sc_passed_at,
-            }));
-
-            // Self-Audit Snapshot
-            const saResponses = overview.elements.flatMap((el) =>
-               el.items.map((it) => ({
-                  checklist_item_id: it.checklist_item_id,
-                  item_number: it.item_number,
-                  checklist_item: it.checklist_item,
-                  response: it.self_response,
-               }))
-            );
-
-            // Verification Audit Snapshot
-            const vaResponses = overview.elements.flatMap((el) =>
-               el.items.map((it) => ({
-                  checklist_item_id: it.checklist_item_id,
-                  item_number: it.item_number,
-                  checklist_item: it.checklist_item,
-                  self_response: it.self_response,
-                  verification_response: it.verification_response,
-               }))
-            );
-
-            // Fetch all current RTPs for this cycle with full details
-            const cycleRtps = await tx.starRtp.findMany({
-               where: { audit_cycle_id: cycleId },
-               include: {
-                  sc_response: {
-                     include: {
-                        sc_item: true,
-                        submitter: {
-                           select: { user_id: true, full_name: true, email: true },
-                        },
-                     },
-                  },
-                  audit_response: {
+                  responses: {
                      include: {
                         checklist_item: true,
                         answerer: {
@@ -3080,94 +3738,244 @@ export class StarService {
                         },
                      },
                   },
-                  responsible_user: { select: { user_id: true, full_name: true, email: true } },
-                  verifier: { select: { user_id: true, full_name: true, email: true } },
-                  revision_requester: { select: { user_id: true, full_name: true, email: true } },
+                  element_scores: true,
                },
-            });
+            },
+         },
+      });
 
-            const formattedRtps = cycleRtps.map((r) => this.formatRtp(r));
+      if (!cycle) {
+         throw new NotFoundException(`No audit cycle found for laboratory ${body.lab_id} in year ${targetYear}.`);
+      }
 
-            // Save Unified Attempt Snapshot (1 row per attempt)
-            await tx.starAuditHistory.create({
-               data: {
-                  audit_cycle_id: cycleId,
-                  attempt: currentAttempt,
-                  outcome: AuditOutcome.FAILED,
-                  return_reason: returnReason,
-                  star_rating: overview.summary.star_rating,
-                  sc_snapshot: scSnapshot,
-                  self_audit_snapshot: saResponses,
-                  verification_snapshot: vaResponses,
-                  scores_snapshot: overview.verification_audit.scores,
-                  rtps_snapshot: formattedRtps,
-                  submitted_by: user.user_id,
-                  submitted_at: new Date(),
-               },
-            });
+      if (cycle.completed_at) {
+         throw new BadRequestException('Cannot request re-audit on a completed audit cycle.');
+      }
 
-            // 2. Mark Stage 03 StarAudit as SUBMITTED with outcome FAILED and return_reason
-            await tx.starAudit.update({
-               where: { audit_id: auditId },
-               data: {
-                  status: StarAuditStatus.SUBMITTED,
-                  submitted_at: new Date(),
-                  outcome: AuditOutcome.FAILED,
-                  return_reason: returnReason,
-               },
-            });
+      const cycleId = cycle.audit_cycle_id;
+      const currentAttempt = cycle.current_attempt;
+      const reauditReason = body.reaudit_reason.trim();
+      const currentStage = cycle.current_stage;
 
-            // 3. Re-open Self-Audit (Stage 02) to IN_PROGRESS while preserving live responses & RTPs
-            if (overview.self_audit.audit_id) {
-               await tx.starAudit.update({
-                  where: { audit_id: overview.self_audit.audit_id },
-                  data: {
-                     status: StarAuditStatus.IN_PROGRESS,
-                     submitted_at: null,
+      await this.prisma.$transaction(async (tx) => {
+         // 1. Safety Compliance Snapshot
+         const masterScItems = await tx.starSafetyComplianceItem.findMany({
+            orderBy: { sc_code: 'asc' },
+         });
+
+         const scResponses = await tx.starSafetyComplianceResponse.findMany({
+            where: { audit_cycle_id: cycleId },
+            include: {
+               sc_item: true,
+               rtp: {
+                  include: {
+                     responsible_user: { select: { user_id: true, full_name: true, email: true } },
+                     verifier: { select: { user_id: true, full_name: true, email: true } },
+                     revision_requester: { select: { user_id: true, full_name: true, email: true } },
                   },
-               });
+               },
+            },
+            orderBy: { sc_item: { sc_code: 'asc' } },
+         });
+
+         const scRespMap = new Map<string, any>();
+         for (const r of scResponses) {
+            const itemId = r.sc_item?.sc_id || r.sc_item_id;
+            if (itemId) scRespMap.set(itemId, r);
+         }
+
+         const scSnapshot = masterScItems.map((item) => {
+            const r = scRespMap.get(item.sc_id);
+            if (!r) {
+               return {
+                  sc_response_id: null,
+                  sc_id: item.sc_id,
+                  sc_code: item.sc_code || '',
+                  sc_item: item.sc_item || '',
+                  sc_item_en: item.sc_item_en || '',
+                  is_violate: null,
+                  evidence_url: null,
+                  remark: null,
+                  submitted_at: null,
+                  rtp: null,
+               };
+            }
+            return {
+               sc_response_id: r.sc_response_id,
+               sc_id: item.sc_id,
+               sc_code: item.sc_code || r.sc_item?.sc_code || '',
+               sc_item: item.sc_item || r.sc_item?.sc_item || '',
+               sc_item_en: item.sc_item_en || r.sc_item?.sc_item_en || '',
+               is_violate: r.is_violate,
+               evidence_url: r.evidence_url,
+               remark: r.remark,
+               submitted_at: r.submitted_at || cycle.sc_submitted_at || cycle.sc_passed_at || null,
+               rtp: r.rtp ? this.formatRtp(r.rtp, item, r) : null,
+            };
+         });
+
+         // 2. Self-Audit Snapshot
+         const selfAudit = cycle.audits.find((a) => a.stage === AuditStage.SELF_AUDIT);
+         const saSnapshot = (selfAudit?.responses || []).map((r) => ({
+            checklist_item_id: r.checklist_item_id,
+            item_number: r.checklist_item?.item_number || '',
+            checklist_item: r.checklist_item?.checklist_item || '',
+            response: r.audit_response,
+            evidence_url: r.audit_evidence_url,
+            remark: r.remark,
+            answered_by: r.answerer?.full_name || null,
+            answered_at: r.answered_at,
+            submitted_at: selfAudit?.submitted_at || r.answered_at || null,
+         }));
+
+         // 3. Verification Audit Snapshot
+         // Only capture verification snapshot if verification audit was reached or exists with responses
+         const verificationAudit = cycle.audits.find((a) => a.stage === AuditStage.VERIFICATION_AUDIT);
+         const isVerificationReached =
+            currentStage === AuditStage.VERIFICATION_AUDIT ||
+            currentStage === AuditStage.COMMITTEE_DECISION ||
+            Boolean(verificationAudit?.responses && verificationAudit.responses.length > 0);
+
+         let vaSnapshot: any[] = [];
+         if (isVerificationReached) {
+            const verificationResponseMap = new Map<string, any>();
+            for (const vr of verificationAudit?.responses || []) {
+               verificationResponseMap.set(vr.checklist_item_id, vr);
             }
 
-            // 4. Reset cycle to Stage 01 (Safety Compliance) for re-audit and increment attempt counter
-            await tx.labAuditCycle.update({
-               where: { audit_cycle_id: cycleId },
-               data: {
-                  current_stage: AuditStage.SAFETY_COMPLIANCE,
-                  is_sc_pass: false,
-                  sc_passed_at: null,
-                  current_attempt: currentAttempt + 1,
-               },
+            // Use self-audit items as the base so all 158 items appear in the snapshot
+            const saItems = selfAudit?.responses || [];
+            vaSnapshot = saItems.map((sr) => {
+               const vr = verificationResponseMap.get(sr.checklist_item_id);
+               return {
+                  checklist_item_id: sr.checklist_item_id,
+                  item_number: sr.checklist_item?.item_number || '',
+                  checklist_item: sr.checklist_item?.checklist_item || '',
+                  self_response: {
+                     audit_response: sr.audit_response || null,
+                     audit_evidence_url: sr.audit_evidence_url || null,
+                     remark: sr.remark || null,
+                     answered_by: sr.answerer?.full_name || null,
+                     answered_at: sr.answered_at || null,
+                  },
+                  verification_response: vr
+                     ? {
+                          audit_response: vr.audit_response || null,
+                          audit_evidence_url: vr.audit_evidence_url || null,
+                          remark: vr.remark || null,
+                          answered_by: vr.answerer?.full_name || null,
+                          answered_at: vr.answered_at || null,
+                       }
+                     : null,
+               };
             });
-         } else {
-            // PROCEED TO COMMITTEE (VERIFIED)
-            await tx.starAudit.update({
-               where: { audit_id: auditId },
-               data: {
-                  status: StarAuditStatus.SUBMITTED,
-                  submitted_at: new Date(),
-                  outcome: AuditOutcome.VERIFIED,
-                  return_reason: null,
-               },
-            });
+         }
 
-            await tx.labAuditCycle.update({
-               where: { audit_cycle_id: cycleId },
+         // 4. Scores Snapshot
+         const scoresToSnapshot = (verificationAudit?.element_scores?.length ? verificationAudit.element_scores : selfAudit?.element_scores) || [];
+
+         // 5. All RTPs for this cycle
+         const cycleRtps = await tx.starRtp.findMany({
+            where: { audit_cycle_id: cycleId },
+            include: {
+               sc_response: {
+                  include: {
+                     sc_item: true,
+                     submitter: { select: { user_id: true, full_name: true, email: true } },
+                  },
+               },
+               audit_response: {
+                  include: {
+                     checklist_item: true,
+                     answerer: { select: { user_id: true, full_name: true, email: true } },
+                  },
+               },
+               responsible_user: { select: { user_id: true, full_name: true, email: true } },
+               verifier: { select: { user_id: true, full_name: true, email: true } },
+               revision_requester: { select: { user_id: true, full_name: true, email: true } },
+            },
+         });
+         const formattedRtps = cycleRtps.map((r) => this.formatRtp(r));
+
+         // 6. Calculate Star Rating if available
+         let attemptStarRating: number | null = null;
+         if (scoresToSnapshot.length > 0) {
+            const totalScore = scoresToSnapshot.reduce((acc, curr) => acc + Number(curr.contribution_rating || 0), 0);
+            attemptStarRating = Math.round(totalScore * 100) / 100;
+         }
+
+         // 7. Save Attempt Snapshot to StarAuditHistory
+         await tx.starAuditHistory.create({
+            data: {
+               audit_cycle_id: cycleId,
+               attempt: currentAttempt,
+               reaudit_reason: reauditReason,
+               reaudit_stage: currentStage,
+               reaudit_requested_at: new Date(),
+               self_audit_submitted: selfAudit?.status === StarAuditStatus.SUBMITTED,
+               verification_submitted: verificationAudit?.status === StarAuditStatus.SUBMITTED,
+               star_rating: attemptStarRating,
+               sc_snapshot: scSnapshot,
+               self_audit_snapshot: saSnapshot,
+               verification_snapshot: vaSnapshot.length > 0 ? (vaSnapshot as any) : undefined,
+               scores_snapshot: scoresToSnapshot.length > 0 ? (scoresToSnapshot as any) : undefined,
+               rtps_snapshot: formattedRtps,
+               submitted_by: user.user_id,
+               submitted_at: new Date(),
+            },
+         });
+
+         // 8. Re-open previous audits to IN_PROGRESS so data is preserved for lab to revise
+         if (selfAudit) {
+            await tx.starAudit.update({
+               where: { audit_id: selfAudit.audit_id },
                data: {
-                  current_stage: AuditStage.COMMITTEE_ENDORSEMENT,
+                  status: StarAuditStatus.IN_PROGRESS,
+                  submitted_at: null,
                },
             });
          }
+
+         if (verificationAudit) {
+            await tx.starAudit.update({
+               where: { audit_id: verificationAudit.audit_id },
+               data: {
+                  status: StarAuditStatus.IN_PROGRESS,
+                  submitted_at: null,
+               },
+            });
+         }
+
+         // Reset submitted_at on SC responses so attempt starts as unsubmitted revision
+         await tx.starSafetyComplianceResponse.updateMany({
+            where: { audit_cycle_id: cycleId },
+            data: {
+               submitted_at: null,
+            },
+         });
+
+         // 9. Reset cycle to Stage 1 (SAFETY_COMPLIANCE), is_sc_pass = false, sc_passed_at = null, sc_submitted_at = null, increment attempt
+         await tx.labAuditCycle.update({
+            where: { audit_cycle_id: cycleId },
+            data: {
+               current_stage: AuditStage.SAFETY_COMPLIANCE,
+               current_attempt: currentAttempt + 1,
+               is_sc_pass: false,
+               sc_passed_at: null,
+               sc_submitted_at: null,
+               reaudit_reason: reauditReason,
+               reaudit_requested_by: user.user_id,
+               reaudit_requested_at: new Date(),
+               reaudit_stage: currentStage,
+            },
+         });
       });
 
       return {
          success: true,
-         outcome: outcome,
-         return_reason: returnReason,
-         message:
-            outcome === AuditOutcome.VERIFIED
-               ? 'Audit verification submitted successfully and forwarded to Stage 04 (Committee Decision).'
-               : 'Audit verification submitted with recommendation to return to laboratory for re-audit.',
-         overview: await this.getVerificationAuditOverview(user, body.lab_id, targetYear),
+         message: `Re-audit requested successfully for attempt ${currentAttempt}. Cycle reset to Stage 1 (Safety Compliance).`,
+         reaudit_reason: reauditReason,
+         new_attempt: currentAttempt + 1,
       };
    }
 
@@ -3232,27 +4040,17 @@ export class StarService {
          throw new NotFoundException(`Laboratory ${labId} not found`);
       }
 
-      // Find all active internal users
+      // Find all active internal users who are designated lab admins
       const users = await this.prisma.user.findMany({
          where: {
             is_active: true,
             internal_user: {
                isNot: null,
             },
-            role: {
-               role_name: {
-                  in: [
-                     'STAFF',
-                     'PTJ_ADMIN',
-                     'SUPER_ADMIN',
-                     'LAB_ADMIN',
-                     'RFAC_REVIEWER',
-                     'RFAC_SECRETARIAT',
-                     'RFAC_CHAIR',
-                     'RESEARCHER',
-                  ],
-               },
-            },
+            OR: [
+               { role: { role_name: 'LAB_ADMIN' } },
+               { internal_user: { lab_admins: { some: {} } } },
+            ],
          },
          include: {
             role: true,
@@ -3280,6 +4078,11 @@ export class StarService {
       // and determine their effective outside faculty
       const eligible = users
          .map((u) => {
+            const isLabAdmin =
+               u.role?.role_name === 'LAB_ADMIN' ||
+               Boolean(u.internal_user?.lab_admins && u.internal_user.lab_admins.length > 0);
+            if (!isLabAdmin) return null;
+
             // Check conflict of interest: candidate is not a lab admin for this target lab
             const isTargetLabAdmin = u.internal_user?.lab_admins?.some((la) => la.lab_id === labId);
             if (isTargetLabAdmin) return null;
@@ -3318,6 +4121,27 @@ export class StarService {
          })
          .filter((u): u is NonNullable<typeof u> => u !== null);
 
+      const currentYear = new Date().getFullYear();
+      const existingVa = await this.prisma.starAudit.findFirst({
+         where: {
+            stage: AuditStage.VERIFICATION_AUDIT,
+            audit_cycle: {
+               lab_id: labId,
+               cycle_year: currentYear,
+            },
+         },
+         include: {
+            responses: {
+               where: {
+                  audit_response: { not: null },
+               },
+               select: { audit_response_id: true },
+            },
+         },
+      });
+      const answeredCount = existingVa?.responses?.length || 0;
+      const isSubmitted = existingVa?.status === StarAuditStatus.SUBMITTED;
+
       return {
          lab: {
             lab_id: lab.lab_id,
@@ -3327,6 +4151,9 @@ export class StarService {
             department_name: lab.department?.department_name || '',
          },
          auditors: eligible,
+         current_assigned_auditor_id: existingVa?.assigned_auditor_id || null,
+         answered_count: answeredCount,
+         is_submitted: isSubmitted,
       };
    }
 
@@ -3386,8 +4213,41 @@ export class StarService {
          );
       }
 
-      // If auditor_user_id is null/empty, unassign the auditor
+      // Fetch existing verification audit if any
+      const existingAudit = await this.prisma.starAudit.findUnique({
+         where: {
+            audit_cycle_id_stage: {
+               audit_cycle_id: cycle.audit_cycle_id,
+               stage: AuditStage.VERIFICATION_AUDIT,
+            },
+         },
+         include: {
+            responses: true,
+         },
+      });
+
+      // Guard: Cannot re-assign or unassign if verification has already been submitted to the Committee
+      if (existingAudit?.status === StarAuditStatus.SUBMITTED) {
+         throw new BadRequestException('Cannot re-assign auditor: Verification has already been submitted to the Committee.');
+      }
+
+      // If auditor_user_id is null/empty, unassign the auditor and reset any draft responses
       if (!dto.auditor_user_id) {
+         if (existingAudit) {
+            // Delete draft evidence files
+            for (const r of existingAudit.responses) {
+               if (r.audit_evidence_url) {
+                  this.deleteFileOrUrls(r.audit_evidence_url);
+               }
+            }
+            await this.prisma.starAuditResponse.deleteMany({
+               where: { audit_id: existingAudit.audit_id },
+            });
+            await this.prisma.starElementScore.deleteMany({
+               where: { audit_id: existingAudit.audit_id },
+            });
+         }
+
          await this.prisma.starAudit.updateMany({
             where: {
                audit_cycle_id: cycle.audit_cycle_id,
@@ -3397,13 +4257,13 @@ export class StarService {
                assigned_auditor_id: null,
                assigned_auditor_at: null,
                status: StarAuditStatus.IN_PROGRESS,
-               outcome: null,
+               submitted_at: null,
             },
          });
 
          return {
             success: true,
-            message: 'Verification auditor unassigned successfully.',
+            message: 'Verification auditor unassigned successfully. Draft verification responses have been reset.',
             verification_audit: null,
          };
       }
@@ -3412,6 +4272,7 @@ export class StarService {
       const auditorUser = await this.prisma.user.findUnique({
          where: { user_id: dto.auditor_user_id },
          include: {
+            role: true,
             internal_user: {
                include: {
                   faculty: true,
@@ -3435,6 +4296,13 @@ export class StarService {
          throw new NotFoundException('Selected auditor user was not found.');
       }
 
+      const isLabAdmin =
+         auditorUser.role?.role_name === 'LAB_ADMIN' ||
+         Boolean(auditorUser.internal_user.lab_admins && auditorUser.internal_user.lab_admins.length > 0);
+      if (!isLabAdmin) {
+         throw new BadRequestException('Selected auditor must be a designated laboratory administrator (Lab Admin).');
+      }
+
       const isTargetLabAdmin = auditorUser.internal_user.lab_admins?.some((la) => la.lab_id === labId);
       if (isTargetLabAdmin) {
          throw new BadRequestException('Conflict of Interest: Auditor is a designated administrator for this laboratory.');
@@ -3453,6 +4321,21 @@ export class StarService {
          );
       }
 
+      // If auditor is being changed to a new user and there are existing draft responses, reset them
+      if (existingAudit && existingAudit.assigned_auditor_id && existingAudit.assigned_auditor_id !== auditorUser.user_id) {
+         for (const r of existingAudit.responses) {
+            if (r.audit_evidence_url) {
+               this.deleteFileOrUrls(r.audit_evidence_url);
+            }
+         }
+         await this.prisma.starAuditResponse.deleteMany({
+            where: { audit_id: existingAudit.audit_id },
+         });
+         await this.prisma.starElementScore.deleteMany({
+            where: { audit_id: existingAudit.audit_id },
+         });
+      }
+
       // Upsert StarAudit for VERIFICATION_AUDIT
       const verificationAudit = await this.prisma.starAudit.upsert({
          where: {
@@ -3465,6 +4348,7 @@ export class StarService {
             assigned_auditor_id: auditorUser.user_id,
             assigned_auditor_at: new Date(),
             status: StarAuditStatus.IN_PROGRESS,
+            submitted_at: null,
          },
          create: {
             audit_cycle_id: cycle.audit_cycle_id,
@@ -3521,7 +4405,6 @@ export class StarService {
             audit_id: verificationAudit.audit_id,
             stage: verificationAudit.stage,
             status: verificationAudit.status,
-            outcome: verificationAudit.outcome,
             assigned_auditor_id: verificationAudit.assigned_auditor_id,
             assigned_auditor_at: verificationAudit.assigned_auditor_at,
             assigned_auditor: verificationAudit.assigned_auditor
@@ -3538,17 +4421,13 @@ export class StarService {
    }
 
    /**
-    * Get all verification audits assigned to the current user.
+    * Get all verification audits assigned to the current user across all cycles (active and past).
     */
    async getMyAssignedAudits(user: any) {
-      const currentYear = new Date().getFullYear();
       const audits = await this.prisma.starAudit.findMany({
          where: {
             assigned_auditor_id: user.user_id,
             stage: AuditStage.VERIFICATION_AUDIT,
-            audit_cycle: {
-               cycle_year: currentYear,
-            },
          },
          include: {
             audit_cycle: {
@@ -3577,10 +4456,30 @@ export class StarService {
                },
             },
          },
-         orderBy: { assigned_auditor_at: 'desc' },
+         orderBy: [
+            { audit_cycle: { cycle_year: 'desc' } },
+            { assigned_auditor_at: 'desc' },
+         ],
       });
 
-      return audits.map((a) => {
+      // Deduplicate so only 1 record appears per assigned laboratory (prioritizing active/pending cycle)
+      const labMap = new Map<string, (typeof audits)[0]>();
+      for (const a of audits) {
+         const labId = a.audit_cycle.lab.lab_id;
+         if (!labMap.has(labId)) {
+            labMap.set(labId, a);
+         } else {
+            const existing = labMap.get(labId)!;
+            const existingIsSubmitted = existing.status === StarAuditStatus.SUBMITTED;
+            const currentIsPending = a.status !== StarAuditStatus.SUBMITTED;
+            if (existingIsSubmitted && currentIsPending) {
+               labMap.set(labId, a);
+            }
+         }
+      }
+      const uniqueAudits = Array.from(labMap.values());
+
+      return uniqueAudits.map((a) => {
          const lab = a.audit_cycle.lab;
          const unverifiedRtps = a.audit_cycle.rtps || [];
          const selfAudit = a.audit_cycle.audits?.[0] || null;
@@ -3589,20 +4488,25 @@ export class StarService {
          const isVerificationReady = isSelfAuditSubmitted && !hasUnverifiedRtps && a.audit_cycle.current_stage === AuditStage.VERIFICATION_AUDIT;
          const currentAttempt = a.audit_cycle.current_attempt || 1;
 
-         // If the cycle is on Attempt 2+ and verification is not ready, outcome reflects FAILED (re-audit in progress)
-         const effectiveOutcome =
+         // Determine verification lifecycle status
+         const isReauditInProgress =
             currentAttempt > 1 &&
             !isVerificationReady &&
             a.status !== StarAuditStatus.SUBMITTED &&
-            a.audit_cycle.current_stage !== AuditStage.COMMITTEE_ENDORSEMENT
-               ? ('FAILED' as const)
-               : a.outcome;
+            a.audit_cycle.current_stage !== AuditStage.COMMITTEE_DECISION;
+
+         const verificationStatus: 'PENDING' | 'VERIFIED' | 'RE_AUDIT' =
+            a.status === StarAuditStatus.SUBMITTED
+               ? 'VERIFIED'
+               : isReauditInProgress
+                  ? 'RE_AUDIT'
+                  : 'PENDING';
 
          return {
             audit_id: a.audit_id,
             stage: a.stage,
             status: a.status,
-            outcome: effectiveOutcome,
+            verification_status: verificationStatus,
             assigned_auditor_at: a.assigned_auditor_at,
             submitted_at: a.submitted_at,
             cycle_year: a.audit_cycle.cycle_year,
@@ -3612,6 +4516,7 @@ export class StarService {
             unverified_rtp_count: unverifiedRtps.length,
             is_self_audit_submitted: isSelfAuditSubmitted,
             is_verification_ready: isVerificationReady,
+            is_reaudit_in_progress: isReauditInProgress,
             lab: {
                lab_id: lab.lab_id,
                lab_name: lab.lab_name,
@@ -3623,4 +4528,3 @@ export class StarService {
       });
    }
 }
-

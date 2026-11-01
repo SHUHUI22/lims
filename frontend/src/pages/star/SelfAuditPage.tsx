@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, useMemo, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
    AlertTriangle,
@@ -62,6 +62,9 @@ export default function SelfAuditPage() {
    const { t } = useTranslation();
    const { labId } = useParams<{ labId: string }>();
    const navigate = useNavigate();
+   const [searchParams] = useSearchParams();
+   const yearParam = searchParams.get('year');
+   const targetYear = yearParam ? parseInt(yearParam, 10) : undefined;
 
    const [data, setData] = useState<SelfAuditOverviewResponse | null>(null);
    const [loading, setLoading] = useState(true);
@@ -104,8 +107,8 @@ export default function SelfAuditPage() {
          setLoading(true);
          setErrorMsg('');
          const [res, historyRes] = await Promise.all([
-            getSelfAuditOverview(labId),
-            getAuditHistory(labId).catch(() => ({ data: { snapshots: [] as StarAuditHistoryItem[] } })),
+            getSelfAuditOverview(labId, targetYear),
+            getAuditHistory(labId, targetYear).catch(() => ({ data: { snapshots: [] as StarAuditHistoryItem[] } })),
          ]);
          setData(res.data);
          setHistorySnapshots(historyRes.data?.snapshots || []);
@@ -116,7 +119,7 @@ export default function SelfAuditPage() {
       } finally {
          setLoading(false);
       }
-   }, [labId]);
+   }, [labId, targetYear]);
 
    useEffect(() => {
       void loadOverview();
@@ -383,6 +386,14 @@ export default function SelfAuditPage() {
       }
    };
 
+   const returnToStarHub = () => {
+      const params = new URLSearchParams();
+      if (labId) params.set('lab_id', labId);
+      if (yearParam) params.set('year', yearParam);
+      const query = params.toString();
+      navigate(query ? `/star?${query}` : '/star');
+   };
+
    // Handle Back Navigation with immediate save
    const handleBack = async () => {
       if (isDirtyRef.current) {
@@ -391,7 +402,7 @@ export default function SelfAuditPage() {
          }
          await executeSaveDraft(localResponsesRef.current, true);
       }
-      navigate('/star');
+      returnToStarHub();
    };
 
    // Current active element if a single element is selected
@@ -515,7 +526,23 @@ export default function SelfAuditPage() {
       };
    }, [data, localResponses]);
 
-   const isLocked = data?.audit.status === 'SUBMITTED';
+   const isLocked =
+      data?.audit.status === 'SUBMITTED' ||
+      Boolean(data?.cycle.completed_at) ||
+      Boolean(targetYear && targetYear < new Date().getFullYear());
+
+   const saSubmittedTimestamp = useMemo(() => {
+      if (data?.audit?.submitted_at) return data.audit.submitted_at;
+      if ((data as any)?.self_audit?.submitted_at) return (data as any).self_audit.submitted_at;
+      const responses = Object.values(localResponses || {});
+      const answered = responses
+         .filter((r: any) => r?.answered_at)
+         .sort((a: any, b: any) => new Date(b.answered_at).getTime() - new Date(a.answered_at).getTime());
+      if (answered.length > 0 && (answered[0] as any)?.answered_at) {
+         return (answered[0] as any).answered_at;
+      }
+      return (data?.cycle as any)?.sc_passed_at || data?.cycle?.started_at || null;
+   }, [data, localResponses]);
 
    if (loading) {
       return (
@@ -561,7 +588,13 @@ export default function SelfAuditPage() {
                   {isStageLocked && labId && (
                      <button
                         type="button"
-                        onClick={() => navigate(`/star/safety-compliance/${labId}`)}
+                        onClick={() =>
+                           navigate(
+                              `/star/safety-compliance/${labId}${
+                                 yearParam ? `?year=${yearParam}` : ''
+                              }`
+                           )
+                        }
                         className="inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-selected px-5 py-2.5 text-sm font-bold text-white transition active:scale-95 cursor-pointer shadow-sm"
                      >
                         <span>{t('star_go_to_sc_btn', 'Go to Safety Compliance (Stage 01)')}</span>
@@ -615,172 +648,267 @@ export default function SelfAuditPage() {
             )}
          </div>
 
-          {/* Unified Sticky Floating Header & Progress Bar */}
-         <div className="sticky top-4 z-40 rounded-2xl border border-light-gray bg-white/95 p-4 shadow-lg backdrop-blur-md transition-all">
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:gap-8 lg:gap-12">
-               {/* Progress & Live Rating Predictor */}
-               <div className="space-y-1.5 flex-1 min-w-0">
-                  <div className="flex items-center gap-3 flex-wrap">
-                     <span className="text-sm font-bold text-primary">
-                        {t('star_sa_progress', 'Self-Audit Progress')}
-                     </span>
-
-                     {/* Answered Count Badge */}
-                     <span className="rounded-full bg-field px-2.5 py-0.5 text-xs font-bold text-primary border border-light-gray">
-                        {liveStats.answered} / {liveStats.total} {t('star_answered', 'Answered')}
-                     </span>
-
-                     {/* Items Requiring RTP Count Badge */}
-                     {liveStats.no > 0 ? (
-                        <span
-                           className={`inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-bold shadow-2xs ${
-                              rtpStats.newCount > 0
-                                 ? 'bg-light-orange/70 text-orange border border-orange/30'
-                                 : 'bg-light-green text-green border border-green/30'
-                           }`}
-                        >
-                           {rtpStats.newCount > 0 ? (
-                              <ClipboardList size={13} className="text-orange shrink-0" />
-                           ) : (
-                              <CheckCircle2 size={13} className="text-green shrink-0" />
-                           )}
-                           <span>
-                              {rtpStats.newCount > 0
-                                 ? `${rtpStats.newCount} / ${rtpStats.total} ${
-                                    rtpStats.total === 1 ? 'Item' : 'Items'
-                                 } Requiring RTP`
-                                 : `${rtpStats.verified} / ${rtpStats.total} RTP Verified`}
+         {/* Top Header / Progress Bar or Submitted Metric Banner */}
+         {isLocked ? (
+            <div>
+               <div className="rounded-2xl border border-light-gray bg-white px-4 py-3 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                  {/* Zone 1: Status & Submission Metadata */}
+                  <div className="flex items-center gap-2.5 min-w-[220px]">
+                     <div className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 border bg-light-green text-green border-green/20">
+                        <FileCheck size={18} className="stroke-[2.2]" />
+                     </div>
+                     <div>
+                        <div className="flex items-center gap-2">
+                           <span className="text-xs font-bold text-primary">
+                              {t('star_sa_submitted_title', 'Self-Audit Submitted')}
                            </span>
-                        </span>
-                     ) : liveStats.isAllAnswered ? (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-light-green px-3 py-0.5 text-xs font-bold text-green">
-                           <CheckCircle2 size={14} className="shrink-0" />
-                           <span>{t('star_sa_all_completed', 'All Items Compliant')}</span>
-                        </span>
-                     ) : null}
+                        </div>
+                        <p className="text-xs text-secondary mt-0.5">
+                           {saSubmittedTimestamp
+                              ? `${new Date(saSubmittedTimestamp).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}, ${new Date(saSubmittedTimestamp).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`
+                              : '—'}
+                        </p>
+                     </div>
+                  </div>
 
-                     {/* Live Star Predictor Pill */}
-                     <div
-                        className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500/10 to-yellow-500/20 border border-yellow/40 px-3 py-0.5 text-xs font-bold text-amber-900 shadow-2xs"
-                     >
+                  {/* Zone 2: Compliance Metrics Counter Badges */}
+                  <div className="flex flex-wrap items-center h-9 gap-2 px-3 bg-field rounded-xl border border-light-gray/60">
+                     {/* Total Items */}
+                     <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
+                        <span className="text-secondary font-medium">Total:</span>
+                        <span className="font-bold text-primary">{liveStats.total} Items</span>
+                     </div>
+
+                     <div className="h-3.5 w-px bg-light-gray/80" />
+
+                     {/* Yes */}
+                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
+                        <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
+                        <span className="font-medium text-secondary">Yes:</span>
+                        <span>{liveStats.yes}</span>
+                     </div>
+
+                     {/* No */}
+                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-red text-red text-xs font-bold leading-none border border-red/20 whitespace-nowrap">
+                        <span className="w-1.5 h-1.5 rounded-full bg-red shrink-0" />
+                        <span className="font-medium text-secondary">No:</span>
+                        <span>{liveStats.no}</span>
+                     </div>
+
+                     {/* N/A */}
+                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-white text-secondary text-xs font-bold leading-none border border-light-gray whitespace-nowrap">
+                        <span className="w-1.5 h-1.5 rounded-full bg-secondary/60 shrink-0" />
+                        <span className="font-medium text-secondary">N/A:</span>
+                        <span className="text-primary">{liveStats.na}</span>
+                     </div>
+
+                     {/* Open RTP */}
+                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-orange text-orange text-xs font-bold leading-none border border-orange/20 whitespace-nowrap">
+                        <span className="w-1.5 h-1.5 rounded-full bg-orange shrink-0" />
+                        <span className="font-medium text-secondary">Open RTP:</span>
+                        <span>{rtpStats.open}</span>
+                     </div>
+                  </div>
+
+                  {/* Zone 3: Self-Audit Rating, Rating Breakdown Trigger & Next Step Action */}
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                     <div className="flex items-center gap-1.5 h-9 px-3 rounded-xl bg-gradient-to-r from-amber-50 to-yellow/10 border border-yellow/40 text-xs font-bold shrink-0">
                         <span className="text-secondary font-medium text-[11px]">{t('star_self_audit_rating', 'Self-Audit Rating')}:</span>
                         <Star size={13} className="text-yellow fill-yellow shrink-0" />
-                        <span className="text-amber-950 font-extrabold text-xs tabular-nums">{data.summary.total_contribution.toFixed(2)}</span>
+                        <span className="text-amber-950 font-extrabold text-xs">
+                           {data?.summary?.total_contribution?.toFixed(2) || '0.00'}
+                        </span>
                      </div>
-                  </div>
 
-                  {/* Visual Progress Bar */}
-                  <div className="flex items-center gap-2">
-                     <div className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-field border border-light-gray/60">
-                        <div
-                           className={`h-full transition-all duration-300 ${liveStats.no > 0 ? 'bg-orange' : liveStats.isAllAnswered ? 'bg-green' : 'bg-primary'
-                              }`}
-                           style={{ width: `${liveStats.percent}%` }}
-                        />
-                     </div>
-                     <span className="shrink-0 text-xs font-bold tabular-nums text-secondary pl-1.5">
-                        {liveStats.percent}%
-                     </span>
-                  </div>
+                     <button
+                        type="button"
+                        onClick={() => setIsScoreModalOpen(true)}
+                        className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-primary hover:bg-selected text-white text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
+                     >
+                        <Calculator size={13} />
+                        <span>{t('star_view_scores_btn', 'Rating Breakdown')}</span>
+                     </button>
 
-                  {/* Description subtitle below progress bar */}
-                  <p className="text-xs text-secondary leading-snug">
-                     {isLocked
-                        ? t('star_sa_locked_desc', 'This self-audit has been submitted.')
-                        : t('star_sa_in_progress_desc', 'Answer all questions across the 10 elements to complete this self-assessment.')}
-                  </p>
-               </div>
-
-               {/* Right Actions: Rating Breakdown Trigger, Save Draft, Submit */}
-               <div className="flex items-center gap-2.5 shrink-0">
-                  {/* Rating Breakdown Trigger Button */}
-                  <button
-                     type="button"
-                     onClick={() => setIsScoreModalOpen(true)}
-                     className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-field px-4 py-2 text-xs font-semibold text-primary transition hover:bg-light-gray/60 active:scale-95 cursor-pointer"
-                     title={t('star_view_scores_tooltip', 'Click to view full rating breakdown')}
-                  >
-                     <Calculator size={15} />
-                     <span>{t('star_view_scores_btn', 'Rating Breakdown')}</span>
-                  </button>
-
-                  {!isLocked && (
-                     <>
-                        {/* Save Draft Button */}
+                     {rtpStats.open > 0 && (
                         <button
                            type="button"
-                           disabled={savingDraft || submitting}
-                           onClick={() => executeSaveDraft(localResponses, false)}
-                           className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-field px-4 py-2 text-xs font-semibold text-primary transition hover:bg-light-gray/60 active:scale-95 cursor-pointer disabled:opacity-50"
-                        >
-                           {savingDraft ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
-                           <span>{t('save_draft', 'Save Draft')}</span>
-                        </button>
-
-                        {/* Submit Button */}
-                        <button
-                           type="button"
-                           disabled={!liveStats.isAllAnswered || submitting}
-                           onClick={() => setIsConfirmSubmitOpen(true)}
-                           title={
-                              !liveStats.isAllAnswered
-                                 ? t('star_submit_sa_disabled_tip', 'Answer all 158 questions across all 10 elements to submit')
-                                 : 'Submit 10-Element Self-Audit'
+                           onClick={() =>
+                              navigate(
+                                 `/star/rtp/${labId}?source=SELF_AUDIT${
+                                    yearParam ? `?year=${yearParam}` : ''
+                                 }`
+                              )
                            }
-                           className={`inline-flex items-center gap-2 rounded-xl px-5 py-2 text-xs font-bold text-white shadow-md transition active:scale-95 cursor-pointer disabled:cursor-not-allowed ${liveStats.isAllAnswered
-                              ? 'bg-green hover:bg-[#256629] shadow-green/25'
-                              : 'bg-secondary/40 opacity-70 cursor-not-allowed shadow-none'
-                              }`}
-                        >
-                           {submitting ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
-                           <span>{t('submit_audit', 'Submit Self-Audit')}</span>
-                        </button>
-                     </>
-                  )}
-
-                  {isLocked && (
-                     rtpStats.open > 0 ? (
-                        <button
-                           type="button"
-                           onClick={() => navigate(`/star/rtp/${labId}?source=SELF_AUDIT`)}
-                           className="inline-flex items-center gap-2 rounded-xl bg-orange hover:bg-amber-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-orange/25 transition active:scale-95 cursor-pointer shrink-0"
+                           className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-orange hover:bg-amber-600 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer shrink-0"
                         >
                            <span>{t('star_go_to_rtp', 'Go to Corrective Action Plan (RTP)')}</span>
-                           <ArrowRight size={15} />
+                           <ArrowRight size={14} />
                         </button>
-                     ) : (
-                        <button
-                           type="button"
-                           onClick={() => navigate('/star')}
-                           className="inline-flex items-center gap-2 rounded-xl bg-green hover:bg-[#256629] px-4 py-2 text-xs font-bold text-white shadow-md shadow-green/25 transition active:scale-95 cursor-pointer shrink-0"
-                        >
-                           <span>Go to Stage 03: Audit Verification</span>
-                           <ArrowRight size={15} />
-                        </button>
-                     )
-                  )}
-               </div>
-            </div>
-
-            {/* Notification messages */}
-            {successMsg && (
-               <div className="mt-2.5 rounded-xl bg-light-green px-3 py-1.5 text-xs font-semibold text-green flex items-center gap-1.5">
-                  <CheckCircle2 size={14} />
-                  <span>{successMsg}</span>
-               </div>
-            )}
-            {errorMsg && (
-               <div className="mt-2.5 rounded-xl bg-light-red px-3 py-1.5 text-xs font-semibold text-red-max flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                     <AlertTriangle size={14} />
-                     <span>{errorMsg}</span>
+                     )}
                   </div>
-                  <button onClick={() => setErrorMsg('')} className="cursor-pointer text-red hover:text-red-max">
-                     <X size={14} />
-                  </button>
                </div>
-            )}
-         </div>
+
+               {/* Notification messages */}
+               {successMsg && (
+                  <div className="mt-2.5 rounded-xl bg-light-green px-3 py-1.5 text-xs font-semibold text-green flex items-center gap-1.5">
+                     <CheckCircle2 size={14} />
+                     <span>{successMsg}</span>
+                  </div>
+               )}
+               {errorMsg && (
+                  <div className="mt-2.5 rounded-xl bg-light-red px-3 py-1.5 text-xs font-semibold text-red-max flex items-center justify-between">
+                     <div className="flex items-center gap-1.5">
+                        <AlertTriangle size={14} />
+                        <span>{errorMsg}</span>
+                     </div>
+                     <button onClick={() => setErrorMsg('')} className="cursor-pointer text-red hover:text-red-max">
+                        <X size={14} />
+                     </button>
+                  </div>
+               )}
+            </div>
+         ) : (
+            <div className="sticky top-4 z-40 rounded-2xl border border-light-gray bg-white/95 p-4 shadow-lg backdrop-blur-md transition-all">
+               <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:gap-8 lg:gap-12">
+                  {/* Progress & Live Rating Predictor */}
+                  <div className="space-y-1.5 flex-1 min-w-0">
+                     <div className="flex items-center gap-3 flex-wrap">
+                        <span className="text-sm font-bold text-primary">
+                           {t('star_sa_progress', 'Self-Audit Progress')}
+                        </span>
+
+                        {/* Answered Count Badge */}
+                        <span className="rounded-full bg-field px-2.5 py-0.5 text-xs font-bold text-primary border border-light-gray">
+                           {liveStats.answered} / {liveStats.total} {t('star_answered', 'Answered')}
+                        </span>
+
+                        {/* Items Requiring RTP Count Badge */}
+                        {liveStats.no > 0 ? (
+                           <span
+                              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-bold shadow-2xs ${
+                                 rtpStats.verified === rtpStats.total
+                                    ? 'bg-light-green text-green border border-green/30'
+                                    : 'bg-light-orange/70 text-orange border border-orange/30'
+                              }`}
+                           >
+                              {rtpStats.verified === rtpStats.total ? (
+                                 <CheckCircle2 size={13} className="text-green shrink-0" />
+                              ) : (
+                                 <ClipboardList size={13} className="text-orange shrink-0" />
+                              )}
+                              <span>
+                                 {rtpStats.verified === rtpStats.total
+                                    ? `${rtpStats.verified} / ${rtpStats.total} RTP Verified`
+                                    : rtpStats.total - rtpStats.verified === 1
+                                       ? t('star_sa_items_requiring_rtp_single', '1 Item Requiring RTP')
+                                       : t('star_sa_items_requiring_rtp_plural', {
+                                          count: rtpStats.total - rtpStats.verified,
+                                          defaultValue: `${rtpStats.total - rtpStats.verified} Items Requiring RTP`,
+                                       })}
+                              </span>
+                           </span>
+                        ) : liveStats.isAllAnswered ? (
+                           <span className="inline-flex items-center gap-1.5 rounded-full bg-light-green px-3 py-0.5 text-xs font-bold text-green">
+                              <CheckCircle2 size={14} className="shrink-0" />
+                              <span>{t('star_sa_all_completed', 'All Items Compliant')}</span>
+                           </span>
+                        ) : null}
+
+                        {/* Live Star Predictor Pill */}
+                        <div
+                           className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500/10 to-yellow-500/20 border border-yellow/40 px-3 py-0.5 text-xs font-bold text-amber-900 shadow-2xs"
+                        >
+                           <span className="text-secondary font-medium text-[11px]">{t('star_self_audit_rating', 'Self-Audit Rating')}:</span>
+                           <Star size={13} className="text-yellow fill-yellow shrink-0" />
+                           <span className="text-amber-950 font-extrabold text-xs tabular-nums">{data?.summary?.total_contribution?.toFixed(2) || '0.00'}</span>
+                        </div>
+                     </div>
+
+                     {/* Visual Progress Bar */}
+                     <div className="flex items-center gap-2">
+                        <div className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-field border border-light-gray/60">
+                           <div
+                              className={`h-full transition-all duration-300 ${liveStats.no > 0 ? 'bg-orange' : liveStats.isAllAnswered ? 'bg-green' : 'bg-primary'
+                                 }`}
+                              style={{ width: `${liveStats.percent}%` }}
+                           />
+                        </div>
+                        <span className="shrink-0 text-xs font-bold tabular-nums text-secondary pl-1.5">
+                           {liveStats.percent}%
+                        </span>
+                     </div>
+
+                     {/* Description subtitle below progress bar */}
+                     <p className="text-xs text-secondary leading-snug">
+                        {t('star_sa_in_progress_desc', 'Answer all questions across the 10 elements to complete this self-assessment.')}
+                     </p>
+                  </div>
+
+                  {/* Right Actions: Rating Breakdown Trigger, Save Draft, Submit */}
+                  <div className="flex items-center gap-2.5 shrink-0">
+                     {/* Rating Breakdown Trigger Button */}
+                     <button
+                        type="button"
+                        onClick={() => setIsScoreModalOpen(true)}
+                        className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-field px-4 py-2 text-xs font-semibold text-primary transition hover:bg-light-gray/60 active:scale-95 cursor-pointer"
+                        title={t('star_view_scores_tooltip', 'Click to view full rating breakdown')}
+                     >
+                        <Calculator size={15} />
+                        <span>{t('star_view_scores_btn', 'Rating Breakdown')}</span>
+                     </button>
+
+                     {/* Save Draft Button */}
+                     <button
+                        type="button"
+                        disabled={savingDraft || submitting}
+                        onClick={() => executeSaveDraft(localResponses, false)}
+                        className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-field px-4 py-2 text-xs font-semibold text-primary transition hover:bg-light-gray/60 active:scale-95 cursor-pointer disabled:opacity-50"
+                     >
+                        {savingDraft ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
+                        <span>{t('save_draft', 'Save Draft')}</span>
+                     </button>
+
+                     {/* Submit Button */}
+                     <button
+                        type="button"
+                        disabled={!liveStats.isAllAnswered || submitting}
+                        onClick={() => setIsConfirmSubmitOpen(true)}
+                        title={
+                           !liveStats.isAllAnswered
+                              ? t('star_submit_sa_disabled_tip', 'Answer all 158 questions across all 10 elements to submit')
+                              : 'Submit 10-Element Self-Audit'
+                        }
+                        className={`inline-flex items-center gap-2 rounded-xl px-5 py-2 text-xs font-bold text-white shadow-md transition active:scale-95 cursor-pointer disabled:cursor-not-allowed ${liveStats.isAllAnswered
+                           ? 'bg-green hover:bg-[#256629] shadow-green/25'
+                           : 'bg-secondary/40 opacity-70 cursor-not-allowed shadow-none'
+                           }`}
+                     >
+                        {submitting ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
+                        <span>{t('submit_audit', 'Submit Self-Audit')}</span>
+                     </button>
+                  </div>
+               </div>
+
+               {/* Notification messages */}
+               {successMsg && (
+                  <div className="mt-2.5 rounded-xl bg-light-green px-3 py-1.5 text-xs font-semibold text-green flex items-center gap-1.5">
+                     <CheckCircle2 size={14} />
+                     <span>{successMsg}</span>
+                  </div>
+               )}
+               {errorMsg && (
+                  <div className="mt-2.5 rounded-xl bg-light-red px-3 py-1.5 text-xs font-semibold text-red-max flex items-center justify-between">
+                     <div className="flex items-center gap-1.5">
+                        <AlertTriangle size={14} />
+                        <span>{errorMsg}</span>
+                     </div>
+                     <button onClick={() => setErrorMsg('')} className="cursor-pointer text-red hover:text-red-max">
+                        <X size={14} />
+                     </button>
+                  </div>
+               )}
+            </div>
+         )}
 
          {/* Filter Options Toolbar */}
          <div className="bg-white p-4 rounded-2xl shadow-xs border border-light-gray flex flex-wrap items-center gap-3 w-full">
@@ -883,12 +1011,12 @@ export default function SelfAuditPage() {
 
          {/* 158-Item Evaluation Table or Empty Filter State */}
          {filteredItems.length === 0 ? (
-            <div className="flex h-64 flex-col items-center justify-center text-secondary p-6 rounded-2xl bg-white shadow-xs border border-light-gray">
-               <Inbox size={48} className="mb-4 opacity-40 text-primary" />
-               <p className="text-lg font-bold text-primary">
+            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
+               <Inbox size={48} className="mb-2 opacity-40 text-primary" />
+               <p className="text-lg font-bold text-secondary">
                   {t('no_checklist_items_match', 'No checklist items match the filter criteria.')}
                </p>
-               <p className="text-sm font-medium text-secondary mt-1 text-center max-w-sm">
+               <p className="text-sm font-medium text-secondary mt-1">
                   {t('try_clearing_filters', 'Try clearing filters or changing your search term.')}
                </p>
             </div>
@@ -1078,7 +1206,7 @@ export default function SelfAuditPage() {
                   </div>
 
                   <button
-                     onClick={() => navigate('/star')}
+                     onClick={returnToStarHub}
                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary hover:bg-selected px-6 py-3.5 text-sm font-bold text-white shadow-lg transition active:scale-95 cursor-pointer"
                   >
                      <span>{t('star_return_to_hub', 'Return to STAR Dashboard')}</span>

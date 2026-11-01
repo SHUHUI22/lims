@@ -1,13 +1,14 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
    AlertTriangle,
    ArrowRight,
    CheckCircle2,
    ChevronLeft,
-   Clock,
+   ClipboardList,
    ExternalLink,
+   Eye,
    FileClock,
    Loader2,
    MessageSquare,
@@ -33,12 +34,39 @@ import {
    getAuditHistory,
    type SafetyComplianceOverviewResponse,
    type StarAuditHistoryItem,
+   type StarRtp,
+   type StarScItem,
 } from '../../services/star';
 import ScAuditHistoryModal from './components/ScAuditHistoryModal';
+import RtpModal from './components/RtpModal';
 
 const cleanRemark = (str?: string | null) => {
    if (!str) return '';
    return str.replace(/\[\s*Flagged as violation by RFaC\s*\]/gi, '').trim();
+};
+
+const buildScItemPayload = (
+   scId: string,
+   ans: AnswerState,
+   existingItem?: StarScItem
+) => {
+   const isRfacFlagged = Boolean(
+      existingItem?.response?.is_flagged_by_rfac ||
+      existingItem?.response?.remark?.includes('Flagged as violation by RFaC')
+   );
+   const rawRemark = cleanRemark(ans.remark);
+   const finalRemark = isRfacFlagged
+      ? (rawRemark ? `${rawRemark} [Flagged as violation by RFaC]` : '[Flagged as violation by RFaC]')
+      : (rawRemark || null);
+
+   return {
+      sc_item_id: scId,
+      is_violate: isRfacFlagged ? true : ans.is_violate,
+      evidence_url: ans.evidence_url
+         ? (ans.evidence_name ? JSON.stringify({ file_url: ans.evidence_url, original_name: ans.evidence_name }) : ans.evidence_url)
+         : null,
+      remark: finalRemark,
+   };
 };
 
 const formatAuditTimestamp = (dateStr?: string | null) => {
@@ -72,6 +100,9 @@ export default function SafetyComplianceReview() {
    const { t, i18n } = useTranslation();
    const { labId } = useParams<{ labId: string }>();
    const navigate = useNavigate();
+   const [searchParams] = useSearchParams();
+   const yearParam = searchParams.get('year');
+   const targetYear = yearParam ? parseInt(yearParam, 10) : undefined;
 
    const [data, setData] = useState<SafetyComplianceOverviewResponse | null>(null);
    const [answers, setAnswers] = useState<Record<string, AnswerState>>({});
@@ -83,9 +114,11 @@ export default function SafetyComplianceReview() {
    const [successMsg, setSuccessMsg] = useState('');
    const [showSuccessModal, setShowSuccessModal] = useState(false);
    const [showConfirmSubmitModal, setShowConfirmSubmitModal] = useState(false);
-   const [passedCycleInfo, setPassedCycleInfo] = useState<any>(null);
+   const [passedCycleInfo, setPassedCycleInfo] = useState<{ sc_passed_at?: string | null } | null>(null);
    const [historySnapshots, setHistorySnapshots] = useState<StarAuditHistoryItem[]>([]);
    const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
+   const [selectedRtp, setSelectedRtp] = useState<StarRtp | null>(null);
+   const [rtpModalOpen, setRtpModalOpen] = useState(false);
    const [pendingNoViolationItem, setPendingNoViolationItem] = useState<{
       scId: string;
       scCode: string;
@@ -113,14 +146,10 @@ export default function SafetyComplianceReview() {
          try {
             if (!silent) setSavingDraft(true);
             const payloadResponses = Object.entries(answersToSave)
-               .map(([scId, ans]) => ({
-                  sc_item_id: scId,
-                  is_violate: ans.is_violate,
-                  evidence_url: ans.evidence_url
-                     ? (ans.evidence_name ? JSON.stringify({ file_url: ans.evidence_url, original_name: ans.evidence_name }) : ans.evidence_url)
-                     : null,
-                  remark: cleanRemark(ans.remark) || null,
-               }));
+               .map(([scId, ans]) => {
+                  const item = dataRef.current?.items.find((i) => i.sc_id === scId);
+                  return buildScItemPayload(scId, ans, item);
+               });
 
             if (payloadResponses.length === 0) return;
 
@@ -162,10 +191,14 @@ export default function SafetyComplianceReview() {
                setSuccessMsg(t('star_save_draft') + ' successful!');
                setTimeout(() => setSuccessMsg(''), 4000);
             }
-         } catch (err: any) {
+         } catch (err: unknown) {
             console.error('Failed to save draft:', err);
             if (!silent) {
-               setErrorMsg(err.response?.data?.message || 'Failed to save draft.');
+               const message =
+                  err && typeof err === 'object' && 'response' in err
+                     ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+                     : undefined;
+               setErrorMsg(message || 'Failed to save draft.');
             }
          } finally {
             if (!silent) setSavingDraft(false);
@@ -193,12 +226,10 @@ export default function SafetyComplianceReview() {
       const handleBeforeUnload = () => {
          if (isDirtyRef.current && dataRef.current && labId) {
             const payloadResponses = Object.entries(answersRef.current)
-               .map(([scId, ans]) => ({
-                  sc_item_id: scId,
-                  is_violate: ans.is_violate,
-                  evidence_url: ans.evidence_url,
-                  remark: ans.remark || null,
-               }));
+               .map(([scId, ans]) => {
+                  const item = dataRef.current?.items.find((i) => i.sc_id === scId);
+                  return buildScItemPayload(scId, ans, item);
+               });
 
             if (payloadResponses.length > 0) {
                const token = localStorage.getItem('token');
@@ -228,12 +259,10 @@ export default function SafetyComplianceReview() {
          }
          if (isDirtyRef.current && dataRef.current && labId) {
             const payloadResponses = Object.entries(answersRef.current)
-               .map(([scId, ans]) => ({
-                  sc_item_id: scId,
-                  is_violate: ans.is_violate,
-                  evidence_url: ans.evidence_url,
-                  remark: ans.remark || null,
-               }));
+               .map(([scId, ans]) => {
+                  const item = dataRef.current?.items.find((i) => i.sc_id === scId);
+                  return buildScItemPayload(scId, ans, item);
+               });
 
             if (payloadResponses.length > 0) {
                void saveSafetyComplianceDraft({
@@ -246,56 +275,69 @@ export default function SafetyComplianceReview() {
       };
    }, [labId]);
 
+   const loadOverview = useCallback(async (silent = false) => {
+      if (!labId) return;
+      try {
+         if (!silent) setLoading(true);
+         setErrorMsg('');
+         const [res, historyRes] = await Promise.all([
+            getSafetyComplianceOverview(labId, targetYear),
+            getAuditHistory(labId, targetYear).catch(() => ({ data: { snapshots: [] as StarAuditHistoryItem[] } })),
+         ]);
+         setData(res.data);
+         if (historyRes.data?.snapshots) {
+            setHistorySnapshots(historyRes.data.snapshots);
+         }
+
+         // Populate local answer state from existing responses
+         const initialAnswers: Record<string, AnswerState> = {};
+         for (const item of res.data.items) {
+            if (item.response) {
+               const parsedEv = parseEvidenceFile(item.response.evidence_url);
+               initialAnswers[item.sc_id] = {
+                  is_violate: item.response.is_violate,
+                  evidence_url: parsedEv?.url || null,
+                  evidence_name: parsedEv?.name || null,
+                  remark: cleanRemark(item.response.remark) || '',
+               };
+            } else {
+               initialAnswers[item.sc_id] = {
+                  is_violate: null,
+                  evidence_url: null,
+                  evidence_name: null,
+                  remark: '',
+               };
+            }
+         }
+         setAnswers(initialAnswers);
+      } catch (err: unknown) {
+         console.error('Failed to load Safety Compliance:', err);
+         const message =
+            err && typeof err === 'object' && 'response' in err
+               ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+               : undefined;
+         setErrorMsg(message || 'Failed to load safety compliance data.');
+      } finally {
+         if (!silent) setLoading(false);
+      }
+   }, [labId, targetYear]);
+
    useEffect(() => {
       if (!labId) {
          navigate('/star');
          return;
       }
 
-      const loadOverview = async () => {
-         try {
-            setLoading(true);
-            setErrorMsg('');
-            const [res, historyRes] = await Promise.all([
-               getSafetyComplianceOverview(labId),
-               getAuditHistory(labId).catch(() => ({ data: { snapshots: [] as StarAuditHistoryItem[] } })),
-            ]);
-            setData(res.data);
-            if (historyRes.data?.snapshots) {
-               setHistorySnapshots(historyRes.data.snapshots);
-            }
-
-            // Populate local answer state from existing responses
-            const initialAnswers: Record<string, AnswerState> = {};
-            for (const item of res.data.items) {
-               if (item.response) {
-                  const parsedEv = parseEvidenceFile(item.response.evidence_url);
-                  initialAnswers[item.sc_id] = {
-                     is_violate: item.response.is_violate,
-                     evidence_url: parsedEv?.url || null,
-                     evidence_name: parsedEv?.name || null,
-                     remark: cleanRemark(item.response.remark) || '',
-                  };
-               } else {
-                  initialAnswers[item.sc_id] = {
-                     is_violate: null,
-                     evidence_url: null,
-                     evidence_name: null,
-                     remark: '',
-                  };
-               }
-            }
-            setAnswers(initialAnswers);
-         } catch (err: any) {
-            console.error('Failed to load Safety Compliance:', err);
-            setErrorMsg(err.response?.data?.message || 'Failed to load safety compliance data.');
-         } finally {
-            setLoading(false);
+      let isMounted = true;
+      Promise.resolve().then(() => {
+         if (isMounted) {
+            void loadOverview();
          }
+      });
+      return () => {
+         isMounted = false;
       };
-
-      void loadOverview();
-   }, [labId, navigate]);
+   }, [labId, navigate, loadOverview]);
 
    // Real-time calculation of answers and violations
    const items = data?.items || [];
@@ -303,8 +345,9 @@ export default function SafetyComplianceReview() {
 
    let answeredCount = 0;
    let violationCount = 0;
-   let openViolationCount = 0;
-   let resolvedViolationCount = 0;
+   let verifiedViolationCount = 0;
+   let existingRtpCount = 0;
+   let newRtpCount = 0;
 
    for (const item of items) {
       const ans = answers[item.sc_id];
@@ -313,41 +356,42 @@ export default function SafetyComplianceReview() {
          if (ans.is_violate) {
             violationCount++;
             const rtp = item.response?.rtp;
-            if (rtp && (rtp.status === 'COMPLETED' || rtp.status === 'VERIFIED')) {
-               resolvedViolationCount++;
+            if (rtp && rtp.status === 'VERIFIED') {
+               verifiedViolationCount++;
+               existingRtpCount++;
             } else {
-               openViolationCount++;
+               newRtpCount++;
             }
          }
       }
    }
+   const unverifiedViolationCount = violationCount - verifiedViolationCount;
 
-   const hasRfacFlaggedViolation = items.some((item) => {
-      const ans = answers[item.sc_id];
-      const isRfac = Boolean(
-         item.response?.is_flagged_by_rfac ||
-         ans?.remark?.includes('Flagged as violation by RFaC') ||
-         item.response?.remark?.includes('Flagged as violation by RFaC')
-      );
-      return ans?.is_violate === true && isRfac;
-   });
-
-   const isScPassed = Boolean(
-      data?.cycle?.is_sc_pass ||
+   const isScPassed = Boolean(data?.cycle?.is_sc_pass);
+   const isScSubmitted = Boolean(
+      data?.cycle?.sc_submitted_at ||
       data?.cycle?.sc_passed_at ||
+      data?.cycle?.is_sc_pass ||
       (data?.cycle && data?.cycle.current_stage !== 'SAFETY_COMPLIANCE')
    );
 
-   const isReadOnly = Boolean(isScPassed);
+   const isPastCycle = Boolean(
+      (targetYear && targetYear < new Date().getFullYear()) ||
+      data?.cycle?.completed_at
+   );
+   const isReadOnly = Boolean(isScSubmitted || isPastCycle);
    const isAllAnswered = answeredCount === totalItems && totalItems > 0;
-   const progressPercentage = openViolationCount > 0
-      ? Math.round((answeredCount / totalItems) * 100)
-      : isScPassed
-         ? 100
-         : totalItems > 0
-            ? Math.round((answeredCount / totalItems) * 100)
-            : 0;
-   const canSubmit = isAllAnswered && openViolationCount === 0 && !submitting && !isScPassed;
+   const progressPercentage = totalItems > 0 ? Math.round((answeredCount / totalItems) * 100) : 0;
+   const canSubmit = isAllAnswered && !submitting && !isScSubmitted;
+
+   const passedDateStr =
+      data?.cycle?.sc_submitted_at ||
+      data?.items?.find((i) => i.response?.submitted_at)?.response?.submitted_at ||
+      data?.cycle?.sc_passed_at;
+   const compliantCount = items.filter((item) => answers[item.sc_id]?.is_violate === false).length;
+   const openRtpCount = items.filter(
+      (item) => answers[item.sc_id]?.is_violate === true && (!item.response?.rtp || item.response.rtp.status === 'OPEN')
+   ).length;
 
 
    // Handle toggling response
@@ -450,9 +494,13 @@ export default function SafetyComplianceReview() {
             triggerAutoSave(updated);
             return updated;
          });
-      } catch (err: any) {
+      } catch (err: unknown) {
          console.error('File upload failed:', err);
-         setErrorMsg(err.response?.data?.message || 'Failed to upload file.');
+         const message =
+            err && typeof err === 'object' && 'response' in err
+               ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+               : undefined;
+         setErrorMsg(message || 'Failed to upload file.');
       } finally {
          setUploadingItemCode(null);
       }
@@ -488,12 +536,20 @@ export default function SafetyComplianceReview() {
       await executeSaveDraft(answers, false);
    };
 
+   const returnToStarHub = () => {
+      const params = new URLSearchParams();
+      if (labId) params.set('lab_id', labId);
+      if (yearParam) params.set('year', yearParam);
+      const query = params.toString();
+      navigate(query ? `/star?${query}` : '/star');
+   };
+
    // Handle Back Navigation with immediate save
    const handleBack = async () => {
       if (isDirtyRef.current) {
          await executeSaveDraft(answersRef.current, true);
       }
-      navigate('/star');
+      returnToStarHub();
    };
 
 
@@ -508,15 +564,13 @@ export default function SafetyComplianceReview() {
          setSuccessMsg('');
 
          const payloadResponses = items.map((item) => {
-            const ans = answers[item.sc_id];
-            return {
-               sc_item_id: item.sc_id,
-               is_violate: ans?.is_violate ?? false,
-               evidence_url: ans?.evidence_url
-                  ? (ans?.evidence_name ? JSON.stringify({ file_url: ans.evidence_url, original_name: ans.evidence_name }) : ans.evidence_url)
-                  : null,
-               remark: ans?.remark || null,
+            const ans = answers[item.sc_id] || {
+               is_violate: null,
+               evidence_url: null,
+               evidence_name: null,
+               remark: '',
             };
+            return buildScItemPayload(item.sc_id, ans, item);
          });
 
          const res = await submitSafetyCompliance({
@@ -527,10 +581,14 @@ export default function SafetyComplianceReview() {
 
          setPassedCycleInfo(res.data.overview.cycle);
          setShowSuccessModal(true);
-      } catch (err: any) {
+      } catch (err: unknown) {
          console.error('Submission rejected:', err);
+         const message =
+            err && typeof err === 'object' && 'response' in err
+               ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+               : undefined;
          setErrorMsg(
-            err.response?.data?.message ||
+            message ||
             'Submission rejected. Ensure all 15 items have zero violations.'
          );
       } finally {
@@ -598,213 +656,190 @@ export default function SafetyComplianceReview() {
             )}
          </div>
 
-          {/* Unified Sticky Floating Header & Progress Bar */}
-         <div className="sticky top-4 z-40 rounded-2xl border border-light-gray bg-white/95 p-4 shadow-lg backdrop-blur-md transition-all">
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:gap-8 lg:gap-12">
-               <div className="space-y-1.5 flex-1 min-w-0">
-                  <div className="flex items-center gap-3 flex-wrap">
-                     <span className="text-sm font-bold text-primary">
-                        {t('star_progress_title', 'Safety Compliance Progress')}
-                     </span>
-
-                     {isReadOnly ? (
-                        openViolationCount > 0 ? (
-                           <span className="inline-flex items-center gap-1.5 rounded-full bg-light-red px-3 py-0.5 text-xs font-bold text-red-max border border-red/30">
-                              <AlertTriangle size={14} className="text-red shrink-0" />
-                              <span>
-                                 {hasRfacFlaggedViolation
-                                    ? openViolationCount === 1
-                                       ? t('star_rfac_violation_badge_single', '1 Violation Flagged by RFaC')
-                                       : t('star_rfac_violation_badge_plural', {
-                                          count: openViolationCount,
-                                          defaultValue: `${openViolationCount} Violations Flagged by RFaC`,
-                                       })
-                                    : openViolationCount === 1
-                                       ? t('star_violation_detected_badge', {
-                                          count: openViolationCount,
-                                          defaultValue: '1 Violation Declared',
-                                        })
-                                       : t('star_violations_detected_badge', {
-                                          count: openViolationCount,
-                                          defaultValue: `${openViolationCount} Violations Declared`,
-                                       })}
-                              </span>
-                           </span>
-                        ) : (
-                           <span className="inline-flex items-center gap-1.5 rounded-full bg-light-green px-3 py-0.5 text-xs font-bold text-green">
-                              <CheckCircle2 size={14} className="shrink-0" />
-                              <span>
-                                 {t('star_sc_submitted_badge', {
-                                    timestamp: formatAuditTimestamp(data?.cycle?.sc_passed_at || new Date().toISOString()),
-                                    defaultValue: `Submitted at ${formatAuditTimestamp(data?.cycle?.sc_passed_at || new Date().toISOString())}`,
-                                 })}
-                              </span>
-                           </span>
-                        )
-                     ) : (
-                        <>
-                           <span className="rounded-full bg-field px-2.5 py-0.5 text-xs font-bold text-primary border border-light-gray">
-                              {answeredCount} / {totalItems} {t('star_answered', 'Answered')}
-                           </span>
-
-                           {openViolationCount > 0 ? (
-                              <button
-                                 type="button"
-                                 onClick={() => navigate(`/star/rtp/${labId}`)}
-                                 className="inline-flex items-center gap-1.5 rounded-full bg-light-red hover:bg-red/20 px-3 py-0.5 text-xs font-bold text-red-max border border-red/30 transition cursor-pointer active:scale-95"
-                                 title={t('star_go_to_rtp', 'Go to Corrective Action Plan (RTP)')}
-                              >
-                                 <AlertTriangle size={14} className="text-red shrink-0" />
-                                 <span>
-                                    {openViolationCount === 1
-                                       ? t('star_violation_detected_badge', {
-                                          count: openViolationCount,
-                                          defaultValue: '1 Violation Declared',
-                                       })
-                                       : t('star_violations_detected_badge', {
-                                          count: openViolationCount,
-                                          defaultValue: `${openViolationCount} Violations Declared`,
-                                       })}
-                                 </span>
-                              </button>
-                           ) : isAllAnswered && resolvedViolationCount > 0 ? (
-                              <span className="inline-flex items-center gap-1.5 rounded-full bg-light-green px-3 py-0.5 text-xs font-bold text-green">
-                                 <CheckCircle2 size={14} />
-                                 {resolvedViolationCount === 1
-                                    ? t('star_sc_resolved_badge_single', 'Zero Violations • 1 Resolved via RTP')
-                                    : t('star_sc_resolved_badge_plural', {
-                                       count: resolvedViolationCount,
-                                       defaultValue: `Zero Violations • ${resolvedViolationCount} Resolved via RTP`,
-                                    })}
-                              </span>
-                           ) : isAllAnswered ? (
-                              <span className="inline-flex items-center gap-1.5 rounded-full bg-light-green px-3 py-0.5 text-xs font-bold text-green">
-                                 <CheckCircle2 size={14} />
-                                 {t('star_no_violations_badge', 'Zero Violations (Ready to Submit)')}
-                              </span>
-                           ) : null}
-                        </>
-                     )}
-                  </div>
-
-                  {/* Visual Progress Bar */}
-                  <div className="flex items-center gap-2">
-                     <div className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-field border border-light-gray/60">
-                        <div
-                           className={`h-full transition-all duration-300 ${openViolationCount > 0 ? 'bg-orange' : isAllAnswered ? 'bg-green' : 'bg-primary'
-                              }`}
-                           style={{ width: `${progressPercentage}%` }}
-                        />
+         {/* Top Header / Progress Bar or Submitted Metric Banner */}
+         {isReadOnly ? (
+            <div>
+               <div className="rounded-2xl border border-light-gray bg-white px-4 py-3 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+                  {/* Zone 1: Status & Submission Metadata */}
+                  <div className="flex items-center gap-2.5 min-w-[220px]">
+                     <div className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 border bg-light-green text-green border-green/20">
+                        <ShieldCheck size={18} className="stroke-[2.2]" />
                      </div>
-                     <span className="shrink-0 text-xs font-bold tabular-nums text-secondary pl-1.5">
-                        {progressPercentage}%
-                     </span>
+                     <div>
+                        <div className="flex items-center gap-2">
+                           <span className="text-xs font-bold text-primary">
+                              {t('star_sc_submitted_title', 'Safety Compliance Submitted')}
+                           </span>
+                        </div>
+                        <p className="text-xs text-secondary mt-0.5">
+                           {passedDateStr
+                              ? `${new Date(passedDateStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}, ${new Date(passedDateStr).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`
+                              : '15 Safety Compliance Items Compliant'}
+                        </p>
+                     </div>
                   </div>
 
-                  {/* Description inside progress bar */}
-                  <p className="text-xs text-secondary leading-snug">
-                     {isScPassed
-                        ? openViolationCount > 0
-                           ? hasRfacFlaggedViolation
-                              ? openViolationCount === 1
-                                 ? t('star_rfac_flagged_desc', 'RFaC has flagged 1 item as a violation. A Corrective Action Plan (RTP) is mandatory.')
-                                 : t('star_rfac_flagged_desc_plural', {
-                                    count: openViolationCount,
-                                    defaultValue: `RFaC has flagged ${openViolationCount} items as violations. Corrective Action Plans (RTP) are mandatory.`,
-                                 })
-                              : openViolationCount === 1
-                                 ? t('star_sc_violation_auto_created_single', '1 violation declared — Corrective Action Plan created.')
-                                 : t('star_sc_violation_auto_created_plural', {
-                                    count: openViolationCount,
-                                    defaultValue: `${openViolationCount} violations declared — Corrective Action Plans created.`,
-                                 })
-                           : t('star_sc_passed_locked_desc', 'This self-evaluation has been submitted and passed. Stage 02: Self-Audit is unlocked.')
-                        : openViolationCount > 0
-                           ? openViolationCount === 1
-                              ? t('star_sc_violation_auto_created_single', '1 violation declared — Corrective Action Plan created.')
-                              : t('star_sc_violation_auto_created_plural', {
-                                 count: openViolationCount,
-                                 defaultValue: `${openViolationCount} violations declared — Corrective Action Plans created.`,
-                              })
-                           : t('star_sc_header_desc', 'Answer all 15 items honestly. Zero violations are required to unlock the Self-Audit.')}
-                  </p>
+                  {/* Zone 2: Compliance Metrics Counter Badges */}
+                  <div className="flex flex-wrap items-center h-9 gap-2 px-3 bg-field rounded-xl border border-light-gray/60">
+                     {/* Total Items */}
+                     <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
+                        <span className="text-secondary font-medium">Total:</span>
+                        <span className="font-bold text-primary">{totalItems} Items</span>
+                     </div>
+
+                     <div className="h-3.5 w-px bg-light-gray/80" />
+
+                     {/* Compliant */}
+                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
+                        <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
+                        <span className="font-medium text-secondary">Compliant:</span>
+                        <span>{compliantCount}</span>
+                     </div>
+
+                     {/* Violations */}
+                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-red text-red text-xs font-bold leading-none border border-red/20 whitespace-nowrap">
+                        <span className="w-1.5 h-1.5 rounded-full bg-red shrink-0" />
+                        <span className="font-medium text-secondary">Violations:</span>
+                        <span>{violationCount}</span>
+                     </div>
+
+                     {/* Open RTP */}
+                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-orange text-orange text-xs font-bold leading-none border border-orange/20 whitespace-nowrap">
+                        <span className="w-1.5 h-1.5 rounded-full bg-orange shrink-0" />
+                        <span className="font-medium text-secondary">Open RTP:</span>
+                        <span>{openRtpCount}</span>
+                     </div>
+                  </div>
                </div>
 
-               {/* Action Buttons */}
-               <div className="flex items-center gap-2.5 shrink-0">
-                  {openViolationCount > 0 && (
-                     <button
-                        type="button"
-                        onClick={() => navigate(`/star/rtp/${labId}`)}
-                        className="inline-flex items-center gap-2 rounded-xl bg-red hover:bg-red-max px-4 py-2 text-xs font-bold text-white shadow-md shadow-red/25 transition active:scale-95 cursor-pointer shrink-0"
-                     >
-                        <span>{t('star_go_to_rtp', 'Go to Corrective Action Plan (RTP)')}</span>
-                        <ArrowRight size={15} />
-                     </button>
-                  )}
-
-                  {isReadOnly ? (
-                     openViolationCount === 0 && (
-                        <button
-                           type="button"
-                           onClick={() => navigate(`/star/self-audit/${labId}`)}
-                           className="inline-flex items-center gap-2 rounded-xl bg-green hover:bg-[#256629] px-4 py-2 text-xs font-bold text-white shadow-md shadow-green/25 transition active:scale-95 cursor-pointer"
-                        >
-                           <span>{t('star_go_to_self_audit', 'Go to Stage 02: Self-Audit')}</span>
-                           <ArrowRight size={15} />
-                        </button>
-                     )
-                  ) : (
-                     <>
-                        <button
-                           onClick={handleSaveDraft}
-                           disabled={savingDraft || submitting}
-                           className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-field px-4 py-2 text-xs font-semibold text-primary transition hover:bg-light-gray/60 active:scale-95 cursor-pointer disabled:opacity-50"
-                        >
-                           {savingDraft ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
-                           <span>{t('star_save_draft', 'Save Draft')}</span>
-                        </button>
-
-                        <button
-                           onClick={() => setShowConfirmSubmitModal(true)}
-                           disabled={!canSubmit}
-                           title={
-                              !canSubmit
-                                 ? t('star_submit_sc_disabled_tip', 'Answer all 15 questions with No Violation to submit')
-                                 : 'Submit and clear Safety Compliance Gatekeeper'
-                           }
-                           className={`inline-flex items-center gap-2 rounded-xl px-5 py-2 text-xs font-bold text-white shadow-md transition active:scale-95 cursor-pointer disabled:cursor-not-allowed ${canSubmit
-                              ? 'bg-green hover:bg-[#256629] shadow-green/25'
-                              : 'bg-secondary/40 opacity-70 cursor-not-allowed shadow-none'
-                              }`}
-                        >
-                           {submitting ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
-                           <span>{t('star_submit_sc', 'Submit Safety Compliance')}</span>
-                        </button>
-                     </>
-                  )}
-               </div>
+               {/* Notification messages */}
+               {successMsg && (
+                  <div className="mt-2.5 rounded-xl bg-light-green px-3 py-1.5 text-xs font-semibold text-green flex items-center gap-1.5">
+                     <CheckCircle2 size={14} />
+                     <span>{successMsg}</span>
+                  </div>
+               )}
+               {errorMsg && (
+                  <div className="mt-2.5 rounded-xl bg-light-red px-3 py-1.5 text-xs font-semibold text-red-max flex items-center gap-1.5">
+                     <AlertTriangle size={14} />
+                     <span>{errorMsg}</span>
+                  </div>
+               )}
             </div>
+         ) : (
+            <div className="sticky top-4 z-40 rounded-2xl border border-light-gray bg-white/95 p-4 shadow-lg backdrop-blur-md transition-all">
+               <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:gap-8 lg:gap-12">
+                  <div className="space-y-1.5 flex-1 min-w-0">
+                     <div className="flex items-center gap-3 flex-wrap">
+                        <span className="text-sm font-bold text-primary">
+                           {t('star_progress_title', 'Safety Compliance Progress')}
+                        </span>
 
-            {/* Notification messages */}
-            {successMsg && (
-               <div className="mt-2.5 rounded-xl bg-light-green px-3 py-1.5 text-xs font-semibold text-green flex items-center gap-1.5">
-                  <CheckCircle2 size={14} />
-                  <span>{successMsg}</span>
+                        <span className="rounded-full bg-field px-2.5 py-0.5 text-xs font-bold text-primary border border-light-gray">
+                           {answeredCount} / {totalItems} {t('star_answered', 'Answered')}
+                        </span>
+
+                        {violationCount > 0 ? (
+                           <span
+                              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-bold shadow-2xs ${verifiedViolationCount === violationCount
+                                    ? 'bg-light-green text-green border border-green/30'
+                                    : 'bg-light-orange/70 text-orange border border-orange/30'
+                                 }`}
+                           >
+                              {verifiedViolationCount === violationCount ? (
+                                 <CheckCircle2 size={13} className="text-green shrink-0" />
+                              ) : (
+                                 <ClipboardList size={13} className="text-orange shrink-0" />
+                              )}
+                              <span>
+                                 {verifiedViolationCount === violationCount
+                                    ? `${verifiedViolationCount} / ${violationCount} RTP Verified`
+                                    : unverifiedViolationCount === 1
+                                       ? t('star_sa_items_requiring_rtp_single', '1 Item Requiring RTP')
+                                       : t('star_sa_items_requiring_rtp_plural', {
+                                          count: unverifiedViolationCount,
+                                          defaultValue: `${unverifiedViolationCount} Items Requiring RTP`,
+                                       })}
+                              </span>
+                           </span>
+                        ) : isAllAnswered ? (
+                           <span className="inline-flex items-center gap-1.5 rounded-full bg-light-green px-3 py-0.5 text-xs font-bold text-green">
+                              <CheckCircle2 size={14} />
+                              {t('star_no_violations_badge', 'Zero Violations')}
+                           </span>
+                        ) : null}
+                     </div>
+
+                     {/* Visual Progress Bar */}
+                     <div className="flex items-center gap-2">
+                        <div className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-field border border-light-gray/60">
+                           <div
+                              className={`h-full transition-all duration-300 ${violationCount > 0 ? 'bg-orange' : isAllAnswered ? 'bg-green' : 'bg-primary'
+                                 }`}
+                              style={{ width: `${progressPercentage}%` }}
+                           />
+                        </div>
+                        <span className="shrink-0 text-xs font-bold tabular-nums text-secondary pl-1.5">
+                           {progressPercentage}%
+                        </span>
+                     </div>
+
+                     {/* Description inside progress bar */}
+                     <p className="text-xs text-secondary leading-snug">
+                        {t('star_sc_header_desc', 'Answer all 15 items honestly.')}
+                     </p>
+                  </div>
+
+                  {/* Action Buttons */}
+                  <div className="flex items-center gap-2.5 shrink-0">
+                     <button
+                        onClick={handleSaveDraft}
+                        disabled={savingDraft || submitting}
+                        className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-field px-4 py-2 text-xs font-semibold text-primary transition hover:bg-light-gray/60 active:scale-95 cursor-pointer disabled:opacity-50"
+                     >
+                        {savingDraft ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
+                        <span>{t('star_save_draft', 'Save Draft')}</span>
+                     </button>
+
+                     <button
+                        onClick={() => setShowConfirmSubmitModal(true)}
+                        disabled={!canSubmit}
+                        title={
+                           !canSubmit
+                              ? t('star_submit_sc_disabled_tip', 'Answer all 15 questions to submit')
+                              : t('star_submit_sc', 'Submit Safety Compliance')
+                        }
+                        className={`inline-flex items-center gap-2 rounded-xl px-5 py-2 text-xs font-bold text-white shadow-md transition active:scale-95 cursor-pointer disabled:cursor-not-allowed ${canSubmit
+                           ? 'bg-green hover:bg-[#256629] shadow-green/25'
+                           : 'bg-secondary/40 opacity-70 cursor-not-allowed shadow-none'
+                           }`}
+                     >
+                        {submitting ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
+                        <span>{t('star_submit_sc', 'Submit Safety Compliance')}</span>
+                     </button>
+                  </div>
                </div>
-            )}
-            {errorMsg && (
-               <div className="mt-2.5 rounded-xl bg-light-red px-3 py-1.5 text-xs font-semibold text-red-max flex items-center gap-1.5">
-                  <AlertTriangle size={14} />
-                  <span>{errorMsg}</span>
-               </div>
-            )}
-         </div>
+
+               {/* Notification messages */}
+               {successMsg && (
+                  <div className="mt-2.5 rounded-xl bg-light-green px-3 py-1.5 text-xs font-semibold text-green flex items-center gap-1.5">
+                     <CheckCircle2 size={14} />
+                     <span>{successMsg}</span>
+                  </div>
+               )}
+               {errorMsg && (
+                  <div className="mt-2.5 rounded-xl bg-light-red px-3 py-1.5 text-xs font-semibold text-red-max flex items-center gap-1.5">
+                     <AlertTriangle size={14} />
+                     <span>{errorMsg}</span>
+                  </div>
+               )}
+            </div>
+         )}
 
          {/* 15 Safety Compliance Evaluation Table */}
          <div className="w-full rounded-2xl border border-light-gray bg-white shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
-               <table className="w-full text-left border-collapse min-w-[1040px]">
+               <table className="w-full text-left border-collapse min-w-[1100px]">
                   {/* Table Header */}
                   <thead>
                      <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
@@ -812,7 +847,10 @@ export default function SafetyComplianceReview() {
                         <th className="py-3.5 px-4 min-w-[220px] max-w-[320px] border-l border-light-gray/50">{t('star_th_sc_item', 'Safety Compliance Item')}</th>
                         <th className="py-3.5 px-3 w-[330px] min-w-[310px] max-w-[340px] text-center border-l border-light-gray/50">{t('star_th_evaluation', 'Evaluation')}</th>
                         {isReadOnly ? (
-                           <th className="py-3.5 px-3.5 w-[260px] min-w-[240px] border-l border-light-gray/50">{t('star_th_evidence_remark', 'Evidence & Remark')}</th>
+                           <>
+                              <th className="py-3.5 px-3.5 w-[260px] min-w-[240px] border-l border-light-gray/50">{t('star_th_evidence_remark', 'Evidence & Remark')}</th>
+                              <th className="py-3.5 px-2 w-[115px] min-w-[105px] text-center border-l border-light-gray/50">{t('star_th_rtp', 'RTP')}</th>
+                           </>
                         ) : (
                            <>
                               <th className="py-3.5 px-3 w-[200px] min-w-[180px] max-w-[200px] border-l border-light-gray/50">{t('star_th_evidence', 'Upload Evidence')}</th>
@@ -835,8 +873,6 @@ export default function SafetyComplianceReview() {
                         const isViolate = currentAns.is_violate === true;
                         const isComplied = currentAns.is_violate === false;
                         const rtp = item.response?.rtp;
-                        const isRtpCompleted = Boolean(isViolate && rtp?.status === 'COMPLETED');
-                        const isRtpVerified = Boolean(isViolate && rtp?.status === 'VERIFIED');
                         const isUploading = uploadingItemCode === item.sc_code;
 
                         // Multilingual criterion text resolution
@@ -860,14 +896,22 @@ export default function SafetyComplianceReview() {
 
                               {/* 2. Safety Compliance Item Text */}
                               <td className="py-3.5 px-4 align-top min-w-[220px] max-w-[320px] border-l border-light-gray/50">
-                                 <p className="text-xs font-semibold text-primary leading-relaxed break-words">
-                                    {criterionText}
-                                 </p>
+                                 <div className="flex flex-col gap-1.5">
+                                    <p className="text-xs font-semibold text-primary leading-relaxed break-words">
+                                       {criterionText}
+                                    </p>
+                                    {isRfacFlagged && (
+                                       <span className="inline-flex items-center gap-1.5 self-start px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-light-red text-red border border-red/25 shadow-2xs">
+                                          <AlertTriangle size={11} className="shrink-0 text-red" />
+                                          <span>{t('star_flagged_by_rfac', 'Flagged by RFaC')}</span>
+                                       </span>
+                                    )}
+                                 </div>
                               </td>
 
                               {/* 3. Evaluation Toggle */}
                               <td className="py-3.5 px-3 align-top text-center border-l border-light-gray/50 w-[330px] min-w-[310px] max-w-[340px]">
-                                 <div className="flex flex-col items-center gap-1">
+                                 <div className="flex items-center justify-center">
                                     <div
                                        className="inline-grid grid-cols-2 w-full max-w-[320px] rounded-xl bg-field p-1 border border-light-gray/80 shrink-0 gap-1"
                                        title={isRfacFlagged ? t('star_sc_flagged_locked_tip', 'RFaC marked this item as violation, a corrective action plan is mandatory.') : ''}
@@ -892,39 +936,17 @@ export default function SafetyComplianceReview() {
                                           type="button"
                                           disabled={isReadOnly}
                                           onClick={() => handleToggleAnswer(item.sc_id, true)}
-                                          className={`w-full inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold transition-all duration-150 text-center min-h-[38px] ${isRtpVerified
-                                             ? 'bg-green text-white shadow-xs'
-                                             : isRtpCompleted
-                                                ? 'bg-purple-600 text-white shadow-xs'
-                                                : isViolate
-                                                   ? 'bg-red text-white shadow-xs'
-                                                   : isScPassed
-                                                      ? 'text-secondary/50'
-                                                      : 'text-secondary hover:text-red-max hover:bg-white/60'
+                                          className={`w-full inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold transition-all duration-150 text-center min-h-[38px] ${isViolate
+                                             ? 'bg-red text-white shadow-xs'
+                                             : isScPassed
+                                                ? 'text-secondary/50'
+                                                : 'text-secondary hover:text-red-max hover:bg-white/60'
                                              } ${isReadOnly ? 'cursor-default' : 'cursor-pointer active:scale-95'}`}
                                        >
-                                          {isRtpVerified ? (
-                                             <CheckCircle2 size={13} className="shrink-0" />
-                                          ) : isRtpCompleted ? (
-                                             <Clock size={13} className="shrink-0" />
-                                          ) : (
-                                             <AlertTriangle size={13} className="shrink-0" />
-                                          )}
-                                          {isRtpVerified ? (
-                                             <span className="text-[11.5px] leading-tight text-center">
-                                                <span className="block font-bold whitespace-nowrap">{t('star_violation_resolved', 'Violation Resolved')}</span>
-                                                <span className="block text-[10px] font-semibold opacity-95 whitespace-nowrap">{t('star_sc_verified_bracket', '(Verified)')}</span>
-                                             </span>
-                                          ) : isRtpCompleted ? (
-                                             <span className="text-[11.5px] leading-tight text-center">
-                                                <span className="block font-bold whitespace-nowrap">{t('star_violation_resolved', 'Violation Resolved')}</span>
-                                                <span className="block text-[10px] font-semibold opacity-95 whitespace-nowrap">{t('star_sc_awaiting_verification_bracket', '(Awaiting Verification)')}</span>
-                                             </span>
-                                          ) : (
-                                             <span className="text-[11.5px] text-center whitespace-nowrap">
-                                                {t('star_violation_observed', 'Violation Observed')}
-                                             </span>
-                                          )}
+                                          <AlertTriangle size={13} className="shrink-0" />
+                                          <span className="text-[11.5px] text-center whitespace-nowrap">
+                                             {t('star_violation_observed', 'Violation Observed')}
+                                          </span>
                                        </button>
                                     </div>
                                  </div>
@@ -932,64 +954,103 @@ export default function SafetyComplianceReview() {
 
                               {/* 4. Evidence & Remark (Combined if isScPassed, separate if drafting) */}
                               {isReadOnly ? (
-                                 <td className="py-3.5 px-3.5 align-top w-[260px] min-w-[240px] border-l border-light-gray/50">
-                                    {(() => {
-                                       const clean = cleanRemark(currentAns.remark || '');
-                                       const hasEv = Boolean(currentAns.evidence_url);
+                                 <>
+                                    <td className="py-3.5 px-3.5 align-top w-[260px] min-w-[240px] border-l border-light-gray/50">
+                                       {(() => {
+                                          const clean = cleanRemark(currentAns.remark || '');
+                                          const hasEv = Boolean(currentAns.evidence_url);
 
-                                       if (!hasEv && !clean) {
+                                          if (!hasEv && !clean) {
+                                             return (
+                                                <div className="text-center">
+                                                   <span className="text-xs text-secondary/40 font-medium">—</span>
+                                                </div>
+                                             );
+                                          }
+
                                           return (
-                                             <div className="text-center">
-                                                <span className="text-xs text-secondary/40 font-medium">—</span>
-                                             </div>
-                                          );
-                                       }
-
-                                       return (
-                                          <div className="space-y-2 w-full max-w-full min-w-0">
-                                             {/* Uploaded Evidence File */}
-                                             {hasEv && (
-                                                <div className="flex flex-col gap-1.5 pt-0.5 w-full min-w-0">
-                                                   <div className="group flex items-center justify-between gap-1 rounded-lg border border-primary/20 bg-field/60 hover:bg-white hover:border-primary/40 px-2 py-1 text-xs text-primary transition shadow-2xs w-full min-w-0">
-                                                      <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
-                                                         <Paperclip size={12} className="shrink-0 text-primary" />
+                                             <div className="space-y-2 w-full max-w-full min-w-0">
+                                                {/* Uploaded Evidence File */}
+                                                {hasEv && (
+                                                   <div className="flex flex-col gap-1.5 pt-0.5 w-full min-w-0">
+                                                      <div className="group flex items-center justify-between gap-1 rounded-lg border border-primary/20 bg-field/60 hover:bg-white hover:border-primary/40 px-2 py-1 text-xs text-primary transition shadow-2xs w-full min-w-0">
+                                                         <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
+                                                            <Paperclip size={12} className="shrink-0 text-primary" />
+                                                            <a
+                                                               href={resolveAssetUrl(currentAns.evidence_url!)}
+                                                               target="_blank"
+                                                               rel="noreferrer"
+                                                               className="font-medium truncate hover:underline hover:text-selected text-[11.5px] block min-w-0 flex-1"
+                                                               title={currentAns.evidence_name || t('star_evidence_btn', 'Evidence')}
+                                                            >
+                                                               {currentAns.evidence_name || t('star_evidence_btn', 'Evidence')}
+                                                            </a>
+                                                         </div>
                                                          <a
                                                             href={resolveAssetUrl(currentAns.evidence_url!)}
                                                             target="_blank"
                                                             rel="noreferrer"
-                                                            className="font-medium truncate hover:underline hover:text-selected text-[11.5px] block min-w-0 flex-1"
-                                                            title={currentAns.evidence_name || t('star_evidence_btn', 'Evidence')}
+                                                            className="text-secondary/50 hover:text-primary transition p-0.5 rounded hover:bg-light-gray/60 cursor-pointer shrink-0"
+                                                            title="Open file in new tab"
                                                          >
-                                                            {currentAns.evidence_name || t('star_evidence_btn', 'Evidence')}
+                                                            <ExternalLink size={12} />
                                                          </a>
                                                       </div>
-                                                      <a
-                                                         href={resolveAssetUrl(currentAns.evidence_url!)}
-                                                         target="_blank"
-                                                         rel="noreferrer"
-                                                         className="text-secondary/50 hover:text-primary transition p-0.5 rounded hover:bg-light-gray/60 cursor-pointer shrink-0"
-                                                         title="Open file in new tab"
-                                                      >
-                                                         <ExternalLink size={12} />
-                                                      </a>
                                                    </div>
-                                                </div>
-                                             )}
+                                                )}
 
-                                             {/* Remark Card */}
-                                             {clean && (
-                                                <div className={`text-[11px] text-secondary leading-snug break-words bg-slate-50/80 border border-slate-200/80 border-l-2 border-l-slate-400 p-2 rounded-r-lg shadow-2xs ${hasEv ? 'mt-1.5' : ''}`}>
-                                                   <div className="flex items-center gap-1 font-semibold text-slate-700 mb-0.5">
-                                                      <MessageSquare size={11} className="text-slate-600 shrink-0" />
-                                                      <span>{t('star_th_remark', 'Remark')}:</span>
+                                                {/* Remark Card */}
+                                                {clean && (
+                                                   <div className={`text-[11px] text-secondary leading-snug break-words bg-slate-50/80 border border-slate-200/80 border-l-2 border-l-slate-400 p-2 rounded-r-lg shadow-2xs ${hasEv ? 'mt-1.5' : ''}`}>
+                                                      <div className="flex items-center gap-1 font-semibold text-slate-700 mb-0.5">
+                                                         <MessageSquare size={11} className="text-slate-600 shrink-0" />
+                                                         <span>{t('star_th_remark', 'Remark')}:</span>
+                                                      </div>
+                                                      <p className="text-secondary pl-3">{clean}</p>
                                                    </div>
-                                                   <p className="text-secondary pl-3">{clean}</p>
-                                                </div>
-                                             )}
-                                          </div>
-                                       );
-                                    })()}
-                                 </td>
+                                                )}
+                                             </div>
+                                          );
+                                       })()}
+                                    </td>
+
+                                    {/* 5. RTP (Only in submitted / read-only view) */}
+                                    <td className="py-3.5 px-2 text-center align-top whitespace-nowrap w-[115px] min-w-[105px] border-l border-light-gray/50">
+                                       {rtp ? (
+                                          <button
+                                             type="button"
+                                             onClick={() => {
+                                                setSelectedRtp({
+                                                   ...rtp,
+                                                   statement_code: item.sc_code,
+                                                   statement_text: item.sc_item,
+                                                   statement_text_en: item.sc_item_en,
+                                                   violation_remark: item.response?.remark || rtp.violation_remark,
+                                                });
+                                                setRtpModalOpen(true);
+                                             }}
+                                             className={`inline-flex items-center justify-center gap-1.5 font-bold text-[10.5px] w-24 py-1 rounded-lg border transition shadow-2xs cursor-pointer active:scale-95 ${rtp.status === 'VERIFIED'
+                                                ? 'bg-light-green text-green border-green/30 hover:bg-green/15'
+                                                : rtp.status === 'COMPLETED'
+                                                   ? 'bg-light-purple text-purple border-purple/30 hover:bg-purple/15'
+                                                   : 'bg-light-orange text-orange border-orange/30 hover:bg-orange/15'
+                                                }`}
+                                             title={t('star_click_view_rtp', 'Click to view & manage Corrective Action Plan')}
+                                          >
+                                             <Eye size={12} className="shrink-0" />
+                                             <span>
+                                                {rtp.status === 'COMPLETED'
+                                                   ? t('star_rtp_status_submitted', 'Submitted')
+                                                   : rtp.status === 'VERIFIED'
+                                                      ? t('star_rtp_status_verified', 'Verified')
+                                                      : t('star_rtp_status_open', 'Open')}
+                                             </span>
+                                          </button>
+                                       ) : (
+                                          <span className="text-xs text-secondary/40 font-medium">—</span>
+                                       )}
+                                    </td>
+                                 </>
                               ) : (
                                  <>
                                     {/* 4. Upload Evidence (Dedicated Column) */}
@@ -1067,24 +1128,23 @@ export default function SafetyComplianceReview() {
                                     {/* 5. Remarks (Dedicated Column) */}
                                     <td className="h-px py-3.5 px-4 align-top w-[240px] min-w-[210px] border-l border-light-gray/50">
                                        <div className="relative w-full h-full min-h-[34px] flex flex-col justify-start group">
-                                           <MessageSquare
-                                              size={12}
-                                              className={`absolute left-2.5 top-2.5 pointer-events-none shrink-0 transition ${
-                                                 currentAns.remark?.trim()
-                                                    ? 'text-primary'
-                                                    : 'text-slate-400 group-focus-within:text-primary'
-                                              }`}
-                                           />
-                                           <textarea
-                                              rows={1}
-                                              value={currentAns.remark || ''}
+                                          <MessageSquare
+                                             size={12}
+                                             className={`absolute left-2.5 top-2.5 pointer-events-none shrink-0 transition ${currentAns.remark?.trim()
+                                                   ? 'text-primary'
+                                                   : 'text-slate-400 group-focus-within:text-primary'
+                                                }`}
+                                          />
+                                          <textarea
+                                             rows={1}
+                                             value={currentAns.remark || ''}
                                              onChange={(e) => handleRemarkChange(item.sc_id, e.target.value)}
                                              placeholder={t('star_remark_placeholder', 'Add any additional note/remark...')}
                                              aria-label={`Remark for safety compliance item ${index + 1}`}
                                              className={`w-full h-full min-h-[34px] overflow-y-auto rounded-r-lg border border-slate-200/80 border-l-2 border-l-slate-400 pl-7.5 pr-2.5 py-1.5 text-xs text-primary placeholder:text-secondary/50 outline-none transition shadow-2xs resize-none leading-normal break-words whitespace-pre-wrap ${currentAns.remark?.trim()
-                  ? 'border-slate-300 border-l-primary bg-white'
-                  : 'bg-slate-50/70'
-                  } focus:bg-white focus:border-slate-300 focus:border-l-primary focus:ring-2 focus:ring-primary/10 focus:shadow-xs`}
+                                                ? 'border-slate-300 border-l-primary bg-white'
+                                                : 'bg-slate-50/70'
+                                                } focus:bg-white focus:border-slate-300 focus:border-l-primary focus:ring-2 focus:ring-primary/10 focus:shadow-xs`}
                                           />
                                        </div>
                                     </td>
@@ -1098,48 +1158,74 @@ export default function SafetyComplianceReview() {
             </div>
          </div>
 
-         {/* Step 2 Passed Celebration Modal */}
-         {showSuccessModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-               <div className="w-full max-w-lg rounded-3xl bg-white p-8 shadow-2xl space-y-6 text-center animate-dropdown-fade-in">
-                  <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-light-green text-green">
-                     <ShieldCheck size={48} className="animate-bounce" />
-                  </div>
-
-                  <div className="space-y-2">
-                     <h2 className="text-2xl font-extrabold text-primary">
-                        {t('star_passed_modal_title')}
-                     </h2>
-                     <p className="text-sm text-secondary leading-relaxed">
-                        {t('star_passed_modal_desc')}
-                     </p>
-                  </div>
-
-                  <div className="rounded-2xl border border-light-gray bg-field p-4 space-y-2 text-xs text-left">
-                     <div className="flex justify-between py-1 border-b border-light-gray">
-                        <span className="text-secondary">Laboratory:</span>
-                        <span className="font-bold text-primary">{data.lab.lab_name}</span>
+         {/* Step 2 Passed / Post-Submitted Modal */}
+         {showSuccessModal && (() => {
+            const hasViolations = violationCount > 0;
+            return (
+               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+                  <div className="w-full max-w-lg rounded-3xl bg-white p-8 shadow-2xl space-y-6 text-center animate-dropdown-fade-in">
+                     <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-light-green text-green">
+                        <ShieldCheck size={48} className="animate-bounce" />
                      </div>
-                     <div className="flex justify-between py-1">
-                        <span className="text-secondary">{t('star_passed_timestamp')}:</span>
-                        <span className="font-bold text-primary">
-                           {formatAuditTimestamp(passedCycleInfo?.sc_passed_at || data?.cycle?.sc_passed_at || new Date().toISOString())}
-                        </span>
-                     </div>
-                  </div>
 
-                  <div className="flex flex-col gap-3">
-                     <button
-                        onClick={() => navigate(`/star/self-audit/${labId}`)}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary hover:bg-selected px-6 py-3.5 text-sm font-bold text-white shadow-lg transition active:scale-95 cursor-pointer"
-                     >
-                        <span>{t('star_proceed_to_step_2')}</span>
-                        <ArrowRight size={16} />
-                     </button>
+                     <div className="space-y-2">
+                        <h2 className="text-2xl font-extrabold text-primary">
+                           {hasViolations
+                              ? t('star_sc_submitted_success_title', 'Safety Compliance Submitted Successfully')
+                              : t('star_passed_modal_title', 'Safety Compliance Passed')}
+                        </h2>
+                        <p className="text-sm text-secondary leading-relaxed">
+                           {hasViolations
+                              ? t(
+                                 'star_sc_submitted_with_violations_desc',
+                                 'Your Safety Compliance check has been submitted. To proceed to Self-Audit , please complete and submit the Corrective Action Plan (RTP). Stage 02 (Self-Audit) will be unlocked once all RTPs have been verified.'
+                              )
+                              : t('star_passed_modal_desc', 'Your laboratory has successfully passed the UM OSHE Safety Compliance with 0 violations.')}
+                        </p>
+                     </div>
+
+                     <div className="rounded-2xl border border-light-gray bg-field p-4 space-y-2 text-xs text-left">
+                        <div className="flex justify-between py-1 border-b border-light-gray">
+                           <span className="text-secondary">Laboratory:</span>
+                           <span className="font-bold text-primary">{data.lab.lab_name}</span>
+                        </div>
+                        <div className="flex justify-between py-1">
+                           <span className="text-secondary">{t('star_passed_timestamp', 'Submitted At')}:</span>
+                           <span className="font-bold text-primary">
+                              {formatAuditTimestamp(passedCycleInfo?.sc_passed_at || data?.cycle?.sc_passed_at || new Date().toISOString())}
+                           </span>
+                        </div>
+                     </div>
+
+                     <div className="flex flex-col gap-3">
+                        {hasViolations ? (
+                           <button
+                              onClick={returnToStarHub}
+                              className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary hover:bg-selected px-6 py-3.5 text-sm font-bold text-white shadow-lg transition active:scale-95 cursor-pointer"
+                           >
+                              <span>{t('star_return_to_hub_btn', 'Return to STAR Dashboard')}</span>
+                              <ArrowRight size={16} />
+                           </button>
+                        ) : (
+                           <button
+                              onClick={() =>
+                                 navigate(
+                                    `/star/self-audit/${labId}${
+                                       yearParam ? `?year=${yearParam}` : ''
+                                    }`
+                                 )
+                              }
+                              className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary hover:bg-selected px-6 py-3.5 text-sm font-bold text-white shadow-lg transition active:scale-95 cursor-pointer"
+                           >
+                              <span>{t('star_proceed_to_step_2', 'Proceed to Next Stage: Self-Audit')}</span>
+                              <ArrowRight size={16} />
+                           </button>
+                        )}
+                     </div>
                   </div>
                </div>
-            </div>
-         )}
+            );
+         })()}
 
          {/* Remove RTP Confirmation Modal (Option 2) */}
          <ConfirmModal
@@ -1172,10 +1258,54 @@ export default function SafetyComplianceReview() {
             open={showConfirmSubmitModal}
             variant="primary"
             title={t('star_confirm_submit_title', 'Submit Safety Compliance Evaluation?')}
-            message={t(
-               'star_confirm_submit_desc',
-               'Are you sure you want to submit the Safety Compliance check? Once submitted with zero open violations, Stage 01 will be marked as passed and Stage 02 (10-Element Self-Audit) will be unlocked.'
-            )}
+            message={
+               <div className="space-y-2.5 text-secondary leading-relaxed">
+                  <p>
+                     {t(
+                        'star_confirm_submit_desc',
+                        'Are you sure you want to submit the Safety Compliance check?'
+                     )}
+                  </p>
+                  {newRtpCount > 0 && (
+                     <div className="rounded-xl bg-light-orange/70 border border-orange/30 p-3 text-orange text-left text-xs space-y-1">
+                        <div className="flex gap-1.5 font-bold">
+                           <ClipboardList size={14} className="text-orange shrink-0" />
+                           <span>
+                              {newRtpCount === 1
+                                 ? t('star_confirm_submit_rtp_warning_single', '1 Item Requiring RTP')
+                                 : t('star_confirm_submit_rtp_warning_plural', {
+                                    count: newRtpCount,
+                                    defaultValue: `${newRtpCount} Items Requiring RTP`,
+                                 })}
+                           </span>
+                        </div>
+                        <p className="text-secondary leading-snug">
+                           {existingRtpCount > 0
+                              ? (newRtpCount === 1
+                                 ? t('star_confirm_submit_rtp_mixed_single', {
+                                    count: newRtpCount,
+                                    existingCount: existingRtpCount,
+                                    defaultValue: `Submitting will create 1 new Corrective Action Plan (RTP) record. ${existingRtpCount} existing RTP records will be retained.`,
+                                 })
+                                 : t('star_confirm_submit_rtp_mixed_plural', {
+                                    count: newRtpCount,
+                                    existingCount: existingRtpCount,
+                                    defaultValue: `Submitting will create ${newRtpCount} new Corrective Action Plan (RTP) records. ${existingRtpCount} existing RTP records will be retained.`,
+                                 }))
+                              : (newRtpCount === 1
+                                 ? t(
+                                    'star_confirm_submit_rtp_desc_single',
+                                    'Submitting will automatically create 1 Corrective Action Plan (RTP) record that must be addressed.'
+                                 )
+                                 : t('star_confirm_submit_rtp_desc_plural', {
+                                    count: newRtpCount,
+                                    defaultValue: `Submitting will automatically create ${newRtpCount} Corrective Action Plan (RTP) records that must be addressed.`,
+                                 }))}
+                        </p>
+                     </div>
+                  )}
+               </div>
+            }
             confirmLabel={t('star_confirm_submit_btn', 'Yes, Submit Evaluation')}
             cancelLabel={t('cancel', 'Cancel')}
             loading={submitting}
@@ -1192,7 +1322,28 @@ export default function SafetyComplianceReview() {
             onClose={() => setIsHistoryModalOpen(false)}
             historySnapshots={historySnapshots}
             labName={data?.lab?.lab_name}
+            labId={labId}
+            masterItems={data?.items}
          />
+
+         {/* Quick RTP Inspection & Submission Modal */}
+         {rtpModalOpen && selectedRtp && (
+            <RtpModal
+               isOpen={rtpModalOpen}
+               onClose={() => {
+                  setRtpModalOpen(false);
+                  setSelectedRtp(null);
+               }}
+               rtp={selectedRtp}
+               labId={labId || ''}
+               isRfacReviewer={false}
+               onRtpUpdated={() => {
+                  setRtpModalOpen(false);
+                  setSelectedRtp(null);
+                  void loadOverview(true);
+               }}
+            />
+         )}
 
       </div>
    );

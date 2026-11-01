@@ -31,6 +31,8 @@ import { RequestRtpRevisionDto } from './dto/request-rtp-revision.dto';
 import { AssignAuditorDto } from './dto/assign-auditor.dto';
 import { SaveVerificationAuditDraftDto } from './dto/save-verification-audit-draft.dto';
 import { SubmitVerificationAuditDto } from './dto/submit-verification-audit.dto';
+import { RequestReauditDto } from './dto/request-reaudit.dto';
+import { RecordCommitteeDecisionDto } from './dto/record-committee-decision.dto';
 
 const uploadEvidenceOptions = {
    storage: diskStorage({
@@ -40,6 +42,7 @@ const uploadEvidenceOptions = {
          if (type === 'self-audit') folder = 'self-audit';
          else if (type === 'verification' || type === 'verification-audit') folder = 'verification';
          else if (type === 'rtp') folder = 'rtp';
+         else if (type === 'committee') folder = 'committee';
          else if (type === 'sc') folder = 'sc';
 
          const uploadDir = join(process.cwd(), 'uploads', 'star', folder);
@@ -62,8 +65,9 @@ export class StarController {
    ) {}
 
    @Get('labs')
-   async getUserLabs(@Req() req: any) {
-      return this.starService.getUserLabs(req.user);
+   async getUserLabs(@Req() req: any, @Query('year') year?: string) {
+      const cycleYear = year ? parseInt(year, 10) : undefined;
+      return this.starService.getUserLabs(req.user, cycleYear);
    }
 
    @Get('monitoring-overview')
@@ -130,6 +134,16 @@ export class StarController {
    @Post('verification-audit/submit')
    async submitVerificationAudit(@Req() req: any, @Body() body: SubmitVerificationAuditDto) {
       return this.starService.submitVerificationAudit(req.user, body);
+   }
+
+   @Post('admin/request-reaudit')
+   async requestReaudit(@Req() req: any, @Body() body: RequestReauditDto) {
+      return this.starService.requestReaudit(req.user, body);
+   }
+
+   @Post('admin/committee-decision')
+   async recordCommitteeDecision(@Req() req: any, @Body() body: RecordCommitteeDecisionDto) {
+      return this.starService.recordCommitteeDecision(req.user, body);
    }
 
    @Get('audit/history/:labId')
@@ -209,6 +223,15 @@ export class StarController {
       return this.starService.assignVerificationAuditor(req.user, labId, body);
    }
 
+   @Post('labs/:labId/initiate-cycle')
+   async initiateAuditCycle(
+      @Req() req: any,
+      @Param('labId') labId: string,
+      @Body() body?: { year?: number }
+   ) {
+      return this.starService.initiateAuditCycle(req.user, labId, body?.year);
+   }
+
    @Get('labs/:labId/history')
    async getLabCycleHistory(@Req() req: any, @Param('labId') labId: string) {
       return this.starService.getLabCycleHistory(req.user, labId);
@@ -232,6 +255,8 @@ export class StarController {
          subfolder = 'star/verification';
       } else if (type === 'rtp') {
          subfolder = 'star/rtp';
+      } else if (type === 'committee') {
+         subfolder = 'star/committee';
       } else if (type === 'sc') {
          subfolder = 'star/sc';
       }

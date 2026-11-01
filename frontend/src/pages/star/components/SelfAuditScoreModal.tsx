@@ -250,44 +250,52 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                         </tr>
                      </thead>
                      <tbody className="divide-y divide-light-gray/60">
-                        {safeScores.map((score) => {
-                           return (
-                              <tr key={score.element_id} className="hover:bg-slate-50/50 transition">
-                                 <td className="py-2.5 px-3.5 font-bold text-primary">
-                                    <div className="flex items-center gap-2">
-                                       <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-field border border-light-gray text-xs font-bold text-primary">
-                                          {score.element_code}
-                                       </span>
-                                       <span>{score.element_name}</span>
-                                    </div>
-                                 </td>
-                                 <td className="py-2.5 px-2.5 text-center font-medium text-primary tabular-nums">
-                                    {Math.round(score.weightage * 100)}%
-                                 </td>
-                                 <td className="py-2.5 px-2.5 text-center font-medium text-primary tabular-nums">
-                                    {score.total_original_list}
-                                 </td>
-                                 <td className="py-2.5 px-2.5 text-center font-medium text-primary tabular-nums">
-                                    {score.num_of_na}
-                                 </td>
-                                 <td className="py-2.5 px-2.5 text-center font-medium text-primary tabular-nums">
-                                    {score.total_list_after_deduct_na}
-                                 </td>
-                                 <td className="py-2.5 px-2.5 text-center font-medium text-primary tabular-nums">
-                                    {score.num_yes_only}
-                                 </td>
-                                 <td className="py-2.5 px-2.5 text-center font-medium text-primary tabular-nums">
-                                    {score.percentage_yes.toFixed(1)}%
-                                 </td>
-                                 <td className="py-2.5 px-2.5 text-center font-medium text-primary tabular-nums">
-                                    {score.rating}
-                                 </td>
-                                 <td className="py-2.5 px-3.5 text-right font-bold text-primary tabular-nums">
-                                    {score.contribution_rating.toFixed(2)}
-                                 </td>
-                              </tr>
-                           );
-                        })}
+                        {safeScores.length === 0 ? (
+                           <tr>
+                              <td colSpan={9} className="py-8 text-center text-secondary">
+                                 {t('star_no_scores_available', 'No score breakdown available.')}
+                              </td>
+                           </tr>
+                        ) : (
+                           safeScores.map((score) => {
+                              return (
+                                 <tr key={score.element_id} className="hover:bg-slate-50/50 transition">
+                                    <td className="py-2.5 px-3.5 font-bold text-primary">
+                                       <div className="flex items-center gap-2">
+                                          <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-field border border-light-gray text-xs font-bold text-primary">
+                                             {score.element_code}
+                                          </span>
+                                          <span>{score.element_name}</span>
+                                       </div>
+                                    </td>
+                                    <td className="py-2.5 px-2.5 text-center font-medium text-primary tabular-nums">
+                                       {Math.round(score.weightage * 100)}%
+                                    </td>
+                                    <td className="py-2.5 px-2.5 text-center font-medium text-primary tabular-nums">
+                                       {score.total_original_list}
+                                    </td>
+                                    <td className="py-2.5 px-2.5 text-center font-medium text-primary tabular-nums">
+                                       {score.num_of_na}
+                                    </td>
+                                    <td className="py-2.5 px-2.5 text-center font-medium text-primary tabular-nums">
+                                       {score.total_list_after_deduct_na}
+                                    </td>
+                                    <td className="py-2.5 px-2.5 text-center font-medium text-primary tabular-nums">
+                                       {score.num_yes_only}
+                                    </td>
+                                    <td className="py-2.5 px-2.5 text-center font-medium text-primary tabular-nums">
+                                       {score.percentage_yes.toFixed(1)}%
+                                    </td>
+                                    <td className="py-2.5 px-2.5 text-center font-medium text-primary tabular-nums">
+                                       {score.rating}
+                                    </td>
+                                    <td className="py-2.5 px-3.5 text-right font-bold text-primary tabular-nums">
+                                       {score.contribution_rating.toFixed(2)}
+                                    </td>
+                                 </tr>
+                              );
+                           })
+                        )}
                      </tbody>
                      <tfoot>
                         {/* Section Totals Row with 100% consistent typography and color */}

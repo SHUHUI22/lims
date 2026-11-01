@@ -37,7 +37,19 @@ export function parseEvidenceFile(raw: any): ParsedEvidenceFile | null {
 }
 
 export type StarRtpStatus = 'OPEN' | 'COMPLETED' | 'VERIFIED';
-export type AuditStage = 'SAFETY_COMPLIANCE' | 'SELF_AUDIT' | 'VERIFICATION_AUDIT' | 'COMMITTEE_ENDORSEMENT';
+export type AuditStage = 'SAFETY_COMPLIANCE' | 'SELF_AUDIT' | 'VERIFICATION_AUDIT' | 'COMMITTEE_DECISION';
+
+export interface StarAvailableCycle {
+   cycle_year: number;
+   completed_at?: string | null;
+   current_stage?: AuditStage | string;
+   committee_decision?: {
+      awarded_star?: number | string | null;
+      decision?: string | null;
+      valid_from?: string | null;
+      valid_until?: string | null;
+   } | null;
+}
 
 export interface LabInfo {
    lab_id: string;
@@ -50,13 +62,22 @@ export interface LabInfo {
    cycle_year: number;
    current_stage: AuditStage;
    is_sc_pass: boolean;
+   completed_at?: string | null;
+   committee_decision?: StarCommitteeDecision | null;
+   sc_submitted_at?: string | null;
    sc_passed_at?: string | null;
+   is_sc_submitted?: boolean;
    audit_cycle_id?: string | null;
    is_self_audit_submitted?: boolean;
    is_verification_submitted?: boolean;
    assigned_auditor_id?: string | null;
    current_attempt?: number;
-   return_reason?: string | null;
+   reaudit_reason?: string | null;
+   reaudit_requested_at?: string | null;
+   reaudit_stage?: AuditStage | null;
+   reaudit_requested_by?: string | null;
+   reaudit_requester_name?: string | null;
+   available_cycles?: StarAvailableCycle[];
 }
 
 export interface UserSummary {
@@ -69,6 +90,7 @@ export interface StarRtp {
    rtp_id: string;
    audit_cycle_id: string;
    source?: 'SAFETY_COMPLIANCE' | 'SELF_AUDIT';
+   is_flagged_by_rfac?: boolean;
    sc_response_id?: string | null;
    audit_response_id?: string | null;
    statement_code?: string;
@@ -92,6 +114,7 @@ export interface StarRtp {
    revision_requester?: UserSummary | null;
    verified_by?: string | null;
    verified_by_name?: string;
+   verified_by_email?: string;
    verifier?: UserSummary | null;
    verified_at?: string | null;
    verification_remark?: string | null;
@@ -138,9 +161,29 @@ export interface SafetyComplianceOverviewResponse {
       current_stage: AuditStage;
       current_attempt?: number;
       is_sc_pass: boolean;
+      sc_submitted_at?: string | null;
       sc_passed_at?: string | null;
       is_sc_submitted?: boolean;
+      reaudit_reason?: string | null;
+      reaudit_requested_at?: string | null;
+      reaudit_stage?: AuditStage | null;
+      reaudit_requested_by?: string | null;
+      reaudit_requester_name?: string | null;
+      started_at?: string | null;
+      completed_at?: string | null;
+      committee_decision?: StarCommitteeDecision | null;
    };
+   available_cycles?: Array<{
+      cycle_year: number;
+      completed_at?: string | null;
+      current_stage: AuditStage;
+      committee_decision?: {
+         awarded_star: number | string;
+         decision: string;
+         valid_from?: string | null;
+         valid_until?: string | null;
+      } | null;
+   }>;
    lab: {
       lab_id: string;
       lab_name: string;
@@ -171,6 +214,24 @@ export interface SafetyComplianceOverviewResponse {
       is_submitted: boolean;
    } | null;
    verification_audit?: VerificationAuditInfo | null;
+}
+
+export type CommitteeDecisionOutcome = 'AWARD_AS_PROPOSED' | 'CHANGE_STAR_RATING';
+
+export interface StarCommitteeDecision {
+   decision_id: string;
+   audit_cycle_id: string;
+   decision: CommitteeDecisionOutcome;
+   proposed_star: number;
+   awarded_star: number;
+   meeting_date: string;
+   meeting_minutes?: string | null;
+   remarks?: string | null;
+   valid_from: string;
+   valid_until: string;
+   recorded_by: string;
+   recorded_at: string;
+   recorder?: UserSummary | null;
 }
 
 export interface LabStaffMember {
@@ -219,8 +280,10 @@ export interface SubmitSafetyCompliancePayload {
 }
 
 // API functions
-export const getUserLabs = () => {
-   return api.get<LabInfo[]>('/star/labs');
+export const getUserLabs = (year?: number) => {
+   return api.get<LabInfo[]>('/star/labs', {
+      params: year ? { year } : undefined,
+   });
 };
 
 export const getSafetyComplianceOverview = (labId: string, year?: number) => {
@@ -329,7 +392,7 @@ export const getLabCycleHistory = (labId: string) => {
 
 export const uploadEvidenceFile = async (
    file: File,
-   type: 'self-audit' | 'verification' | 'sc' | 'rtp' = 'self-audit'
+   type: 'self-audit' | 'verification' | 'sc' | 'rtp' | 'committee' = 'self-audit'
 ) => {
    const formData = new FormData();
    formData.append('file', file);
@@ -344,6 +407,21 @@ export const uploadEvidenceFile = async (
       }
    );
    return res.data;
+};
+
+export const recordCommitteeDecision = (payload: {
+   lab_id: string;
+   cycle_year?: number;
+   decision: CommitteeDecisionOutcome;
+   awarded_star?: number;
+   meeting_date: string;
+   meeting_minutes?: string | null;
+   remarks?: string | null;
+}) => {
+   return api.post<{ success: boolean; decision: StarCommitteeDecision }>(
+      '/star/admin/committee-decision',
+      payload
+   );
 };
 
 export const deleteEvidenceFile = async (fileUrl: string) => {
@@ -365,6 +443,8 @@ export interface LabMonitoringRow {
    cycle_year: number;
    current_stage: AuditStage;
    is_sc_pass: boolean;
+   completed_at?: string | null;
+   committee_decision?: StarCommitteeDecision | null;
    sc_passed_at?: string | null;
    sc_stats: {
       total_answered: number;
@@ -396,6 +476,12 @@ export interface LabMonitoringRow {
       cycle_year: number;
       star_rating: number;
       star_tier: string;
+   } | null;
+   expired_past_achievement?: {
+      cycle_year: number;
+      star_rating: number;
+      star_tier: string;
+      valid_until?: string | null;
    } | null;
 }
 
@@ -443,7 +529,8 @@ export interface MonitoringSummaryStats {
       five_star: number;
       four_star: number;
       three_star: number;
-      one_two_star: number;
+      two_star: number;
+      one_star: number;
       in_progress: number;
    };
 }
@@ -525,6 +612,13 @@ export interface SelfAuditOverviewResponse {
       current_attempt?: number;
       is_sc_pass: boolean;
       sc_passed_at?: string | null;
+      reaudit_reason?: string | null;
+      reaudit_requested_at?: string | null;
+      reaudit_stage?: AuditStage | null;
+      reaudit_requested_by?: string | null;
+      reaudit_requester_name?: string | null;
+      started_at?: string | null;
+      completed_at?: string | null;
    };
    audit: {
       audit_id: string;
@@ -605,8 +699,6 @@ export interface VerificationAuditInfo {
    audit_id: string;
    stage: AuditStage;
    status: 'IN_PROGRESS' | 'SUBMITTED';
-   outcome?: 'VERIFIED' | 'FAILED' | null;
-   return_reason?: string | null;
    submitted_at?: string | null;
    assigned_auditor_id?: string | null;
    assigned_auditor_at?: string | null;
@@ -633,6 +725,9 @@ export interface EligibleAuditorsResponse {
       department_name: string;
    };
    auditors: EligibleAuditor[];
+   current_assigned_auditor_id?: string | null;
+   answered_count?: number;
+   is_submitted?: boolean;
 }
 
 export const getEligibleCrossPtjAuditors = (labId: string) => {
@@ -654,7 +749,7 @@ export interface AssignedAuditItem {
    audit_id: string;
    stage: AuditStage;
    status: string;
-   outcome?: 'VERIFIED' | 'FAILED' | null;
+   verification_status?: 'PENDING' | 'VERIFIED' | 'RE_AUDIT';
    assigned_auditor_at: string;
    submitted_at?: string | null;
    cycle_year: number;
@@ -664,6 +759,7 @@ export interface AssignedAuditItem {
    unverified_rtp_count?: number;
    is_self_audit_submitted?: boolean;
    is_verification_ready?: boolean;
+   is_reaudit_in_progress?: boolean;
    lab: {
       lab_id: string;
       lab_name: string;
@@ -706,6 +802,7 @@ export interface VerificationAuditOverviewResponse {
       faculty_name?: string;
       department_name?: string;
    };
+   available_cycles?: StarAvailableCycle[];
    cycle: {
       audit_cycle_id: string;
       cycle_year: number;
@@ -713,6 +810,13 @@ export interface VerificationAuditOverviewResponse {
       current_attempt?: number;
       is_sc_pass: boolean;
       sc_passed_at?: string | null;
+      reaudit_reason?: string | null;
+      reaudit_requested_at?: string | null;
+      reaudit_stage?: AuditStage | null;
+      reaudit_requested_by?: string | null;
+      reaudit_requester_name?: string | null;
+      started_at?: string | null;
+      completed_at?: string | null;
    };
    self_audit: {
       audit_id?: string | null;
@@ -727,8 +831,6 @@ export interface VerificationAuditOverviewResponse {
       audit_id: string;
       stage: AuditStage;
       status: string;
-      outcome?: 'VERIFIED' | 'FAILED' | null;
-      return_reason?: string | null;
       submitted_at?: string | null;
       assigned_auditor_id?: string | null;
       assigned_auditor_at?: string | null;
@@ -748,8 +850,6 @@ export interface VerificationAuditOverviewResponse {
       discrepancy_count: number;
       is_all_answered: boolean;
       is_submitted: boolean;
-      outcome?: 'VERIFIED' | 'FAILED' | null;
-      return_reason?: string | null;
       star_rating: number;
       self_audit_star_rating: number;
    };
@@ -781,8 +881,6 @@ export const saveVerificationAuditDraft = (data: {
 export const submitVerificationAudit = (data: {
    lab_id: string;
    cycle_year?: number;
-   recommendation: 'PROCEED_TO_COMMITTEE' | 'RETURN_TO_LAB';
-   return_reason?: string;
    responses: {
       checklist_item_id: string;
       audit_response?: 'YES' | 'NO' | 'N/A' | null;
@@ -792,19 +890,33 @@ export const submitVerificationAudit = (data: {
 }) => {
    return api.post<{
       success: boolean;
-      outcome: 'VERIFIED' | 'FAILED';
-      return_reason?: string | null;
       message: string;
       overview: VerificationAuditOverviewResponse;
    }>('/star/verification-audit/submit', data);
+};
+
+export const requestReaudit = (data: {
+   lab_id: string;
+   cycle_year?: number;
+   reaudit_reason: string;
+}) => {
+   return api.post<{
+      success: boolean;
+      message: string;
+      reaudit_reason: string;
+      new_attempt: number;
+   }>('/star/admin/request-reaudit', data);
 };
 
 export interface StarAuditHistoryItem {
    history_id: string;
    audit_cycle_id: string;
    attempt: number;
-   outcome?: 'VERIFIED' | 'FAILED' | null;
-   return_reason?: string | null;
+   reaudit_reason?: string | null;
+   reaudit_stage?: AuditStage | null;
+   reaudit_requested_at?: string | null;
+   self_audit_submitted?: boolean;
+   verification_submitted?: boolean;
    star_rating?: number | null;
    sc_snapshot: any;
    self_audit_snapshot: any;
@@ -828,5 +940,6 @@ export const getAuditHistory = (labId: string, year?: number) => {
    });
 };
 
-
-
+export const initiateAuditCycle = (labId: string, year?: number) => {
+   return api.post(`/star/labs/${labId}/initiate-cycle`, { year });
+};

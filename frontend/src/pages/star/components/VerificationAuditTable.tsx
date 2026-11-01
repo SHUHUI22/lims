@@ -73,21 +73,21 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
          <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[960px]">
                {/* Clean Single-Tier Table Header */}
-               <thead>
+               <thead className="bg-field">
                   <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                     <th className="py-3.5 pl-3 pr-2 w-12 text-center border-r border-light-gray/40">
+                     <th className="bg-field py-3.5 pl-3 pr-2 w-12 text-center border-r border-light-gray/40">
                         {t('star_th_no', 'No.')}
                      </th>
-                     <th className="py-3.5 px-2.5 w-[98px] min-w-[90px] max-w-[108px] border-r border-light-gray/40">
+                     <th className="bg-field py-3.5 px-2.5 w-[98px] min-w-[90px] max-w-[108px] border-r border-light-gray/40">
                         {t('star_th_sub_element', 'Sub-Element')}
                      </th>
-                     <th className="py-3.5 pl-2 pr-3 min-w-[175px] max-w-[245px] border-r border-light-gray/50">
+                     <th className="bg-field py-3.5 pl-2 pr-3 min-w-[175px] max-w-[245px] border-r border-light-gray/50">
                         {t('star_th_checklist_item', 'Checklist Item')}
                      </th>
-                     <th className="py-3.5 px-4 min-w-[230px] max-w-[300px] border-r border-light-gray/50">
+                     <th className="bg-field py-3.5 px-4 min-w-[230px] max-w-[300px] border-r border-light-gray/50">
                         {t('star_th_lab_evaluation', 'Lab Self-Audit')}
                      </th>
-                     <th className="py-3.5 px-4 min-w-[320px] max-w-[440px]">
+                     <th className="bg-field py-3.5 px-4 min-w-[320px] max-w-[440px]">
                         {t('star_th_auditor_assessment_findings', 'Auditor Assessment & Findings')}
                      </th>
                   </tr>
@@ -97,48 +97,54 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                <tbody className="divide-y divide-light-gray/70 text-xs">
                   {items.map((item, index) => {
                      const selfResp = item.self_response;
-                     const labAnswer = selfResp?.audit_response || null;
+                     const labAnswer = (typeof selfResp === 'object' && selfResp !== null ? selfResp.audit_response : selfResp) || null;
+                     const rawLabEvidence = selfResp?.audit_evidence_url || (selfResp as any)?.evidence_url;
                      const labEvidenceList: Array<{ file_url: string; original_name: string }> = Array.isArray(
-                        selfResp?.audit_evidence_url
+                        rawLabEvidence
                      )
-                        ? selfResp.audit_evidence_url
-                        : selfResp?.audit_evidence_url &&
-                           typeof selfResp.audit_evidence_url === 'object' &&
-                           (selfResp.audit_evidence_url as any).file_url
-                           ? [selfResp.audit_evidence_url as any]
+                        ? rawLabEvidence
+                        : rawLabEvidence &&
+                           typeof rawLabEvidence === 'object' &&
+                           (rawLabEvidence as any).file_url
+                           ? [rawLabEvidence as any]
                            : [];
 
                      const auditorResp = responses[item.checklist_item_id] || item.verification_response;
-                     const auditorAnswer = auditorResp?.audit_response || null;
+                     const auditorAnswer = (typeof auditorResp === 'object' && auditorResp !== null ? auditorResp.audit_response : auditorResp) || null;
                      const isYes = auditorAnswer === 'YES';
                      const isNo = auditorAnswer === 'NO';
                      const isNa = auditorAnswer === 'N/A';
 
+                     const rawAuditorEvidence = auditorResp?.audit_evidence_url || (auditorResp as any)?.evidence_url || (item as any)?.evidence_url;
                      const auditorEvidenceList: Array<{ file_url: string; original_name: string }> = Array.isArray(
-                        auditorResp?.audit_evidence_url
+                        rawAuditorEvidence
                      )
-                        ? auditorResp.audit_evidence_url
-                        : auditorResp?.audit_evidence_url &&
-                           typeof auditorResp.audit_evidence_url === 'object' &&
-                           (auditorResp.audit_evidence_url as any).file_url
-                           ? [auditorResp.audit_evidence_url as any]
+                        ? rawAuditorEvidence
+                        : rawAuditorEvidence &&
+                           typeof rawAuditorEvidence === 'object' &&
+                           (rawAuditorEvidence as any).file_url
+                           ? [rawAuditorEvidence as any]
                            : [];
 
-                     let revisionClass = 'hover:bg-slate-50/60';
+                     let revisionBgClass = 'hover:bg-slate-50/60';
+                     let revisionBarColor: string | null = null;
                      let revisionTooltip: string | undefined = undefined;
 
                      if (labAnswer && auditorAnswer && labAnswer !== auditorAnswer) {
                         if (auditorAnswer === 'NO') {
                            // 🔴 Red: Yes→No & N/A→No
-                           revisionClass = 'border-l-4 border-l-red bg-red-50/25 hover:bg-red-50/40';
+                           revisionBgClass = 'bg-red-50/25 hover:bg-red-50/40';
+                           revisionBarColor = 'bg-red';
                            revisionTooltip = t('star_tooltip_revised_to_no', 'Lab claimed {{labAns}}, but auditor found an issue (NO)', { labAns: labAnswer });
                         } else if (labAnswer === 'NO' && auditorAnswer === 'YES') {
                            // 🟢 Teal: No→Yes
-                           revisionClass = 'border-l-4 border-l-teal bg-teal/5 hover:bg-teal/10';
+                           revisionBgClass = 'bg-teal/5 hover:bg-teal/10';
+                           revisionBarColor = 'bg-teal';
                            revisionTooltip = t('star_tooltip_revised_to_yes', 'Lab reported NO, auditor verified compliance (YES)');
                         } else {
                            // 🟣 Indigo: N/A cases (N/A→Yes, Yes→N/A, No→N/A)
-                           revisionClass = 'border-l-4 border-l-indigo bg-indigo-50/40 hover:bg-indigo-50/60';
+                           revisionBgClass = 'bg-indigo-50/40 hover:bg-indigo-50/60';
+                           revisionBarColor = 'bg-indigo';
                            revisionTooltip = t('star_tooltip_revised_na', 'Applicability changed ({{labAns}} → {{auditorAns}})', { labAns: labAnswer, auditorAns: auditorAnswer });
                         }
                      }
@@ -149,10 +155,16 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                         <tr
                            key={item.checklist_item_id}
                            title={revisionTooltip}
-                           className={`transition-colors duration-150 ${revisionClass}`}
+                           className={`transition-colors duration-150 ${revisionBgClass}`}
                         >
                            {/* 1. Item Number */}
-                           <td className="py-3.5 pl-3 pr-2 align-top text-center font-bold text-primary tabular-nums w-12 border-r border-light-gray/30">
+                           <td className="relative py-3.5 pl-3 pr-2 align-top text-center font-bold text-primary tabular-nums w-12 border-r border-light-gray/30">
+                              {revisionBarColor && (
+                                 <span
+                                    className={`absolute left-0 top-0 bottom-0 w-1 ${revisionBarColor}`}
+                                    aria-hidden="true"
+                                 />
+                              )}
                               <span className="text-xs">{item.item_number}</span>
                            </td>
 
@@ -185,7 +197,7 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                     </span>
                                     {labAnswer === 'YES' && (
                                        <div className="inline-flex items-center gap-1.5 flex-wrap">
-                                          <span className="inline-flex items-center justify-center font-bold text-green bg-light-green px-2.5 py-0.5 rounded-full text-xs border border-green/20">
+                                          <span className="inline-flex items-center justify-center font-bold text-green bg-light-green px-2.5 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
                                              <span>{t('yes', 'Yes')}</span>
                                           </span>
                                           {selfResp?.rtp && (
@@ -203,7 +215,7 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                     )}
                                     {labAnswer === 'NO' && (
                                        <div className="inline-flex items-center gap-1.5 flex-wrap">
-                                          <span className="inline-flex items-center gap-1 font-bold text-red bg-light-red px-2.5 py-0.5 rounded-full text-xs border border-red/20">
+                                          <span className="inline-flex items-center justify-center font-bold text-red bg-light-red px-2.5 py-1.5 leading-none rounded-full text-xs border border-red/20 whitespace-nowrap">
                                              <span>{t('no', 'No')}</span>
                                           </span>
                                           {selfResp?.rtp && (
@@ -220,14 +232,12 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                        </div>
                                     )}
                                     {labAnswer === 'N/A' && (
-                                       <span className="inline-flex items-center gap-1 font-bold text-secondary bg-slate-100 px-2.5 py-0.5 rounded-full text-xs border border-slate-200">
+                                       <span className="inline-flex items-center justify-center font-bold text-secondary bg-slate-100 px-2.5 py-1.5 leading-none rounded-full text-xs border border-slate-200 whitespace-nowrap">
                                           <span>N/A</span>
                                        </span>
                                     )}
                                     {!labAnswer && (
-                                       <span className="text-secondary/50 font-medium italic">
-                                          {t('star_not_answered', 'Not answered')}
-                                       </span>
+                                       <span className="text-secondary/40 font-medium">—</span>
                                     )}
                                  </div>
 
@@ -279,24 +289,22 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                           {t('star_th_answer', 'Answer')}:
                                        </span>
                                        {auditorAnswer === 'YES' && (
-                                          <span className="inline-flex items-center justify-center font-bold text-green bg-light-green px-2.5 py-0.5 rounded-full text-xs border border-green/20">
+                                          <span className="inline-flex items-center justify-center font-bold text-green bg-light-green px-2.5 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
                                              <span>{t('yes', 'Yes')}</span>
                                           </span>
                                        )}
                                        {auditorAnswer === 'NO' && (
-                                          <span className="inline-flex items-center gap-1 font-bold text-red bg-light-red px-2.5 py-0.5 rounded-full text-xs border border-red/20">
+                                          <span className="inline-flex items-center justify-center font-bold text-red bg-light-red px-2.5 py-1.5 leading-none rounded-full text-xs border border-red/20 whitespace-nowrap">
                                              <span>{t('no', 'No')}</span>
                                           </span>
                                        )}
                                        {auditorAnswer === 'N/A' && (
-                                          <span className="inline-flex items-center gap-1 font-bold text-secondary bg-slate-100 px-2.5 py-0.5 rounded-full text-xs border border-slate-200">
+                                          <span className="inline-flex items-center justify-center font-bold text-secondary bg-slate-100 px-2.5 py-1.5 leading-none rounded-full text-xs border border-slate-200 whitespace-nowrap">
                                              <span>N/A</span>
                                           </span>
                                        )}
                                        {!auditorAnswer && (
-                                          <span className="text-secondary/50 font-medium italic">
-                                             {t('star_not_answered', 'Not answered')}
-                                          </span>
+                                          <span className="text-secondary/40 font-medium">—</span>
                                        )}
                                     </div>
 
@@ -326,13 +334,13 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                     )}
 
                                     {/* Auditor Remarks Callout */}
-                                    {auditorResp?.remark && (
+                                    {(auditorResp?.remark || (item as any)?.remark) && (
                                        <div className="text-[11px] text-secondary leading-snug break-words bg-slate-50/80 border border-slate-200/80 border-l-2 border-l-slate-400 p-2 rounded-r-lg shadow-2xs">
                                           <div className="flex items-center gap-1 font-semibold text-slate-700 mb-0.5">
                                              <MessageSquare size={11} className="text-slate-600" />
                                              <span>{t('remark', 'Remark')}:</span>
                                           </div>
-                                          <p className="text-secondary pl-3">{auditorResp.remark}</p>
+                                          <p className="text-secondary pl-3">{auditorResp?.remark || (item as any)?.remark}</p>
                                        </div>
                                     )}
                                  </div>

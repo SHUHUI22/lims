@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next';
 import {
    Calculator,
    ChevronDown,
+   Clock,
    FileClock,
    Inbox,
-   RotateCcw,
+   Lock,
    Search,
    ShieldAlert,
    Star,
@@ -151,10 +152,26 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
          rawVerifList.forEach((it: any) => {
             if (it?.checklist_item_id) {
                if (it.verification_response) {
-                  vMap[it.checklist_item_id] = it.verification_response;
+                  const rawV = it.verification_response;
+                  if (typeof rawV === 'object' && rawV !== null) {
+                     vMap[it.checklist_item_id] = rawV;
+                  } else if (typeof rawV === 'string' && rawV.trim()) {
+                     vMap[it.checklist_item_id] = {
+                        audit_response: rawV,
+                        audit_evidence_url: it.evidence_url || it.audit_evidence_url,
+                        remark: it.remark,
+                     } as any;
+                  }
                }
                if (!sMap[it.checklist_item_id] && it.self_response) {
-                  sMap[it.checklist_item_id] = it.self_response;
+                  const rawS = it.self_response;
+                  if (typeof rawS === 'object' && rawS !== null) {
+                     sMap[it.checklist_item_id] = rawS;
+                  } else if (typeof rawS === 'string' && rawS.trim()) {
+                     sMap[it.checklist_item_id] = {
+                        audit_response: rawS,
+                     } as any;
+                  }
                }
             }
          });
@@ -164,69 +181,63 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
          });
       }
 
-      // 3. Build unified items list
+      // 3. Build unified items list — always show ALL checklist items (from master elements),
+      //    merging in snapshot data from verification_snapshot and self_audit_snapshot.
+      //    This ensures the table shows all 158 items even when verification was in-progress.
+
+      // Index verification snapshot items by checklist_item_id
+      const vaSnapMap = new Map<string, any>();
+      rawSnapItems.forEach((snapItem: any) => {
+         if (snapItem.checklist_item_id) {
+            vaSnapMap.set(snapItem.checklist_item_id, snapItem);
+         }
+      });
+
+      // Determine base items: prefer master elements (full 158), fall back to snapshot data
+      const hasMasterElements = elements && elements.length > 0 &&
+         (elements || []).some((el: any) => (el.items || el.checklist_items || []).length > 0);
+
       let items: any[] = [];
 
-      if (rawSnapItems.length > 0) {
-         items = rawSnapItems.map((snapItem: any) => {
-            const master = masterItemMap.get(snapItem.checklist_item_id);
-            const itemObj = master?.item || {
-               checklist_item_id: snapItem.checklist_item_id,
-               item_number: snapItem.item_number || '',
-               checklist_item: snapItem.checklist_item || '',
-               sub_element_title: snapItem.sub_element_title || '',
-               expected_evidence: snapItem.expected_evidence || [],
-            };
-            const elementObj = master?.element || {
-               element_id: master?.item?.element_id || '',
-               element_code: master?.element?.element_code || (snapItem.item_number || itemObj.item_number || '').replace(/[0-9]/g, '') || '',
-               element_name: '',
-               weightage: 0,
-            };
-
-            const sResp = snapItem.self_response || sMap[snapItem.checklist_item_id] || null;
-            const vResp = snapItem.verification_response || vMap[snapItem.checklist_item_id] || null;
-            const itemRtp =
-               vResp?.rtp ||
-               sResp?.rtp ||
-               rtpsList.find(
-                  (r: any) =>
-                     r.audit_response_id === vResp?.audit_response_id ||
-                     r.checklist_item_id === snapItem.checklist_item_id ||
-                     r.statement_code === (snapItem.item_number || itemObj.item_number)
-               ) ||
-               null;
-
-            return {
-               checklist_item_id: snapItem.checklist_item_id,
-               element_id: elementObj.element_id,
-               element_code: elementObj.element_code,
-               element_name: elementObj.element_name,
-               weightage: elementObj.weightage,
-               item_number: snapItem.item_number || itemObj.item_number,
-               sub_element_title: itemObj.sub_element_title || snapItem.sub_element_title || '',
-               checklist_item: snapItem.checklist_item || itemObj.checklist_item,
-               expected_evidence: itemObj.expected_evidence || snapItem.expected_evidence || [],
-               self_response: sResp,
-               verification_response: vResp
-                  ? {
-                       ...vResp,
-                       rtp: itemRtp,
-                    }
-                  : null,
-            };
-         });
-      } else {
-         // Fallback from elements (el.items or el.checklist_items)
+      if (hasMasterElements) {
+         // Use master elements as base — guarantees all items appear
          items = (elements || []).flatMap((el: any) =>
             (el.items || el.checklist_items || []).map((item: any) => {
-               const sResp = sMap[item.checklist_item_id] || item.self_response || null;
-               const vResp = vMap[item.checklist_item_id] || item.verification_response || null;
+               const snapItem = vaSnapMap.get(item.checklist_item_id);
+               const rawSelf = snapItem?.self_response || sMap[item.checklist_item_id] || null;
+               const rawVerif = snapItem?.verification_response || vMap[item.checklist_item_id] || null;
+
+               // Normalize self_response
+               let sResp: any = null;
+               if (typeof rawSelf === 'object' && rawSelf !== null) {
+                  sResp = rawSelf;
+               } else if (typeof rawSelf === 'string' && rawSelf.trim()) {
+                  sResp = { audit_response: rawSelf, checklist_item_id: item.checklist_item_id } as any;
+               }
+               if (!sResp) sResp = sMap[item.checklist_item_id] || null;
+
+               // Normalize verification_response
+               let vResp: any = null;
+               if (typeof rawVerif === 'object' && rawVerif !== null) {
+                  vResp = { ...rawVerif };
+               } else if (typeof rawVerif === 'string' && rawVerif.trim()) {
+                  vResp = {
+                     audit_response: rawVerif,
+                     audit_evidence_url: snapItem?.evidence_url || snapItem?.audit_evidence_url || null,
+                     remark: snapItem?.remark || null,
+                  } as any;
+               }
+               if (!vResp) {
+                  const mapV = vMap[item.checklist_item_id];
+                  if (mapV) vResp = typeof mapV === 'object' ? { ...mapV } : { audit_response: mapV } as any;
+               }
+
                const itemRtp =
                   vResp?.rtp ||
                   sResp?.rtp ||
                   rtpsList.find(
                      (r: any) =>
+                        r.audit_response_id === vResp?.audit_response_id ||
                         r.checklist_item_id === item.checklist_item_id ||
                         r.statement_code === item.item_number
                   ) ||
@@ -239,7 +250,15 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                   element_id: el.element_id,
                   weightage: el.weightage,
                   total_original_list: el.total_original_list || el.items?.length || el.checklist_items?.length || 0,
-                  self_response: sResp,
+                  item_number: item.item_number || snapItem?.item_number || '',
+                  sub_element_title: item.sub_element_title || snapItem?.sub_element_title || '',
+                  checklist_item: item.checklist_item || snapItem?.checklist_item || '',
+                  self_response: sResp
+                     ? {
+                          ...sResp,
+                          rtp: itemRtp,
+                       }
+                     : null,
                   verification_response: vResp
                      ? {
                           ...vResp,
@@ -249,6 +268,54 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                };
             })
          );
+      } else if (rawSnapItems.length > 0) {
+         // No master elements — use verification_snapshot as base (legacy fallback)
+         items = rawSnapItems.map((snapItem: any) => {
+            const sResp = snapItem.self_response || sMap[snapItem.checklist_item_id] || null;
+            const rawV = snapItem.verification_response || vMap[snapItem.checklist_item_id] || null;
+            let vResp: any = null;
+            if (typeof rawV === 'object' && rawV !== null) {
+               vResp = { ...rawV };
+            } else if (typeof rawV === 'string' && rawV.trim()) {
+               vResp = { audit_response: rawV, remark: snapItem.remark } as any;
+            }
+
+            const itemRtp =
+               vResp?.rtp ||
+               sResp?.rtp ||
+               rtpsList.find(
+                  (r: any) =>
+                     r.audit_response_id === vResp?.audit_response_id ||
+                     r.checklist_item_id === snapItem.checklist_item_id ||
+                     r.statement_code === snapItem.item_number
+               ) ||
+               null;
+
+            return {
+               checklist_item_id: snapItem.checklist_item_id,
+               element_id: '',
+               element_code: (snapItem.item_number || '').replace(/[0-9.]/g, '') || '',
+               element_name: '',
+               weightage: 0,
+               item_number: snapItem.item_number || '',
+               sub_element_title: snapItem.sub_element_title || '',
+               checklist_item: snapItem.checklist_item || '',
+               expected_evidence: snapItem.expected_evidence || [],
+               self_response:
+                  sResp && typeof sResp === 'object'
+                     ? {
+                          ...sResp,
+                          rtp: itemRtp,
+                       }
+                     : sResp,
+               verification_response: vResp
+                  ? {
+                       ...vResp,
+                       rtp: itemRtp,
+                    }
+                  : null,
+            };
+         });
       }
 
       return { snapshotItems: items, selfRespMap: sMap, verifRespMap: vMap };
@@ -331,8 +398,8 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
       snapshotItems.forEach((item) => {
          const vResp = verifRespMap[item.checklist_item_id] || item.verification_response;
          const sResp = item.self_response || selfRespMap[item.checklist_item_id];
-         const vAns = vResp?.audit_response;
-         const sAns = sResp?.audit_response;
+         const vAns = typeof vResp === 'object' && vResp !== null ? vResp.audit_response : vResp;
+         const sAns = typeof sResp === 'object' && sResp !== null ? sResp.audit_response : sResp;
 
          if (vAns === 'YES') snapYes++;
          else if (vAns === 'NO') snapNo++;
@@ -345,6 +412,7 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
 
       return { snapTotal, snapYes, snapNo, snapNa, snapDiscrepancies };
    }, [snapshotItems, selfRespMap, verifRespMap]);
+   const snapAnswered = snapYes + snapNo + snapNa;
 
    // Filter items based on Element, Response Filter, and Search Query (same as RFaC Tab 4)
    const filteredItems = useMemo(() => {
@@ -386,14 +454,29 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
 
    if (!isOpen || !activeSnapshot) return null;
 
-   const isVerified = activeSnapshot.outcome === 'VERIFIED';
-   const returnReason = activeSnapshot.return_reason;
-   const assignedAuditor = activeSnapshot.submitter;
+   const isVerificationConducted = useMemo(() => {
+      if (!activeSnapshot) return false;
+      if (
+         activeSnapshot.reaudit_stage === 'SAFETY_COMPLIANCE' ||
+         activeSnapshot.reaudit_stage === 'SELF_AUDIT'
+      ) {
+         return false;
+      }
+      return (
+         Array.isArray(activeSnapshot.verification_snapshot) &&
+         activeSnapshot.verification_snapshot.length > 0
+      );
+   }, [activeSnapshot]);
+
+   const isVerified = isVerificationConducted && Boolean(activeSnapshot.verification_submitted) && snapTotal > 0 && snapAnswered === snapTotal;
+   const isVerificationIncomplete = isVerificationConducted && !isVerified;
    const starRating =
       activeSnapshot.star_rating !== undefined && activeSnapshot.star_rating !== null
          ? Number(activeSnapshot.star_rating)
          : calculatedVerificationScores.star_rating;
-   const submittedDateStr = activeSnapshot.submitted_at || activeSnapshot.created_at;
+   const submittedDateStr = isVerificationIncomplete
+      ? activeSnapshot.reaudit_requested_at || activeSnapshot.submitted_at || activeSnapshot.created_at
+      : activeSnapshot.submitted_at || activeSnapshot.created_at;
 
    const elementScores =
       activeSnapshot.scores_snapshot && Array.isArray(activeSnapshot.scores_snapshot) && activeSnapshot.scores_snapshot.length > 0
@@ -444,63 +527,83 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
 
             {/* Modal Content Scrollable Area */}
             <div className="p-6 overflow-y-auto space-y-4 flex-1">
-               {/* Executive Unified Header for Snapshot (Exact Match to RFaC Tab 4) */}
-               <div className="rounded-2xl border border-light-gray bg-white shadow-xs overflow-hidden">
-                  <div className="px-4 py-3 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-                     {/* Zone 1: Status & Outcome */}
-                     <div className="flex items-center gap-2.5 min-w-[220px]">
-                        <div
-                           className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 border ${
-                              isVerified
-                                 ? 'bg-light-green text-green border-green/20'
-                                 : 'bg-light-red text-red border-red/20'
-                           }`}
-                        >
-                           {isVerified ? <UserCheck size={18} /> : <ShieldAlert size={18} />}
-                        </div>
-                        <div>
-                           <div className="flex items-center gap-1.5">
-                              <span className="text-xs font-bold text-primary">
-                                 {isVerified
-                                    ? t('star_audit_verified', 'Audit Verified')
-                                    : t('star_audit_verification_failed', 'Audit Verification Failed')}
-                              </span>
+               {!isVerificationConducted ? (
+                  <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
+                     <Lock size={48} className="mb-2 opacity-40 text-primary" />
+                     <p className="text-lg font-bold text-secondary">
+                        {t('star_av_not_started_title', 'Audit Verification not started')}
+                     </p>
+                     <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
+                        {t('star_av_not_started_desc', 'This attempt was archived before reaching the Audit Verification stage.')}
+                     </p>
+                  </div>
+               ) : (
+                  <>
+                     {/* Executive Unified Header for Snapshot (Exact Match to RFaC Tab 4) */}
+                     <div className="rounded-2xl border border-light-gray bg-white shadow-xs overflow-hidden">
+                        <div className="px-4 py-3 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                           {/* Zone 1: Status & Outcome */}
+                           <div className="flex items-center gap-2.5 min-w-[220px]">
+                              <div
+                                 className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 border ${
+                                    isVerified
+                                       ? 'bg-light-green text-green border-green/20'
+                                       : isVerificationIncomplete
+                                          ? 'bg-light-orange text-orange border-orange/20'
+                                          : 'bg-light-red text-red border-red/20'
+                                 }`}
+                              >
+                                 {isVerified ? <UserCheck size={18} /> : isVerificationIncomplete ? <Clock size={18} /> : <ShieldAlert size={18} />}
+                              </div>
+                              <div>
+                                 <div className="flex items-center gap-1.5">
+                                    <span className="text-xs font-bold text-primary">
+                                       {isVerified
+                                          ? t('star_audit_verified', 'Audit Verified')
+                                          : isVerificationIncomplete
+                                             ? t('star_av_incomplete_title', 'Audit Verification Incomplete')
+                                             : t('star_audit_verification_failed', 'Audit Verification Failed')}
+                                    </span>
+                                 </div>
+                                 <p className="text-xs text-secondary mt-0.5">
+                                    {submittedDateStr
+                                       ? `${isVerificationIncomplete ? `${t('star_archived_on', 'Archived on')}: ` : ''}${new Date(submittedDateStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}, ${new Date(submittedDateStr).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`
+                                       : '—'}
+                                 </p>
+                              </div>
                            </div>
-                           <p className="text-[11px] text-secondary font-medium">
-                              {submittedDateStr
-                                 ? `${new Date(submittedDateStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}, ${new Date(submittedDateStr).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`
-                                 : '—'}
-                           </p>
-                        </div>
-                     </div>
 
                      {/* Zone 2: Compliance Metrics Counter Badges */}
                      <div className="flex flex-nowrap items-center h-9 gap-2 px-3 bg-field rounded-xl border border-light-gray/60 shrink-0">
                         {/* Total Items */}
-                        <div className="flex items-center gap-1.5 px-2 py-1 text-xs">
+                        <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
                            <span className="text-secondary font-medium">{t('total', 'Total')}:</span>
-                           <span className="font-bold text-primary">{snapTotal} Items</span>
+                           <span className="font-bold text-primary">
+                              {isVerificationIncomplete
+                                 ? `${snapAnswered} / ${snapTotal} Items Answered`
+                                 : `${snapTotal} Items`}
+                           </span>
                         </div>
 
                         <div className="h-3.5 w-px bg-light-gray/80" />
 
                         {/* Yes Compliant */}
-                        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-light-green text-green text-xs font-bold border border-green/20">
-                           <span className="w-1.5 h-1.5 rounded-full bg-green" />
+                        <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
+                           <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
                            <span className="font-medium text-secondary">Yes:</span>
                            <span>{snapYes}</span>
                         </div>
 
                         {/* No */}
-                        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-light-red text-red text-xs font-bold border border-red/20">
-                           <span className="w-1.5 h-1.5 rounded-full bg-red" />
+                        <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-red text-red text-xs font-bold leading-none border border-red/20 whitespace-nowrap">
+                           <span className="w-1.5 h-1.5 rounded-full bg-red shrink-0" />
                            <span className="font-medium text-secondary">No:</span>
                            <span>{snapNo}</span>
                         </div>
 
                         {/* N/A */}
-                        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-white text-secondary text-xs font-bold border border-light-gray">
-                           <span className="w-1.5 h-1.5 rounded-full bg-secondary/60" />
+                        <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-white text-secondary text-xs font-bold leading-none border border-light-gray whitespace-nowrap">
+                           <span className="w-1.5 h-1.5 rounded-full bg-secondary/60 shrink-0" />
                            <span className="font-medium text-secondary">N/A:</span>
                            <span className="text-primary">{snapNa}</span>
                         </div>
@@ -508,12 +611,11 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                         {/* Revised if any */}
                         {snapDiscrepancies > 0 && (
                            <>
-                              <div className="h-3.5 w-px bg-light-gray/80" />
                               <div
-                                 className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-light-orange text-orange text-xs font-bold border border-orange/20"
+                                 className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-orange text-orange text-xs font-bold leading-none border border-orange/20 whitespace-nowrap"
                                  title={t('star_revised_tooltip', "Auditor's answer differs from the lab's self-audit answer")}
                               >
-                                 <span className="w-1.5 h-1.5 rounded-full bg-orange" />
+                                 <span className="w-1.5 h-1.5 rounded-full bg-orange shrink-0" />
                                  <span className="font-medium text-secondary">{t('star_revised_title', 'Revised')}:</span>
                                  <span>{snapDiscrepancies}</span>
                               </div>
@@ -527,50 +629,31 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                            <span className="text-secondary font-medium text-[11px]">
                               {t('star_auditor_verified_rating', 'Auditor-Verified Rating')}:
                            </span>
-                           <Star size={13} className="text-yellow fill-yellow shrink-0" />
-                           <span className="text-amber-950 font-extrabold text-xs">
-                              {starRating.toFixed(2)}
-                           </span>
+                           {isVerificationIncomplete ? (
+                              <span className="text-secondary font-extrabold text-xs">—</span>
+                           ) : (
+                              <>
+                                 <Star size={13} className="text-yellow fill-yellow shrink-0" />
+                                 <span className="text-amber-950 font-extrabold text-xs">
+                                    {starRating.toFixed(2)}
+                                 </span>
+                              </>
+                           )}
                         </div>
 
-                        <button
-                           type="button"
-                           onClick={() => setIsScoreModalOpen(true)}
-                           className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-primary hover:bg-selected text-white text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
-                        >
-                           <Calculator size={13} />
-                           <span>{t('star_view_scores_btn', 'Rating Breakdown')}</span>
-                        </button>
+                        {!isVerificationIncomplete && (
+                           <button
+                              type="button"
+                              onClick={() => setIsScoreModalOpen(true)}
+                              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-primary hover:bg-selected text-white text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
+                           >
+                              <Calculator size={13} />
+                              <span>{t('star_view_scores_btn', 'Rating Breakdown')}</span>
+                           </button>
+                        )}
                      </div>
                   </div>
 
-                  {/* Integrated Auditor Return Reason Bar if failed */}
-                  {returnReason && (
-                     <div className="border-t border-red/20 bg-light-red/40 px-4 py-3 flex items-start gap-2.5 text-xs">
-                        <div className="w-9 flex items-center justify-center shrink-0 pt-0.5">
-                           <div className="h-6 w-6 rounded-lg bg-red text-white flex items-center justify-center shadow-2xs">
-                              <RotateCcw size={13} />
-                           </div>
-                        </div>
-                        <div className="flex-1 space-y-0.5">
-                           <div className="flex items-center gap-2">
-                              <span className="font-bold text-red text-xs">
-                                 {t('star_re_audit_requested', 'Re-Audit Requested')}
-                              </span>
-                              {assignedAuditor?.full_name && (
-                                 <span className="text-[11px] text-secondary font-medium">
-                                    • by {assignedAuditor.full_name}
-                                    {assignedAuditor.email ? ` (${assignedAuditor.email})` : ''}
-                                 </span>
-                              )}
-                           </div>
-                           <p className="text-[11px] text-secondary font-medium leading-relaxed">
-                              <span className="mr-1">{t('star_auditor_remark_prefix', 'Auditor Remark:')}</span>
-                              <span>{returnReason}</span>
-                           </p>
-                        </div>
-                     </div>
-                  )}
                </div>
 
                {/* Filter Options Toolbar (Matching RFaC Tab 4) */}
@@ -652,12 +735,12 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
 
                {/* Verification Table */}
                {filteredItems.length === 0 ? (
-                  <div className="flex h-64 flex-col items-center justify-center text-secondary p-6 rounded-2xl bg-white shadow-xs border border-light-gray">
-                     <Inbox size={48} className="mb-4 opacity-40 text-primary" />
-                     <p className="text-lg font-bold text-primary">
+                  <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
+                     <Inbox size={48} className="mb-2 opacity-40 text-primary" />
+                     <p className="text-lg font-bold text-secondary">
                         {t('no_checklist_items_match', 'No checklist items match the filter criteria.')}
                      </p>
-                     <p className="text-sm font-medium text-secondary mt-1 text-center max-w-sm">
+                     <p className="text-sm font-medium text-secondary mt-1">
                         {t('try_clearing_filters', 'Try clearing filters or changing your search term.')}
                      </p>
                   </div>
@@ -669,6 +752,8 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                      onViewRtp={(rtp) => setSelectedRtp(rtp)}
                   />
                )}
+            </>
+         )}
             </div>
 
             {/* Modal Footer */}

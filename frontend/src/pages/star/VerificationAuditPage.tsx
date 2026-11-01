@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo, useCallback, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
    ChevronLeft,
@@ -16,10 +16,8 @@ import {
    Inbox,
    Star,
    ArrowRight,
-   RotateCcw,
    UserCheck,
    FileClock,
-   ShieldAlert,
    Clock,
    Lock,
 } from 'lucide-react';
@@ -33,10 +31,11 @@ import {
    deleteEvidenceFile,
    type VerificationAuditOverviewResponse,
    type SelfAuditResponseItem,
+   type StarRtp,
 } from '../../services/star';
 import { VerificationAuditTable } from './components/VerificationAuditTable';
 import { SelfAuditScoreModal } from './components/SelfAuditScoreModal';
-import { SubmitVerificationModal, type VerificationRecommendation } from './components/SubmitVerificationModal';
+import { SubmitVerificationModal } from './components/SubmitVerificationModal';
 import { VerificationAuditHistoryModal } from './components/VerificationAuditHistoryModal';
 import RtpModal from './components/RtpModal';
 import { getUser } from '../../services/auth.storage';
@@ -61,10 +60,16 @@ const formatAuditTimestamp = (dateStr?: string | null) => {
    return `${day} ${month} ${year}, ${timeStr}`;
 };
 
+const CURRENT_TIMESTAMP = Date.now();
+
 export default function VerificationAuditPage() {
    const { t } = useTranslation();
    const { labId } = useParams<{ labId: string }>();
    const navigate = useNavigate();
+   const [searchParams, setSearchParams] = useSearchParams();
+   const yearParam = searchParams.get('year');
+   const targetYear = yearParam ? parseInt(yearParam, 10) : undefined;
+   const currentYear = new Date().getFullYear();
 
    const [loading, setLoading] = useState(true);
    const [savingDraft, setSavingDraft] = useState(false);
@@ -81,8 +86,7 @@ export default function VerificationAuditPage() {
    const [isScoreModalOpen, setIsScoreModalOpen] = useState(false);
    const [isConfirmSubmitOpen, setIsConfirmSubmitOpen] = useState(false);
    const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
-   const [submittedRecommendation, setSubmittedRecommendation] = useState<VerificationRecommendation | null>(null);
-   const [selectedRtp, setSelectedRtp] = useState<{ rtp: any; code: string; text: string } | null>(null);
+   const [selectedRtp, setSelectedRtp] = useState<{ rtp: StarRtp | null; code: string; text: string } | null>(null);
    const [historySnapshots, setHistorySnapshots] = useState<StarAuditHistoryItem[]>([]);
    const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
 
@@ -96,8 +100,8 @@ export default function VerificationAuditPage() {
          setLoading(true);
          setErrorMsg('');
          const [res, historyRes] = await Promise.all([
-            getVerificationAuditOverview(labId),
-            getAuditHistory(labId).catch(() => ({ data: { current_attempt: 1, snapshots: [] as StarAuditHistoryItem[] } })),
+            getVerificationAuditOverview(labId, targetYear),
+            getAuditHistory(labId, targetYear).catch(() => ({ data: { current_attempt: 1, snapshots: [] as StarAuditHistoryItem[] } })),
          ]);
          setData(res.data);
          setHistorySnapshots(historyRes.data?.snapshots || []);
@@ -111,24 +115,128 @@ export default function VerificationAuditPage() {
          setResponses(initResponses);
          responsesRef.current = initResponses;
          isDirtyRef.current = false;
-      } catch (err: any) {
+      } catch (err: unknown) {
          console.error('Failed to load verification audit:', err);
-         setErrorMsg(err.response?.data?.message || 'Failed to load verification audit overview.');
+         const status = (err as any)?.response?.status;
+         if (status === 404) {
+            setData((prev) => {
+               if (!prev) return null;
+               return {
+                  ...prev,
+                  cycle: {
+                     ...prev.cycle,
+                     audit_cycle_id: null as any,
+                     cycle_year: targetYear || currentYear,
+                     current_stage: 'NOT_STARTED' as any,
+                     current_attempt: 1,
+                     is_sc_pass: false,
+                     sc_passed_at: null,
+                     reaudit_reason: null,
+                     reaudit_requested_at: null,
+                     reaudit_stage: null,
+                     reaudit_requested_by: null,
+                     reaudit_requester_name: null,
+                     started_at: null,
+                     completed_at: null,
+                  },
+                  self_audit: {
+                     ...prev.self_audit,
+                     audit_id: null,
+                     stage: 'SELF_AUDIT' as any,
+                     status: 'NOT_STARTED' as any,
+                     submitted_at: null,
+                     responses: {},
+                     scores: [],
+                     star_rating: 0,
+                  },
+                  verification_audit: {
+                     ...prev.verification_audit,
+                     audit_id: null as any,
+                     stage: 'VERIFICATION_AUDIT' as any,
+                     status: 'NOT_STARTED' as any,
+                     submitted_at: null,
+                     assigned_auditor_id: null,
+                     assigned_auditor_at: null,
+                     assigned_auditor: null,
+                     responses: {},
+                     scores: [],
+                     star_rating: 0,
+                  },
+                  summary: {
+                     total_items: 0,
+                     answered_count: 0,
+                     unanswered_count: 0,
+                     yes_count: 0,
+                     no_count: 0,
+                     na_count: 0,
+                     discrepancy_count: 0,
+                     is_all_answered: false,
+                     is_submitted: false,
+                     star_rating: 0,
+                     self_audit_star_rating: 0,
+                  },
+                  has_unverified_rtps: false,
+               };
+            });
+            setErrorMsg('');
+            setResponses({});
+            responsesRef.current = {};
+            isDirtyRef.current = false;
+         } else {
+            const message =
+               err && typeof err === 'object' && 'response' in err
+                  ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+                  : undefined;
+            setErrorMsg(message || 'Failed to load verification audit overview.');
+         }
       } finally {
          setLoading(false);
       }
-   }, [labId]);
+   }, [labId, targetYear]);
 
    useEffect(() => {
       if (!labId) {
          navigate('/star/assigned-audits');
          return;
       }
-      void loadOverview();
+      let isMounted = true;
+      Promise.resolve().then(() => {
+         if (isMounted) {
+            void loadOverview();
+         }
+      });
+      return () => {
+         isMounted = false;
+      };
    }, [labId, navigate, loadOverview]);
 
+   const availableCycles = useMemo(() => {
+      return data?.available_cycles || [];
+   }, [data?.available_cycles]);
+
+   const handleSelectCycleYear = (newYear: number) => {
+      setSearchParams(
+         (prev) => {
+            const next = new URLSearchParams(prev);
+            next.set('year', String(newYear));
+            return next;
+         },
+         { replace: true }
+      );
+   };
+
    const currentUser = getUser();
+   const hasAuditorAccessRef = useRef(false);
+   if (
+      data?.is_appointed_auditor ||
+      (data?.verification_audit?.assigned_auditor_id &&
+         currentUser?.user_id === data.verification_audit.assigned_auditor_id)
+   ) {
+      hasAuditorAccessRef.current = true;
+   }
+
    const isAuditor = Boolean(
+      hasAuditorAccessRef.current ||
       data?.is_appointed_auditor ||
       (data?.verification_audit?.assigned_auditor_id &&
          currentUser?.user_id === data.verification_audit.assigned_auditor_id) ||
@@ -136,6 +244,96 @@ export default function VerificationAuditPage() {
       currentUser?.role === 'PTJ_ADMIN'
    );
    const isLabUser = !isAuditor;
+
+   const renderCycleSelector = () => {
+
+      const availableYears = Array.from(
+         new Set(availableCycles.map((c) => c.cycle_year))
+      ).sort((a, b) => b - a);
+
+      if (availableYears.length === 0) return null;
+
+      const cycleMap = new Map(
+         availableCycles.map((c) => [c.cycle_year, c])
+      );
+
+      const activeYear = targetYear || data?.cycle?.cycle_year || currentYear;
+      const selectedC = cycleMap.get(activeYear);
+      const hasAward = Boolean(selectedC?.committee_decision?.awarded_star);
+      let isPastCycleSelected = false;
+      if (hasAward) {
+         const validUntilStr = selectedC?.committee_decision?.valid_until;
+         let isExpired = false;
+         if (validUntilStr) {
+            const d = new Date(validUntilStr);
+            if (typeof validUntilStr === 'string' && validUntilStr.length === 10) {
+               d.setHours(23, 59, 59, 999);
+            }
+            isExpired = d.getTime() < CURRENT_TIMESTAMP;
+         }
+         isPastCycleSelected = isExpired;
+      } else {
+         isPastCycleSelected = !(activeYear >= currentYear || !selectedC?.completed_at);
+      }
+
+      return (
+         <div
+            className={`relative inline-flex items-center h-9 rounded-xl shadow-2xs transition ${isPastCycleSelected
+                  ? 'bg-amber-50/80 border border-amber-300 ring-2 ring-amber-400/20'
+                  : 'bg-emerald-50/70 border border-emerald-300/90 hover:border-emerald-400 ring-2 ring-emerald-500/10'
+               }`}
+         >
+            <select
+               value={activeYear}
+               onChange={(e) => {
+                  const newYear = parseInt(e.target.value, 10);
+                  handleSelectCycleYear(newYear);
+               }}
+               className={`bg-transparent text-xs font-bold outline-none cursor-pointer appearance-none pl-3.5 pr-8 py-1.5 ${isPastCycleSelected ? 'text-amber-950' : 'text-emerald-950'
+                  }`}
+               title="Select Audit Cycle"
+            >
+               {availableYears.map((yr) => {
+                  const c = cycleMap.get(yr);
+                  const itemHasAward = Boolean(c?.committee_decision?.awarded_star);
+                  let label: string;
+                  if (itemHasAward) {
+                     const validUntilStr = c?.committee_decision?.valid_until;
+                     let isExpired = false;
+                     if (validUntilStr) {
+                        const d = new Date(validUntilStr);
+                        if (typeof validUntilStr === 'string' && validUntilStr.length === 10) {
+                           d.setHours(23, 59, 59, 999);
+                        }
+                        isExpired = d.getTime() < CURRENT_TIMESTAMP;
+                     }
+                     const starVal = Number(c!.committee_decision!.awarded_star).toFixed(2);
+                     label = !isExpired
+                        ? `Current Rating: ${starVal} ★ (${yr})`
+                        : `Past Rating: ${starVal} ★ (${yr})`;
+                  } else {
+                     label =
+                        yr >= currentYear || !c?.completed_at
+                           ? `Audit: In Progress (${yr})`
+                           : `Past Audit: Incomplete (${yr})`;
+                  }
+                  return (
+                     <option key={yr} value={yr} className="bg-white text-primary">
+                        {label}
+                     </option>
+                  );
+               })}
+            </select>
+            <span
+               className={`absolute inset-y-0 right-2.5 flex items-center pointer-events-none transition-colors ${isPastCycleSelected ? 'text-amber-800' : 'text-emerald-800'
+                  }`}
+            >
+               <ChevronDown size={14} />
+            </span>
+         </div>
+      );
+   };
+
    const isSubmitted = Boolean(data?.verification_audit?.status === 'SUBMITTED');
    const isLockedDueToRtps = Boolean(
       data?.has_unverified_rtps ||
@@ -144,7 +342,9 @@ export default function VerificationAuditPage() {
    const isReadOnly = Boolean(
       isSubmitted ||
       isLabUser ||
-      isLockedDueToRtps
+      isLockedDueToRtps ||
+      data?.cycle?.completed_at ||
+      (targetYear && targetYear < new Date().getFullYear())
    );
 
    // Execute Save Draft
@@ -172,10 +372,14 @@ export default function VerificationAuditPage() {
             setSuccessBanner(t('star_draft_saved', 'Draft saved successfully.'));
             setTimeout(() => setSuccessBanner(''), 4000);
          }
-      } catch (err: any) {
+      } catch (err: unknown) {
          console.error('Failed to save draft:', err);
          if (!silent) {
-            setErrorMsg(err.response?.data?.message || 'Failed to save draft responses.');
+            const message =
+               err && typeof err === 'object' && 'response' in err
+                  ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+                  : undefined;
+            setErrorMsg(message || 'Failed to save draft responses.');
          }
       } finally {
          if (!silent) setSavingDraft(false);
@@ -195,12 +399,20 @@ export default function VerificationAuditPage() {
    };
 
    // Back Navigation with immediate draft save if dirty
+   const returnToStarHub = () => {
+      const params = new URLSearchParams();
+      if (labId) params.set('lab_id', labId);
+      if (yearParam) params.set('year', yearParam);
+      const query = params.toString();
+      navigate(query ? `/star?${query}` : '/star');
+   };
+
    const handleBack = async () => {
       if (isDirtyRef.current && !isReadOnly) {
          await executeSaveDraft(responsesRef.current, true);
       }
       if (isLabUser) {
-         navigate('/star');
+         returnToStarHub();
       } else if (window.history.length > 1) {
          navigate(-1);
       } else {
@@ -287,9 +499,13 @@ export default function VerificationAuditPage() {
             triggerAutoSave(updated);
             return updated;
          });
-      } catch (err: any) {
+      } catch (err: unknown) {
          console.error('Failed to upload proof file:', err);
-         setErrorMsg(err.response?.data?.message || 'Failed to upload file.');
+         const message =
+            err && typeof err === 'object' && 'response' in err
+               ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+               : undefined;
+         setErrorMsg(message || 'Failed to upload file.');
       } finally {
          setUploadingItemId(null);
       }
@@ -328,18 +544,13 @@ export default function VerificationAuditPage() {
       });
    };
 
-   const handleSubmit = async (
-      recommendation: VerificationRecommendation,
-      returnReason?: string
-   ) => {
+   const handleSubmit = async () => {
       if (!labId) return;
       try {
          setSubmitting(true);
          setErrorMsg('');
          const payload = {
             lab_id: labId,
-            recommendation,
-            return_reason: returnReason,
             responses: Object.values(responses).map((r) => ({
                checklist_item_id: r.checklist_item_id,
                audit_response: r.audit_response || null,
@@ -349,12 +560,15 @@ export default function VerificationAuditPage() {
          };
          const res = await submitVerificationAudit(payload);
          setData(res.data.overview);
-         setSubmittedRecommendation(recommendation);
          setIsConfirmSubmitOpen(false);
          setIsSuccessModalOpen(true);
-      } catch (err: any) {
+      } catch (err: unknown) {
          console.error('Failed to submit verification audit:', err);
-         setErrorMsg(err.response?.data?.message || 'Failed to submit verification audit.');
+         const message =
+            err && typeof err === 'object' && 'response' in err
+               ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+               : undefined;
+         setErrorMsg(message || 'Failed to submit verification audit.');
       } finally {
          setSubmitting(false);
       }
@@ -533,10 +747,11 @@ export default function VerificationAuditPage() {
 
    const isReadyForVerification = Boolean(
       isSubmitted ||
+      data?.cycle?.completed_at ||
       (self_audit?.status === 'SUBMITTED' &&
          !data?.has_unverified_rtps &&
          (data?.cycle?.current_stage === 'VERIFICATION_AUDIT' ||
-            data?.cycle?.current_stage === 'COMMITTEE_ENDORSEMENT'))
+            data?.cycle?.current_stage === 'COMMITTEE_DECISION'))
    );
    const currentAttempt = data?.cycle?.current_attempt || 1;
    const isCycleInReAudit = Boolean(currentAttempt > 1 && !isReadyForVerification);
@@ -547,7 +762,7 @@ export default function VerificationAuditPage() {
          <div className="flex flex-col gap-5 pb-4 w-full">
             {/* Top Header with Back Navigation */}
             <div className="flex items-center justify-between gap-4 flex-wrap">
-               <div className="flex items-center gap-3">
+               <div className="flex items-center gap-3 flex-wrap">
                   <button
                      type="button"
                      onClick={handleBack}
@@ -567,38 +782,37 @@ export default function VerificationAuditPage() {
                   </div>
                </div>
 
-               {/* Top Right: Lab hierarchy block */}
+               {/* Top Right: Lab hierarchy block & Cycle dropdown */}
                <div className="flex items-center gap-3 flex-wrap">
-                  {!isLabUser && (
-                     <div className="flex items-center gap-2 rounded-lg border border-light-gray bg-white px-2.5 py-1.5 shadow-2xs">
-                        <div className="flex h-6 w-6 items-center justify-center rounded-md bg-light-gray text-secondary shrink-0">
-                           <Building2 size={13} />
-                        </div>
-                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-secondary font-medium leading-tight">
-                           <span className="text-primary font-bold">{lab.lab_name}</span>
-                           {lab.faculty_name && (
-                              <>
-                                 <span className="text-secondary/40">•</span>
-                                 <span className="text-primary font-semibold">{lab.faculty_name}</span>
-                              </>
-                           )}
-                           {lab.department_name && (
-                              <>
-                                 <span className="text-secondary/40">•</span>
-                                 <span>{lab.department_name}</span>
-                              </>
-                           )}
-                        </div>
+                  {renderCycleSelector()}
+                  <div className="flex items-center gap-2 h-9 rounded-xl border border-light-gray bg-white px-2.5 shadow-2xs">
+                     <div className="flex h-6 w-6 items-center justify-center rounded-md bg-light-gray text-secondary shrink-0">
+                        <Building2 size={13} />
                      </div>
-                  )}
+                     <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-secondary font-medium leading-tight">
+                        <span className="text-primary font-bold">{lab.lab_name}</span>
+                        {lab.faculty_name && (
+                           <>
+                              <span className="text-secondary/40">•</span>
+                              <span className="text-primary font-semibold">{lab.faculty_name}</span>
+                           </>
+                        )}
+                        {lab.department_name && (
+                           <>
+                              <span className="text-secondary/40">•</span>
+                              <span>{lab.department_name}</span>
+                           </>
+                        )}
+                     </div>
+                  </div>
                </div>
             </div>
 
             {/* Re-Audit in Progress Card (Similar style as RFaC Tab 4) */}
-            <div className="rounded-2xl border border-light-gray bg-white p-12 py-16 text-center shadow-xs flex flex-col items-center justify-center">
-               <Clock size={44} className="mb-4 text-primary opacity-40" />
-               <p className="text-lg font-bold text-primary">
-                  {t('star_reaudit_in_progress_title', 'Re-Audit in Progress')}
+            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
+               <Clock size={48} className="mb-2 opacity-40 text-primary" />
+               <p className="text-lg font-bold text-secondary">
+                  {t('star_reaudit_in_progress_title', 'Re-Audit in progress')}
                </p>
                <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
                   {t(
@@ -637,7 +851,7 @@ export default function VerificationAuditPage() {
          <div className="flex flex-col gap-5 pb-4 w-full">
             {/* Top Header with Back Navigation */}
             <div className="flex items-center justify-between gap-4 flex-wrap">
-               <div className="flex items-center gap-3">
+               <div className="flex items-center gap-3 flex-wrap">
                   <button
                      type="button"
                      onClick={handleBack}
@@ -658,8 +872,9 @@ export default function VerificationAuditPage() {
                </div>
 
                {/* Top Right: Actions & Lab hierarchy block */}
-               {!isLabUser && (
-                  <div className="flex items-center gap-2 rounded-lg border border-light-gray bg-white px-2.5 py-1.5 shadow-2xs">
+               <div className="flex items-center gap-3 flex-wrap">
+                  {renderCycleSelector()}
+                  <div className="flex items-center gap-2 h-9 rounded-xl border border-light-gray bg-white px-2.5 shadow-2xs">
                      <div className="flex h-6 w-6 items-center justify-center rounded-md bg-light-gray text-secondary shrink-0">
                         <Building2 size={13} />
                      </div>
@@ -679,17 +894,17 @@ export default function VerificationAuditPage() {
                         )}
                      </div>
                   </div>
-               )}
+               </div>
             </div>
 
             {/* Empty State Card */}
-            <div className="rounded-2xl border border-light-gray bg-white p-12 py-16 text-center shadow-xs flex flex-col items-center justify-center">
-               <Lock size={44} className="mb-4 text-secondary opacity-40" />
-               <p className="text-lg font-bold text-primary">
-                  {t('star_av_empty_title', 'Verification Not Started')}
+            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
+               <Lock size={48} className="mb-2 opacity-40 text-primary" />
+               <p className="text-lg font-bold text-secondary">
+                  {t('star_av_empty_title', 'Verification not started')}
                </p>
                <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
-                  {t('star_av_empty_desc', 'Awaiting lab’s Self-Audit submission before audit verification can proceed.')}
+                  {t('star_av_empty_desc', 'Awaiting lab’s Self-Audit submission before Audit Verification can proceed.')}
                </p>
             </div>
          </div>
@@ -700,7 +915,7 @@ export default function VerificationAuditPage() {
       <div className="flex flex-col gap-5 pb-4 w-full">
          {/* Top Header with Back Navigation */}
          <div className="flex items-center justify-between gap-4 flex-wrap">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 flex-wrap">
                <button
                   type="button"
                   onClick={handleBack}
@@ -733,8 +948,8 @@ export default function VerificationAuditPage() {
                      <span>{t('star_view_archived_findings', 'View Archived Findings')}</span>
                   </button>
                )}
-            {!isLabUser && (
-               <div className="flex items-center gap-2 rounded-lg border border-light-gray bg-white px-2.5 py-1.5 shadow-2xs">
+               {renderCycleSelector()}
+               <div className="flex items-center gap-2 h-9 rounded-xl border border-light-gray bg-white px-2.5 shadow-2xs">
                   <div className="flex h-6 w-6 items-center justify-center rounded-md bg-light-gray text-secondary shrink-0">
                      <Building2 size={13} />
                   </div>
@@ -754,7 +969,6 @@ export default function VerificationAuditPage() {
                      )}
                   </div>
                </div>
-            )}
             </div>
          </div>
 
@@ -779,28 +993,16 @@ export default function VerificationAuditPage() {
                <div className="px-4 py-3 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
                   {/* Zone 1: Status & Outcome */}
                   <div className="flex items-center gap-2.5 min-w-[220px]">
-                     <div
-                        className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 border ${
-                           verification_audit?.outcome === 'VERIFIED'
-                              ? 'bg-light-green text-green border-green/20'
-                              : 'bg-light-red text-red border-red/20'
-                        }`}
-                     >
-                        {verification_audit?.outcome === 'VERIFIED' ? (
-                           <UserCheck size={18} />
-                        ) : (
-                           <ShieldAlert size={18} />
-                        )}
+                     <div className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 border bg-light-green text-green border-green/20">
+                        <UserCheck size={18} />
                      </div>
                      <div>
                         <div className="flex items-center gap-1.5">
                            <span className="text-xs font-bold text-primary">
-                              {verification_audit?.outcome === 'VERIFIED'
-                                 ? t('star_audit_verified', 'Audit Verified')
-                                 : t('star_audit_verification_failed', 'Audit Verification Failed')}
+                              {t('star_audit_verified', 'Audit Verified')}
                            </span>
                         </div>
-                        <p className="text-[11px] text-secondary font-medium">
+                        <p className="text-xs text-secondary mt-0.5">
                            {formatAuditTimestamp(verification_audit?.submitted_at) || '—'}
                         </p>
                      </div>
@@ -809,7 +1011,7 @@ export default function VerificationAuditPage() {
                   {/* Zone 2: Compliance Metrics Counter Badges */}
                   <div className="flex flex-nowrap items-center h-9 gap-2 px-3 bg-field rounded-xl border border-light-gray/60 shrink-0">
                      {/* Total Items */}
-                     <div className="flex items-center gap-1.5 px-2 py-1 text-xs">
+                     <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
                         <span className="text-secondary font-medium">{t('total', 'Total')}:</span>
                         <span className="font-bold text-primary">{stats.total} Items</span>
                      </div>
@@ -817,22 +1019,22 @@ export default function VerificationAuditPage() {
                      <div className="h-3.5 w-px bg-light-gray/80" />
 
                      {/* Yes Compliant */}
-                     <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-light-green text-green text-xs font-bold border border-green/20">
-                        <span className="w-1.5 h-1.5 rounded-full bg-green" />
+                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
+                        <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
                         <span className="font-medium text-secondary">Yes:</span>
                         <span>{stats.yes}</span>
                      </div>
 
                      {/* No */}
-                     <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-light-red text-red text-xs font-bold border border-red/20">
-                        <span className="w-1.5 h-1.5 rounded-full bg-red" />
+                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-red text-red text-xs font-bold leading-none border border-red/20 whitespace-nowrap">
+                        <span className="w-1.5 h-1.5 rounded-full bg-red shrink-0" />
                         <span className="font-medium text-secondary">No:</span>
                         <span>{stats.no}</span>
                      </div>
 
                      {/* N/A */}
-                     <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-white text-secondary text-xs font-bold border border-light-gray">
-                        <span className="w-1.5 h-1.5 rounded-full bg-secondary/60" />
+                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-white text-secondary text-xs font-bold leading-none border border-light-gray whitespace-nowrap">
+                        <span className="w-1.5 h-1.5 rounded-full bg-secondary/60 shrink-0" />
                         <span className="font-medium text-secondary">N/A:</span>
                         <span className="text-primary">{stats.na}</span>
                      </div>
@@ -840,12 +1042,11 @@ export default function VerificationAuditPage() {
                      {/* Revised if any */}
                      {stats.discrepancies > 0 && (
                         <>
-                           <div className="h-3.5 w-px bg-light-gray/80" />
                            <div
-                              className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-light-orange text-orange text-xs font-bold border border-orange/20"
+                              className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-orange text-orange text-xs font-bold leading-none border border-orange/20 whitespace-nowrap"
                               title={t('star_revised_tooltip', "Auditor's answer differs from the lab's self-audit answer")}
                            >
-                              <span className="w-1.5 h-1.5 rounded-full bg-orange" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-orange shrink-0" />
                               <span className="font-medium text-secondary">{t('star_revised_title', 'Revised')}:</span>
                               <span>{stats.discrepancies}</span>
                            </div>
@@ -876,32 +1077,6 @@ export default function VerificationAuditPage() {
                   </div>
                </div>
 
-               {/* Integrated Auditor Return Reason Bar if failed */}
-               {verification_audit?.outcome === 'FAILED' && verification_audit?.return_reason && (
-                  <div className="border-t border-red/20 bg-light-red/40 px-4 py-3 flex items-start gap-2.5 text-xs">
-                     <div className="w-9 flex items-center justify-center shrink-0 pt-0.5">
-                        <div className="h-6 w-6 rounded-lg bg-red text-white flex items-center justify-center shadow-2xs">
-                           <RotateCcw size={13} />
-                        </div>
-                     </div>
-                     <div className="flex-1 space-y-0.5">
-                        <div className="flex items-center gap-2">
-                           <span className="font-bold text-red text-xs">
-                              {t('star_re_audit_requested', 'Re-Audit Requested')}
-                           </span>
-                           {isLabUser && verification_audit?.assigned_auditor?.full_name && (
-                              <span className="text-[11px] text-secondary font-medium">
-                                 • by {verification_audit.assigned_auditor.full_name}{verification_audit.assigned_auditor.email ? ` (${verification_audit.assigned_auditor.email})` : ''}
-                              </span>
-                           )}
-                        </div>
-                        <p className="text-[11px] text-secondary font-medium leading-relaxed">
-                           <span className="mr-1">{t('star_auditor_remark_prefix', 'Auditor Remark:')}</span>
-                           <span>{verification_audit.return_reason}</span>
-                        </p>
-                     </div>
-                  </div>
-               )}
             </div>
          ) : (
             <div className="sticky top-4 z-40 rounded-2xl border border-light-gray bg-white/95 p-4 shadow-lg backdrop-blur-md transition-all">
@@ -955,9 +1130,8 @@ export default function VerificationAuditPage() {
                      <div className="flex items-center gap-2">
                         <div className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-field border border-light-gray/60">
                            <div
-                              className={`h-full transition-all duration-300 ${
-                                 stats.discrepancies > 0 ? 'bg-orange' : stats.isComplete ? 'bg-green' : 'bg-primary'
-                              }`}
+                              className={`h-full transition-all duration-300 ${stats.discrepancies > 0 ? 'bg-orange' : stats.isComplete ? 'bg-green' : 'bg-primary'
+                                 }`}
                               style={{ width: `${stats.percent}%` }}
                            />
                         </div>
@@ -1005,14 +1179,13 @@ export default function VerificationAuditPage() {
                            isLockedDueToRtps
                               ? 'Verification audit is locked until all RTPs are verified by RFaC'
                               : !stats.isComplete
-                              ? `Verify all 158 questions across all 10 elements to submit (${stats.unanswered} remaining)`
-                              : 'Submit verification audit findings'
+                                 ? `Verify all 158 questions across all 10 elements to submit (${stats.unanswered} remaining)`
+                                 : 'Submit verification audit findings'
                         }
-                        className={`inline-flex items-center gap-2 rounded-xl px-5 py-2 text-xs font-bold text-white shadow-md transition active:scale-95 cursor-pointer disabled:cursor-not-allowed ${
-                           !isReadOnly && stats.isComplete
+                        className={`inline-flex items-center gap-2 rounded-xl px-5 py-2 text-xs font-bold text-white shadow-md transition active:scale-95 cursor-pointer disabled:cursor-not-allowed ${!isReadOnly && stats.isComplete
                               ? 'bg-green hover:bg-[#256629] shadow-green/25'
                               : 'bg-secondary/40 opacity-70 cursor-not-allowed shadow-none'
-                        }`}
+                           }`}
                      >
                         {submitting ? (
                            <Loader2 size={15} className="animate-spin" />
@@ -1067,7 +1240,11 @@ export default function VerificationAuditPage() {
             <div className="relative flex-1 min-w-[140px] flex">
                <select
                   value={responseFilter}
-                  onChange={(e) => setResponseFilter(e.target.value as any)}
+                  onChange={(e) =>
+                     setResponseFilter(
+                        e.target.value as 'ALL' | 'UNREVIEWED' | 'DISCREPANCIES' | 'YES' | 'NO' | 'N/A'
+                     )
+                  }
                   className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
                >
                   <option value="ALL">{t('star_all_responses', 'All Responses')}</option>
@@ -1102,12 +1279,12 @@ export default function VerificationAuditPage() {
 
          {/* 158-Item Side-by-Side Comparison Table or Empty Filter State */}
          {displayedItems.length === 0 ? (
-            <div className="flex h-64 flex-col items-center justify-center text-secondary p-6 rounded-2xl bg-white shadow-xs border border-light-gray">
-               <Inbox size={48} className="mb-4 opacity-40 text-primary" />
-               <p className="text-lg font-bold text-primary">
+            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
+               <Inbox size={48} className="mb-2 opacity-40 text-primary" />
+               <p className="text-lg font-bold text-secondary">
                   {t('no_checklist_items_match', 'No checklist items match the filter criteria.')}
                </p>
-               <p className="text-sm font-medium text-secondary mt-1 text-center max-w-sm">
+               <p className="text-sm font-medium text-secondary mt-1">
                   {t('try_clearing_filters', 'Try clearing filters or changing your search term.')}
                </p>
             </div>
@@ -1131,7 +1308,7 @@ export default function VerificationAuditPage() {
             onClose={() => setIsScoreModalOpen(false)}
             elementScores={
                liveVerificationScoreCalc.scores.length > 0
-                  ? (liveVerificationScoreCalc.scores as any)
+                  ? (liveVerificationScoreCalc.scores as unknown as typeof verification_audit.scores)
                   : verification_audit.scores || []
             }
             totalContribution={liveVerificationScoreCalc.star_rating}
@@ -1187,36 +1364,19 @@ export default function VerificationAuditPage() {
          {isSuccessModalOpen && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-dropdown-fade-in">
                <div className="w-full max-w-lg rounded-3xl bg-white p-8 shadow-2xl space-y-6 text-center">
-                  <div
-                     className={`mx-auto flex h-20 w-20 items-center justify-center rounded-2xl ${
-                        submittedRecommendation === 'PROCEED_TO_COMMITTEE'
-                           ? 'bg-light-green text-green'
-                           : 'bg-light-red text-red'
-                     }`}
-                  >
-                     {submittedRecommendation === 'PROCEED_TO_COMMITTEE' ? (
-                        <UserCheck size={44} className="animate-bounce" />
-                     ) : (
-                        <RotateCcw size={44} className="animate-bounce" />
-                     )}
+                  <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-light-green text-green">
+                     <UserCheck size={44} className="animate-bounce" />
                   </div>
 
                   <div className="space-y-2">
                      <h2 className="text-2xl font-extrabold text-primary">
-                        {submittedRecommendation === 'PROCEED_TO_COMMITTEE'
-                           ? t('star_verification_submitted_title', 'Audit Verification Submitted Successfully')
-                           : t('star_verification_returned_title', 'Re-Audit Requested Successfully')}
+                        {t('star_verification_submitted_title', 'Audit Verification Submitted Successfully')}
                      </h2>
                      <p className="text-sm text-secondary leading-relaxed">
-                        {submittedRecommendation === 'PROCEED_TO_COMMITTEE'
-                           ? t(
-                                'star_verification_submitted_desc',
-                                'Your verification audit findings and proposed rating have been submitted.'
-                             )
-                           : t(
-                                'star_verification_returned_desc',
-                                'The laboratory has been marked for re-audit.'
-                             )}
+                        {t(
+                           'star_verification_submitted_desc',
+                           'Your verification audit findings and proposed rating have been submitted to the Committee.'
+                        )}
                      </p>
                   </div>
 
@@ -1232,14 +1392,6 @@ export default function VerificationAuditPage() {
                            <span>{(verification_audit.star_rating || liveVerificationScoreCalc.star_rating).toFixed(2)}</span>
                         </span>
                      </div>
-                     <div className="flex justify-between py-1 border-b border-light-gray">
-                        <span className="text-secondary">{t('star_your_recommendation', 'Recommendation')}:</span>
-                        <span className="font-bold text-primary">
-                           {submittedRecommendation === 'PROCEED_TO_COMMITTEE'
-                              ? t('star_rec_proceed_title', 'Proceed to committee')
-                              : t('star_rec_return_title', 'Re-audit required')}
-                        </span>
-                     </div>
                      <div className="flex justify-between py-1">
                         <span className="text-secondary">{t('star_submitted_timestamp', 'Submitted Timestamp')}:</span>
                         <span className="font-bold text-primary">
@@ -1249,7 +1401,7 @@ export default function VerificationAuditPage() {
                   </div>
 
                   <button
-                     onClick={() => navigate('/star')}
+                     onClick={returnToStarHub}
                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary hover:bg-selected px-6 py-3.5 text-sm font-bold text-white shadow-lg transition active:scale-95 cursor-pointer"
                   >
                      <span>{t('star_return_to_hub', 'Return to STAR Dashboard')}</span>

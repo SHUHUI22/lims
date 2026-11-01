@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next';
 import {
    Calculator,
    ChevronDown,
+   Clock,
    FileClock,
    Inbox,
+   Lock,
    Search,
    Star,
    FileCheck,
@@ -66,11 +68,59 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
       );
    }, [historySnapshots, selectedAttempt]);
 
+   const isSnapshotSaSubmitted = useMemo(() => {
+      if (!activeSnapshot) return false;
+      if (typeof activeSnapshot.self_audit_submitted === 'boolean') return activeSnapshot.self_audit_submitted;
+      if (
+         activeSnapshot.reaudit_stage === 'VERIFICATION_AUDIT' ||
+         activeSnapshot.reaudit_stage === 'COMMITTEE_DECISION'
+      ) {
+         return true;
+      }
+      let rawSaList = activeSnapshot?.self_audit_snapshot;
+      if (typeof rawSaList === 'string') {
+         try {
+            rawSaList = JSON.parse(rawSaList);
+         } catch {
+            rawSaList = [];
+         }
+      }
+      const list = Array.isArray(rawSaList) ? rawSaList : [];
+      const totalMaster = (elements || []).reduce((acc: number, el: any) => acc + (el.items?.length || el.checklist_items?.length || 0), 0) || 158;
+      const answeredCount = list.filter((i: any) => {
+         const ans = typeof i.response === 'object' ? i.response?.audit_response : (i.audit_response || i.response);
+         return ans === 'YES' || ans === 'NO' || ans === 'N/A';
+      }).length;
+      const hasSubmittedAt = list.some((i: any) => i.submitted_at || i.response?.submitted_at);
+      return Boolean(hasSubmittedAt || (answeredCount >= totalMaster && answeredCount > 0));
+   }, [activeSnapshot, elements]);
+
    // Parse both self_audit_snapshot and verification_snapshot
    const { snapshotResponsesMap, snapshotVerifMap, snapshotItems } = useMemo(() => {
       const sMap: Record<string, SelfAuditResponseItem> = {};
       const vMap: Record<string, SelfAuditResponseItem> = {};
       const rtpsList: any[] = activeSnapshot?.rtps_snapshot || [];
+      const findSelfAuditRtp = (itemId: string, response?: any) =>
+         rtpsList.find(
+            (rtp: any) =>
+               rtp.source === 'SELF_AUDIT' &&
+               Boolean(itemId) &&
+               (rtp.audit_response_id === response?.audit_response_id ||
+                  rtp.audit_response?.audit_response_id === response?.audit_response_id ||
+                  rtp.audit_response?.checklist_item_id === itemId)
+         ) ||
+         null;
+      const findRtp = (itemId: string, itemNumber?: string, response?: any) =>
+         response?.rtp ||
+         rtpsList.find(
+            (rtp: any) =>
+               rtp.audit_response_id === response?.audit_response_id ||
+               rtp.audit_response?.audit_response_id === response?.audit_response_id ||
+               rtp.audit_response?.checklist_item_id === itemId ||
+               rtp.checklist_item_id === itemId ||
+               (itemNumber && rtp.statement_code === itemNumber)
+         ) ||
+         null;
 
       // 1. Build lookup maps from elements
       const masterItemMap = new Map<string, any>();
@@ -118,15 +168,7 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
                   };
                }
 
-               const matchedRtp =
-                  parsedResp.rtp ||
-                  rtpsList.find(
-                     (r: any) =>
-                        r.audit_response?.checklist_item_id === id ||
-                        r.checklist_item_id === id ||
-                        r.statement_code === snapItem.item_number
-                  ) ||
-                  null;
+               const matchedRtp = findSelfAuditRtp(id, parsedResp);
 
                sMap[id] = {
                   ...parsedResp,
@@ -137,7 +179,11 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
          } else if (typeof rawSaList === 'object' && rawSaList !== null) {
             Object.entries(rawSaList).forEach(([id, rawResp]: [string, any]) => {
                if (typeof rawResp === 'object' && rawResp !== null) {
-                  sMap[id] = { ...rawResp, checklist_item_id: id };
+                  sMap[id] = {
+                     ...rawResp,
+                     checklist_item_id: id,
+                     rtp: findSelfAuditRtp(id, rawResp),
+                  };
                }
             });
          }
@@ -159,10 +205,30 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
          rawVerifList.forEach((it: any) => {
             if (it?.checklist_item_id) {
                if (it.verification_response) {
-                  vMap[it.checklist_item_id] = it.verification_response;
+                  const rawV = it.verification_response;
+                  if (typeof rawV === 'object' && rawV !== null) {
+                     vMap[it.checklist_item_id] = rawV;
+                  } else if (typeof rawV === 'string' && rawV.trim()) {
+                     vMap[it.checklist_item_id] = {
+                        audit_response: rawV,
+                        audit_evidence_url: it.evidence_url || it.audit_evidence_url,
+                        remark: it.remark,
+                     } as any;
+                  }
                }
                if (!sMap[it.checklist_item_id] && it.self_response) {
-                  sMap[it.checklist_item_id] = it.self_response;
+                  const rawS = it.self_response;
+                  if (typeof rawS === 'object' && rawS !== null) {
+                     sMap[it.checklist_item_id] = {
+                        ...rawS,
+                        rtp: findSelfAuditRtp(it.checklist_item_id, rawS),
+                     };
+                  } else if (typeof rawS === 'string' && rawS.trim()) {
+                     sMap[it.checklist_item_id] = {
+                        audit_response: rawS,
+                        rtp: findSelfAuditRtp(it.checklist_item_id),
+                     } as any;
+                  }
                }
             }
          });
@@ -173,49 +239,117 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
       }
 
       // 4. Construct unified 158-item side-by-side array
+      //    Always use master elements as the base so ALL items appear and labStats counts are correct.
+
+      // Index verification snapshot items by checklist_item_id
+      const vaSnapMap = new Map<string, any>();
+      rawSnapItems.forEach((snapItem: any) => {
+         if (snapItem.checklist_item_id) {
+            vaSnapMap.set(snapItem.checklist_item_id, snapItem);
+         }
+      });
+
+      const hasMasterElements = elements && elements.length > 0 &&
+         (elements || []).some((el: any) => (el.items || el.checklist_items || []).length > 0);
+
       let items: any[] = [];
 
-      if (rawSnapItems.length > 0) {
-         items = rawSnapItems.map((snapItem: any) => {
-            const master = masterItemMap.get(snapItem.checklist_item_id);
-            const itemObj = master?.item || {
-               checklist_item_id: snapItem.checklist_item_id,
-               item_number: snapItem.item_number || '',
-               checklist_item: snapItem.checklist_item || '',
-               sub_element_title: snapItem.sub_element_title || '',
-               expected_evidence: snapItem.expected_evidence || [],
-            };
-            const elementObj = master?.element || {
-               element_id: master?.item?.element_id || '',
-               element_code: master?.element?.element_code || (snapItem.item_number || itemObj.item_number || '').replace(/[0-9]/g, '') || '',
-               element_name: '',
-               weightage: 0,
-            };
+      if (hasMasterElements) {
+         // Use master elements as base — guarantees all 158 items appear
+         items = (elements || []).flatMap((el: any) =>
+            (el.items || el.checklist_items || []).map((item: any) => {
+               const snapItem = vaSnapMap.get(item.checklist_item_id);
 
+               // Normalize self_response
+               const rawSelf = snapItem?.self_response || sMap[item.checklist_item_id] || null;
+               let sResp: any = null;
+               if (typeof rawSelf === 'object' && rawSelf !== null) {
+                  sResp = rawSelf;
+               } else if (typeof rawSelf === 'string' && rawSelf.trim()) {
+                  sResp = { audit_response: rawSelf, checklist_item_id: item.checklist_item_id } as any;
+               }
+               if (!sResp) sResp = sMap[item.checklist_item_id] || null;
+
+               // Normalize verification_response
+               const rawVerif = snapItem?.verification_response || vMap[item.checklist_item_id] || null;
+               let vResp: any = null;
+               if (typeof rawVerif === 'object' && rawVerif !== null) {
+                  vResp = { ...rawVerif };
+               } else if (typeof rawVerif === 'string' && rawVerif.trim()) {
+                  vResp = {
+                     audit_response: rawVerif,
+                     audit_evidence_url: snapItem?.evidence_url || snapItem?.audit_evidence_url || null,
+                     remark: snapItem?.remark || null,
+                  } as any;
+               }
+               if (!vResp) {
+                  const mapV = vMap[item.checklist_item_id];
+                  if (mapV) vResp = typeof mapV === 'object' ? { ...mapV } : { audit_response: mapV } as any;
+               }
+
+               const selfRtp = findSelfAuditRtp(item.checklist_item_id, sResp);
+               const itemRtp = findRtp(item.checklist_item_id, item.item_number, vResp);
+
+               const normalizedSelfResponse = sResp
+                  ? {
+                       ...sResp,
+                       rtp: selfRtp,
+                    }
+                  : sResp;
+
+               return {
+                  ...item,
+                  element_code: el.element_code,
+                  element_name: el.element_name,
+                  element_id: el.element_id,
+                  weightage: el.weightage,
+                  total_original_list: el.total_original_list || el.items?.length || el.checklist_items?.length || 0,
+                  item_number: item.item_number || snapItem?.item_number || '',
+                  sub_element_title: item.sub_element_title || snapItem?.sub_element_title || '',
+                  checklist_item: item.checklist_item || snapItem?.checklist_item || '',
+                  self_response: normalizedSelfResponse,
+                  verification_response: vResp
+                     ? {
+                          ...vResp,
+                          rtp: itemRtp,
+                       }
+                     : null,
+               };
+            })
+         );
+      } else if (rawSnapItems.length > 0) {
+         // No master elements — use verification_snapshot as base (legacy fallback)
+         items = rawSnapItems.map((snapItem: any) => {
             const sResp = snapItem.self_response || sMap[snapItem.checklist_item_id] || null;
-            const vResp = snapItem.verification_response || vMap[snapItem.checklist_item_id] || null;
-            const itemRtp =
-               vResp?.rtp ||
-               sResp?.rtp ||
-               rtpsList.find(
-                  (r: any) =>
-                     r.audit_response_id === vResp?.audit_response_id ||
-                     r.checklist_item_id === snapItem.checklist_item_id ||
-                     r.statement_code === (snapItem.item_number || itemObj.item_number)
-               ) ||
-               null;
+            const rawV = snapItem.verification_response || vMap[snapItem.checklist_item_id] || null;
+            let vResp: any = null;
+            if (typeof rawV === 'object' && rawV !== null) {
+               vResp = { ...rawV };
+            } else if (typeof rawV === 'string' && rawV.trim()) {
+               vResp = { audit_response: rawV, remark: snapItem.remark } as any;
+            }
+
+            const selfRtp = findSelfAuditRtp(snapItem.checklist_item_id, sResp);
+            const itemRtp = findRtp(snapItem.checklist_item_id, snapItem.item_number, vResp);
+
+            const normalizedSelfResponse = sResp
+            ? {
+                 ...sResp,
+                 rtp: selfRtp,
+              }
+            : sResp;
 
             return {
                checklist_item_id: snapItem.checklist_item_id,
-               element_id: elementObj.element_id,
-               element_code: elementObj.element_code,
-               element_name: elementObj.element_name,
-               weightage: elementObj.weightage,
-               item_number: snapItem.item_number || itemObj.item_number,
-               sub_element_title: itemObj.sub_element_title || snapItem.sub_element_title || '',
-               checklist_item: snapItem.checklist_item || itemObj.checklist_item,
-               expected_evidence: itemObj.expected_evidence || snapItem.expected_evidence || [],
-               self_response: sResp,
+               element_id: '',
+               element_code: (snapItem.item_number || '').replace(/[0-9.]/g, '') || '',
+               element_name: '',
+               weightage: 0,
+               item_number: snapItem.item_number || '',
+               sub_element_title: snapItem.sub_element_title || '',
+               checklist_item: snapItem.checklist_item || '',
+               expected_evidence: snapItem.expected_evidence || [],
+               self_response: normalizedSelfResponse,
                verification_response: vResp
                   ? {
                        ...vResp,
@@ -225,20 +359,10 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
             };
          });
       } else {
-         // Fallback from elements
+         // No verification snapshot at all — build from self_audit_snapshot via sMap
          items = (elements || []).flatMap((el: any) =>
             (el.items || el.checklist_items || []).map((item: any) => {
-               const sResp = sMap[item.checklist_item_id] || item.self_response || null;
-               const vResp = vMap[item.checklist_item_id] || item.verification_response || null;
-               const itemRtp =
-                  vResp?.rtp ||
-                  sResp?.rtp ||
-                  rtpsList.find(
-                     (r: any) =>
-                        r.checklist_item_id === item.checklist_item_id ||
-                        r.statement_code === item.item_number
-                  ) ||
-                  null;
+               const sResp = sMap[item.checklist_item_id] || null;
 
                return {
                   ...item,
@@ -248,12 +372,7 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
                   weightage: el.weightage,
                   total_original_list: el.total_original_list || el.items?.length || el.checklist_items?.length || 0,
                   self_response: sResp,
-                  verification_response: vResp
-                     ? {
-                          ...vResp,
-                          rtp: itemRtp,
-                       }
-                     : null,
+                  verification_response: null,
                };
             })
          );
@@ -462,23 +581,31 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
 
    const submittedDateStr = useMemo(() => {
       if (!activeSnapshot) return null;
+      if (!isSnapshotSaSubmitted) {
+         return activeSnapshot.reaudit_requested_at || activeSnapshot.submitted_at || activeSnapshot.created_at;
+      }
       if (Array.isArray(activeSnapshot.self_audit_snapshot)) {
-         const itemWithSubmitted = activeSnapshot.self_audit_snapshot.find(
-            (i: any) => i.submitted_at || i.response?.submitted_at || i.response?.answered_at || i.response?.updated_at
+         const explicit = activeSnapshot.self_audit_snapshot.find((i: any) => i.submitted_at)?.submitted_at;
+         if (explicit) return explicit;
+
+         const answeredItems = activeSnapshot.self_audit_snapshot
+            .filter((i: any) => i.answered_at)
+            .sort((a: any, b: any) => new Date(b.answered_at).getTime() - new Date(a.answered_at).getTime());
+         if (answeredItems.length > 0 && answeredItems[0]?.answered_at) {
+            return answeredItems[0].answered_at;
+         }
+
+         const legacyResp = activeSnapshot.self_audit_snapshot.find(
+            (i: any) => i.response?.submitted_at || i.response?.answered_at || i.response?.updated_at
          );
-         if (itemWithSubmitted) {
-            return (
-               itemWithSubmitted.submitted_at ||
-               itemWithSubmitted.response?.submitted_at ||
-               itemWithSubmitted.response?.answered_at ||
-               itemWithSubmitted.response?.updated_at
-            );
+         if (legacyResp) {
+            return legacyResp.response?.submitted_at || legacyResp.response?.answered_at || legacyResp.response?.updated_at;
          }
       } else if (activeSnapshot.self_audit_snapshot?.submitted_at) {
          return activeSnapshot.self_audit_snapshot.submitted_at;
       }
-      return null;
-   }, [activeSnapshot]);
+      return activeSnapshot.submitted_at || activeSnapshot.reaudit_requested_at || activeSnapshot.created_at || null;
+   }, [activeSnapshot, isSnapshotSaSubmitted]);
 
    if (!isOpen || !activeSnapshot) return null;
 
@@ -526,79 +653,105 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
 
             {/* Modal Content Scrollable Area */}
             <div className="p-6 overflow-y-auto space-y-4 flex-1">
-               {/* Executive Metric Banner */}
-               <div className="rounded-2xl border border-light-gray bg-white px-4 py-3 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-                  {/* Zone 1: Status & Submission Date */}
-                  <div className="flex items-center gap-2.5 min-w-[220px]">
-                     <div className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 border bg-light-green text-green border-green/20">
-                        <FileCheck size={18} className="stroke-[2.2]" />
-                     </div>
-                     <div>
-                        <div className="flex items-center gap-2">
-                           <span className="text-xs font-bold text-primary">
-                              {t('star_sa_submitted_title', 'Self-Audit Submitted')}
-                           </span>
+               {activeSnapshot?.reaudit_stage === 'SAFETY_COMPLIANCE' ? (
+                  <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
+                     <Lock size={48} className="mb-2 opacity-40 text-primary" />
+                     <p className="text-lg font-bold text-secondary">
+                        {t('star_sa_not_started_title', 'Self-Audit not started')}
+                     </p>
+                     <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
+                        {t('star_sa_not_started_desc', 'This attempt was archived before reaching the Self-Audit stage.')}
+                     </p>
+                  </div>
+               ) : (
+                  <>
+                     {/* Executive Metric Banner */}
+                     <div className="rounded-2xl border border-light-gray bg-white px-4 py-3 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                        {/* Zone 1: Status & Submission Date */}
+                        <div className="flex items-center gap-2.5 min-w-[220px]">
+                           <div className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 border ${
+                              !isSnapshotSaSubmitted ? 'bg-light-orange text-orange border-orange/20' : 'bg-light-green text-green border-green/20'
+                           }`}>
+                              {!isSnapshotSaSubmitted ? <Clock size={18} className="stroke-[2.2]" /> : <FileCheck size={18} className="stroke-[2.2]" />}
+                           </div>
+                           <div>
+                              <div className="flex items-center gap-2">
+                                 <span className="text-xs font-bold text-primary">
+                                    {!isSnapshotSaSubmitted ? t('star_sa_incomplete_title', 'Self-Audit Incomplete') : t('star_sa_submitted_title', 'Self-Audit Submitted')}
+                                 </span>
+                              </div>
+                              <p className="text-xs text-secondary mt-0.5">
+                                 {submittedDateStr
+                                    ? `${!isSnapshotSaSubmitted ? `${t('star_archived_on', 'Archived on')}: ` : ''}${new Date(submittedDateStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}, ${new Date(submittedDateStr).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`
+                                    : '—'}
+                              </p>
+                           </div>
                         </div>
-                        <p className="text-[11px] text-secondary font-medium">
-                           {submittedDateStr
-                              ? `${new Date(submittedDateStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}, ${new Date(submittedDateStr).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`
-                              : '—'}
-                        </p>
+
+                        {/* Zone 2: Compliance Metrics Counter Badges */}
+                        <div className="flex flex-nowrap items-center h-9 gap-2 px-3 bg-field rounded-xl border border-light-gray/60 shrink-0">
+                           {/* Total Items */}
+                           <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
+                              <span className="text-secondary font-medium">{t('total', 'Total')}:</span>
+                              <span className="font-bold text-primary">
+                                 {!isSnapshotSaSubmitted
+                                    ? `${labStats.answered} / ${labStats.total} Items Answered`
+                                    : `${labStats.total} Items`}
+                              </span>
+                           </div>
+
+                           <div className="h-3.5 w-px bg-light-gray/80" />
+
+                           {/* Yes */}
+                           <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
+                              <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
+                              <span className="font-medium text-secondary">Yes:</span>
+                              <span>{labStats.yes}</span>
+                           </div>
+
+                           {/* No */}
+                           <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-red text-red text-xs font-bold leading-none border border-red/20 whitespace-nowrap">
+                              <span className="w-1.5 h-1.5 rounded-full bg-red shrink-0" />
+                              <span className="font-medium text-secondary">No:</span>
+                              <span>{labStats.no}</span>
+                           </div>
+
+                           {/* N/A */}
+                           <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-white text-secondary text-xs font-bold leading-none border border-light-gray whitespace-nowrap">
+                              <span className="w-1.5 h-1.5 rounded-full bg-secondary/60 shrink-0" />
+                              <span className="font-medium text-secondary">N/A:</span>
+                              <span className="text-primary">{labStats.na}</span>
+                           </div>
+                        </div>
+
+                        {/* Zone 3: Self-Audit Rating & Score Breakdown Button */}
+                        <div className="flex items-center gap-2 shrink-0">
+                           <div className="flex items-center gap-1.5 h-9 px-3 rounded-xl bg-gradient-to-r from-amber-50 to-yellow/10 border border-yellow/40 text-xs font-bold shrink-0">
+                              <span className="text-secondary font-medium text-[11px]">{t('star_self_audit_rating', 'Self-Audit Rating')}:</span>
+                              {!isSnapshotSaSubmitted ? (
+                                 <span className="text-secondary font-extrabold text-xs">—</span>
+                              ) : (
+                                 <>
+                                    <Star size={13} className="text-yellow fill-yellow shrink-0" />
+                                    <span className="text-amber-950 font-extrabold text-xs">
+                                       {calculatedSelfAuditScores.star_rating.toFixed(2)}
+                                    </span>
+                                 </>
+                              )}
+                           </div>
+
+                           {isSnapshotSaSubmitted && (
+                              <button
+                                 type="button"
+                                 onClick={() => setIsScoreModalOpen(true)}
+                                 className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-primary hover:bg-selected text-white text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
+                              >
+                                 <Calculator size={13} />
+                                 <span>{t('star_view_scores_btn', 'Rating Breakdown')}</span>
+                              </button>
+                           )}
+                        </div>
                      </div>
-                  </div>
-
-                  {/* Zone 2: Compliance Metrics Counter Badges */}
-                  <div className="flex flex-nowrap items-center h-9 gap-2 px-3 bg-field rounded-xl border border-light-gray/60 shrink-0">
-                     {/* Total Items */}
-                     <div className="flex items-center gap-1.5 px-2 py-1 text-xs">
-                        <span className="text-secondary font-medium">{t('total', 'Total')}:</span>
-                        <span className="font-bold text-primary">{labStats.total} Items</span>
-                     </div>
-
-                     <div className="h-3.5 w-px bg-light-gray/80" />
-
-                     {/* Yes */}
-                     <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-light-green text-green text-xs font-bold border border-green/20">
-                        <span className="w-1.5 h-1.5 rounded-full bg-green" />
-                        <span className="font-medium text-secondary">Yes:</span>
-                        <span>{labStats.yes}</span>
-                     </div>
-
-                     {/* No */}
-                     <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-light-red text-red text-xs font-bold border border-red/20">
-                        <span className="w-1.5 h-1.5 rounded-full bg-red" />
-                        <span className="font-medium text-secondary">No:</span>
-                        <span>{labStats.no}</span>
-                     </div>
-
-                     {/* N/A */}
-                     <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-white text-secondary text-xs font-bold border border-light-gray">
-                        <span className="w-1.5 h-1.5 rounded-full bg-secondary/60" />
-                        <span className="font-medium text-secondary">N/A:</span>
-                        <span className="text-primary">{labStats.na}</span>
-                     </div>
-                  </div>
-
-                  {/* Zone 3: Self-Audit Rating & Score Breakdown Button */}
-                  <div className="flex items-center gap-2 shrink-0">
-                     <div className="flex items-center gap-1.5 h-9 px-3 rounded-xl bg-gradient-to-r from-amber-50 to-yellow/10 border border-yellow/40 text-xs font-bold shrink-0">
-                        <span className="text-secondary font-medium text-[11px]">{t('star_self_audit_rating', 'Self-Audit Rating')}:</span>
-                        <Star size={13} className="text-yellow fill-yellow shrink-0" />
-                        <span className="text-amber-950 font-extrabold text-xs">
-                           {calculatedSelfAuditScores.star_rating.toFixed(2)}
-                        </span>
-                     </div>
-
-                     <button
-                        type="button"
-                        onClick={() => setIsScoreModalOpen(true)}
-                        className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-primary hover:bg-selected text-white text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
-                     >
-                        <Calculator size={13} />
-                        <span>{t('star_view_scores_btn', 'Rating Breakdown')}</span>
-                     </button>
-                  </div>
-               </div>
 
                {/* Filter Toolbar */}
                <div className="bg-white p-3.5 rounded-2xl shadow-xs border border-light-gray flex flex-wrap items-center gap-3 w-full">
@@ -686,12 +839,12 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
 
                {/* 158-Item Side-by-Side Table (Lab Self-Audit vs Auditor Assessment & Findings) */}
                {filteredItems.length === 0 ? (
-                  <div className="flex h-64 flex-col items-center justify-center text-secondary p-6 rounded-2xl bg-white shadow-xs border border-light-gray">
-                     <Inbox size={48} className="mb-4 opacity-40 text-primary" />
-                     <p className="text-lg font-bold text-primary">
+                  <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
+                     <Inbox size={48} className="mb-2 opacity-40 text-primary" />
+                     <p className="text-lg font-bold text-secondary">
                         {t('no_checklist_items_match', 'No checklist items match the filter criteria.')}
                      </p>
-                     <p className="text-sm font-medium text-secondary mt-1 text-center max-w-sm">
+                     <p className="text-sm font-medium text-secondary mt-1">
                         {t('try_clearing_filters', 'Try clearing filters or changing your search term.')}
                      </p>
                   </div>
@@ -709,6 +862,8 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
                      }
                   />
                )}
+            </>
+         )}
             </div>
 
             {/* Modal Footer */}

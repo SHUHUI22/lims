@@ -14,6 +14,7 @@ export default function RtpReviewPage() {
    const navigate = useNavigate();
 
    const sourceParam = searchParams.get('source');
+   const yearParam = searchParams.get('year');
    const initialSource: 'ALL' | 'SAFETY_COMPLIANCE' | 'SELF_AUDIT' =
       sourceParam === 'SAFETY_COMPLIANCE' || sourceParam === 'SELF_AUDIT'
          ? sourceParam
@@ -23,6 +24,15 @@ export default function RtpReviewPage() {
    const isRfacAuditor = currentUser?.role === 'SUPER_ADMIN' || currentUser?.role === 'PTJ_ADMIN';
 
    const currentYear = new Date().getFullYear();
+   const targetYear = yearParam ? parseInt(yearParam, 10) : currentYear;
+
+   const returnToStarHub = () => {
+      const params = new URLSearchParams();
+      if (labId) params.set('lab_id', labId);
+      if (yearParam) params.set('year', yearParam);
+      const query = params.toString();
+      navigate(query ? `/star?${query}` : '/star');
+   };
 
    if (!labId) {
       return (
@@ -30,7 +40,7 @@ export default function RtpReviewPage() {
             <ShieldAlert className="mx-auto mb-3 text-red" size={48} />
             <h2 className="text-lg font-bold text-primary">Laboratory not found.</h2>
             <button
-               onClick={() => navigate('/star')}
+               onClick={returnToStarHub}
                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white cursor-pointer"
             >
                <ChevronLeft size={18} />
@@ -47,7 +57,7 @@ export default function RtpReviewPage() {
             <div className="flex items-center gap-3">
                <button
                   type="button"
-                  onClick={() => navigate('/star')}
+                  onClick={returnToStarHub}
                   className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center shrink-0"
                   title="Back to STAR Hub"
                >
@@ -65,7 +75,7 @@ export default function RtpReviewPage() {
          {/* Full-width Enterprise RTP Management Component */}
          <RtpManagement
             labId={labId}
-            year={currentYear}
+            year={targetYear}
             isRfacAuditor={isRfacAuditor}
             initialSource={initialSource}
          />
