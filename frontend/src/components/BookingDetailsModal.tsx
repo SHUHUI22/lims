@@ -200,7 +200,7 @@ export default function BookingDetailsModal({
                {!loading && !error && booking && (
                   <div className="space-y-4">
                      {/* Top Card: Booking Overview */}
-                     <div className="p-4 bg-white rounded-2xl border border-light-gray shadow-sm flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+                     <div className="p-4 bg-slate-50 rounded-2xl border border-light-gray shadow-sm flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 flex-1 min-w-0 items-start">
                            {/* 1. Booking ID (full id) */}
                            <div className="flex items-start gap-3">
@@ -295,7 +295,7 @@ export default function BookingDetailsModal({
                      {/* 2-Column Responsive Grid */}
                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
                         {/* Session & Payment Details */}
-                        <div className="bg-white rounded-2xl border border-light-gray p-4 shadow-sm space-y-3.5 flex flex-col h-full">
+                        <div className="bg-slate-50 rounded-2xl border border-light-gray p-4 shadow-sm space-y-3.5 flex flex-col h-full">
                            <h3 className="font-bold text-primary text-base border-b border-light-gray pb-2.5 shrink-0">
                               {t('session_details', 'Session & Payment')}
                            </h3>
@@ -358,7 +358,7 @@ export default function BookingDetailsModal({
                         </div>
 
                         {/* User & Academic Project */}
-                        <div className="bg-white rounded-2xl border border-light-gray p-4 shadow-sm space-y-3.5 flex flex-col h-full">
+                        <div className="bg-slate-50 rounded-2xl border border-light-gray p-4 shadow-sm space-y-3.5 flex flex-col h-full">
                            <h3 className="font-bold text-primary text-base border-b border-light-gray pb-2.5 shrink-0">
                               {t('user_and_project', 'User & Project')}
                            </h3>
@@ -432,7 +432,7 @@ export default function BookingDetailsModal({
                         </div>
 
                         {/* Uploaded Documents */}
-                        <div className="bg-white rounded-2xl border border-light-gray p-4 shadow-sm space-y-3.5 flex flex-col h-full">
+                        <div className="bg-slate-50 rounded-2xl border border-light-gray p-4 shadow-sm space-y-3.5 flex flex-col h-full">
                            <h3 className="font-bold text-primary text-base border-b border-light-gray pb-2.5 shrink-0">
                               {t('uploaded_documents', 'Uploaded Documents')}
                            </h3>
@@ -546,7 +546,7 @@ export default function BookingDetailsModal({
                         </div>
 
                         {/* Activity & Timeline Card */}
-                        <div className="bg-white rounded-2xl border border-light-gray p-4 shadow-sm space-y-3.5 flex flex-col h-full">
+                        <div className="bg-slate-50 rounded-2xl border border-light-gray p-4 shadow-sm space-y-3.5 flex flex-col h-full">
                            <h3 className="font-bold text-primary text-base border-b border-light-gray pb-2.5 shrink-0">
                               {t('activity_timeline', 'Activity & Timeline')}
                            </h3>
