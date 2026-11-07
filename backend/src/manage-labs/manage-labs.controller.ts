@@ -34,11 +34,12 @@ export class ManageLabsController {
       @Req() req: any,
       @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
       @Query('pageSize', new DefaultValuePipe(20), ParseIntPipe) pageSize: number,
-      @Query('q') q?: string
+      @Query('q') q?: string,
+      @Query('faculty_id') faculty_id?: string
    ) {
       this.assertSuperAdmin(req.user);
 
-      return this.manageLabsService.getLabs({ page, pageSize, q });
+      return this.manageLabsService.getLabs({ page, pageSize, q, faculty_id });
    }
 
    @Get('available')

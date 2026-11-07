@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import type { FormEvent } from 'react';
-import { ChevronDown, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { ChevronDown, Pencil, Plus, Search, Trash2, Inbox, AlertCircle, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -32,12 +32,12 @@ type LabAdminListItem = {
 export default function ManageLabs() {
    const { t } = useTranslation();
    const [search, setSearch] = useState('');
-   // when search changes, reset to first page
+   const [filterFaculty, setFilterFaculty] = useState('ALL');
    const [labs, setLabs] = useState<LaboratorySummary[]>([]);
    const [loading, setLoading] = useState(true);
    const [error, setError] = useState('');
    const [page, setPage] = useState(1);
-   const [pageSize] = useState(8);
+   const [pageSize] = useState(10);
    const [total, setTotal] = useState(0);
    const [isCreateOpen, setIsCreateOpen] = useState(false);
    const [editingId, setEditingId] = useState<string | null>(null);
@@ -53,8 +53,9 @@ export default function ManageLabs() {
    const [searchUsersQuery, setSearchUsersQuery] = useState('');
    const [searchResults, setSearchResults] = useState<InternalUserSearchItem[]>([]);
    const [searchLoading, setSearchLoading] = useState(false);
-   const [selectedUser, setSelectedUser] = useState<InternalUserSearchItem | null>(null);
-   const [isAssigning, setIsAssigning] = useState(false);
+   const [isAdminDropdownOpen, setIsAdminDropdownOpen] = useState(false);
+   const adminDropdownRef = useRef<HTMLDivElement>(null);
+   const adminInputRef = useRef<HTMLInputElement>(null);
 
    const [facultyLoading, setFacultyLoading] = useState(false);
    const [departmentLoading, setDepartmentLoading] = useState(false);
@@ -81,6 +82,10 @@ export default function ManageLabs() {
          setFacultyLoading(false);
       }
    };
+
+   useEffect(() => {
+      void loadFaculties();
+   }, []);
 
    // Load department options cascading based on selected faculty
    const loadDepartmentsForFaculty = async (facultyId: string, keepDepartmentId?: string) => {
@@ -110,7 +115,7 @@ export default function ManageLabs() {
             setLoading(true);
             setError('');
 
-            const response = await getLabs(page, pageSize, search);
+            const response = await getLabs(page, pageSize, search, filterFaculty);
             setLabs(response.data.data);
             setTotal(response.data.total);
          } catch (loadError: any) {
@@ -122,7 +127,15 @@ export default function ManageLabs() {
       };
 
       void loadLabs();
-   }, [page, pageSize, search]);
+   }, [page, pageSize, search, filterFaculty]);
+
+   const hasActiveFilters = Boolean(search.trim() || (filterFaculty && filterFaculty !== 'ALL'));
+
+   const resetFilters = () => {
+      setSearch('');
+      setFilterFaculty('ALL');
+      setPage(1);
+   };
 
    // Open delete confirmation modal
    const handleDelete = (labId: string, labName: string) => {
@@ -133,7 +146,6 @@ export default function ManageLabs() {
    const loadAdminsForLab = async (labId: string) => {
       setSearchUsersQuery('');
       setSearchResults([]);
-      setSelectedUser(null);
 
       try {
          const resp = await listLabAdmins(labId);
@@ -174,11 +186,6 @@ export default function ManageLabs() {
       }
    };
 
-   const handleSelectAdminSearchResult = (user: InternalUserSearchItem) => {
-      setSelectedUser(user);
-      setSearchUsersQuery(user.full_name);
-      setSearchResults([]);
-   };
 
    const toLabAdminListItem = (user: InternalUserSearchItem): LabAdminListItem => ({
       user_id: user.user_id,
@@ -199,34 +206,36 @@ export default function ManageLabs() {
       return () => clearTimeout(t);
    }, [searchUsersQuery, editingId]);
 
-   const handleAssign = async () => {
-      if (!selectedUser) return;
-
-      try {
-         setIsAssigning(true);
-
-         if (editingId) {
-            // editing existing lab: stage the assignment until Save Changes
-            setAdmins((current) => {
-               if (current.find((item) => item.user_id === selectedUser.user_id)) return current;
-               return [...current, toLabAdminListItem(selectedUser)];
-            });
-         } else {
-            // creating new lab: add to local selected list
-            setCreateModalSelectedAdmins((c) => {
-               if (c.find((x) => x.user_id === selectedUser.user_id)) return c;
-               return [...c, selectedUser];
-            });
+   // Handle click outside to close admin dropdown
+   useEffect(() => {
+      const handleClickOutside = (event: MouseEvent) => {
+         if (adminDropdownRef.current && !adminDropdownRef.current.contains(event.target as Node)) {
+            setIsAdminDropdownOpen(false);
          }
+      };
 
-         setSelectedUser(null);
-         setSearchUsersQuery('');
-         setSearchResults([]);
-      } catch (err: any) {
-         // ignore for now
-      } finally {
-         setIsAssigning(false);
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => {
+         document.removeEventListener('mousedown', handleClickOutside);
+      };
+   }, []);
+
+   const handleAddAdmin = (user: InternalUserSearchItem) => {
+      if (editingId) {
+         setAdmins((current) => {
+            if (current.find((item) => item.user_id === user.user_id)) return current;
+            return [...current, toLabAdminListItem(user)];
+         });
+      } else {
+         setCreateModalSelectedAdmins((c) => {
+            if (c.find((x) => x.user_id === user.user_id)) return c;
+            return [...c, user];
+         });
       }
+
+      setSearchUsersQuery('');
+      setSearchResults([]);
+      setIsAdminDropdownOpen(false);
    };
 
    const handleUnassign = async (userId: string) => {
@@ -250,12 +259,12 @@ export default function ManageLabs() {
          await deleteLab(deletingLab.lab_id);
 
          // Reload current page; if the page becomes empty after delete, move back one page
-         const response = await getLabs(page, pageSize, search);
+         const response = await getLabs(page, pageSize, search, filterFaculty);
 
          if (response.data.data.length === 0 && page > 1) {
             // move to previous page and reload
             setPage((p) => p - 1);
-            const resp2 = await getLabs(page - 1, pageSize, search);
+            const resp2 = await getLabs(page - 1, pageSize, search, filterFaculty);
             setLabs(resp2.data.data);
             setTotal(resp2.data.total);
          } else {
@@ -327,7 +336,7 @@ export default function ManageLabs() {
       setCreateModalSelectedAdmins([]);
       setSearchUsersQuery('');
       setSearchResults([]);
-      setSelectedUser(null);
+      setIsAdminDropdownOpen(false);
       setDepartments([]);
       setCreateForm({
          faculty_id: '',
@@ -390,7 +399,7 @@ export default function ManageLabs() {
             }
          }
 
-         const response = await getLabs(page, pageSize, search);
+         const response = await getLabs(page, pageSize, search, filterFaculty);
          setLabs(response.data.data);
          setTotal(response.data.total);
          closeCreateDialog();
@@ -404,117 +413,155 @@ export default function ManageLabs() {
    };
 
    return (
-      <div className="space-y-6">
-         <div className="flex flex-col gap-4">
-            <div className="max-w-2xl">
-               <h1 className="text-3xl font-bold text-primary">{t('manage_labs')}</h1>
+      <div className="space-y-4 flex-1 flex flex-col">
+         <div>
+            <h1 className="text-3xl font-bold text-primary">{t('manage_labs')}</h1>
 
-               <p className="mt-2 text-secondary">{t('manage_labs_message')}</p>
-            </div>
+            <p className="mt-2 text-secondary">{t('manage_labs_message')}</p>
+         </div>
 
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-               <div className="relative w-full sm:flex-1 sm:max-w-xl">
-                  <Search
-                     size={18}
-                     className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary"
-                  />
-
+         {/* Filter Section & Add Lab Action */}
+         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div className="bg-white rounded-2xl border border-light-gray p-4 flex flex-1 flex-wrap items-center justify-between gap-3 shadow-xs min-w-0">
+               {/* Search Input */}
+               <div className="relative flex-1 min-w-[240px]">
                   <input
+                     type="text"
                      value={search}
                      onChange={(event) => {
                         setSearch(event.target.value);
                         setPage(1);
                      }}
-                     placeholder={t('search_lab')}
-                     className="text-secondary bg-white w-full rounded-xl border border-light-gray py-3 pl-10 pr-4 outline-none transition focus:border-primary"
+                     placeholder={t('search_lab_placeholder', 'Search by lab name, location, department, or faculty...')}
+                     className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
+                  />
+                  <Search
+                     size={16}
+                     className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none"
                   />
                </div>
 
-               <button
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-medium text-white transition hover:bg-selected active:scale-95 sm:w-auto"
-                  type="button"
-                  onClick={openCreateDialog}
-               >
-                  <Plus size={18} />
-                  {t('add_lab')}
-               </button>
+               {/* Faculty Dropdown Filter */}
+               <div className="relative">
+                  <select
+                     value={filterFaculty}
+                     onChange={(e) => {
+                        setFilterFaculty(e.target.value);
+                        setPage(1);
+                     }}
+                     aria-label="Filter by faculty"
+                     className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                  >
+                     <option value="ALL">{t('all_faculties', 'All Faculties')}</option>
+                     {faculties.map((f) => (
+                        <option key={f.faculty_id} value={f.faculty_id}>
+                           {f.faculty_name}
+                        </option>
+                     ))}
+                  </select>
+                  <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
+                     <ChevronDown size={14} />
+                  </span>
+               </div>
+
+               {/* Reset Filters Button */}
+               {hasActiveFilters && (
+                  <button
+                     type="button"
+                     onClick={resetFilters}
+                     className="bg-primary text-white hover:bg-selected px-5 py-2.5 rounded-xl font-bold text-xs shadow-xs hover:shadow-md transition cursor-pointer shrink-0 active:scale-95"
+                     title="Reset all filters"
+                  >
+                     <span>{t('reset', 'Reset')}</span>
+                  </button>
+               )}
             </div>
+
+            {/* Add Lab Button */}
+            <button
+               type="button"
+               onClick={openCreateDialog}
+               className="flex items-center justify-center gap-2 bg-primary text-white hover:bg-selected px-5 py-3.5 rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition cursor-pointer active:scale-95 shrink-0 whitespace-nowrap self-stretch sm:self-auto"
+            >
+               <Plus size={18} />
+               {t('add_lab')}
+            </button>
          </div>
 
-         {/* Main table card */}
-         <div className="bg-white rounded-2xl border border-light-gray shadow-xs overflow-hidden">
-            <div className="overflow-x-auto">
-               <table className="min-w-full">
-                  <thead className="bg-field">
-                     <tr className="text-left text-sm text-secondary">
-                        <th className="px-6 py-3">{t('lab_name')}</th>
-                        <th className="px-6 py-3">{t('faculty')}</th>
-                        <th className="px-6 py-3">{t('department')}</th>
-                        <th className="px-6 py-3">{t('location')}</th>
-                        <th className="px-6 py-3">{t('equipment_count')}</th>
-                        <th className="px-6 py-3 text-right">{t('actions')}</th>
-                     </tr>
-                  </thead>
-
-                  <tbody className="bg-white">
-                     {loading && (
-                        <tr>
-                           <td colSpan={6} className="py-12 text-center text-secondary font-medium">
-                              {t('loading_labs')}
-                           </td>
+         {/* Content Results: Loading, Error, Empty or Table (Booking Applications Table Style) */}
+         {loading ? (
+            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-12 text-center min-h-[360px]">
+               <div className="h-8 w-8 animate-spin rounded-full border-3 border-primary border-t-transparent mb-3" />
+               <p className="text-sm font-semibold text-secondary">{t('loading_labs')}</p>
+            </div>
+         ) : error ? (
+            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-red p-12 text-center min-h-[360px]">
+               <p className="text-base font-bold text-red mb-1">{error}</p>
+            </div>
+         ) : labs.length === 0 ? (
+            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
+               <Inbox size={48} className="mb-2 opacity-40 text-primary" />
+               <p className="text-lg font-bold text-secondary">
+                  {hasActiveFilters
+                     ? t('no_labs_match_filter', 'No laboratories match the filter criteria.')
+                     : t('no_labs_found', 'No laboratories found')}
+               </p>
+               <p className="text-sm font-medium text-secondary mt-1">
+                  {hasActiveFilters
+                     ? t('try_clearing_filters_applications', 'Try clearing filters or changing your search term.')
+                     : t('no_labs_sub', 'Add your first laboratory to get started.')}
+               </p>
+            </div>
+         ) : (
+            <div className="rounded-2xl bg-white shadow-sm border border-light-gray overflow-hidden">
+               <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                     <thead>
+                        <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
+                           <th className="px-4 py-3.5">{t('lab_name')}</th>
+                           <th className="px-4 py-3.5">{t('faculty')}</th>
+                           <th className="px-4 py-3.5">{t('department')}</th>
+                           <th className="px-4 py-3.5">{t('location')}</th>
+                           <th className="px-4 py-3.5 text-center">{t('equipment_count')}</th>
+                           <th className="px-4 py-3.5 text-center">{t('actions')}</th>
                         </tr>
-                     )}
-
-                     {!loading && error && (
-                        <tr>
-                           <td colSpan={6} className="py-12 text-center text-red font-medium">
-                              {error}
-                           </td>
-                        </tr>
-                     )}
-
-                     {!loading && !error && labs.length === 0 && (
-                        <tr>
-                           <td className="px-6 py-12 text-center text-secondary font-medium" colSpan={6}>
-                              {t('no_labs_found')}
-                           </td>
-                        </tr>
-                     )}
-
-                     {!loading &&
-                        !error &&
-                        labs.map((lab) => (
+                     </thead>
+                     <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
+                        {labs.map((lab) => (
                            <tr
                               key={lab.lab_id}
-                              className="hover:bg-slate-50/50 transition border-b last:border-b-0 border-light-gray text-sm"
+                              className="hover:bg-slate-50/50 transition"
                            >
-                              <td className="px-6 py-3 text-primary font-semibold">{lab.lab_name}</td>
-
-                              <td className="px-6 py-3 text-primary font-semibold">{lab.faculty_name}</td>
-
-                              <td className="px-6 py-3 text-primary font-semibold">
-                                 {lab.department_name || '-'}
+                              <td className="px-4 py-3.5 align-middle font-semibold text-xs text-primary leading-snug">
+                                 {lab.lab_name}
                               </td>
-
-                              <td className="px-6 py-3 text-primary font-semibold">{lab.location}</td>
-
-                              <td className="px-6 py-3 text-primary font-semibold">{lab.equipment_count}</td>
-
-                              <td className="px-6 py-3">
-                                 <div className="flex justify-end gap-2">
+                              <td className="px-4 py-3.5 align-middle font-semibold text-xs text-primary">
+                                 {lab.faculty_name}
+                              </td>
+                              <td className="px-4 py-3.5 align-middle font-semibold text-xs text-primary">
+                                 {lab.department_name || '—'}
+                              </td>
+                              <td className="px-4 py-3.5 align-middle font-semibold text-xs text-primary">
+                                 {lab.location}
+                              </td>
+                              <td className="px-4 py-3.5 align-middle text-center font-semibold text-xs text-primary whitespace-nowrap">
+                                 {lab.equipment_count}
+                              </td>
+                              <td className="px-4 py-3.5 align-middle text-center whitespace-nowrap">
+                                 <div className="flex items-center justify-center gap-2">
                                     <button
-                                       className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer"
+                                       className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center"
                                        type="button"
                                        onClick={() => handleEdit(lab)}
-                                       title="Edit lab"
+                                       title={t('edit_lab', 'Edit Lab')}
                                     >
                                        <Pencil size={18} />
                                     </button>
-
                                     <button
-                                       className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-red-max active:scale-95 cursor-pointer"
+                                       className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-light-red active:scale-95 cursor-pointer flex items-center justify-center"
                                        type="button"
                                        onClick={() => handleDelete(lab.lab_id, lab.lab_name)}
+                                       title={t('delete_lab', 'Delete Lab')}
                                     >
                                        <Trash2 size={18} />
                                     </button>
@@ -522,273 +569,340 @@ export default function ManageLabs() {
                               </td>
                            </tr>
                         ))}
-                  </tbody>
-               </table>
-            </div>
-
-            {/* Pagination (card footer) */}
-            {!loading && !error && total > pageSize && (
-               <div className="px-6 py-3.5 border-t border-light-gray bg-field/30">
-                  <TablePagination
-                     page={page}
-                     pageSize={pageSize}
-                     total={total}
-                     onPageChange={setPage}
-                     className="w-full"
-                  />
+                     </tbody>
+                  </table>
                </div>
-            )}
-         </div>
+
+               {/* Pagination (card footer) */}
+               {total > pageSize && (
+                  <div className="px-6 py-3.5 border-t border-light-gray bg-field/30">
+                     <TablePagination
+                        page={page}
+                        pageSize={pageSize}
+                        total={total}
+                        onPageChange={setPage}
+                        className="w-full"
+                     />
+                  </div>
+               )}
+            </div>
+         )}
 
          {isCreateOpen && (
-            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-primary/40 backdrop-blur-xs p-4">
-               <div className="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden border border-light-gray flex flex-col relative animate-in fade-in zoom-in-95 duration-200 max-h-[95vh]">
+            <div
+               className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 backdrop-blur-xs p-4"
+               onClick={closeCreateDialog}
+            >
+               <div
+                  className="bg-white rounded-2xl w-full max-w-xl shadow-xl overflow-hidden border border-light-gray flex flex-col relative animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]"
+                  onClick={(e) => e.stopPropagation()}
+               >
                   {/* Modal Header */}
-                  <div className="flex items-start justify-between gap-4 p-6 border-b border-light-gray bg-field">
-                     <div>
-                        <h3 className="text-2xl font-semibold text-primary">
-                           {editingId ? t('edit_lab') : t('add_lab')}
-                        </h3>
-                     </div>
+                  <div className="p-5 border-b border-light-gray bg-field shrink-0">
+                     <h3 className="text-2xl font-semibold text-primary">
+                        {editingId ? t('edit_lab') : t('add_lab')}
+                     </h3>
                   </div>
 
-                  {/* Modal Body */}
-                  <form className="p-6 space-y-4 overflow-y-auto calendar-scrollbar" onSubmit={handleCreateLab}>
-                     <label className="block">
-                        <span className="mb-2 block text-sm font-medium text-secondary">
-                           {t('faculty')}
-                        </span>
-                        <div className="relative">
-                           <select
-                              name="faculty_id"
-                              value={createForm.faculty_id}
-                              onChange={handleCreateInput}
-                              disabled={facultyLoading}
-                              required
-                              className={`w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 outline-none transition focus:border-primary disabled:bg-field disabled:cursor-not-allowed cursor-pointer ${
-                                 !createForm.faculty_id ? 'text-secondary' : 'text-primary'
-                              }`}
-                           >
-                              <option value="" className="text-secondary">
-                                 {facultyLoading ? t('loading_faculties') : t('select_faculty')}
-                              </option>
-                              {faculties.map((faculty) => (
-                                 <option
-                                    key={faculty.faculty_id}
-                                    value={faculty.faculty_id}
-                                    className="text-primary"
-                                 >
-                                    {faculty.faculty_name}
-                                 </option>
-                              ))}
-                           </select>
-                           <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
-                              <ChevronDown size={16} />
-                           </span>
-                        </div>
-                     </label>
+                  {/* Modal Body & Footer */}
+                  <form onSubmit={handleCreateLab} className="flex flex-col flex-1 min-h-0">
+                     <div className="p-6 space-y-4 overflow-y-auto flex-1 thin-scrollbar">
+                        {error && (
+                           <div className="flex items-center gap-2 p-3 bg-red/10 border border-red/20 text-red text-sm font-semibold rounded-xl animate-shake">
+                              <AlertCircle size={18} />
+                              <span>{error}</span>
+                           </div>
+                        )}
 
-                     <label className="block">
-                        <span className="mb-2 block text-sm font-medium text-secondary">
-                           {t('department')}
-                        </span>
-                        <div className="relative">
-                           <select
-                              name="department_id"
-                              value={createForm.department_id}
-                              onChange={handleCreateInput}
-                              disabled={!createForm.faculty_id || departmentLoading}
-                              required
-                              className={`w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 outline-none transition focus:border-primary disabled:bg-field disabled:cursor-not-allowed cursor-pointer ${
-                                 !createForm.department_id ? 'text-secondary' : 'text-primary'
-                              }`}
-                           >
-                              <option value="" className="text-secondary">
-                                 {!createForm.faculty_id
-                                    ? t('select_faculty_first')
-                                    : departmentLoading
-                                       ? t('loading_departments')
-                                       : t('select_department')}
-                              </option>
-                              {departments.map((dept) => (
-                                 <option
-                                    key={dept.department_id}
-                                    value={dept.department_id}
-                                    className="text-primary"
-                                 >
-                                    {dept.department_name}
-                                 </option>
-                              ))}
-                           </select>
-                           <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
-                              <ChevronDown size={16} />
-                           </span>
-                        </div>
-                     </label>
-
-                     <label className="block">
-                        <span className="mb-2 block text-sm font-medium text-secondary">
-                           {t('lab_name')}
-                        </span>
-                        <input
-                           name="lab_name"
-                           value={createForm.lab_name}
-                           onChange={handleCreateInput}
-                           type="text"
-                           placeholder="Infra Lab"
-                           required
-                           className="w-full rounded-xl border border-light-gray px-4 py-3 outline-none transition focus:border-primary"
-                        />
-                     </label>
-
-                     <label className="block">
-                        <span className="mb-2 block text-sm font-medium text-secondary">
-                           {t('location')}
-                        </span>
-                        <input
-                           name="location"
-                           value={createForm.location}
-                           onChange={handleCreateInput}
-                           type="text"
-                           placeholder="KPPI, UM"
-                           required
-                           className="w-full rounded-xl border border-light-gray px-4 py-3 outline-none transition focus:border-primary"
-                        />
-                     </label>
-
-                     <div className="mt-6 border-t border-yellow pt-4">
-                        <h4 className="text-sm font-semibold text-secondary">
-                           {t('lab_admins_assigned')}
-                        </h4>
-
-                        <ul className="mt-2">
-                           {editingId && admins.length === 0 && (
-                              <li className="text-secondary">{t('no_lab_admins_assigned')}</li>
-                           )}
-                           {editingId &&
-                              admins.map((a: any) => (
-                                 <li
-                                    key={a.user_id}
-                                    className="flex items-start justify-between gap-4 py-2"
-                                 >
-                                    <div className="min-w-0">
-                                       <div className="font-medium text-primary">
-                                          {a.user.user.full_name}
-                                       </div>
-                                       <div className="text-xs text-secondary">
-                                          {a.user.user.email}
-                                       </div>
-                                    </div>
-                                    <button
-                                       className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-red-max active:scale-95 cursor-pointer"
-                                       type="button"
-                                       onClick={() => handleUnassign(a.user_id)}
-                                       title="Remove admin"
-                                    >
-                                       <Trash2 size={18} />
-                                    </button>
-                                 </li>
-                              ))}
-
-                           {!editingId && createModalSelectedAdmins.length === 0 && (
-                              <li className="text-secondary">{t('no_lab_admins_assigned')}</li>
-                           )}
-                           {!editingId &&
-                              createModalSelectedAdmins.map((u) => (
-                                 <li
-                                    key={u.user_id}
-                                    className="flex items-start justify-between gap-4 py-2"
-                                 >
-                                    <div className="min-w-0">
-                                       <div className="font-medium text-primary">{u.full_name}</div>
-                                       <div className="text-xs text-secondary">{u.email}</div>
-                                    </div>
-                                    <button
-                                       className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-red-max active:scale-95 cursor-pointer"
-                                       type="button"
-                                       onClick={() => handleUnassign(u.user_id)}
-                                       title="Remove admin"
-                                    >
-                                       <Trash2 size={18} />
-                                    </button>
-                                 </li>
-                              ))}
-                        </ul>
-
-                        <div className="mt-4">
-                           <h5 className="text-sm font-medium text-secondary">
-                              {t('search_lab_admin')}
-                           </h5>
-                           <div className="mt-2 flex gap-2">
-                              <input
-                                 value={searchUsersQuery}
-                                 onChange={(e) => {
-                                    setSearchUsersQuery(e.target.value);
-                                    setSelectedUser(null);
-                                 }}
-                                 placeholder={t('search_lab_admin_placeholder')}
-                                 className="w-full rounded-xl border border-light-gray px-4 py-3 outline-none"
-                                 onKeyDown={async (e) => {
-                                    if (e.key === 'Enter') {
-                                       e.preventDefault();
-                                       void runLabAdminSearch(searchUsersQuery);
-                                    }
-                                 }}
-                              />
-                              <button
-                                 onClick={handleAssign}
-                                 disabled={!selectedUser || isAssigning}
-                                 className="rounded-xl bg-primary px-4 py-2 text-white hover:bg-selected active:scale-95 cursor-pointer"
-                                 type="button"
+                        {/* Faculty Field */}
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">
+                              {t('faculty')}
+                           </label>
+                           <div className="relative">
+                              <select
+                                 name="faculty_id"
+                                 value={createForm.faculty_id}
+                                 onChange={handleCreateInput}
+                                 disabled={facultyLoading}
+                                 required
+                                 className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer disabled:bg-field disabled:cursor-not-allowed"
                               >
-                                 {t('assign')}
-                              </button>
-                           </div>
-
-                           <div className="mt-2 max-h-40 overflow-auto calendar-scrollbar">
-                              {searchLoading && (
-                                 <div className="text-secondary py-2">{t('searching')}</div>
-                              )}
-                              {!searchLoading &&
-                                 searchUsersQuery.trim() &&
-                                 searchResults.length === 0 && (
-                                    <div className="text-secondary py-2">{t('user_not_found')}</div>
-                                 )}
-
-                              {searchResults.map((u) => (
-                                 <div
-                                    key={u.user_id}
-                                    className={`p-2 cursor-pointer ${selectedUser?.user_id === u.user_id ? 'bg-field' : ''}`}
-                                    onClick={() => handleSelectAdminSearchResult(u)}
-                                 >
-                                    <div className="text-sm font-medium">{u.full_name}</div>
-                                    <div className="text-xs text-secondary">{u.email}</div>
-                                 </div>
-                              ))}
+                                 <option value="" disabled className="text-secondary">
+                                    {facultyLoading ? t('loading_faculties') : t('select_faculty')}
+                                 </option>
+                                 {faculties.map((faculty) => (
+                                    <option
+                                       key={faculty.faculty_id}
+                                       value={faculty.faculty_id}
+                                       className="text-primary"
+                                    >
+                                       {faculty.faculty_name}
+                                    </option>
+                                 ))}
+                              </select>
+                              <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                                 <ChevronDown size={16} />
+                              </span>
                            </div>
                         </div>
-                     </div>
 
-                     {/* Modal Actions */}
-                     <div className="flex justify-end gap-2.5 pt-4 border-t border-light-gray">
+                        {/* Department Field */}
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">
+                              {t('department')}
+                           </label>
+                           <div className="relative">
+                              <select
+                                 name="department_id"
+                                 value={createForm.department_id}
+                                 onChange={handleCreateInput}
+                                 disabled={!createForm.faculty_id || departmentLoading}
+                                 required
+                                 className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer disabled:bg-field disabled:cursor-not-allowed"
+                              >
+                                 <option value="" disabled className="text-secondary">
+                                    {!createForm.faculty_id
+                                       ? t('select_faculty_first')
+                                       : departmentLoading
+                                          ? t('loading_departments')
+                                          : t('select_department')}
+                                 </option>
+                                 {departments.map((dept) => (
+                                    <option
+                                       key={dept.department_id}
+                                       value={dept.department_id}
+                                       className="text-primary"
+                                    >
+                                       {dept.department_name}
+                                    </option>
+                                 ))}
+                              </select>
+                              <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                                 <ChevronDown size={16} />
+                              </span>
+                           </div>
+                        </div>
+
+                        {/* Lab Name Field */}
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">
+                              {t('lab_name')}
+                           </label>
+                           <input
+                              name="lab_name"
+                              value={createForm.lab_name}
+                              onChange={handleCreateInput}
+                              type="text"
+                              placeholder="Infra Lab"
+                              required
+                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
+                           />
+                        </div>
+
+                        {/* Location Field */}
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">
+                              {t('location')}
+                           </label>
+                           <input
+                              name="location"
+                              value={createForm.location}
+                              onChange={handleCreateInput}
+                              type="text"
+                              placeholder="KPPI, UM"
+                              required
+                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
+                           />
+                        </div>
+
+                        {/* Lab Admins Section */}
+                        <div className="mt-4 border-t border-light-gray pt-4 space-y-3">
+                           <label className="text-sm font-semibold text-secondary block">
+                              {t('lab_admins_assigned', 'Lab Admins Assigned')}
+                           </label>
+
+                           <ul className="divide-y divide-light-gray/60 rounded-xl border border-light-gray bg-field/30 overflow-hidden px-3">
+                              {editingId && admins.length === 0 && (
+                                 <li className="py-3 text-xs text-secondary font-medium text-center">
+                                    {t('no_lab_admins_assigned')}
+                                 </li>
+                              )}
+                              {editingId &&
+                                 admins.map((a: any) => (
+                                    <li
+                                       key={a.user_id}
+                                       className="flex items-center justify-between gap-4 py-2.5 first:pt-3 last:pb-3"
+                                    >
+                                       <div className="min-w-0">
+                                          <div className="text-xs font-semibold text-primary truncate">
+                                             {a.user.user.full_name}
+                                          </div>
+                                          <div className="text-[11px] text-secondary truncate">
+                                             {a.user.user.email}
+                                          </div>
+                                       </div>
+                                       <button
+                                          className="rounded-lg bg-light-gray p-1.5 text-red transition hover:bg-light-red active:scale-95 cursor-pointer shrink-0"
+                                          type="button"
+                                          onClick={() => handleUnassign(a.user_id)}
+                                          title="Remove admin"
+                                       >
+                                          <Trash2 size={16} />
+                                       </button>
+                                    </li>
+                                 ))}
+
+                              {!editingId && createModalSelectedAdmins.length === 0 && (
+                                 <li className="py-3 text-xs text-secondary font-medium text-center">
+                                    {t('no_lab_admins_assigned')}
+                                 </li>
+                              )}
+                              {!editingId &&
+                                 createModalSelectedAdmins.map((u) => (
+                                    <li
+                                       key={u.user_id}
+                                       className="flex items-center justify-between gap-4 py-2.5 first:pt-3 last:pb-3"
+                                    >
+                                       <div className="min-w-0">
+                                          <div className="text-xs font-semibold text-primary truncate">
+                                             {u.full_name}
+                                          </div>
+                                          <div className="text-[11px] text-secondary truncate">
+                                             {u.email}
+                                          </div>
+                                       </div>
+                                       <button
+                                          className="rounded-lg bg-light-gray p-1.5 text-red transition hover:bg-light-red active:scale-95 cursor-pointer shrink-0"
+                                          type="button"
+                                          onClick={() => handleUnassign(u.user_id)}
+                                          title="Remove admin"
+                                       >
+                                          <Trash2 size={16} />
+                                       </button>
+                                    </li>
+                                 ))}
+                           </ul>
+
+                            <div className="space-y-2 pt-1">
+                               <label className="text-sm font-semibold text-secondary block">
+                                  {t('search_lab_admin', 'Search Lab Admin')}
+                               </label>
+                               <div ref={adminDropdownRef} className="relative">
+                                  <div className="relative">
+                                     <Search
+                                        size={18}
+                                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none"
+                                     />
+                                     <input
+                                        ref={adminInputRef}
+                                        type="text"
+                                        value={searchUsersQuery}
+                                        onChange={(e) => {
+                                           setSearchUsersQuery(e.target.value);
+                                           setIsAdminDropdownOpen(true);
+                                        }}
+                                        onFocus={() => {
+                                           setIsAdminDropdownOpen(true);
+                                        }}
+                                        placeholder={t(
+                                           'search_lab_admin_placeholder',
+                                           'Search lab admin by name or email (e.g. Ahmad or ahmad@um.edu.my)...'
+                                        )}
+                                        className="w-full rounded-xl border border-light-gray bg-white pl-10 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
+                                     />
+                                     {searchUsersQuery && (
+                                        <button
+                                           type="button"
+                                           onClick={() => {
+                                              setSearchUsersQuery('');
+                                              setSearchResults([]);
+                                              setIsAdminDropdownOpen(false);
+                                              adminInputRef.current?.focus();
+                                           }}
+                                           className="absolute right-3.5 top-1/2 -translate-y-1/2 text-secondary hover:text-primary transition cursor-pointer"
+                                        >
+                                           <X size={16} />
+                                        </button>
+                                     )}
+                                  </div>
+
+                                  {/* Dropdown Results */}
+                                  {isAdminDropdownOpen && (
+                                     <div className="absolute z-20 mt-1.5 w-full bg-white rounded-xl border border-light-gray shadow-xl max-h-64 overflow-y-auto divide-y divide-light-gray animate-in fade-in duration-100">
+                                        {searchLoading ? (
+                                           <div className="p-4 text-center text-xs text-secondary font-medium">
+                                              {t('searching', 'Searching...')}
+                                           </div>
+                                        ) : searchResults.length > 0 ? (
+                                           searchResults.map((u) => {
+                                              const isAlreadyAssigned = editingId
+                                                 ? admins.some((a) => a.user_id === u.user_id)
+                                                 : createModalSelectedAdmins.some((a) => a.user_id === u.user_id);
+
+                                              return (
+                                                 <button
+                                                    key={u.user_id}
+                                                    type="button"
+                                                    disabled={isAlreadyAssigned}
+                                                    onClick={() => handleAddAdmin(u)}
+                                                    className={`w-full text-left p-3 transition flex items-center justify-between gap-3 group ${
+                                                       isAlreadyAssigned
+                                                          ? 'bg-slate-50 opacity-60 cursor-not-allowed'
+                                                          : 'hover:bg-slate-50 cursor-pointer'
+                                                    }`}
+                                                 >
+                                                    <div className="min-w-0 flex-1">
+                                                       <div className="text-sm font-bold text-primary group-hover:text-selected transition-colors break-words leading-snug">
+                                                          {u.full_name}
+                                                       </div>
+                                                       <div className="text-xs font-mono text-primary/70 mt-1 break-all">
+                                                          {u.email}
+                                                       </div>
+                                                    </div>
+                                                    {isAlreadyAssigned ? (
+                                                       <span className="text-xs font-semibold text-secondary shrink-0">
+                                                          {t('already_assigned', 'Assigned')}
+                                                       </span>
+                                                    ) : (
+                                                       <span className="text-xs font-semibold text-primary group-hover:text-selected opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                                                          {t('assign', 'Assign')} &rarr;
+                                                       </span>
+                                                    )}
+                                                 </button>
+                                              );
+                                           })
+                                        ) : (
+                                           <div className="p-4 text-center text-xs text-secondary font-medium">
+                                              {searchUsersQuery.trim()
+                                                 ? t('user_not_found', 'No matching user found')
+                                                 : t('type_to_search_users', 'Type name or email to search users')}
+                                           </div>
+                                        )}
+                                     </div>
+                                  )}
+                               </div>
+                            </div>
+                           </div>
+                        </div>
+
+                     {/* Modal Actions Footer */}
+                     <div className="flex justify-end items-center gap-3 p-5 border-t border-light-gray shrink-0 bg-field">
                         <button
                            type="button"
                            onClick={closeCreateDialog}
                            disabled={isCreating}
                            className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
                         >
-                           {t('cancel') || 'Cancel'}
+                           {t('cancel')}
                         </button>
-
                         <button
                            type="submit"
                            disabled={isCreating}
-                           className="rounded-xl bg-primary px-4 py-3 text-sm font-medium text-white transition hover:bg-selected active:scale-95 cursor-pointer disabled:opacity-50"
+                           className="px-4 py-2 bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 shadow-xs disabled:opacity-50"
                         >
                            {isCreating
-                              ? editingId
-                                 ? t('saving')
-                                 : t('adding')
+                              ? t('saving')
                               : editingId
                                  ? t('save_changes')
                                  : t('add_lab')}

@@ -36,9 +36,14 @@ export type ManageLabsResponse<T> = {
    labs?: T[];
 };
 
-export const getLabs = (page = 1, pageSize = 20, q = '') => {
+export const getLabs = (page = 1, pageSize = 20, q = '', faculty_id = '') => {
    return api.get<PaginatedResult<LaboratorySummary>>('/manage-labs', {
-      params: { page, pageSize, q: q || undefined },
+      params: {
+         page,
+         pageSize,
+         q: q || undefined,
+         faculty_id: faculty_id && faculty_id !== 'ALL' ? faculty_id : undefined,
+      },
    });
 };
 

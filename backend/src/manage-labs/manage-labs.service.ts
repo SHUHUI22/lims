@@ -92,13 +92,21 @@ export class ManageLabsService {
       });
    }
 
-   async getLabs(opts?: { page?: number; pageSize?: number; q?: string }) {
+   async getLabs(opts?: { page?: number; pageSize?: number; q?: string; faculty_id?: string }) {
       const page = opts?.page && opts.page > 0 ? opts.page : 1;
       const pageSize = opts?.pageSize && opts.pageSize > 0 ? opts.pageSize : 20;
 
       const where: any = {};
       if (opts?.q) {
-         where.lab_name = { contains: opts.q, mode: 'insensitive' };
+         where.OR = [
+            { lab_name: { contains: opts.q, mode: 'insensitive' } },
+            { location: { contains: opts.q, mode: 'insensitive' } },
+            { department: { department_name: { contains: opts.q, mode: 'insensitive' } } },
+            { faculty: { faculty_name: { contains: opts.q, mode: 'insensitive' } } },
+         ];
+      }
+      if (opts?.faculty_id && opts.faculty_id !== 'ALL') {
+         where.faculty_id = opts.faculty_id;
       }
 
       const total = await this.prisma.laboratory.count({ where });
