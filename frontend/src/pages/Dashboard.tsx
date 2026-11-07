@@ -14,6 +14,23 @@ import { getAdminStats, type DashboardStats } from '../services/dashboard';
 import { getAvailableLabs, type LaboratorySummary } from '../services/manage.labs';
 import { formatDate } from '../utils/dateUtils';
 import {
+   LineChart,
+   Line,
+   BarChart as RechartsBarChart,
+   Bar,
+   Cell,
+   PieChart,
+   Pie,
+   XAxis,
+   YAxis,
+   Tooltip as RechartsTooltip,
+   CartesianGrid,
+   ResponsiveContainer,
+   Legend as RechartsLegend,
+   LabelList,
+} from 'recharts';
+import {
+   Inbox,
    Calendar,
    Clock,
    History,
@@ -25,380 +42,24 @@ import {
    CreditCard,
    ArrowUpRight,
    ChevronRight,
-   MapPin,
+   Building2,
 } from 'lucide-react';
 
 const ADMIN_ROLES: AuthRole[] = ['LAB_ADMIN', 'PTJ_ADMIN', 'SUPER_ADMIN'];
 
-// SVG Line Chart Component for Admin Dashboard
-const AdminLineChart = ({
-   data,
-   labels,
-   isCurrency = false,
-   t,
-}: {
-   data: number[];
-   labels: string[];
-   isCurrency?: boolean;
-   t: any;
-}) => {
-   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-   const numericData = (data || []).map(Number);
-   const maxVal = Math.max(...numericData, 10);
-   const width = 500;
-   const height = 150;
-   const padding = 20;
-
-   const denom = numericData.length > 1 ? numericData.length - 1 : 1;
-   const points = numericData.map((val, idx) => {
-      const x = padding + (idx / denom) * (width - padding * 2);
-      const y = height - padding - (val / maxVal) * (height - padding * 2);
-      return { x, y, val, label: labels[idx] };
-   });
-
-   const pathD = points.reduce((acc, p, idx) => {
-      return idx === 0 ? `M ${p.x} ${p.y}` : `${acc} L ${p.x} ${p.y}`;
-   }, '');
-
-   const gridLinesCount = 3;
-   const gridLines = [];
-   for (let i = 0; i <= gridLinesCount; i++) {
-      const y = padding + (i / gridLinesCount) * (height - padding * 2);
-      gridLines.push(y);
-   }
-
-   return (
-      <div key={labels.join('-') + '-' + numericData.join('-')} className="relative w-full h-full flex flex-col justify-between">
-         <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-full overflow-visible">
-            {gridLines.map((y, i) => (
-               <line
-                  key={i}
-                  x1={padding}
-                  y1={y}
-                  x2={width - padding}
-                  y2={y}
-                  stroke="#e2e8f0"
-                  strokeWidth="1"
-                  strokeDasharray="4 4"
-               />
-            ))}
-
-            {pathD && (
-               <>
-                  <path
-                     d={pathD}
-                     fill="none"
-                     stroke="var(--color-yellow)"
-                     strokeWidth="3"
-                     strokeLinecap="round"
-                     strokeLinejoin="round"
-                     className="animate-line-draw"
-                  />
-                  <path
-                     d={`${pathD} L ${points[points.length - 1].x} ${height - padding} L ${points[0].x} ${height - padding} Z`}
-                     fill="url(#goldGradient)"
-                     className="animate-area-fade"
-                  />
-               </>
-            )}
-
-            <defs>
-               <linearGradient id="goldGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--color-yellow)" stopOpacity="1" />
-                  <stop offset="100%" stopColor="var(--color-yellow)" stopOpacity="0" />
-               </linearGradient>
-            </defs>
-
-            {points.map((p, idx) => (
-               <g key={idx}>
-                  <circle
-                     cx={p.x}
-                     cy={p.y}
-                     r="8"
-                     fill="transparent"
-                     className="cursor-pointer"
-                     onMouseEnter={() => setHoveredIndex(idx)}
-                     onMouseLeave={() => setHoveredIndex(null)}
-                  />
-                  <circle
-                     cx={p.x}
-                     cy={p.y}
-                     r="4"
-                     fill={hoveredIndex === idx ? 'var(--color-primary)' : 'var(--color-yellow)'}
-                     stroke="white"
-                     strokeWidth="1.5"
-                     className="transition-colors duration-150 pointer-events-none animate-point-scale"
-                     style={{
-                        transformOrigin: `${p.x}px ${p.y}px`,
-                        animationDelay: `${idx * 80}ms`,
-                        animationFillMode: 'both',
-                     }}
-                  />
-               </g>
-            ))}
-         </svg>
-
-         {hoveredIndex !== null && points[hoveredIndex] && (
-            <div
-               className="absolute bg-primary text-white text-xs font-bold px-2 py-1 rounded shadow pointer-events-none z-10 transition-all duration-75"
-               style={{
-                  left: `${(points[hoveredIndex].x / width) * 100}%`,
-                  top: `${(points[hoveredIndex].y / height) * 100 - 25}%`,
-                  transform: 'translateX(-50%)',
-               }}
-            >
-               {isCurrency ? `RM ${points[hoveredIndex].val.toFixed(2)}` : points[hoveredIndex].val}
-            </div>
-         )}
-
-         <div className="flex justify-between px-5 text-[10px] font-bold text-secondary mt-1">
-            {labels.map((lbl, idx) => (
-               <span key={idx} className="w-8 text-center truncate">
-                  {t(lbl.toLowerCase())}
-               </span>
-            ))}
-         </div>
-      </div>
-   );
+const USER_TYPE_COLORS: Record<string, string> = {
+   undergraduate: '#003366', // navy / primary
+   postgraduate_coursework: '#009688', // teal
+   postgraduate_research: '#5c6bc0', // indigo
+   staff: '#d4af37', // gold / yellow
+   external_user: '#f57c00', // orange
 };
 
-// SVG Donut Chart Component for Admin Dashboard
-const DonutChart = ({
-   breakdown,
-   total,
-   t,
-}: {
-   breakdown: {
-      undergraduate: number;
-      postgraduateCoursework: number;
-      postgraduateResearch: number;
-      staff: number;
-      external: number;
-   };
-   total: number;
-   t: any;
-}) => {
-   const radius = 48;
-   const strokeWidth = 10;
-   const circumference = 2 * Math.PI * radius; // ~301.59
-   const center = 60;
-   const viewBoxSize = 120;
-
-   const [animated, setAnimated] = useState(false);
-   const [hoveredItem, setHoveredItem] = useState<{ label: string; value: number } | null>(null);
-   const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number } | null>(null);
-
-   useEffect(() => {
-      setAnimated(false);
-      const timer = setTimeout(() => setAnimated(true), 50);
-      return () => clearTimeout(timer);
-   }, [
-      breakdown?.undergraduate,
-      breakdown?.postgraduateCoursework,
-      breakdown?.postgraduateResearch,
-      breakdown?.staff,
-      breakdown?.external,
-      total,
-   ]);
-
-   const dataItems = [
-      { label: 'undergraduate', value: breakdown?.undergraduate ?? 0, color: 'var(--color-light-green)' },
-      {
-         label: 'postgraduate_coursework',
-         value: breakdown?.postgraduateCoursework ?? 0,
-         color: 'var(--color-orange)',
-      },
-      {
-         label: 'postgraduate_research',
-         value: breakdown?.postgraduateResearch ?? 0,
-         color: 'var(--color-yellow)',
-      },
-      { label: 'staff', value: breakdown?.staff ?? 0, color: 'var(--color-purple)' },
-      { label: 'external_user', value: breakdown?.external ?? 0, color: 'var(--color-indigo)' },
-   ];
-
-   let accumulatedPercentage = 0;
-
-   return (
-      <div className="flex flex-col items-center justify-center">
-         <div className="relative w-40 h-40 flex items-center justify-center mt-2 shrink-0">
-            <svg
-               viewBox={`0 0 ${viewBoxSize} ${viewBoxSize}`}
-               className="w-full h-full overflow-visible animate-donut"
-            >
-               <circle
-                  cx={center}
-                  cy={center}
-                  r={radius}
-                  fill="transparent"
-                  stroke="#e2e8f0"
-                  strokeWidth={strokeWidth}
-               />
-               {total === 0 && (
-                  <circle
-                     cx={center}
-                     cy={center}
-                     r={radius}
-                     fill="transparent"
-                     stroke="#f1f5f9"
-                     strokeWidth={strokeWidth}
-                  />
-               )}
-               {total > 0 &&
-                  dataItems
-                     .filter((item) => item.value > 0)
-                     .map((item, idx) => {
-                        const percentage = item.value / total;
-                        const strokeLength = animated ? (percentage * circumference) : 0;
-                        const strokeOffset = -accumulatedPercentage * circumference;
-                        accumulatedPercentage += percentage;
-                        const isHovered = hoveredItem?.label === item.label;
-
-                        return (
-                           <circle
-                              key={idx}
-                              cx={center}
-                              cy={center}
-                              r={radius}
-                              fill="transparent"
-                              stroke={item.color}
-                              strokeWidth={isHovered ? strokeWidth + 2.5 : strokeWidth}
-                              strokeLinecap="round"
-                              strokeDasharray={`${strokeLength} ${circumference}`}
-                              strokeDashoffset={strokeOffset}
-                              transform={`rotate(-90 ${center} ${center})`}
-                              onMouseEnter={() => setHoveredItem({ label: item.label, value: item.value })}
-                              onMouseMove={(e) => {
-                                 const svg = e.currentTarget.ownerSVGElement;
-                                 if (svg) {
-                                    const rect = svg.getBoundingClientRect();
-                                    setTooltipPos({
-                                       x: e.clientX - rect.left,
-                                       y: e.clientY - rect.top,
-                                    });
-                                 }
-                              }}
-                              onMouseLeave={() => {
-                                 setHoveredItem(null);
-                                 setTooltipPos(null);
-                              }}
-                              className="transition-all duration-200 ease-out cursor-pointer"
-                              style={{
-                                 transition: 'stroke-width 0.15s ease-in-out',
-                              }}
-                           />
-                        );
-                     })}
-            </svg>
-
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-center animate-[fadeIn_0.5s_ease-out_0.3s_both] pointer-events-none">
-               <span className="text-[10px] font-bold text-secondary leading-none uppercase tracking-wider">
-                  {t('total_users')}
-               </span>
-               <span className="text-2xl font-black text-primary mt-1 leading-none">{total}</span>
-            </div>
-
-            {hoveredItem !== null && tooltipPos !== null && (
-               <div
-                  className="absolute bg-primary text-white text-xs font-bold px-2.5 py-1 rounded shadow-lg pointer-events-none z-10 transition-all duration-75 whitespace-nowrap"
-                  style={{
-                     left: `${tooltipPos.x}px`,
-                     top: `${tooltipPos.y - 30}px`,
-                     transform: 'translateX(-50%)',
-                  }}
-               >
-                  {t(hoveredItem.label)}: {hoveredItem.value}
-               </div>
-            )}
-         </div>
-      </div>
-   );
-};
-
-// SVG Bar Chart Component for Admin Dashboard
-const BarChart = ({
-   data,
-   t,
-}: {
-   data: { active: number; maintenance: number; calibration: number; breakdown: number };
-   t: any;
-}) => {
-   const activeVal = Number(data?.active ?? 0);
-   const maintenanceVal = Number(data?.maintenance ?? 0);
-   const calibrationVal = Number(data?.calibration ?? 0);
-   const breakdownVal = Number(data?.breakdown ?? 0);
-
-   const maxVal = Math.max(activeVal, maintenanceVal, calibrationVal, breakdownVal, 5);
-   const width = 300;
-   const height = 110;
-   const padding = 15;
-
-   const items = [
-      { label: 'active', value: activeVal, color: 'var(--color-light-green)' },
-      { label: 'maintenance', value: maintenanceVal, color: 'var(--color-yellow)' },
-      { label: 'calibration', value: calibrationVal, color: 'var(--color-orange)' },
-      { label: 'breakdown', value: breakdownVal, color: 'var(--color-red)' },
-   ];
-
-   return (
-      <div key={`${activeVal}-${maintenanceVal}-${calibrationVal}-${breakdownVal}`} className="relative w-full h-full flex flex-col justify-between">
-         <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-full overflow-visible">
-            <line
-               x1={padding}
-               y1={height - padding}
-               x2={width - padding}
-               y2={height - padding}
-               stroke="#cbd5e1"
-               strokeWidth="1.5"
-            />
-
-            {items.map((item, idx) => {
-               const barWidth = 35;
-               const gap = (width - padding * 2 - barWidth * 4) / 3;
-               const x = padding + idx * (barWidth + gap);
-
-               const barHeight = (item.value / maxVal) * (height - padding - 10);
-               const y = height - padding - barHeight;
-
-               return (
-                  <g key={idx} className="group">
-                     <rect
-                        x={x}
-                        y={y}
-                        width={barWidth}
-                        height={Math.max(barHeight, 3)}
-                        fill={item.color}
-                        rx="4"
-                        className="transition-all duration-500 ease-out cursor-pointer hover:brightness-95 animate-bar-grow"
-                        style={{
-                           animationDelay: `${idx * 100}ms`,
-                           animationFillMode: 'both',
-                        }}
-                     />
-                     <text
-                        x={x + barWidth / 2}
-                        y={y - 4}
-                        textAnchor="middle"
-                        className="text-[9px] font-bold opacity-0 group-hover:opacity-100 transition-opacity duration-150"
-                        fill="var(--color-primary)"
-                     >
-                        {item.value}
-                     </text>
-                     <text
-                        x={x + barWidth / 2}
-                        y={height - 2}
-                        textAnchor="middle"
-                        className="text-[8px] font-bold capitalize"
-                        fill="var(--color-secondary)"
-                     >
-                        {t(item.label)}
-                     </text>
-                  </g>
-               );
-            })}
-         </svg>
-      </div>
-   );
+const EQUIPMENT_HEALTH_COLORS: Record<string, string> = {
+   active: '#c8e6c9', // light-green (current)
+   maintenance: '#d4af37', // yellow (current)
+   calibration: '#f57c00', // orange (current)
+   breakdown: '#f44336', // red (current)
 };
 
 const Dashboard = () => {
@@ -443,7 +104,6 @@ const Dashboard = () => {
    const [selectedLab, setSelectedLab] = useState<string>('ALL');
    const [usagePeriod, setUsagePeriod] = useState<'weekly' | 'monthly'>('monthly');
    const [revenuePeriod, setRevenuePeriod] = useState<'weekly' | 'monthly'>('monthly');
-   const [revenueType, setRevenueType] = useState<'credit' | 'revenue'>('credit');
    const [userPeriod, setUserPeriod] = useState<'weekly' | 'monthly'>('monthly');
 
    useEffect(() => {
@@ -534,80 +194,6 @@ const Dashboard = () => {
    };
 
    if (isAdmin) {
-      if (user?.role === 'PTJ_ADMIN') {
-         return (
-            <div className="flex flex-col h-auto lg:h-[calc(100vh-110px)] min-h-0 gap-6">
-               {/* Welcome Header Banner */}
-               <div className="bg-gradient-to-r from-primary to-selected py-8 px-10 rounded-2xl shadow-sm border border-primary text-white flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden chart-fade-in">
-                  <div className="absolute top-0 right-0 transform translate-x-12 -translate-y-12 w-64 h-64 bg-white/5 rounded-full blur-2xl pointer-events-none" />
-                  <div className="space-y-2 relative z-10">
-                     <h1 className="text-4xl font-extrabold text-yellow tracking-tight leading-none font-sans">
-                        {welcomeText}
-                     </h1>
-                     <p className="text-white font-medium">{t('dashboard_message')}</p>
-                  </div>
-               </div>
-
-               {/* Grid with 4 empty cards */}
-               <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-6">
-                  {/* Left Column: 2 Line Charts (Empty) */}
-                  <div className="lg:col-span-7 flex flex-col gap-6 lg:h-full min-h-0">
-                     {/* Equipment Usage Chart (Empty) */}
-                     <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col h-80 lg:flex-1 min-h-0 hover:shadow-md transition duration-200 chart-fade-in delay-150">
-                        <div className="px-6 py-4 border-b border-light-gray bg-field flex items-center justify-between shrink-0">
-                           <h2 className="text-sm font-extrabold text-primary">
-                              {t('laboratory_equipment_usage')}
-                           </h2>
-                        </div>
-                        <div className="p-6 flex-1 min-h-0 flex items-center justify-center text-secondary font-bold text-sm">
-                           {t('no_data_available')}
-                        </div>
-                     </div>
-
-                     {/* Financial Overview Chart (Empty) */}
-                     <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col h-80 lg:flex-1 min-h-0 hover:shadow-md transition duration-200 chart-fade-in delay-150">
-                        <div className="px-6 py-4 border-b border-light-gray bg-field flex items-center justify-between shrink-0">
-                           <h2 className="text-sm font-extrabold text-primary">
-                              {t('financial_overview')}
-                           </h2>
-                        </div>
-                        <div className="p-6 flex-1 min-h-0 flex items-center justify-center text-secondary font-bold text-sm">
-                           {t('no_data_available')}
-                        </div>
-                     </div>
-                  </div>
-
-                  {/* Right Column: Donut & Bar Charts (Empty) */}
-                  <div className="lg:col-span-5 flex flex-col gap-6 lg:h-full min-h-0">
-                     {/* User Type Distribution (Empty) */}
-                     <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col h-96 lg:flex-[3] min-h-0 hover:shadow-md transition duration-200 chart-fade-in delay-225">
-                        <div className="px-6 py-4 border-b border-light-gray bg-field flex items-center justify-between shrink-0">
-                           <h2 className="text-sm font-extrabold text-primary">
-                              {t('user_type_distribution')}
-                           </h2>
-                        </div>
-                        <div className="p-6 flex-1 min-h-0 flex items-center justify-center text-secondary font-bold text-sm">
-                           {t('no_data_available')}
-                        </div>
-                     </div>
-
-                     {/* Equipment Health (Empty) */}
-                     <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col h-64 lg:flex-[2] min-h-0 hover:shadow-md transition duration-200 chart-fade-in delay-75">
-                        <div className="px-6 py-4 border-b border-light-gray bg-field flex items-center justify-between shrink-0">
-                           <h2 className="text-sm font-extrabold text-primary">
-                              {t('equipment_health')}
-                           </h2>
-                        </div>
-                        <div className="p-6 flex-1 min-h-0 flex items-center justify-center text-secondary font-bold text-sm">
-                           {t('no_data_available')}
-                        </div>
-                     </div>
-                  </div>
-               </div>
-            </div>
-         );
-      }
-
       const isGlobalView = selectedLab === 'ALL';
       const stats = adminStats || {
          metrics: {
@@ -660,14 +246,115 @@ const Dashboard = () => {
          usagePeriod === 'weekly'
             ? stats.charts.equipmentUsage.weekly
             : stats.charts.equipmentUsage.monthly;
-      const revenueData =
+
+      const usageTrendData = (usageData.labels || []).map((lbl, idx) => {
+         const hours = Number(usageData.data?.[idx] ?? 0);
+         return {
+            period: lbl,
+            hours,
+         };
+      });
+
+      const rawCreditSeries =
          revenuePeriod === 'weekly'
-            ? stats.charts.revenueGeneration?.weekly?.[revenueType] || { labels: [], data: [] }
-            : stats.charts.revenueGeneration?.monthly?.[revenueType] || { labels: [], data: [] };
+            ? stats.charts.revenueGeneration?.weekly?.credit || { labels: [], data: [] }
+            : stats.charts.revenueGeneration?.monthly?.credit || { labels: [], data: [] };
+
+      const rawProofSeries =
+         revenuePeriod === 'weekly'
+            ? stats.charts.revenueGeneration?.weekly?.payment_proof || stats.charts.revenueGeneration?.weekly?.revenue || { labels: [], data: [] }
+            : stats.charts.revenueGeneration?.monthly?.payment_proof || stats.charts.revenueGeneration?.monthly?.revenue || { labels: [], data: [] };
+
+      const revenueTrendData = (rawCreditSeries.labels || []).map((lbl, idx) => {
+         const credit = Number(rawCreditSeries.data?.[idx] ?? 0);
+         const payment_proof = Number(rawProofSeries.data?.[idx] ?? 0);
+         return {
+            period: lbl,
+            credit,
+            payment_proof,
+            total: credit + payment_proof,
+         };
+      });
+
       const userDistributionData =
          userPeriod === 'weekly'
             ? stats.charts.userTypeDistribution.weekly
             : stats.charts.userTypeDistribution.monthly;
+
+      const userCategoryChartData = [
+         {
+            type: 'undergraduate',
+            name: t('undergraduate'),
+            count: userDistributionData.breakdown?.undergraduate ?? 0,
+            percentage:
+               userDistributionData.total > 0
+                  ? Math.round(((userDistributionData.breakdown?.undergraduate ?? 0) / userDistributionData.total) * 100)
+                  : 0,
+         },
+         {
+            type: 'postgraduate_coursework',
+            name: t('postgraduate_coursework'),
+            count: userDistributionData.breakdown?.postgraduateCoursework ?? 0,
+            percentage:
+               userDistributionData.total > 0
+                  ? Math.round(((userDistributionData.breakdown?.postgraduateCoursework ?? 0) / userDistributionData.total) * 100)
+                  : 0,
+         },
+         {
+            type: 'postgraduate_research',
+            name: t('postgraduate_research'),
+            count: userDistributionData.breakdown?.postgraduateResearch ?? 0,
+            percentage:
+               userDistributionData.total > 0
+                  ? Math.round(((userDistributionData.breakdown?.postgraduateResearch ?? 0) / userDistributionData.total) * 100)
+                  : 0,
+         },
+         {
+            type: 'staff',
+            name: t('staff'),
+            count: userDistributionData.breakdown?.staff ?? 0,
+            percentage:
+               userDistributionData.total > 0
+                  ? Math.round(((userDistributionData.breakdown?.staff ?? 0) / userDistributionData.total) * 100)
+                  : 0,
+         },
+         {
+            type: 'external_user',
+            name: t('external_user'),
+            count: userDistributionData.breakdown?.external ?? 0,
+            percentage:
+               userDistributionData.total > 0
+                  ? Math.round(((userDistributionData.breakdown?.external ?? 0) / userDistributionData.total) * 100)
+                  : 0,
+         },
+      ];
+
+      const equipmentHealthChartData = [
+         {
+            key: 'active',
+            name: t('active'),
+            count: Number(stats.charts.equipmentHealth?.active ?? 0),
+            fill: EQUIPMENT_HEALTH_COLORS.active,
+         },
+         {
+            key: 'maintenance',
+            name: t('maintenance'),
+            count: Number(stats.charts.equipmentHealth?.maintenance ?? 0),
+            fill: EQUIPMENT_HEALTH_COLORS.maintenance,
+         },
+         {
+            key: 'calibration',
+            name: t('calibration'),
+            count: Number(stats.charts.equipmentHealth?.calibration ?? 0),
+            fill: EQUIPMENT_HEALTH_COLORS.calibration,
+         },
+         {
+            key: 'breakdown',
+            name: t('breakdown'),
+            count: Number(stats.charts.equipmentHealth?.breakdown ?? 0),
+            fill: EQUIPMENT_HEALTH_COLORS.breakdown,
+         },
+      ];
 
       return (
          <div className="flex flex-col h-auto lg:h-[calc(100vh-110px)] min-h-0 gap-6">
@@ -676,10 +363,10 @@ const Dashboard = () => {
                {/* Left: Lab selector or title */}
                <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-light-gray flex items-center justify-center text-primary shrink-0 border border-light-gray shadow-sm">
-                     <MapPin size={20} className="text-primary" />
+                     <Building2 size={20} className="text-primary" />
                   </div>
                   <div>
-                     {user?.role === 'SUPER_ADMIN' ? (
+                     {user?.role === 'SUPER_ADMIN' || user?.role === 'PTJ_ADMIN' ? (
                         <div className="relative">
                            <select
                               value={selectedLab}
@@ -715,7 +402,7 @@ const Dashboard = () => {
                {/* Right: Metrics */}
                <div className="flex gap-4 self-end md:self-auto w-full md:w-auto">
                   <div className="bg-white px-6 py-3 rounded-2xl border border-light-gray shadow-sm text-center flex flex-col items-center justify-center flex-1 md:flex-initial md:min-w-[180px]">
-                     <span className="text-xs font-bold text-secondary uppercase tracking-wider mb-1">
+                     <span className="text-xs font-bold text-secondary mb-1">
                         {isGlobalView ? t('total_labs') : t('pending_booking_application')}
                      </span>
                      <span className="text-xl font-black text-primary leading-none">
@@ -723,7 +410,7 @@ const Dashboard = () => {
                      </span>
                   </div>
                   <div className="bg-white px-6 py-3 rounded-2xl border border-light-gray shadow-sm text-center flex flex-col items-center justify-center flex-1 md:flex-initial md:min-w-[180px]">
-                     <span className="text-xs font-bold text-secondary uppercase tracking-wider mb-1">
+                     <span className="text-xs font-bold text-secondary mb-1">
                         {isGlobalView
                            ? t('pending_credit_application')
                            : t('pending_result_upload')}
@@ -751,93 +438,182 @@ const Dashboard = () => {
                            <h2 className="text-sm font-extrabold text-primary">
                               {t('laboratory_equipment_usage')}
                            </h2>
-                           <div className="flex items-center gap-3">
-                              <div className="flex bg-light-indigo p-0.5 rounded-lg border border-light-gray text-xs font-bold">
-                                 <button
-                                    onClick={() => setUsagePeriod('weekly')}
-                                    className={`px-2.5 py-1 rounded-md transition cursor-pointer ${usagePeriod === 'weekly' ? 'bg-white text-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
-                                 >
-                                    {t('weekly')}
-                                 </button>
-                                 <button
-                                    onClick={() => setUsagePeriod('monthly')}
-                                    className={`px-2.5 py-1 rounded-md transition cursor-pointer ${usagePeriod === 'monthly' ? 'bg-white text-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
-                                 >
-                                    {t('monthly')}
-                                 </button>
-                              </div>
+                           <div className="flex items-center bg-light-indigo p-0.5 rounded-lg border border-light-gray text-xs font-bold">
                               <button
-                                 onClick={() => navigate('/booking-applications')}
-                                 className="w-7 h-7 rounded-lg bg-primary hover:bg-selected text-white flex items-center justify-center transition active:scale-95 shadow-sm cursor-pointer"
+                                 onClick={() => setUsagePeriod('weekly')}
+                                 className={`px-2.5 py-1 inline-flex items-center justify-center leading-none rounded-md transition cursor-pointer ${usagePeriod === 'weekly' ? 'bg-white text-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
                               >
-                                 <ArrowRight size={14} />
+                                 {t('weekly')}
+                              </button>
+                              <button
+                                 onClick={() => setUsagePeriod('monthly')}
+                                 className={`px-2.5 py-1 inline-flex items-center justify-center leading-none rounded-md transition cursor-pointer ${usagePeriod === 'monthly' ? 'bg-white text-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
+                              >
+                                 {t('monthly')}
                               </button>
                            </div>
                         </div>
-                        <div className="p-6 flex-1 min-h-0">
-                           <AdminLineChart
-                              key={`${usagePeriod}-${selectedLab}`}
-                              data={usageData.data}
-                              labels={usageData.labels}
-                              t={t}
-                           />
+                        <div className="p-4 flex-1 min-h-0 w-full">
+                           <ResponsiveContainer width="100%" height="100%">
+                              <LineChart
+                                 data={usageTrendData}
+                                 margin={{ top: 10, right: 15, left: -10, bottom: 0 }}
+                              >
+                                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                                 <XAxis
+                                    dataKey="period"
+                                    tick={{ fontSize: 10, fill: '#64748B' }}
+                                    tickLine={false}
+                                    axisLine={{ stroke: '#CBD5E1' }}
+                                 />
+                                 <YAxis
+                                    tick={{ fontSize: 10, fill: '#64748B' }}
+                                    tickLine={false}
+                                    axisLine={false}
+                                    tickFormatter={(v) => `${v}h`}
+                                 />
+                                 <RechartsTooltip
+                                    content={({ active, payload, label }) => {
+                                       if (!active || !payload || !payload.length) return null;
+                                       const dataItem = payload[0]?.payload;
+                                       const hours = Number(dataItem?.hours ?? 0);
+                                       return (
+                                          <div className="bg-white rounded-xl border border-light-gray p-3 shadow-md text-xs space-y-1.5 min-w-[150px] z-50">
+                                             <p className="font-bold text-primary border-b border-light-gray/60 pb-1">{label}</p>
+                                             <div className="flex items-center justify-between gap-4 text-slate-600">
+                                                <span className="flex items-center gap-1.5">
+                                                   <span className="w-2 h-2 rounded-full bg-[#003366]" />
+                                                   <span>Usage:</span>
+                                                </span>
+                                                <span className="font-semibold text-primary">{hours.toFixed(1)} hours</span>
+                                             </div>
+                                          </div>
+                                       );
+                                    }}
+                                 />
+                                 <RechartsLegend
+                                    wrapperStyle={{ fontSize: '11px', paddingTop: '4px' }}
+                                    formatter={() => 'Usage Hours'}
+                                 />
+                                 <Line
+                                    type="monotone"
+                                    dataKey="hours"
+                                    name="Usage Hours"
+                                    stroke="#003366"
+                                    strokeWidth={2.5}
+                                    dot={{ r: 3, fill: '#003366' }}
+                                    activeDot={{ r: 4.5 }}
+                                    isAnimationActive={true}
+                                 />
+                              </LineChart>
+                           </ResponsiveContainer>
                         </div>
                      </div>
 
-                     {/* Financial Overview Chart */}
+                     {/* Revenue Overview Chart */}
                      <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col h-80 lg:flex-1 min-h-0 hover:shadow-md transition duration-200 chart-fade-in delay-150">
                         <div className="px-6 py-4 border-b border-light-gray bg-field flex items-center justify-between shrink-0">
                            <h2 className="text-sm font-extrabold text-primary">
-                              {t('financial_overview')}
+                              {t('revenue_overview')}
                            </h2>
-                           <div className="flex items-center gap-3">
-                              {/* Credit / Revenue Toggle */}
-                              <div className="flex bg-light-indigo p-0.5 rounded-lg border border-light-gray text-xs font-bold">
-                                 <button
-                                    onClick={() => setRevenueType('credit')}
-                                    className={`px-2.5 py-1 rounded-md transition cursor-pointer uppercase tracking-wide ${revenueType === 'credit' ? 'bg-white text-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
-                                 >
-                                    {t('credit')}
-                                 </button>
-                                 <button
-                                    onClick={() => setRevenueType('revenue')}
-                                    className={`px-2.5 py-1 rounded-md transition cursor-pointer uppercase tracking-wide ${revenueType === 'revenue' ? 'bg-white text-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
-                                 >
-                                    {t('revenue')}
-                                 </button>
-                              </div>
-
-                              {/* Weekly / Monthly Toggle */}
-                              <div className="flex bg-light-indigo p-0.5 rounded-lg border border-light-gray text-xs font-bold">
-                                 <button
-                                    onClick={() => setRevenuePeriod('weekly')}
-                                    className={`px-2.5 py-1 rounded-md transition cursor-pointer ${revenuePeriod === 'weekly' ? 'bg-white text-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
-                                 >
-                                    {t('weekly')}
-                                 </button>
-                                 <button
-                                    onClick={() => setRevenuePeriod('monthly')}
-                                    className={`px-2.5 py-1 rounded-md transition cursor-pointer ${revenuePeriod === 'monthly' ? 'bg-white text-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
-                                 >
-                                    {t('monthly')}
-                                 </button>
-                              </div>
+                           <div className="flex items-center bg-light-indigo p-0.5 rounded-lg border border-light-gray text-xs font-bold">
                               <button
-                                 onClick={() => navigate('/credit-applications')}
-                                 className="w-7 h-7 rounded-lg bg-primary hover:bg-selected text-white flex items-center justify-center transition active:scale-95 shadow-sm cursor-pointer"
+                                 onClick={() => setRevenuePeriod('weekly')}
+                                 className={`px-2.5 py-1 inline-flex items-center justify-center leading-none rounded-md transition cursor-pointer ${revenuePeriod === 'weekly' ? 'bg-white text-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
                               >
-                                 <ArrowRight size={14} />
+                                 {t('weekly')}
+                              </button>
+                              <button
+                                 onClick={() => setRevenuePeriod('monthly')}
+                                 className={`px-2.5 py-1 inline-flex items-center justify-center leading-none rounded-md transition cursor-pointer ${revenuePeriod === 'monthly' ? 'bg-white text-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
+                              >
+                                 {t('monthly')}
                               </button>
                            </div>
                         </div>
-                        <div className="p-6 flex-1 min-h-0">
-                           <AdminLineChart
-                              key={`${revenueType}-${revenuePeriod}`}
-                              data={revenueData.data}
-                              labels={revenueData.labels}
-                              isCurrency={true}
-                              t={t}
-                           />
+                        <div className="p-4 flex-1 min-h-0 w-full">
+                           <ResponsiveContainer width="100%" height="100%">
+                              <LineChart
+                                 data={revenueTrendData}
+                                 margin={{ top: 10, right: 15, left: -10, bottom: 0 }}
+                              >
+                                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                                 <XAxis
+                                    dataKey="period"
+                                    tick={{ fontSize: 10, fill: '#64748B' }}
+                                    tickLine={false}
+                                    axisLine={{ stroke: '#CBD5E1' }}
+                                 />
+                                 <YAxis
+                                    tick={{ fontSize: 10, fill: '#64748B' }}
+                                    tickLine={false}
+                                    axisLine={false}
+                                    tickFormatter={(v) => `RM ${v}`}
+                                 />
+                                 <RechartsTooltip
+                                    content={({ active, payload, label }) => {
+                                       if (!active || !payload || !payload.length) return null;
+                                       const dataItem = payload[0]?.payload;
+                                       const credit = Number(dataItem?.credit ?? 0);
+                                       const paymentProof = Number(dataItem?.payment_proof ?? 0);
+                                       const total = Number(dataItem?.total ?? (credit + paymentProof));
+                                       return (
+                                          <div className="bg-white rounded-xl border border-light-gray p-3 shadow-md text-xs space-y-1.5 min-w-[170px] z-50">
+                                             <p className="font-bold text-primary border-b border-light-gray/60 pb-1">{label}</p>
+                                             <div className="flex items-center justify-between gap-4 text-slate-600">
+                                                <span className="flex items-center gap-1.5">
+                                                   <span className="w-2 h-2 rounded-full bg-[#003366]" />
+                                                   <span>Credit:</span>
+                                                </span>
+                                                <span className="font-semibold text-primary">RM {credit.toFixed(2)}</span>
+                                             </div>
+                                             <div className="flex items-center justify-between gap-4 text-slate-600">
+                                                <span className="flex items-center gap-1.5">
+                                                   <span className="w-2 h-2 rounded-full bg-[#f57c00]" />
+                                                   <span>Payment Proof:</span>
+                                                </span>
+                                                <span className="font-semibold text-primary">RM {paymentProof.toFixed(2)}</span>
+                                             </div>
+                                             <div className="flex items-center justify-between gap-4 font-bold text-primary border-t border-light-gray/60 pt-1.5">
+                                                <span>Total Revenue:</span>
+                                                <span>RM {total.toFixed(2)}</span>
+                                             </div>
+                                          </div>
+                                       );
+                                    }}
+                                 />
+                                 <RechartsLegend
+                                    wrapperStyle={{ fontSize: '11px', paddingTop: '4px' }}
+                                    formatter={(val) =>
+                                       val === 'credit' || val === 'Credit'
+                                          ? 'Credit'
+                                          : val === 'payment_proof' || val === 'Payment Proof'
+                                             ? 'Payment Proof'
+                                             : val
+                                    }
+                                 />
+                                 <Line
+                                    type="monotone"
+                                    dataKey="credit"
+                                    name="Credit"
+                                    stroke="#003366"
+                                    strokeWidth={2.5}
+                                    dot={{ r: 3, fill: '#003366' }}
+                                    activeDot={{ r: 4.5 }}
+                                    isAnimationActive={true}
+                                 />
+                                 <Line
+                                    type="monotone"
+                                    dataKey="payment_proof"
+                                    name="Payment Proof"
+                                    stroke="#f57c00"
+                                    strokeWidth={2.5}
+                                    dot={{ r: 3, fill: '#f57c00' }}
+                                    activeDot={{ r: 4.5 }}
+                                    isAnimationActive={true}
+                                 />
+                              </LineChart>
+                           </ResponsiveContainer>
                         </div>
                      </div>
                   </div>
@@ -850,77 +626,98 @@ const Dashboard = () => {
                            <h2 className="text-sm font-extrabold text-primary">
                               {t('user_type_distribution')}
                            </h2>
-                           <div className="flex bg-light-indigo p-0.5 rounded-lg border border-light-gray text-xs font-bold">
+                           <div className="flex items-center bg-light-indigo p-0.5 rounded-lg border border-light-gray text-xs font-bold">
                               <button
                                  onClick={() => setUserPeriod('weekly')}
-                                 className={`px-2.5 py-1 rounded-md transition cursor-pointer ${userPeriod === 'weekly' ? 'bg-white text-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
+                                 className={`px-2.5 py-1 inline-flex items-center justify-center leading-none rounded-md transition cursor-pointer ${userPeriod === 'weekly' ? 'bg-white text-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
                               >
                                  {t('weekly')}
                               </button>
                               <button
                                  onClick={() => setUserPeriod('monthly')}
-                                 className={`px-2.5 py-1 rounded-md transition cursor-pointer ${userPeriod === 'monthly' ? 'bg-white text-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
+                                 className={`px-2.5 py-1 inline-flex items-center justify-center leading-none rounded-md transition cursor-pointer ${userPeriod === 'monthly' ? 'bg-white text-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
                               >
                                  {t('monthly')}
                               </button>
                            </div>
                         </div>
-                        <div className="p-3.5 flex-1 flex flex-col items-center justify-start gap-1 min-h-0 overflow-hidden">
-                           <DonutChart
-                              key={`${userPeriod}-${selectedLab}`}
-                              breakdown={userDistributionData.breakdown}
-                              total={userDistributionData.total}
-                              t={t}
-                           />
-
-                           {/* Legend */}
-                           <div className="flex w-full flex-col gap-1.5 px-6 text-sm font-bold text-secondary mt-0.5">
-                              <div className="flex items-center justify-between">
-                                 <div className="flex items-center gap-2">
-                                    <span className="w-3 h-3 rounded-full shrink-0 bg-light-green" />
-                                    <span>{t('undergraduate')}</span>
-                                 </div>
-                                 <span className="text-secondary font-extrabold text-sm">
-                                    {userDistributionData.breakdown?.undergraduate ?? 0}
-                                 </span>
+                        <div className="p-3.5 flex-1 min-h-0 w-full">
+                           {userDistributionData.total === 0 || !userCategoryChartData.some((u) => u.count > 0) ? (
+                              <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
+                                 <Inbox size={32} className="opacity-40 text-primary mb-1" />
+                                 <p className="text-xs text-secondary">{t('no_data_available')}</p>
                               </div>
-                              <div className="flex items-center justify-between">
-                                 <div className="flex items-center gap-2">
-                                    <span className="w-3 h-3 rounded-full shrink-0 bg-orange" />
-                                    <span>{t('postgraduate_coursework')}</span>
-                                 </div>
-                                 <span className="text-secondary font-extrabold text-sm">
-                                    {userDistributionData.breakdown?.postgraduateCoursework ?? 0}
-                                 </span>
-                              </div>
-                              <div className="flex items-center justify-between">
-                                 <div className="flex items-center gap-2">
-                                    <span className="w-3 h-3 rounded-full shrink-0 bg-yellow" />
-                                    <span>{t('postgraduate_research')}</span>
-                                 </div>
-                                 <span className="text-secondary font-extrabold text-sm">
-                                    {userDistributionData.breakdown?.postgraduateResearch ?? 0}
-                                 </span>
-                              </div>
-                              <div className="flex items-center justify-between">
-                                 <div className="flex items-center gap-2">
-                                    <span className="w-3 h-3 rounded-full shrink-0 bg-purple border border-light-gray" />
-                                    <span>{t('staff')}</span>
-                                 </div>
-                                 <span className="text-secondary font-extrabold text-sm">
-                                    {userDistributionData.breakdown?.staff ?? 0}
-                                 </span>
-                              </div>
-                              <div className="flex items-center justify-between">
-                                 <div className="flex items-center gap-2">
-                                    <span className="w-3 h-3 rounded-full shrink-0 bg-indigo" />
-                                    <span>{t('external_user')}</span>
-                                 </div>
-                                 <span className="text-secondary font-extrabold text-sm">
-                                    {userDistributionData.breakdown?.external ?? 0}
-                                 </span>
-                              </div>
-                           </div>
+                           ) : (
+                              <ResponsiveContainer width="100%" height="100%">
+                                 <PieChart>
+                                    <Pie
+                                       data={userCategoryChartData}
+                                       cx="36%"
+                                       cy="50%"
+                                       innerRadius={32}
+                                       outerRadius={56}
+                                       paddingAngle={2}
+                                       dataKey="count"
+                                       nameKey="name"
+                                       isAnimationActive={false}
+                                    >
+                                       {userCategoryChartData.map((entry, index) => (
+                                          <Cell
+                                             key={`user-type-cell-${index}`}
+                                             fill={USER_TYPE_COLORS[entry.type] || '#718096'}
+                                          />
+                                       ))}
+                                    </Pie>
+                                    <RechartsTooltip
+                                       formatter={(val: any, _name: any, item: any) => [
+                                          `${val} (${item.payload.percentage}%)`,
+                                          item.payload.name,
+                                       ]}
+                                       contentStyle={{
+                                          fontSize: '12px',
+                                          borderRadius: '12px',
+                                          borderColor: '#e0e0e0',
+                                          backgroundColor: '#ffffff',
+                                          boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
+                                       }}
+                                    />
+                                    <RechartsLegend
+                                       layout="vertical"
+                                       align="right"
+                                       verticalAlign="middle"
+                                       iconType="circle"
+                                       iconSize={8}
+                                       wrapperStyle={{
+                                          lineHeight: '22px',
+                                          overflow: 'visible',
+                                          paddingLeft: '0px',
+                                          right: '10px',
+                                       }}
+                                       formatter={(val, entry: any) => {
+                                          const item =
+                                             userCategoryChartData.find(
+                                                (u) => u.name === val || u.type === val,
+                                             ) || entry?.payload;
+                                          const count = item?.count ?? 0;
+                                          const pct = item?.percentage ?? 0;
+                                          return (
+                                             <span className="inline-flex items-center text-xs ml-1 py-0.5 leading-relaxed">
+                                                <span className="w-24 sm:w-28 font-medium text-primary whitespace-nowrap truncate mr-2" title={val}>
+                                                   {val}
+                                                </span>
+                                                <span className="font-bold text-primary tabular-nums text-right min-w-[22px] mr-1.5">
+                                                   {count}
+                                                </span>
+                                                <span className="text-secondary font-normal tabular-nums text-right min-w-[36px]">
+                                                   ({pct}%)
+                                                </span>
+                                             </span>
+                                          );
+                                       }}
+                                    />
+                                 </PieChart>
+                              </ResponsiveContainer>
+                           )}
                         </div>
                      </div>
 
@@ -930,15 +727,61 @@ const Dashboard = () => {
                            <h2 className="text-sm font-extrabold text-primary">
                               {t('equipment_health')}
                            </h2>
-                           <button
-                              onClick={() => navigate('/equipment-management')}
-                              className="w-7 h-7 rounded-lg bg-primary hover:bg-selected text-white flex items-center justify-center transition active:scale-95 shadow-sm cursor-pointer"
-                           >
-                              <ArrowRight size={14} />
-                           </button>
                         </div>
-                        <div className="p-4 flex-1 min-h-0 flex items-center justify-center">
-                           <BarChart data={stats.charts.equipmentHealth} t={t} />
+                        <div className="p-3 flex-1 min-h-0 w-full">
+                           <ResponsiveContainer width="100%" height="100%">
+                              <RechartsBarChart
+                                 data={equipmentHealthChartData}
+                                 margin={{ top: 20, right: 15, left: -20, bottom: 0 }}
+                              >
+                                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                                 <XAxis
+                                    dataKey="name"
+                                    tick={{ fontSize: 10, fill: '#64748B' }}
+                                    tickLine={false}
+                                    axisLine={{ stroke: '#CBD5E1' }}
+                                 />
+                                 <YAxis
+                                    allowDecimals={false}
+                                    tick={{ fontSize: 10, fill: '#64748B' }}
+                                    tickLine={false}
+                                    axisLine={false}
+                                 />
+                                 <RechartsTooltip
+                                    formatter={(value: any, _name: any, item: any) => [
+                                       `${value}`,
+                                       item.payload.name,
+                                    ]}
+                                    contentStyle={{
+                                       backgroundColor: '#ffffff',
+                                       borderRadius: '12px',
+                                       border: '1px solid #E2E8F0',
+                                       fontSize: '11px',
+                                       boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
+                                    }}
+                                 />
+                                 <Bar
+                                    dataKey="count"
+                                    name="Equipment"
+                                    isAnimationActive={false}
+                                    maxBarSize={45}
+                                    radius={[4, 4, 0, 0]}
+                                 >
+                                    {equipmentHealthChartData.map((entry, index) => (
+                                       <Cell key={`health-cell-${index}`} fill={entry.fill} />
+                                    ))}
+                                    <LabelList
+                                       position="top"
+                                       offset={6}
+                                       fill="#003366"
+                                       fontSize={10}
+                                       fontWeight={600}
+                                       style={{ fontSize: '10px', fontWeight: 600, fill: '#003366' }}
+                                       formatter={(v: any) => (Number(v) > 0 ? String(v) : '')}
+                                    />
+                                 </Bar>
+                              </RechartsBarChart>
+                           </ResponsiveContainer>
                         </div>
                      </div>
                   </div>
@@ -980,39 +823,25 @@ const Dashboard = () => {
       })
       .slice(0, 3);
 
-    const getStatusIconAndStyle = (status: string) => {
-       switch (status) {
-          case 'APPROVED':
-             return {
-                bg: 'bg-light-green text-green border-green',
-             };
-          case 'COMPLETED':
-             return {
-                bg: 'bg-light-teal text-teal border-teal',
-             };
-          case 'REJECTED':
-             return {
-                bg: 'bg-light-red text-red border-red',
-             };
-          case 'CANCELLED':
-             return {
-                bg: 'bg-light-orange text-orange border-orange',
-             };
-          case 'NO_SHOW':
-             return {
-                bg: 'bg-light-indigo text-indigo border-indigo',
-             };
-          case 'EXPIRED':
-             return {
-                bg: 'bg-light-brown text-brown border-brown',
-             };
-          case 'PENDING':
-          default:
-             return {
-                bg: 'bg-light-yellow text-yellow border-yellow',
-             };
-       }
-    };
+   const getStatusBadgeStyle = (status: string) => {
+      switch (status) {
+         case 'APPROVED':
+            return 'bg-light-green text-green border-green/20';
+         case 'COMPLETED':
+            return 'bg-light-teal text-teal border-teal/20';
+         case 'REJECTED':
+            return 'bg-light-red text-red border-red/20';
+         case 'CANCELLED':
+            return 'bg-light-orange text-orange border-orange/20';
+         case 'NO_SHOW':
+            return 'bg-light-indigo text-indigo border-indigo/20';
+         case 'EXPIRED':
+            return 'bg-brown/20 text-brown border-brown/20';
+         case 'PENDING':
+         default:
+            return 'bg-light-yellow text-yellow border-yellow/20';
+      }
+   };
 
    return (
       <div className="flex flex-col gap-6">
@@ -1073,7 +902,7 @@ const Dashboard = () => {
                   <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col h-auto sm:h-60 hover:shadow-md transition duration-200">
                      <div className="px-6 py-4 border-b border-light-gray bg-field flex items-center gap-2">
                         <Calendar size={18} className="text-primary" />
-                        <h2 className="text-base font-bold text-primary">
+                        <h2 className="text-sm font-bold text-primary">
                            {t('upcoming_session')}
                         </h2>
                      </div>
@@ -1123,24 +952,25 @@ const Dashboard = () => {
 
                               <div className="flex sm:flex-col items-end justify-between sm:justify-center h-auto sm:h-full w-full sm:w-auto gap-4 shrink-0 border-t sm:border-t-0 pt-4 sm:pt-0">
                                  <span
-                                    className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide ${getStatusIconAndStyle(nextSession.status).bg
-                                       }`}
+                                    className={`inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${getStatusBadgeStyle(
+                                       nextSession.status
+                                    )}`}
                                  >
-                                    {t('status_' + nextSession.status.toLowerCase())}
+                                    {t('status_' + nextSession.status.toLowerCase(), nextSession.status)}
                                  </span>
 
                                  <div className="text-right">
                                     <span className="text-sm font-extrabold text-selected">
-                                        {getRelativeTimeString(nextSession.start_time, nextSession.end_time)}
+                                       {getRelativeTimeString(nextSession.start_time, nextSession.end_time)}
                                     </span>
                                  </div>
                               </div>
                            </div>
                         ) : (
                            <div className="flex flex-col items-center justify-center text-center h-full gap-3 py-2">
-                              <Calendar size={36} className="text-secondary/40 animate-pulse" />
+                              <Calendar size={36} className="text-secondary opacity-40 animate-pulse" />
                               <div>
-                                 <p className="text-sm font-bold text-primary">
+                                 <p className="text-sm font-bold text-secondary">
                                     {t('no_upcoming_sessions')}
                                  </p>
                               </div>
@@ -1160,7 +990,7 @@ const Dashboard = () => {
                      <div className="px-6 py-4 border-b border-light-gray bg-field flex items-center justify-between">
                         <div className="flex items-center gap-2">
                            <History size={18} className="text-primary" />
-                           <h2 className="font-bold text-primary">{t('recent_bookings')}</h2>
+                           <h2 className="text-sm font-bold text-primary">{t('recent_bookings')}</h2>
                         </div>
                         <Link
                            to="/my-bookings"
@@ -1175,7 +1005,6 @@ const Dashboard = () => {
                            <div className="divide-y divide-light-gray flex-1 flex flex-col">
                               {recentTransactions.map((tx) => {
                                  const isCredit = tx.booking_method === 'CREDIT';
-                                 const statusStyle = getStatusIconAndStyle(tx.status);
                                  return (
                                     <div
                                        key={tx.booking_id}
@@ -1190,7 +1019,7 @@ const Dashboard = () => {
                                              <span className="text-secondary">•</span>
                                              <span>{t('scheduled_for', { date: formatDate(tx.start_time) })}</span>
                                           </div>
-                                          <div className="flex items-center gap-1 text-[10px] font-bold text-secondary uppercase bg-field w-fit px-1.5 py-0.5 rounded border border-light-gray">
+                                          <div className="flex items-center gap-1 text-[10px] font-bold text-secondary bg-field w-fit px-1.5 py-0.5 rounded border border-light-gray">
                                              <CircleDollarSign
                                                 size={10}
                                                 className="text-secondary shrink-0"
@@ -1199,15 +1028,16 @@ const Dashboard = () => {
                                           </div>
                                        </div>
 
-                                       <div className="flex flex-col items-end gap-1 shrink-0">
+                                       <div className="flex flex-col items-end gap-1.5 shrink-0">
                                           <span className="text-sm font-extrabold text-primary">
                                              RM {Number(tx.cost).toFixed(2)}
                                           </span>
                                           <span
-                                             className={`inline-flex items-center justify-center px-2.5 min-w-[80px] whitespace-nowrap rounded-full border py-0.5 text-[9px] font-extrabold uppercase tracking-wide ${statusStyle.bg
-                                                }`}
+                                             className={`inline-flex items-center justify-center font-bold px-2.5 py-1 leading-none rounded-full text-xs border whitespace-nowrap ${getStatusBadgeStyle(
+                                                tx.status
+                                             )}`}
                                           >
-                                             {t('status_' + tx.status.toLowerCase())}
+                                             {t('status_' + tx.status.toLowerCase(), tx.status)}
                                           </span>
                                        </div>
                                     </div>
@@ -1216,17 +1046,17 @@ const Dashboard = () => {
                            </div>
                         ) : (
                            <div className="flex flex-col items-center justify-center text-center h-full gap-3 py-6 text-secondary">
-                              <History size={36} className="opacity-30" />
+                              <History size={36} className="text-secondary opacity-40" />
                               <div>
-                                 <p className="text-sm font-bold text-primary">
+                                 <p className="text-sm font-bold text-secondary">
                                     {t('no_recent_bookings')}
                                  </p>
                               </div>
                               <button
                                  onClick={() => navigate('/book-equipment')}
-                                 className="mt-1 px-4 py-2 bg-primary hover:bg-selected text-white text-xs font-bold rounded-lg cursor-pointer transition active:scale-95 shadow-sm"
+                                 className="mt-1 px-4 py-2 bg-primary hover:bg-selected text-white text-xs font-bold rounded-lg cursor-pointer transition active:scale-95 flex items-center gap-1.5 shadow-sm"
                               >
-                                 {t('book_now')}
+                                 {t('book_now')} <ArrowRight size={12} />
                               </button>
                            </div>
                         )}
@@ -1239,7 +1069,7 @@ const Dashboard = () => {
                   <div className="px-6 py-4 border-b border-light-gray bg-field flex items-center justify-between">
                      <div className="flex items-center gap-2">
                         <TrendingUp size={18} className="text-primary" />
-                        <h2 className="text-base font-bold text-primary">
+                        <h2 className="text-sm font-bold text-primary">
                            {t('most_frequently_booked')}
                         </h2>
                      </div>
@@ -1270,32 +1100,26 @@ const Dashboard = () => {
                                              <Sparkles size={24} className="text-secondary/50" />
                                           </div>
                                        )}
-                                       <div className="min-w-0 space-y-2">
+                                       <div className="min-w-0 space-y-1.5">
                                           <h4 className="text-base font-bold text-primary truncate group-hover:text-selected transition-colors">
                                              {eq.equipment_name}
                                           </h4>
                                           <p className="text-xs text-secondary font-semibold truncate">
                                              {eq.lab_name}
                                           </p>
-                                          <span className="inline-block px-2 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wide bg-light-indigo text-indigo border border-light-gray">
-                                             {eq.category}
-                                          </span>
+                                          {count > 0 && (
+                                                   <div>
+                                                      <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary/10 text-primary">
+                                                         {count === 1
+                                                            ? t('booked_time_one')
+                                                      : t('booked_times', {count})}
+                                             </span>
+                                          </div>
+                                          )}
                                        </div>
                                     </div>
 
-                                    <div className="flex flex-col items-end gap-2.5 shrink-0">
-                                       <span
-                                          className={`px-2.5 py-1 rounded-full text-xs font-bold ${count > 0
-                                             ? 'bg-primary/10 text-primary'
-                                             : 'bg-slate-100 text-secondary'
-                                             }`}
-                                       >
-                                          {count > 0
-                                             ? count === 1
-                                                ? t('booked_time_one')
-                                                : t('booked_times', { count })
-                                             : t('no_booking_history')}
-                                       </span>
+                                    <div className="flex items-center shrink-0">
                                        <button
                                           onClick={() => navigate('/book-equipment', { state: { equipmentId: eq.equipment_id } })}
                                           className="px-3.5 py-2 rounded-lg bg-primary hover:bg-selected text-white text-sm font-bold transition flex items-center gap-1.5 active:scale-95 cursor-pointer shadow-sm"

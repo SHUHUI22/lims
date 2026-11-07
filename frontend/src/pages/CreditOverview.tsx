@@ -2333,7 +2333,7 @@ export default function CreditOverview() {
                         onClick={handleOpenApplyPage}
                         className="w-full py-2.5 bg-primary text-white hover:bg-selected font-bold rounded-xl shadow-md hover:shadow-lg transition active:scale-95 disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none disabled:cursor-not-allowed disabled:active:scale-100 cursor-pointer flex items-center justify-center gap-2 text-sm"
                      >
-                        {t('apply_for_credit', 'APPLY FOR CREDIT')}
+                        {t('apply_for_credit', 'Apply for Credit')}
                      </button>
                   </div>
                )}

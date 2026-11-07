@@ -338,7 +338,8 @@ export class ManageLabsService {
 
    // Return a list of labs visible to a given user.
    // - LAB_ADMIN: only labs where the user is assigned as lab admin
-   // - others (SUPER_ADMIN, PTJ_ADMIN, students, staff, external users): all labs
+   // - PTJ_ADMIN: only labs belonging to this PTJ admin's faculty
+   // - others (SUPER_ADMIN, students, staff, external users): all labs
    async getLabsForUser(user: { user_id?: string; role?: string }) {
       if (!user) return [];
 
@@ -351,6 +352,45 @@ export class ManageLabsService {
                      user_id: user.user_id,
                   },
                },
+            },
+            include: {
+               ...this.labInclude,
+               lab_admins: {
+                  include: {
+                     user: {
+                        include: {
+                           user: true,
+                        },
+                     },
+                  },
+               },
+            },
+            orderBy: { lab_name: 'asc' },
+         });
+
+         return rows.map((lab) => ({
+            ...this.toLabSummary(lab),
+            admins: lab.lab_admins.map((admin) => ({
+               user_id: admin.user_id,
+               full_name: admin.user.user.full_name,
+               email: admin.user.user.email,
+            })),
+         }));
+      }
+
+      if (user.role === 'PTJ_ADMIN') {
+         const internalUser = await this.prisma.internalUser.findUnique({
+            where: { user_id: user.user_id },
+            select: { faculty_id: true },
+         });
+
+         if (!internalUser?.faculty_id) {
+            return [];
+         }
+
+         const rows = await this.prisma.laboratory.findMany({
+            where: {
+               faculty_id: internalUser.faculty_id,
             },
             include: {
                ...this.labInclude,

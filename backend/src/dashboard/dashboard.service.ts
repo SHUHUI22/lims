@@ -17,7 +17,22 @@ export class DashboardService {
 
       // Find authorized labs for this user
       let authorizedLabIds: string[] = [];
-      if (isLabAdmin) {
+      let ptjFacultyId: string | null = null;
+
+      if (user.role === 'PTJ_ADMIN') {
+         const internalUser = await this.prisma.internalUser.findUnique({
+            where: { user_id: user.user_id },
+            select: { faculty_id: true },
+         });
+         ptjFacultyId = internalUser?.faculty_id || null;
+         if (ptjFacultyId) {
+            const facultyLabs = await this.prisma.laboratory.findMany({
+               where: { faculty_id: ptjFacultyId },
+               select: { lab_id: true },
+            });
+            authorizedLabIds = facultyLabs.map((l) => l.lab_id);
+         }
+      } else if (isLabAdmin) {
          const labAdmins = await this.prisma.labAdmin.findMany({
             where: { user_id: user.user_id },
             select: { lab_id: true },
@@ -37,7 +52,7 @@ export class DashboardService {
       }
 
       if (targetLabId) {
-         if (isLabAdmin && !authorizedLabIds.includes(targetLabId)) {
+         if ((isLabAdmin || user.role === 'PTJ_ADMIN') && !authorizedLabIds.includes(targetLabId)) {
             throw new ForbiddenException({ code: 'forbidden' });
          }
          // Verify lab exists
@@ -50,11 +65,10 @@ export class DashboardService {
       }
 
       // Determine active lab filter
-      const activeLabIds = targetLabId ? [targetLabId] : (isLabAdmin ? authorizedLabIds : []);
+      const activeLabIds = targetLabId ? [targetLabId] : (user.role === 'PTJ_ADMIN' || isLabAdmin ? authorizedLabIds : []);
 
       // 2. Compute Header Metrics
       let totalLabs = 0;
-      let pendingCreditApplications = 2; // Mock count
       let pendingBookings = 0;
       let pendingResultUploads = 0;
       let activeLabName = '';
@@ -69,9 +83,12 @@ export class DashboardService {
          userEmail = dbUser?.email || '';
       }
 
-      if (isSuperOrPtj && !targetLabId) {
+      if (user.role === 'SUPER_ADMIN' && !targetLabId) {
          // Global Super Admin View
          totalLabs = await this.prisma.laboratory.count();
+      } else if (user.role === 'PTJ_ADMIN' && !targetLabId) {
+         // Global PTJ Admin View for their faculty
+         totalLabs = authorizedLabIds.length;
       } else {
          // Single Lab View / Filtering active
          const resolvedLabId = targetLabId || (authorizedLabIds.length > 0 ? authorizedLabIds[0] : null);
@@ -96,21 +113,20 @@ export class DashboardService {
          }
          pendingBookings = await this.prisma.booking.count({ where: pendingWhere });
 
-         // Pending result uploads = approved bookings in the past (mocked with fallback if zero)
-         const completedWhere: any = {
-            status: { in: [BookingStatus.APPROVED, BookingStatus.COMPLETED, BookingStatus.NO_SHOW] },
-            end_time: { lt: new Date() },
+         // Pending result uploads = COMPLETED bookings that do not have a test result uploaded yet
+         const pendingResultWhere: any = {
+            status: BookingStatus.COMPLETED,
+            result: null,
          };
          if (isLabAdmin) {
-            completedWhere.equipment = {
+            pendingResultWhere.equipment = {
                lab_id: { in: activeLabIds },
                pic_email: { contains: userEmail, mode: 'insensitive' },
             };
          } else if (activeLabIds.length > 0) {
-            completedWhere.equipment = { lab_id: { in: activeLabIds } };
+            pendingResultWhere.equipment = { lab_id: { in: activeLabIds } };
          }
-         const pastBookingsCount = await this.prisma.booking.count({ where: completedWhere });
-         pendingResultUploads = pastBookingsCount > 0 ? Math.min(pastBookingsCount, 5) : 2; // Fallback to 2 for visuals
+         pendingResultUploads = await this.prisma.booking.count({ where: pendingResultWhere });
       }
 
       // 3. Compute Chart: Laboratory Equipment Usage & Revenue (both Weekly & Monthly)
@@ -118,7 +134,7 @@ export class DashboardService {
       const currentYear = now.getFullYear();
 
       // --- Monthly Calculations ---
-      const monthlyLabels = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      const monthlyLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       const monthlyUsage = Array(12).fill(0);
       let monthlyRevenueCredit = Array(12).fill(0);
       let monthlyRevenueCash = Array(12).fill(0);
@@ -134,6 +150,7 @@ export class DashboardService {
          },
          select: {
             start_time: true,
+            end_time: true,
             cost: true,
             status: true,
             booking_method: true,
@@ -143,7 +160,13 @@ export class DashboardService {
       monthlyBookings.forEach((b) => {
          const m = b.start_time.getMonth(); // 0 to 11
          if (b.status === BookingStatus.COMPLETED) {
-            monthlyUsage[m] += 1;
+            const startMs = new Date(b.start_time).getTime();
+            const endMs = new Date(b.end_time).getTime();
+            const durationHours =
+               !Number.isNaN(startMs) && !Number.isNaN(endMs) && endMs > startMs
+                  ? (endMs - startMs) / (1000 * 60 * 60)
+                  : 0;
+            monthlyUsage[m] += durationHours;
          }
          if (b.booking_method === 'CREDIT') {
             monthlyRevenueCredit[m] += Number(b.cost);
@@ -152,8 +175,13 @@ export class DashboardService {
          }
       });
 
+      // Round monthly usage hours to 1 decimal place
+      for (let i = 0; i < 12; i++) {
+         monthlyUsage[i] = Math.round(monthlyUsage[i] * 10) / 10;
+      }
+
       // --- Weekly Calculations (Mon - Sun of Current Week) ---
-      const weeklyLabels = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+      const weeklyLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
       const weeklyUsage = Array(7).fill(0);
       let weeklyRevenueCredit = Array(7).fill(0);
       let weeklyRevenueCash = Array(7).fill(0);
@@ -177,6 +205,7 @@ export class DashboardService {
          },
          select: {
             start_time: true,
+            end_time: true,
             cost: true,
             status: true,
             booking_method: true,
@@ -188,7 +217,13 @@ export class DashboardService {
          // Map to: Monday=0, Tuesday=1 ... Sunday=6
          const dayIndex = (b.start_time.getDay() + 6) % 7;
          if (b.status === BookingStatus.COMPLETED) {
-            weeklyUsage[dayIndex] += 1;
+            const startMs = new Date(b.start_time).getTime();
+            const endMs = new Date(b.end_time).getTime();
+            const durationHours =
+               !Number.isNaN(startMs) && !Number.isNaN(endMs) && endMs > startMs
+                  ? (endMs - startMs) / (1000 * 60 * 60)
+                  : 0;
+            weeklyUsage[dayIndex] += durationHours;
          }
          if (b.booking_method === 'CREDIT') {
             weeklyRevenueCredit[dayIndex] += Number(b.cost);
@@ -196,6 +231,11 @@ export class DashboardService {
             weeklyRevenueCash[dayIndex] += Number(b.cost);
          }
       });
+
+      // Round weekly usage hours to 1 decimal place
+      for (let i = 0; i < 7; i++) {
+         weeklyUsage[i] = Math.round(weeklyUsage[i] * 10) / 10;
+      }
 
       // Round revenues to 2 decimals
       monthlyRevenueCredit = monthlyRevenueCredit.map((r) => Math.round(r * 100) / 100);
@@ -248,14 +288,34 @@ export class DashboardService {
       };
 
       // 6. Dynamic metrics based on actual DB records
-      // Pending credit application: count PENDING bookings with CREDIT method
-      const pendingCreditCount = await this.prisma.booking.count({
-         where: { booking_method: 'CREDIT', status: BookingStatus.PENDING },
-      });
+      // Pending credit top-up / subsidy applications awaiting review:
+      // For Super Admin: count stage reviews that are PENDING and assigned to them or stage 3 pending
+      // For other roles: count pending reviews assigned to user
+      let pendingCreditCount = 0;
+      if (user.role === 'SUPER_ADMIN') {
+         pendingCreditCount = await this.prisma.creditApplicationStageReview.count({
+            where: {
+               status: 'PENDING',
+               credit_application: { status: 'PENDING' },
+               OR: [
+                  { assigned_approver_id: user.user_id },
+                  { assigned_approver_id: null, stage_order: 3 },
+               ],
+            },
+         });
+      } else {
+         pendingCreditCount = await this.prisma.creditApplicationStageReview.count({
+            where: {
+               status: 'PENDING',
+               credit_application: { status: 'PENDING' },
+               assigned_approver_id: user.user_id,
+            },
+         });
+      }
 
       return {
          metrics: {
-            totalLabs: isSuperOrPtj && !targetLabId ? await this.prisma.laboratory.count() : 0,
+            totalLabs,
             pendingCreditApplications: pendingCreditCount,
             pendingBookings,
             pendingResultUploads,
@@ -271,10 +331,12 @@ export class DashboardService {
                monthly: {
                   credit: { labels: monthlyLabels, data: monthlyRevenueCredit },
                   revenue: { labels: monthlyLabels, data: monthlyRevenueCash },
+                  payment_proof: { labels: monthlyLabels, data: monthlyRevenueCash },
                },
                weekly: {
                   credit: { labels: weeklyLabels, data: weeklyRevenueCredit },
                   revenue: { labels: weeklyLabels, data: weeklyRevenueCash },
+                  payment_proof: { labels: weeklyLabels, data: weeklyRevenueCash },
                },
             },
             userTypeDistribution,
@@ -374,17 +436,19 @@ export class DashboardService {
          },
          charts: {
             equipmentUsage: {
-               monthly: { labels: ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'], data: Array(12).fill(0) },
-               weekly: { labels: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'], data: Array(7).fill(0) },
+               monthly: { labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], data: Array(12).fill(0) },
+               weekly: { labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], data: Array(7).fill(0) },
             },
             revenueGeneration: {
                monthly: {
-                  credit: { labels: ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'], data: Array(12).fill(0) },
-                  revenue: { labels: ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'], data: Array(12).fill(0) },
+                  credit: { labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], data: Array(12).fill(0) },
+                  revenue: { labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], data: Array(12).fill(0) },
+                  payment_proof: { labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], data: Array(12).fill(0) },
                },
                weekly: {
-                  credit: { labels: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'], data: Array(7).fill(0) },
-                  revenue: { labels: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'], data: Array(7).fill(0) },
+                  credit: { labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], data: Array(7).fill(0) },
+                  revenue: { labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], data: Array(7).fill(0) },
+                  payment_proof: { labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], data: Array(7).fill(0) },
                },
             },
             userTypeDistribution: {

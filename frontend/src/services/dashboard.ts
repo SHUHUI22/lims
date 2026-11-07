@@ -34,10 +34,12 @@ export type DashboardStats = {
          weekly: {
             credit: ChartDataset;
             revenue: ChartDataset;
+            payment_proof?: ChartDataset;
          };
          monthly: {
             credit: ChartDataset;
             revenue: ChartDataset;
+            payment_proof?: ChartDataset;
          };
       };
       userTypeDistribution: {

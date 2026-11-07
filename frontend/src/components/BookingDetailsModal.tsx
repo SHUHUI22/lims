@@ -344,7 +344,7 @@ export default function BookingDetailsModal({
                                  <div className="space-y-0.5 min-w-0">
                                     <span className="block text-xs text-secondary font-semibold">{t('payment_method', 'Payment Method')}</span>
                                     <span className="text-sm font-bold text-primary block">
-                                       {booking.booking_method === 'CREDIT' ? (t('lims_credit') || 'Credit') : (t('payment_proof') || 'Payment Receipt')}
+                                       {booking.booking_method === 'CREDIT' ? (t('lims_credit') || 'Credit') : (t('payment_proof') || 'Payment Proof')}
                                     </span>
                                  </div>
                               </div>
@@ -431,14 +431,14 @@ export default function BookingDetailsModal({
                               {t('uploaded_documents', 'Uploaded Documents')}
                            </h3>
                            <div className="space-y-3 flex-1 min-h-0 max-h-34 sm:max-h-38 overflow-y-auto thin-scrollbar pr-1">
-                              {/* Payment Receipt */}
+                              {/* Payment Proof */}
                               {booking.booking_method === 'PAYMENT_PROOF' && (
                                  <div className="flex items-start gap-3">
                                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-field">
                                        <Receipt className="h-5 w-5 text-secondary" />
                                     </div>
                                     <div className="space-y-1.5 flex-1 min-w-0">
-                                       <span className="block text-xs text-secondary font-semibold">{t('payment_receipt_req', 'Payment Receipt')}</span>
+                                       <span className="block text-xs text-secondary font-semibold">{t('payment_receipt_req', 'Payment Proof')}</span>
                                        {(() => {
                                           const proof = parsePaymentProof(booking.payment_proof_url);
                                           if (!proof) {

@@ -304,7 +304,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                r.user_email ? `${r.user}\n${r.user_email}` : r.user,
                r.hours.toFixed(1),
                `RM ${Number(r.cost).toFixed(2)}`,
-               r.method === 'CREDIT' ? 'Credit' : 'Proof',
+               r.method === 'CREDIT' ? 'Credit' : 'Payment Proof',
                formatStatusTitleCase(r.status),
             ]);
 
@@ -847,7 +847,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                                        : 'bg-light-yellow text-amber-800 border border-yellow/30'
                                        }`}
                                  >
-                                    {r.method === 'CREDIT' ? 'Credit' : 'Proof'}
+                                    {r.method === 'CREDIT' ? 'Credit' : 'Payment Proof'}
                                  </span>
                               </td>
                               <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
@@ -905,7 +905,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                                        : 'bg-light-yellow text-amber-800 border border-yellow/30'
                                        }`}
                                  >
-                                    {r.method === 'CREDIT' ? 'Credit' : 'Proof'}
+                                    {r.method === 'CREDIT' ? 'Credit' : 'Payment Proof'}
                                  </span>
                               </td>
                               <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
