@@ -7,7 +7,6 @@ import {
    CreditCard,
    FlaskConical,
    FileBarChart,
-   Users,
    Building2,
    ClipboardCheck,
    BookText,

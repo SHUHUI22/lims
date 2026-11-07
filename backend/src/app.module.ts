@@ -20,6 +20,7 @@ import { StarModule } from './star/star.module';
 import { ApprovalWorkflowModule } from './approval-workflow/approval-workflow.module';
 import { FacultyModule } from './faculty/faculty.module';
 import { CreditApplicationModule } from './credit-application/credit-application.module';
+import { ReportsModule } from './reports/reports.module';
 
 @Module({
    imports: [
@@ -42,6 +43,7 @@ import { CreditApplicationModule } from './credit-application/credit-application
       StarModule,
       ApprovalWorkflowModule,
       CreditApplicationModule,
+      ReportsModule,
    ],
    controllers: [AppController],
    providers: [AppService],

@@ -40,12 +40,6 @@ export type BookingDetailsModalProps = {
    isAdmin?: boolean;
 };
 
-const getFileNameFromUrl = (value?: string | null) => {
-   if (!value) return '';
-   const fileName = value.split('/').pop() || '';
-   return fileName ? decodeURIComponent(fileName) : '';
-};
-
 const getUserRoleName = (booking?: BookingRow | null, t?: any) => {
    if (!booking) return 'N/A';
    const user = booking.user;

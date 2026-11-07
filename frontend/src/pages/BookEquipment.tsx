@@ -11,7 +11,6 @@ import {
    type CreditDetails,
    type AvailabilityResponse,
    type BookingRow,
-   parseSupportingDocUrls,
    parseSupportingDocItems,
    parsePaymentProof,
 } from '../services/booking';

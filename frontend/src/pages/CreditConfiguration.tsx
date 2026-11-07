@@ -483,9 +483,6 @@ export default function CreditConfiguration() {
       return currentWorkflow.stages.filter((s) => s.stage_order !== 3);
    }, [currentWorkflow, selectedWorkflowCode]);
 
-   const currentStage = currentWorkflowStages.find((s) => s.stage_id === selectedStageId);
-   const currentStageOrder = currentStage?.stage_order ?? (selectedWorkflowCode.startsWith('STUDENT') ? 2 : 1);
-
    const selectedFaculty = dbFaculties.find((f) => f.faculty_name === selectedFacultyName);
    const availableDepartments = selectedFaculty?.departments || [];
 

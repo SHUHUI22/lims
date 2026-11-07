@@ -1,5 +1,4 @@
 import { useEffect, useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getEquipmentUsageLogs, type UsageLog } from '../../../services/equipment.management';
 import { formatDate, filterByDateRange, downloadCsv } from '../../../utils/dateUtils';

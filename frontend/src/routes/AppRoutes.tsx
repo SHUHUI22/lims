@@ -30,6 +30,7 @@ import StarLabMonitoringPage from '../pages/star/StarLabMonitoringPage';
 import AssignedAuditsPage from '../pages/star/AssignedAuditsPage';
 import VerificationAuditPage from '../pages/star/VerificationAuditPage';
 import CreditApplicationsManagement from '../pages/CreditApplicationsManagement';
+import ReportsPage from '../pages/ReportsPage';
 import AppLayout from '../components/layouts/AppLayout';
 import { getToken, getUser, type AuthRole } from '../services/auth.storage';
 import {
@@ -144,7 +145,7 @@ const AppRoutes = () => {
                >
                   <Route
                      path="/reports"
-                     element={<div className="rounded-2xl bg-white p-8 shadow-sm">Reports</div>}
+                     element={<ReportsPage />}
                   />
                </Route>
 

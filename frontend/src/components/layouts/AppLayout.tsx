@@ -13,7 +13,7 @@ export default function AppLayout() {
    }
 
    return (
-      <div className="flex h-screen w-full max-w-full bg-slate-100 overflow-hidden relative">
+      <div className="app-layout-root flex h-screen w-full max-w-full bg-slate-100 overflow-hidden relative">
          {/* Backdrop Overlay for Mobile Sidebar */}
          {mobileOpen && (
             <div
@@ -25,10 +25,11 @@ export default function AppLayout() {
          {/* Sidebar with mobile state */}
          <Sidebar mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} />
 
-         <div className="flex h-screen flex-1 min-w-0 flex-col overflow-hidden bg-slate-100">
+         <div className="app-layout-main flex h-screen flex-1 min-w-0 flex-col overflow-hidden bg-slate-100">
+            {/* Topbar */}
             <Topbar onToggleSidebar={() => setMobileOpen(!mobileOpen)} />
 
-            <div className="flex-1 overflow-y-auto px-4 py-4 md:px-8 bg-slate-100">
+            <div className="app-layout-content flex-1 overflow-y-auto px-4 py-4 md:px-8 bg-slate-100">
                <Outlet />
             </div>
          </div>
