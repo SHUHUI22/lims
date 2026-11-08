@@ -617,7 +617,7 @@ export default function ManageLabs() {
                         {/* Faculty Field */}
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('faculty')}
+                              {t('faculty')} <span className="text-red">*</span>
                            </label>
                            <div className="relative">
                               <select
@@ -650,7 +650,7 @@ export default function ManageLabs() {
                         {/* Department Field */}
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('department')}
+                              {t('department')} <span className="text-red">*</span>
                            </label>
                            <div className="relative">
                               <select
@@ -687,7 +687,7 @@ export default function ManageLabs() {
                         {/* Lab Name Field */}
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('lab_name')}
+                              {t('lab_name')} <span className="text-red">*</span>
                            </label>
                            <input
                               name="lab_name"
@@ -703,7 +703,7 @@ export default function ManageLabs() {
                         {/* Location Field */}
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('location')}
+                              {t('location')} <span className="text-red">*</span>
                            </label>
                            <input
                               name="location"
