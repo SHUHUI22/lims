@@ -18,6 +18,7 @@ import {
    Calendar,
    DollarSign,
    AlertCircle,
+   AlertTriangle,
    Hash,
    MapPin,
    Microscope,
@@ -681,14 +682,11 @@ export default function ResultManagement() {
                                           )}
                                        </div>
                                     ) : (
-                                       <div className="flex gap-3 p-4 bg-light-yellow/40 border border-yellow/20 text-yellow text-sm font-semibold rounded-xl animate-shake">
-                                          <AlertCircle size={20} className="shrink-0 mt-0.5" />
-                                          <div>
-                                             <p className="font-bold text-primary">Notice:</p>
-                                             <p className="text-secondary font-medium">
-                                                File uploads are blocked for ISO and INDUSTRIAL classifications. You must write a comprehensive remark or description below instead.
-                                             </p>
-                                          </div>
+                                       <div className="flex items-start gap-2.5 p-3.5 bg-light-yellow/30 border border-yellow/30 rounded-xl text-xs leading-relaxed text-amber-900">
+                                          <AlertTriangle size={16} className="text-yellow shrink-0 mt-0.5" />
+                                          <p className="font-medium leading-relaxed text-xs text-amber-900">
+                                             File uploads are blocked for ISO and INDUSTRIAL classifications. You must write a comprehensive remark or description below instead.
+                                          </p>
                                        </div>
                                     )}
 
@@ -701,7 +699,7 @@ export default function ResultManagement() {
                                           {uploadClassification !== 'NON_ISO' && <span className="text-red">*</span>}
                                        </label>
                                        <textarea
-                                          rows={5}
+                                          rows={6}
                                           required={uploadClassification !== 'NON_ISO'}
                                           value={uploadRemark}
                                           onChange={(e) => setUploadRemark(e.target.value)}
@@ -710,7 +708,7 @@ export default function ResultManagement() {
                                                 ? 'Add any additional notes about this upload...'
                                                 : 'Provide result details, values, parameters...'
                                           }
-                                          className="w-full rounded-lg border border-light-gray bg-white px-4 py-2.5 text-sm text-primary focus:border-primary focus:outline-none transition font-medium resize-none placeholder:text-secondary/60"
+                                          className="w-full rounded-lg border border-light-gray bg-white px-4 py-2.5 text-sm text-primary focus:border-primary focus:outline-none transition font-medium resize-none thin-scrollbar overflow-y-auto placeholder:text-secondary/60"
                                        />
                                     </div>
                                  </div>
@@ -766,7 +764,7 @@ export default function ResultManagement() {
                                           <span className="block text-xs text-secondary font-semibold">
                                              {activeBooking.result.classification === 'NON_ISO' ? 'Remark' : 'Result Description'}
                                           </span>
-                                          <div className="p-3.5 bg-field/60 border border-slate-200/80 rounded-xl shadow-2xs text-sm font-medium text-primary max-h-40 overflow-y-auto whitespace-pre-wrap break-words max-w-full">
+                                          <div className="p-3.5 bg-field/60 border border-slate-200/80 rounded-xl shadow-2xs text-sm font-medium text-primary h-[110px] overflow-y-auto thin-scrollbar whitespace-pre-wrap break-words max-w-full">
                                              {activeBooking.result.remark || <span className="text-xs text-secondary/40 font-medium">—</span>}
                                           </div>
                                        </div>
@@ -976,7 +974,7 @@ export default function ResultManagement() {
                   /* EMPTY STATE FOR SURVEY */
                   <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px] animate-in fade-in duration-200">
                      <Inbox size={48} className="mb-2 opacity-40 text-primary" />
-                     <p className="text-lg font-bold text-secondary">No Survey Feedback Submitted</p>
+                     <p className="text-lg font-bold text-secondary">No survey feedback submitted.</p>
                      <p className="text-sm font-medium text-secondary mt-1">
                         The customer has not completed the feedback survey yet.
                      </p>
@@ -1221,7 +1219,7 @@ export default function ResultManagement() {
                      <p className="text-lg font-bold text-secondary">
                         {hasActiveFilters
                            ? 'No result match the filter criteria.'
-                           : 'No completed bookings found'}
+                           : 'No completed bookings found.'}
                      </p>
                      <p className="text-sm font-medium text-secondary mt-1">
                         {hasActiveFilters

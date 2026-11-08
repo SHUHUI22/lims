@@ -550,7 +550,7 @@ export default function Result() {
                                        <span className="block text-xs text-secondary font-semibold">
                                           {activeResultDetails.classification === 'NON_ISO' ? 'Remark' : 'Result Description'}
                                        </span>
-                                       <div className="p-3.5 bg-field/60 border border-slate-200/80 rounded-xl shadow-2xs text-sm font-medium text-primary max-h-40 overflow-y-auto whitespace-pre-wrap break-words max-w-full">
+                                       <div className="p-3.5 bg-field/60 border border-slate-200/80 rounded-xl shadow-2xs text-sm font-medium text-primary max-h-40 overflow-y-auto thin-scrollbar whitespace-pre-wrap break-words max-w-full">
                                           {activeResultDetails.remark || <span className="text-xs text-secondary/40 font-medium">—</span>}
                                        </div>
                                     </div>
@@ -748,7 +748,7 @@ export default function Result() {
                /* EMPTY STATE FOR SURVEY */
                <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px] animate-in fade-in duration-200">
                   <Inbox size={48} className="mb-2 opacity-40 text-primary" />
-                  <p className="text-lg font-bold text-secondary">No Survey Feedback Submitted</p>
+                  <p className="text-lg font-bold text-secondary">No survey feedback submitted.</p>
                   <p className="text-sm font-medium text-secondary mt-1">
                      No feedback has been submitted for this booking yet.
                   </p>

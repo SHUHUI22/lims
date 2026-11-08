@@ -132,10 +132,6 @@ export default function SurveyQuestionsManagement() {
       e.preventDefault();
       setFormError('');
 
-      if (!formDescription.trim()) {
-         setFormError('Question description is required.');
-         return;
-      }
 
       const sectionValue = formSection === 'CUSTOM' ? customSectionName.trim().toUpperCase() : formSection;
       if (formSection === 'CUSTOM' && !sectionValue) {
@@ -176,10 +172,6 @@ export default function SurveyQuestionsManagement() {
       setFormError('');
 
       if (!editQuestion) return;
-      if (!formDescription.trim()) {
-         setFormError('Question description is required.');
-         return;
-      }
 
       setFormLoading(true);
       try {
@@ -457,9 +449,10 @@ export default function SurveyQuestionsManagement() {
                         {!editQuestion && (
                            <>
                               <div className="flex flex-col gap-2">
-                                 <label className="text-sm font-semibold text-secondary">Form Section</label>
+                                 <label className="text-sm font-semibold text-secondary">Form Section <span className="text-red">*</span></label>
                                  <div className="relative">
                                     <select
+                                       required
                                        value={formSection}
                                        onChange={(e) => {
                                           setFormSection(e.target.value);
@@ -491,9 +484,10 @@ export default function SurveyQuestionsManagement() {
                               {/* Custom Section Input */}
                               {showCustomSectionInput && (
                                  <div className="flex flex-col gap-2 animate-in fade-in slide-in-from-top-1 duration-150">
-                                    <label className="text-sm font-semibold text-secondary">Custom Section Name</label>
+                                    <label className="text-sm font-semibold text-secondary">Custom Section Name <span className="text-red">*</span></label>
                                     <input
                                        type="text"
+                                       required={showCustomSectionInput}
                                        placeholder="e.g. FACILITIES / ENVIRONMENT"
                                        value={customSectionName}
                                        onChange={(e) => setCustomSectionName(e.target.value.toUpperCase())}
@@ -506,8 +500,9 @@ export default function SurveyQuestionsManagement() {
 
                         {/* Question Description text */}
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">Question Description</label>
+                           <label className="text-sm font-semibold text-secondary">Question Description <span className="text-red">*</span></label>
                            <textarea
+                              required
                               rows={3}
                               placeholder="e.g. Quality of reporting / Timeliness of work performed"
                               value={formDescription}

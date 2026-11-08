@@ -29,7 +29,7 @@ type LabAdminListItem = {
    };
 };
 
-export default function ManageLabs() {
+function ManageLabs() {
    const { t } = useTranslation();
    const [search, setSearch] = useState('');
    const [filterFaculty, setFilterFaculty] = useState('ALL');
@@ -930,3 +930,5 @@ export default function ManageLabs() {
       </div>
    );
 }
+
+export default ManageLabs;
