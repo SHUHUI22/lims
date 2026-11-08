@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
    getEquipmentCalibrationHistory,
@@ -7,13 +7,12 @@ import {
    deleteEquipmentCalibration,
    type CalibrationHistory,
 } from '../../../services/equipment.management';
-import { formatDate, filterByDateRange, downloadCsv } from '../../../utils/dateUtils';
-import { Plus, Trash2, Edit3, ExternalLink } from 'lucide-react';
+import { formatDate, filterByDateRange } from '../../../utils/dateUtils';
+import { Plus, Trash2, Pencil, ExternalLink, FileUp, FileText } from 'lucide-react';
 import { resolveAssetUrl } from '../../../services/auth.api';
 import TabLoadingSpinner from './shared/TabLoadingSpinner';
 import TabError from './shared/TabError';
 import DateRangeFilter from './shared/DateRangeFilter';
-import ExportCsvButton from './shared/ExportCsvButton';
 import ModalFooter from './shared/ModalFooter';
 import TablePagination from './shared/TablePagination';
 import ConfirmModal from '../../ConfirmModal';
@@ -43,6 +42,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
    const [formNextCalibration, setFormNextCalibration] = useState('');
    const [formFileName, setFormFileName] = useState('');
    const [certificateFile, setCertificateFile] = useState<File | null>(null);
+   const fileInputRef = useRef<HTMLInputElement>(null);
 
    // Delete confirmation states
    const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
@@ -74,20 +74,6 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
       () => filteredHistory.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
       [filteredHistory, page]
    );
-
-   const handleExportCsv = () => {
-      downloadCsv(
-         `equipment_calibration_history_${equipmentId}`,
-         ['Date Calibrated', 'Calibrated By', 'Certificate No', 'Next Calibration', 'Status'],
-         filteredHistory.map((item) => [
-            item.date,
-            item.calibrated_by,
-            item.certificate_no,
-            item.next_calibration,
-            item.status,
-         ])
-      );
-   };
 
    const handleAddClick = () => {
       setEditingRecord(null);
@@ -189,7 +175,6 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
                      setPage(1);
                   }}
                />
-               <ExportCsvButton onClick={handleExportCsv} disabled={filteredHistory.length === 0} />
                <button
                   type="button"
                   onClick={handleAddClick}
@@ -201,208 +186,278 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
             </div>
          </div>
 
-         <div className="overflow-x-auto rounded-2xl border border-light-gray shadow-sm">
-            <table className="min-w-full">
-               <thead className="bg-field">
-                  <tr className="text-left text-sm font-semibold text-secondary">
-                     <th className="px-6 py-3">{t('date_calibrated')}</th>
-                     <th className="px-6 py-3">{t('calibrated_by')}</th>
-                     <th className="px-6 py-3">{t('certificate_no')}</th>
-                     <th className="px-6 py-3">{t('next_calibration')}</th>
-                     <th className="px-6 py-3">{t('status')}</th>
-                     <th className="px-6 py-3 text-right">{t('actions')}</th>
-                  </tr>
-               </thead>
-               <tbody className="bg-white">
-                  {paginatedHistory.length === 0 ? (
-                     <tr>
-                        <td className="px-6 py-8 text-center text-secondary" colSpan={6}>
-                           {t('no_calibration_history')}
-                        </td>
+         <div className="rounded-2xl bg-white shadow-sm border border-light-gray overflow-hidden">
+            <div className="overflow-x-auto">
+               <table className="w-full text-left border-collapse">
+                  <thead>
+                     <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
+                        <th className="px-6 py-3.5">{t('date_calibrated')}</th>
+                        <th className="px-4 py-3.5">{t('calibrated_by')}</th>
+                        <th className="px-4 py-3.5">{t('certificate_no')}</th>
+                        <th className="px-4 py-3.5">{t('next_calibration')}</th>
+                        <th className="px-4 py-3.5 text-center">{t('status')}</th>
+                        <th className="px-6 py-3.5 text-right">{t('actions')}</th>
                      </tr>
-                  ) : (
-                     paginatedHistory.map((record) => (
-                        <tr
-                           key={record.calibration_id}
-                           className="border-b border-light-gray bg-white text-primary hover:bg-gray-50 last:border-b-0"
-                        >
-                           <td className="px-6 py-4 whitespace-nowrap">
-                              {formatDate(record.date)}
-                           </td>
-                           <td className="px-6 py-4">{record.calibrated_by}</td>
-                           <td className="px-6 py-4">
-                              {record.file_url ? (
-                                 <a
-                                    href={resolveAssetUrl(record.file_url)}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="inline-flex items-center gap-1 font-mono text-primary hover:text-selected hover:underline"
-                                 >
-                                    {record.certificate_no}
-                                    <ExternalLink size={14} className="text-secondary" />
-                                 </a>
-                              ) : (
-                                 <span className="font-mono font-semibold">
-                                    {record.certificate_no}
-                                 </span>
-                              )}
-                           </td>
-                           <td className="px-6 py-4 whitespace-nowrap">
-                              {formatDate(record.next_calibration)}
-                           </td>
-                           <td className="px-6 py-4">
-                              <span
-                                 className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold border ${record.status === 'VALID' ? 'bg-light-green border-green text-green' : 'bg-light-red border-red text-red'}`}
-                              >
-                                 {t(record.status === 'VALID' ? 'valid' : 'expired')}
-                              </span>
-                           </td>
-                           <td className="px-6 py-4 text-right">
-                              <div className="flex items-center justify-end gap-2">
-                                 <button
-                                    type="button"
-                                    onClick={() => handleEditClick(record)}
-                                    className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer"
-                                 >
-                                    <Edit3 size={18} />
-                                 </button>
-                                 <button
-                                    type="button"
-                                    onClick={() => handleDeleteClick(record.calibration_id)}
-                                    className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-red-max active:scale-95 cursor-pointer"
-                                 >
-                                    <Trash2 size={18} />
-                                 </button>
-                              </div>
+                  </thead>
+                  <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
+                     {paginatedHistory.length === 0 ? (
+                        <tr>
+                           <td className="px-6 py-8 text-center text-secondary font-medium" colSpan={6}>
+                              {t('no_calibration_history')}
                            </td>
                         </tr>
-                     ))
-                  )}
-               </tbody>
-            </table>
+                     ) : (
+                        paginatedHistory.map((record) => (
+                           <tr
+                              key={record.calibration_id}
+                              className="hover:bg-slate-50/50 transition"
+                           >
+                              <td className="px-6 py-3.5 align-middle font-semibold text-xs text-primary whitespace-nowrap">
+                                 {formatDate(record.date)}
+                              </td>
+                              <td className="px-4 py-3.5 align-middle font-semibold text-xs text-primary">{record.calibrated_by}</td>
+                              <td className="px-4 py-3.5 align-middle font-semibold text-xs text-primary">
+                                 {record.file_url ? (
+                                    <a
+                                       href={resolveAssetUrl(record.file_url)}
+                                       target="_blank"
+                                       rel="noreferrer"
+                                       className="inline-flex items-center gap-1 font-mono text-primary hover:text-selected hover:underline"
+                                    >
+                                       {record.certificate_no}
+                                       <ExternalLink size={14} className="text-secondary" />
+                                    </a>
+                                 ) : (
+                                    <span className="font-mono font-semibold">
+                                       {record.certificate_no}
+                                    </span>
+                                 )}
+                              </td>
+                              <td className="px-4 py-3.5 align-middle font-semibold text-xs text-primary whitespace-nowrap">
+                                 {formatDate(record.next_calibration)}
+                              </td>
+                              <td className="px-4 py-3.5 align-middle text-center whitespace-nowrap">
+                                 <span
+                                    className={`inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${record.status === 'VALID' ? 'bg-light-green border-green/20 text-green' : 'bg-light-red border-red/20 text-red'}`}
+                                 >
+                                    {record.status === 'VALID' ? t('valid', 'Valid') : t('expired', 'Expired')}
+                                 </span>
+                              </td>
+                              <td className="px-6 py-3.5 align-middle text-right whitespace-nowrap">
+                                 <div className="flex items-center justify-end gap-2">
+                                    <button
+                                       type="button"
+                                       onClick={() => handleEditClick(record)}
+                                       className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center"
+                                       title={t('edit')}
+                                    >
+                                       <Pencil size={18} />
+                                    </button>
+                                    <button
+                                       type="button"
+                                       onClick={() => handleDeleteClick(record.calibration_id)}
+                                       className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-light-red active:scale-95 cursor-pointer flex items-center justify-center"
+                                       title={t('delete')}
+                                    >
+                                       <Trash2 size={18} />
+                                    </button>
+                                 </div>
+                              </td>
+                           </tr>
+                        ))
+                     )}
+                  </tbody>
+               </table>
+            </div>
+
+            {/* Pagination (card footer) */}
+            {filteredHistory.length > PAGE_SIZE && (
+               <div className="px-6 py-3.5 border-t border-light-gray bg-field/30">
+                  <TablePagination
+                     page={page}
+                     pageSize={PAGE_SIZE}
+                     total={filteredHistory.length}
+                     onPageChange={setPage}
+                     className="w-full"
+                  />
+               </div>
+            )}
          </div>
 
-         <TablePagination
-            page={page}
-            pageSize={PAGE_SIZE}
-            total={filteredHistory.length}
-            onPageChange={setPage}
-            onPrev={() => setPage((p) => Math.max(1, p - 1))}
-            onNext={() => setPage((p) => p + 1)}
-         />
-
+         {/* Add/Edit Modal */}
          {showModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 px-4">
-               <form
-                  onSubmit={handleFormSubmit}
-                  className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4"
+            <div
+               className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 backdrop-blur-xs p-4"
+               onClick={() => setShowModal(false)}
+            >
+               <div
+                  className="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden border border-light-gray flex flex-col relative animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]"
+                  onClick={(e) => e.stopPropagation()}
                >
-                  <div className="border-b border-light-gray pb-3">
-                     <h3 className="text-lg font-bold text-primary">
-                        {editingRecord ? t('edit_calibration_record') : t('add_calibration_record')}
+                  {/* Modal Header */}
+                  <div className="p-5 border-b border-light-gray bg-field shrink-0">
+                     <h3 className="text-2xl font-semibold text-primary">
+                        {editingRecord ? t('edit_calibration_record', 'Edit Calibration Record') : t('add_calibration_record', 'Add Calibration Record')}
                      </h3>
                   </div>
-                  <div className="space-y-3">
-                     <label className="block">
-                        <span className="block text-sm font-semibold text-secondary mb-1">
-                           {t('date_calibrated')}
-                        </span>
-                        <input
-                           type="date"
-                           required
-                           value={formDate}
-                           onChange={(e) => setFormDate(e.target.value)}
-                           className="w-full rounded-xl border border-light-gray bg-field px-4 py-2.5 outline-none text-primary cursor-pointer"
-                        />
-                     </label>
-                     <label className="block">
-                        <span className="block text-sm font-semibold text-secondary mb-1">
-                           {t('calibrated_by')}
-                        </span>
-                        <input
-                           type="text"
-                           required
-                           value={formCalibratedBy}
-                           onChange={(e) => setFormCalibratedBy(e.target.value)}
-                           placeholder="e.g. Standards Labs Inc."
-                           className="w-full rounded-xl border border-light-gray bg-field px-4 py-2.5 outline-none text-primary"
-                        />
-                     </label>
-                     <label className="block">
-                        <span className="block text-sm font-semibold text-secondary mb-1">
-                           {t('certificate_no')}
-                        </span>
-                        <input
-                           type="text"
-                           required
-                           value={formCertificateNo}
-                           onChange={(e) => setFormCertificateNo(e.target.value)}
-                           placeholder="e.g. CAL-2026-XXXX"
-                           className="w-full rounded-xl border border-light-gray bg-field px-4 py-2.5 outline-none text-primary"
-                        />
-                     </label>
-                     <label className="block">
-                        <span className="block text-sm font-semibold text-secondary mb-1">
-                           {t('next_calibration')}
-                        </span>
-                        <input
-                           type="date"
-                           required
-                           value={formNextCalibration}
-                           onChange={(e) => setFormNextCalibration(e.target.value)}
-                           className="w-full rounded-xl border border-light-gray bg-field px-4 py-2.5 outline-none text-primary"
-                        />
-                     </label>
-                     <div className="space-y-1.5">
-                        <label className="block">
-                           <span className="block text-sm font-semibold text-secondary mb-1">
-                              {t('upload_certificate_file')}
-                           </span>
+
+                  {/* Modal Body & Footer */}
+                  <form onSubmit={handleFormSubmit} className="flex flex-col flex-1 min-h-0">
+                     <div className="p-6 space-y-4 overflow-y-auto flex-1">
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">
+                              {t('date_calibrated')} <span className="text-red">*</span>
+                           </label>
                            <input
-                              type="file"
-                              accept=".pdf,.png,.jpg,.jpeg"
-                              onChange={(e) => {
-                                 const file = e.target.files?.[0] || null;
-                                 setCertificateFile(file);
-                                 setFormFileName(file?.name || '');
-                              }}
-                              className="w-full text-xs text-secondary file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-field file:text-primary hover:file:bg-light-gray cursor-pointer"
+                              type="date"
+                              required
+                              value={formDate}
+                              onChange={(e) => setFormDate(e.target.value)}
+                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110"
                            />
-                        </label>
-                        {editingRecord && editingRecord.file_url && formFileName === 'certificate.pdf' && (
-                           <div className="flex items-center justify-between rounded-xl bg-field px-3 py-2 text-xs border border-light-gray animate-fadeIn">
-                              <div className="flex items-center gap-1.5 text-primary min-w-0">
-                                 <span className="text-secondary font-medium shrink-0">{t('existing_file')}:</span>
-                                 <span className="truncate font-mono">{editingRecord.file_url.split('/').pop()}</span>
-                              </div>
-                              <div className="flex items-center gap-2 shrink-0 ml-2">
-                                 <a
-                                    href={resolveAssetUrl(editingRecord.file_url)}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="text-primary hover:text-selected hover:underline font-semibold flex items-center gap-0.5"
-                                 >
-                                    {t('preview')}
-                                    <ExternalLink size={14} />
-                                 </a>
-                                 <button
-                                    type="button"
-                                    onClick={() => {
-                                       setFormFileName('');
-                                       setCertificateFile(null);
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">
+                              {t('calibrated_by')} <span className="text-red">*</span>
+                           </label>
+                           <input
+                              type="text"
+                              required
+                              value={formCalibratedBy}
+                              onChange={(e) => setFormCalibratedBy(e.target.value)}
+                              placeholder="e.g. Standards Labs Inc."
+                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
+                           />
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">
+                              {t('certificate_no')} <span className="text-red">*</span>
+                           </label>
+                           <input
+                              type="text"
+                              required
+                              value={formCertificateNo}
+                              onChange={(e) => setFormCertificateNo(e.target.value)}
+                              placeholder="e.g. CAL-2026-XXXX"
+                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
+                           />
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">
+                              {t('next_calibration')} <span className="text-red">*</span>
+                           </label>
+                           <input
+                              type="date"
+                              required
+                              value={formNextCalibration}
+                              onChange={(e) => setFormNextCalibration(e.target.value)}
+                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110"
+                           />
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">
+                              {t('upload_certificate_file')}
+                           </label>
+                           {certificateFile || (editingRecord?.file_url && formFileName) ? (
+                              <div className="flex items-center justify-between gap-3 rounded-xl border border-light-gray bg-field/60 hover:bg-white hover:border-primary/40 px-3 py-2 text-xs text-primary transition shadow-2xs">
+                                 <div className="flex items-center gap-2.5 min-w-0 flex-1 overflow-hidden">
+                                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white border border-light-gray text-primary">
+                                       <FileText size={16} />
+                                    </div>
+                                    <span
+                                       className="font-semibold truncate text-xs text-primary"
+                                       title={
+                                          certificateFile
+                                             ? certificateFile.name
+                                             : editingRecord?.file_url
+                                             ? editingRecord.file_url.split('/').pop() || formFileName
+                                             : formFileName
+                                       }
+                                    >
+                                       {certificateFile
+                                          ? certificateFile.name
+                                          : editingRecord?.file_url
+                                          ? editingRecord.file_url.split('/').pop() || formFileName
+                                          : formFileName}
+                                    </span>
+                                 </div>
+                                 <div className="flex items-center gap-1 shrink-0">
+                                    {editingRecord?.file_url && !certificateFile && (
+                                       <a
+                                          href={resolveAssetUrl(editingRecord.file_url)}
+                                          target="_blank"
+                                          rel="noreferrer"
+                                          className="text-secondary hover:text-selected transition p-1.5 rounded-lg hover:bg-light-gray/60 cursor-pointer flex items-center gap-1 text-xs font-semibold"
+                                          title={t('preview', 'Preview')}
+                                       >
+                                          <ExternalLink size={14} />
+                                       </a>
+                                    )}
+                                    <button
+                                       type="button"
+                                       onClick={() => fileInputRef.current?.click()}
+                                       className="text-secondary/70 hover:text-primary transition p-1.5 rounded-lg hover:bg-light-gray/60 cursor-pointer text-xs font-semibold"
+                                       title={t('change', 'Change')}
+                                    >
+                                       {t('change', 'Change')}
+                                    </button>
+                                    <button
+                                       type="button"
+                                       onClick={() => {
+                                          setCertificateFile(null);
+                                          setFormFileName('');
+                                          if (fileInputRef.current) fileInputRef.current.value = '';
+                                       }}
+                                       className="text-secondary/70 hover:text-red transition p-1.5 rounded-lg hover:bg-light-red/30 cursor-pointer"
+                                       title={t('remove', 'Remove')}
+                                    >
+                                       <Trash2 size={14} />
+                                    </button>
+                                 </div>
+                                 <input
+                                    ref={fileInputRef}
+                                    type="file"
+                                    accept=".pdf,.png,.jpg,.jpeg"
+                                    className="hidden"
+                                    onChange={(e) => {
+                                       const file = e.target.files?.[0] || null;
+                                       setCertificateFile(file);
+                                       setFormFileName(file?.name || '');
                                     }}
-                                    className="text-red hover:text-red-max p-0.5 rounded transition hover:bg-light-red cursor-pointer"
-                                    title={t('remove') || 'Remove'}
-                                 >
-                                    <Trash2 size={14} />
-                                 </button>
+                                 />
                               </div>
-                           </div>
-                        )}
+                           ) : (
+                              <div className="border-2 border-dashed border-light-gray rounded-xl px-4 py-3.5 flex items-center justify-center gap-2 hover:border-primary transition relative bg-slate-50/50 cursor-pointer group">
+                                 <FileUp size={18} className="text-secondary group-hover:text-primary transition-colors shrink-0" />
+                                 <span className="text-xs font-semibold text-secondary group-hover:text-primary transition-colors truncate">
+                                    {t('select_or_drop_file', 'Select or drop file here')}
+                                 </span>
+                                 <input
+                                    ref={fileInputRef}
+                                    type="file"
+                                    accept=".pdf,.png,.jpg,.jpeg"
+                                    className="absolute inset-0 opacity-0 cursor-pointer"
+                                    onChange={(e) => {
+                                       const file = e.target.files?.[0] || null;
+                                       setCertificateFile(file);
+                                       setFormFileName(file?.name || '');
+                                    }}
+                                 />
+                              </div>
+                           )}
+                        </div>
                      </div>
-                  </div>
-                  <ModalFooter onCancel={() => setShowModal(false)} />
-               </form>
+
+                     <ModalFooter
+                        onCancel={() => setShowModal(false)}
+                        submitLabel={editingRecord ? 'save_changes' : 'save'}
+                     />
+                  </form>
+               </div>
             </div>
          )}
          {/* Confirm Delete Modal */}

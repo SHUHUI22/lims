@@ -11,13 +11,13 @@ import { formatDatetime } from '../../../utils/dateUtils';
 import { getUser } from '../../../services/auth.storage';
 import {
    Trash2,
-   Edit3,
+   Pencil,
    Lock,
    AlertTriangle,
    Calendar,
    Clock,
-   ArrowLeft,
-   ArrowRight,
+   ChevronLeft,
+   ChevronRight,
 } from 'lucide-react';
 import TabLoadingSpinner from './shared/TabLoadingSpinner';
 import TabError from './shared/TabError';
@@ -109,7 +109,6 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
 
    const [calendarWeekStart, setCalendarWeekStart] = useState<Date>(getMondayOf(new Date()));
    const [calendarAvailability, setCalendarAvailability] = useState<any>(null);
-   const [calendarAvailabilityLoading, setCalendarAvailabilityLoading] = useState(false);
 
    const [selectedCalSlot, setSelectedCalSlot] = useState<{
       date: Date;
@@ -123,7 +122,6 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
 
    // Load availability when modal is open or week changes
    const loadCalendarAvailability = async () => {
-      setCalendarAvailabilityLoading(true);
       const mon = calendarWeekStart;
       const pad = (n: number) => n.toString().padStart(2, '0');
       const startWeekStr = `${mon.getFullYear()}-${pad(mon.getMonth() + 1)}-${pad(mon.getDate())}`;
@@ -134,8 +132,6 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
          setCalendarAvailability(res.data);
       } catch (err) {
          console.error('Failed to load availability for calendar blocker', err);
-      } finally {
-         setCalendarAvailabilityLoading(false);
       }
    };
 
@@ -150,6 +146,14 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
       d.setDate(d.getDate() + idx);
       return d;
    });
+
+   const isCurrentWeek =
+      getMondayOf(new Date()).toDateString() === calendarWeekStart.toDateString();
+
+   const handleToday = () => {
+      setCalendarWeekStart(getMondayOf(new Date()));
+      setSelectedCalSlot(null);
+   };
 
    const shiftCalendarWeek = (weeks: number) => {
       const next = new Date(calendarWeekStart);
@@ -225,12 +229,19 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
       if (slotIdx === selectedCalSlot.startIndex) {
          setSelectedCalSlot(null);
       } else if (slotIdx < selectedCalSlot.startIndex) {
+         for (let i = slotIdx; i < selectedCalSlot.startIndex; i++) {
+            const s = getSlotStatus(day, i);
+            if (s !== 'AVAILABLE' && s !== 'EDITING') {
+               setCalBlockError('The selected range contains unavailable or booked slots.');
+               return;
+            }
+         }
          setSelectedCalSlot({ date: day, startIndex: slotIdx, endIndex: selectedCalSlot.endIndex });
       } else {
          for (let i = selectedCalSlot.startIndex; i <= slotIdx; i++) {
             const s = getSlotStatus(day, i);
             if (s !== 'AVAILABLE' && s !== 'EDITING') {
-               alert('The selected range contains unavailable or booked slots.');
+               setCalBlockError('The selected range contains unavailable or booked slots.');
                return;
             }
          }
@@ -400,11 +411,6 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
       return `${start.toLocaleDateString(calendarLocale, { month: 'short', day: 'numeric' }).toUpperCase()} – ${end.toLocaleDateString(calendarLocale, { month: 'short', day: 'numeric' }).toUpperCase()}`;
    };
 
-   const formatCalendarWeekday = (date: Date) => {
-      const opts: Intl.DateTimeFormatOptions = { weekday: 'long' };
-      return date.toLocaleDateString(calendarLocale, opts).toUpperCase();
-   };
-
    if (loading) return <TabLoadingSpinner />;
    if (error) return <TabError message={error} />;
 
@@ -427,106 +433,112 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
          </div>
 
          {/* Table */}
-         <div className="overflow-x-auto rounded-2xl border border-light-gray shadow-sm">
-            <table className="min-w-full">
-               <thead className="bg-field">
-                  <tr className="text-left text-sm font-semibold text-secondary">
-                     <th className="px-6 py-3">{t('start_date_time')}</th>
-                     <th className="px-6 py-3">{t('end_date_time')}</th>
-                     <th className="px-6 py-3">{t('reason_description')}</th>
-                     <th className="px-6 py-3">{t('status')}</th>
-                     {isAdmin && <th className="px-6 py-3 text-right">{t('actions')}</th>}
-                  </tr>
-               </thead>
-               <tbody className="bg-white">
-                  {paginatedHistory.length === 0 ? (
-                     <tr>
-                        <td
-                           className="px-6 py-8 text-center text-secondary"
-                           colSpan={isAdmin ? 5 : 4}
-                        >
-                           {t('no_blocked_schedules')}
-                        </td>
+         <div className="rounded-2xl bg-white shadow-sm border border-light-gray overflow-hidden">
+            <div className="overflow-x-auto">
+               <table className="w-full text-left border-collapse">
+                  <thead>
+                     <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
+                        <th className="px-6 py-3.5">{t('start_date_time')}</th>
+                        <th className="px-4 py-3.5">{t('end_date_time')}</th>
+                        <th className="px-4 py-3.5">{t('reason_description')}</th>
+                        <th className="px-4 py-3.5 text-center">{t('status')}</th>
+                        {isAdmin && <th className="px-6 py-3.5 text-right">{t('actions')}</th>}
                      </tr>
-                  ) : (
-                     paginatedHistory.map((record) => {
-                        const past = isPast(record.end_time);
-                        return (
-                           <tr
-                              key={record.block_id}
-                              className={`border-b border-light-gray bg-white text-primary hover:bg-gray-50 last:border-b-0 ${past ? 'opacity-50 bg-slate-50/50' : ''}`}
+                  </thead>
+                  <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
+                     {paginatedHistory.length === 0 ? (
+                        <tr>
+                           <td
+                              className="px-6 py-8 text-center text-secondary font-medium"
+                              colSpan={isAdmin ? 5 : 4}
                            >
-                              <td className="px-6 py-4 whitespace-nowrap">
-                                 {formatDatetime(record.start_time)}
-                              </td>
-                              <td className="px-6 py-4 whitespace-nowrap">
-                                 {formatDatetime(record.end_time)}
-                              </td>
-                              <td className="px-6 py-4 max-w-xs truncate text-primary">
-                                 {record.reason || t('blocked')}
-                              </td>
-                              <td className="px-6 py-4 whitespace-nowrap">
-                                 {past ? (
-                                    <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold border bg-red-50 border-red text-red">
-                                       <Lock size={14} className="mr-1" />
-                                       {t('past')}
-                                    </span>
-                                 ) : (
-                                    <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold border bg-emerald-50 border-green text-green">
-                                       {t('active_future')}
-                                    </span>
-                                 )}
-                              </td>
-                              {isAdmin && (
-                                 <td className="px-6 py-4 text-right">
-                                    <div className="flex items-center justify-end gap-2">
-                                       <button
-                                          type="button"
-                                          onClick={() => handleEditClick(record)}
-                                          disabled={past}
-                                          className={`rounded-lg bg-light-gray p-2 transition active:scale-95 ${past ? 'cursor-not-allowed text-secondary' : 'text-primary hover:bg-secondary cursor-pointer'}`}
-                                          title={
-                                             past
-                                                ? t('past_blocked_slots_cannot_edit')
-                                                : t('edit_blocked_slot_title')
-                                          }
-                                       >
-                                          <Edit3 size={14} />
-                                       </button>
-                                       <button
-                                          type="button"
-                                          onClick={() =>
-                                             handleDeleteClick(record.block_id, record.end_time)
-                                          }
-                                          disabled={past}
-                                          className={`rounded-lg bg-light-gray p-2 transition active:scale-95 ${past ? 'cursor-not-allowed text-red' : 'text-red hover:bg-red-max cursor-pointer'}`}
-                                          title={
-                                             past
-                                                ? t('past_blocked_slots_cannot_remove')
-                                                : t('remove_blocked_slot_title')
-                                          }
-                                       >
-                                          <Trash2 size={14} />
-                                       </button>
-                                    </div>
+                              {t('no_blocked_schedules')}
+                           </td>
+                        </tr>
+                     ) : (
+                        paginatedHistory.map((record) => {
+                           const past = isPast(record.end_time);
+                           return (
+                              <tr
+                                 key={record.block_id}
+                                 className={`hover:bg-slate-50/50 transition ${past ? 'opacity-60 bg-slate-50/30' : ''}`}
+                              >
+                                 <td className="px-6 py-3.5 align-middle font-semibold text-xs text-primary whitespace-nowrap">
+                                    {formatDatetime(record.start_time)}
                                  </td>
-                              )}
-                           </tr>
-                        );
-                     })
-                  )}
-               </tbody>
-            </table>
-         </div>
+                                 <td className="px-4 py-3.5 align-middle font-semibold text-xs text-primary whitespace-nowrap">
+                                    {formatDatetime(record.end_time)}
+                                 </td>
+                                 <td className="px-4 py-3.5 align-middle font-semibold text-xs text-primary max-w-xs truncate">
+                                    {record.reason || t('blocked')}
+                                 </td>
+                                 <td className="px-4 py-3.5 align-middle text-center whitespace-nowrap">
+                                    {past ? (
+                                       <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap bg-light-red text-red border-red/20">
+                                          <Lock size={12} className="mr-1" />
+                                          {t('past')}
+                                       </span>
+                                    ) : (
+                                       <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap bg-light-green text-green border-green/20">
+                                          {t('active_future')}
+                                       </span>
+                                    )}
+                                 </td>
+                                 {isAdmin && (
+                                    <td className="px-6 py-3.5 align-middle text-right whitespace-nowrap">
+                                       <div className="flex items-center justify-end gap-2">
+                                          <button
+                                             type="button"
+                                             onClick={() => handleEditClick(record)}
+                                             disabled={past}
+                                             className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center disabled:cursor-not-allowed disabled:text-secondary"
+                                             title={
+                                                past
+                                                   ? t('past_blocked_slots_cannot_edit')
+                                                   : t('edit_blocked_slot_title')
+                                             }
+                                          >
+                                             <Pencil size={18} />
+                                          </button>
+                                          <button
+                                             type="button"
+                                             onClick={() =>
+                                                handleDeleteClick(record.block_id, record.end_time)
+                                             }
+                                             disabled={past}
+                                             className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-light-red active:scale-95 cursor-pointer flex items-center justify-center disabled:cursor-not-allowed disabled:text-secondary"
+                                             title={
+                                                past
+                                                   ? t('past_blocked_slots_cannot_remove')
+                                                   : t('remove_blocked_slot_title')
+                                             }
+                                          >
+                                             <Trash2 size={18} />
+                                          </button>
+                                       </div>
+                                    </td>
+                                 )}
+                              </tr>
+                           );
+                        })
+                     )}
+                  </tbody>
+               </table>
+            </div>
 
-         <TablePagination
-            page={page}
-            pageSize={PAGE_SIZE}
-            total={history.length}
-            onPageChange={setPage}
-            onPrev={() => setPage((p) => Math.max(1, p - 1))}
-            onNext={() => setPage((p) => p + 1)}
-         />
+            {/* Pagination (card footer) */}
+            {history.length > PAGE_SIZE && (
+               <div className="px-6 py-3.5 border-t border-light-gray bg-field/30">
+                  <TablePagination
+                     page={page}
+                     pageSize={PAGE_SIZE}
+                     total={history.length}
+                     onPageChange={setPage}
+                     className="w-full"
+                  />
+               </div>
+            )}
+         </div>
 
          {/* Confirm Delete Modal */}
          <ConfirmModal
@@ -542,247 +554,293 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
 
          {/* Calendar Modal (Create & Edit) */}
          {showCalendarModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
-               <div className="w-full max-w-4xl bg-white rounded-2xl p-6 shadow-2xl relative max-h-[95vh] flex flex-col">
-                  {/* Title */}
-                  <div className="mb-5 shrink-0">
-                     <h3 className="text-xl font-bold text-primary flex items-center gap-2">
-                        <Calendar className="text-primary" />
-                        {editingRecord ? t('edit_blocked_slot') : t('view_calendar_block')}
-                     </h3>
+            <div
+               className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-dropdown-fade-in"
+               onClick={closeCalendarModal}
+            >
+               <div
+                  className="w-full max-w-5xl max-h-[92vh] flex flex-col rounded-3xl bg-white shadow-2xl overflow-hidden border border-light-gray"
+                  onClick={(e) => e.stopPropagation()}
+               >
+                  {/* Modal Header Banner */}
+                  <div className="p-4 sm:p-5 border-b border-light-gray bg-field flex items-center justify-between shrink-0">
+                     <div className="flex items-center gap-2.5">
+                        <div className="h-7 w-7 rounded-lg bg-primary text-white flex items-center justify-center shadow-xs">
+                           <Calendar size={15} />
+                        </div>
+                        <div>
+                           <h2 className="text-xl font-bold text-primary">
+                              {editingRecord ? t('edit_blocked_slot', 'Edit Blocked Schedule') : t('view_calendar_block', 'View Calendar & Block Schedule')}
+                           </h2>
+                        </div>
+                     </div>
                   </div>
 
-                  {calendarAvailabilityLoading ? (
-                     <div className="flex-1 flex items-center justify-center py-20">
-                        <div className="h-10 w-10 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
-                     </div>
-                  ) : (
-                     <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
-                        {/* Week Navigation */}
-                        <div className="flex items-center justify-between mb-4 shrink-0">
+                  {/* Scroll Area / Content */}
+                  <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 thin-scrollbar flex flex-col min-h-0">
+                     {/* Calendar Week Nav */}
+                     <div className="relative flex items-center justify-between shrink-0 gap-3">
+                        <div className="flex items-center">
+                           <button
+                              type="button"
+                              onClick={handleToday}
+                              disabled={isCurrentWeek}
+                              title={t('jump_to_current_week', 'Jump to current week')}
+                              className={`inline-flex items-center gap-1.5 px-3.5 h-[34px] rounded-xl text-xs font-bold transition active:scale-95 shadow-2xs ${isCurrentWeek
+                                 ? 'opacity-40 cursor-not-allowed bg-primary text-white'
+                                 : 'bg-primary hover:bg-selected text-white cursor-pointer'
+                                 }`}
+                           >
+                              <Calendar size={13} className="text-white shrink-0" />
+                              <span>{t('today', 'Today')}</span>
+                           </button>
+                        </div>
+
+                        <div className="absolute left-1/2 -translate-x-1/2 pointer-events-none">
+                           <span className="h-[34px] inline-flex items-center justify-center text-xs font-bold text-primary bg-field px-4 rounded-xl border border-light-gray text-center pointer-events-auto">
+                              {formatCalendarRange(calendarWeekDays[0], calendarWeekDays[4])}
+                           </span>
+                        </div>
+
+                        <div className="inline-flex items-center h-[34px] rounded-xl bg-primary p-0.5 shadow-2xs text-white">
                            <button
                               type="button"
                               onClick={() => shiftCalendarWeek(-1)}
-                              className="inline-flex w-fit flex-nowrap items-center gap-1.5 whitespace-nowrap px-3 py-1.5 border border-light-gray rounded-lg bg-primary text-sm text-white hover:bg-selected cursor-pointer font-semibold active:scale-95"
+                              title={t('prev_week')}
+                              aria-label={t('prev_week')}
+                              className="flex h-full w-7.5 items-center justify-center rounded-lg text-white hover:bg-selected active:scale-95 cursor-pointer transition font-bold"
                            >
-                              <ArrowLeft size={14} className="shrink-0" />
-                              <span>{t('prev_week')}</span>
+                              <ChevronLeft size={18} className="shrink-0" />
                            </button>
-                           <span className="text-sm font-bold text-primary bg-field px-4 py-1.5 rounded-lg border border-light-gray">
-                              {formatCalendarRange(calendarWeekDays[0], calendarWeekDays[4])}
-                           </span>
+                           <div className="h-4 w-px bg-white/70 my-auto" />
                            <button
                               type="button"
                               onClick={() => shiftCalendarWeek(1)}
-                              className="inline-flex w-fit flex-nowrap items-center gap-1.5 whitespace-nowrap px-3 py-1.5 border border-light-gray rounded-lg bg-primary text-sm text-white hover:bg-selected cursor-pointer font-semibold active:scale-95"
+                              title={t('next_week')}
+                              aria-label={t('next_week')}
+                              className="flex h-full w-7.5 items-center justify-center rounded-lg text-white hover:bg-selected active:scale-95 cursor-pointer transition font-bold"
                            >
-                              <span>{t('next_week')}</span>
-                              <ArrowRight size={14} className="shrink-0" />
+                              <ChevronRight size={18} className="shrink-0" />
                            </button>
                         </div>
+                     </div>
 
-                        {/* Calendar Grid */}
-                        <div className="calendar-scrollbar border border-light-gray rounded-xl overflow-hidden flex-1 min-h-0 overflow-y-auto">
-                           {/* Header row */}
-                           <div className="sticky top-0 z-10 grid grid-cols-6 border-b border-light-gray bg-field text-center font-bold text-sm text-secondary">
-                              <div className="py-2.5 border-r border-light-gray flex items-center justify-center bg-field">
-                                 <Clock size={14} />
-                              </div>
-                              {calendarWeekDays.map((day, idx) => {
-                                 const isSelectedDay =
-                                    selectedCalSlot &&
-                                    selectedCalSlot.date.toDateString() === day.toDateString();
-                                 return (
-                                    <div
-                                       key={idx}
-                                       className={`py-2.5 border-r border-light-gray last:border-0 bg-field ${isSelectedDay ? 'bg-primary/5' : ''}`}
-                                    >
-                                       <div className="text-xs text-primary font-bold">
-                                          {day.getDate()}
-                                       </div>
-                                       <div className="text-xs uppercase mt-0.5">
-                                          {formatCalendarWeekday(day)}
-                                       </div>
-                                    </div>
-                                 );
-                              })}
+                     {/* Calendar Grid */}
+                     <div className="border border-light-gray rounded-xl overflow-hidden flex-1 min-h-[340px] max-h-[460px] overflow-y-auto thin-scrollbar flex flex-col">
+                        {/* Header row */}
+                        <div className="sticky top-0 z-10 grid grid-cols-6 border-b border-light-gray bg-field text-center font-semibold text-xs text-secondary shrink-0">
+                           <div className="py-2 border-r border-light-gray bg-field flex items-center justify-center">
+                              <Clock size={16} />
                            </div>
-
-                           {/* Body */}
-                           <div className="divide-y divide-light-gray">
-                              {Array.from({ length: TIME_SLOTS.length - 1 }).map((_, slotIdx) => {
-                                 const startT = TIME_SLOTS[slotIdx];
-                                 return (
-                                    <div
-                                       key={slotIdx}
-                                       className="grid grid-cols-6 text-center text-xs"
-                                    >
-                                       <div className="py-2 bg-field border-r border-light-gray text-secondary font-bold flex items-center justify-center">
-                                          {formatTimeWithAmPm(startT)}
+                           {calendarWeekDays.map((day, idx) => {
+                              const isSelectedDay =
+                                 selectedCalSlot &&
+                                 selectedCalSlot.date.toDateString() === day.toDateString();
+                              const isToday = new Date().toDateString() === day.toDateString();
+                              const dayNum = day.getDate();
+                              const dayName = day.toLocaleDateString(calendarLocale, { weekday: 'short' }).toUpperCase();
+                              return (
+                                 <div
+                                    key={idx}
+                                    className={`py-2 border-r border-light-gray last:border-0 ${isToday ? 'bg-primary/10' : isSelectedDay ? 'bg-primary/5' : 'bg-field'
+                                       }`}
+                                 >
+                                    {isToday ? (
+                                       <div className="mx-auto flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold bg-primary text-white shadow-xs">
+                                          {dayNum}
                                        </div>
-
-                                       {calendarWeekDays.map((day, dIdx) => {
-                                          const status = getSlotStatus(day, slotIdx);
-                                          const isSelected =
-                                             selectedCalSlot &&
-                                             selectedCalSlot.date.toDateString() ===
-                                                day.toDateString() &&
-                                             slotIdx >= selectedCalSlot.startIndex &&
-                                             slotIdx < selectedCalSlot.endIndex;
-
-                                          let cellBg = 'bg-white hover:bg-field cursor-pointer';
-                                          let labelKey: string | null = null;
-
-                                          if (isSelected) {
-                                             cellBg =
-                                                'bg-light-green text-green font-bold cursor-pointer';
-                                             labelKey = 'selected';
-                                          } else if (status === 'EDITING') {
-                                             // Previous slot being edited — indigo background
-                                             cellBg =
-                                                'bg-light-indigo text-indigo font-bold cursor-pointer hover:bg-light-indigo/80';
-                                             labelKey = 'previous_selected';
-                                          } else if (status === 'PAST') {
-                                             cellBg = 'bg-slate-50 cursor-not-allowed';
-                                             labelKey = null;
-                                          } else if (status === 'BOOKED') {
-                                             cellBg =
-                                                'bg-light-orange text-orange font-bold cursor-not-allowed';
-                                             labelKey = 'booked';
-                                          } else if (status === 'BLOCKED') {
-                                             cellBg =
-                                                'bg-light-gray text-secondary font-bold cursor-not-allowed';
-                                             labelKey = 'blocked';
-                                          }
-
-                                          const disabled =
-                                             status !== 'AVAILABLE' &&
-                                             status !== 'EDITING' &&
-                                             !isSelected;
-
-                                          return (
-                                             <button
-                                                key={dIdx}
-                                                type="button"
-                                                disabled={disabled}
-                                                onClick={() =>
-                                                   handleCalendarSlotClick(day, slotIdx)
-                                                }
-                                                className={`py-2 border-r border-light-gray last:border-0 h-full w-full block transition-all ${cellBg}`}
-                                             >
-                                                {labelKey ? t(labelKey) : null}
-                                             </button>
-                                          );
-                                       })}
+                                    ) : (
+                                       <div className="text-xs text-primary font-semibold h-6 flex items-center justify-center">
+                                          {dayNum}
+                                       </div>
+                                    )}
+                                    <div
+                                       className={`text-xs uppercase mt-0.5 ${isToday ? 'text-primary font-bold' : 'text-secondary font-semibold'
+                                          }`}
+                                    >
+                                       {dayName}
                                     </div>
-                                 );
-                              })}
-                           </div>
+                                 </div>
+                              );
+                           })}
                         </div>
 
-                        {/* Legend */}
-                        <div className="flex flex-wrap gap-4 mt-3 text-xs font-bold justify-center shrink-0">
-                           {[
-                              { bg: 'bg-white border border-light-gray', key: 'available' },
-                              { bg: 'bg-light-green', key: 'selected' },
-                              ...(editingRecord
-                                 ? [
-                                      {
-                                         bg: 'bg-light-indigo border border-light-gray',
-                                         key: 'previous_selected',
-                                      },
-                                   ]
-                                 : []),
-                              { bg: 'bg-light-gray border border-light-gray', key: 'blocked' },
-                              { bg: 'bg-light-orange border border-light-gray', key: 'booked' },
-                           ].map(({ bg, key }) => (
-                              <div key={key} className="flex items-center gap-1">
-                                 <span className={`w-6 h-4 rounded ${bg} inline-block shrink-0`} />
-                                 <span className="text-secondary">{t(key)}</span>
-                              </div>
-                           ))}
+                        {/* Time Rows */}
+                        <div className="divide-y divide-light-gray flex flex-col flex-1">
+                           {Array.from({ length: TIME_SLOTS.length - 1 }).map((_, slotIdx) => {
+                              const startT = TIME_SLOTS[slotIdx];
+                              return (
+                                 <div
+                                    key={slotIdx}
+                                    className="grid grid-cols-6 text-center text-xs flex-1 min-h-[30px]"
+                                 >
+                                    <div className="py-1 bg-field border-r border-light-gray text-secondary font-semibold flex items-center justify-center">
+                                       {formatTimeWithAmPm(startT)}
+                                    </div>
+
+                                    {calendarWeekDays.map((day, dIdx) => {
+                                       const isToday = new Date().toDateString() === day.toDateString();
+                                       const status = getSlotStatus(day, slotIdx);
+                                       const isSelected =
+                                          selectedCalSlot &&
+                                          selectedCalSlot.date.toDateString() ===
+                                          day.toDateString() &&
+                                          slotIdx >= selectedCalSlot.startIndex &&
+                                          slotIdx < selectedCalSlot.endIndex;
+
+                                       let cellBg = isToday
+                                          ? 'bg-primary/[0.03] hover:bg-field cursor-pointer'
+                                          : 'bg-white hover:bg-field cursor-pointer';
+                                       let label = '';
+
+                                       if (isSelected) {
+                                          cellBg =
+                                             'bg-emerald-100 border border-emerald-400 text-emerald-800 text-xs font-bold cursor-pointer';
+                                          label = t('selected', 'Selected');
+                                       } else if (status === 'EDITING') {
+                                          cellBg =
+                                             'bg-light-indigo text-indigo font-bold cursor-pointer hover:bg-light-indigo/80';
+                                          label = t('previous_selected', 'Previous Selected');
+                                       } else if (status === 'BLOCKED') {
+                                          cellBg =
+                                             'bg-slate-50 bg-[repeating-linear-gradient(45deg,_transparent,_transparent_5px,_rgba(148,163,184,0.14)_5px,_rgba(148,163,184,0.14)_10px)] text-slate-400 text-[11px] font-medium cursor-not-allowed';
+                                          label = t('blocked', 'Blocked');
+                                       } else if (status === 'BOOKED') {
+                                          cellBg =
+                                             'bg-light-orange/60 text-orange font-bold text-[11px] cursor-not-allowed border border-orange/20';
+                                          label = t('booked', 'Booked');
+                                       } else if (status === 'PAST') {
+                                          cellBg = 'bg-slate-50 cursor-not-allowed';
+                                       }
+
+                                       const disabled =
+                                          status !== 'AVAILABLE' &&
+                                          status !== 'EDITING' &&
+                                          !isSelected;
+
+                                       return (
+                                          <button
+                                             key={dIdx}
+                                             type="button"
+                                             disabled={disabled}
+                                             onClick={() =>
+                                                handleCalendarSlotClick(day, slotIdx)
+                                             }
+                                             className={`py-1.5 px-1 border-r border-light-gray last:border-0 h-full w-full flex items-center justify-center transition-all ${cellBg}`}
+                                          >
+                                             {label}
+                                          </button>
+                                       );
+                                    })}
+                                 </div>
+                              );
+                           })}
                         </div>
                      </div>
-                  )}
 
-                  {/* Selection + Reason + Actions */}
-                  <div className="mt-4 border-t border-yellow pt-4 shrink-0 space-y-3">
-                     {/* Selection summary */}
-                     <div className="flex items-center gap-2 text-sm">
-                        <span className="text-secondary font-bold whitespace-nowrap">
-                           {t(editingRecord ? 'new_selection_label' : 'selection_label')}
-                        </span>
-                        {selectedCalSlot ? (
-                           <span className="font-bold text-primary">
-                              {selectedCalSlot.date.toLocaleDateString(calendarLocale, {
-                                 weekday: 'long',
-                                 month: 'short',
-                                 day: 'numeric',
-                              })}
-                              &nbsp;@&nbsp;
-                              {formatTimeWithAmPm(TIME_SLOTS[selectedCalSlot.startIndex])} –{' '}
-                              {formatTimeWithAmPm(TIME_SLOTS[selectedCalSlot.endIndex])}
+                     {/* Legend */}
+                     <div className="flex flex-wrap gap-4 text-xs font-bold justify-center shrink-0">
+                        {[
+                           { bg: 'bg-white border border-light-gray', key: 'available' },
+                           { bg: 'border border-emerald-400 bg-emerald-100', key: 'selected' },
+                           ...(editingRecord
+                              ? [
+                                 {
+                                    bg: 'bg-light-indigo border border-light-gray',
+                                    key: 'previous_selected',
+                                 },
+                              ]
+                              : []),
+                           { bg: 'border border-slate-200 bg-slate-50 bg-[repeating-linear-gradient(45deg,_transparent,_transparent_3px,_rgba(148,163,184,0.18)_3px,_rgba(148,163,184,0.18)_6px)]', key: 'blocked' },
+                           { bg: 'border border-orange/30 bg-light-orange/60', key: 'booked' },
+                        ].map(({ bg, key }) => (
+                           <div key={key} className="flex items-center gap-1">
+                              <span className={`w-6 h-4 rounded ${bg} inline-block shrink-0`} />
+                              <span className="text-secondary">{t(key)}</span>
+                           </div>
+                        ))}
+                     </div>
+                     {/* Selection Banner & Form */}
+                     <div className="space-y-3 shrink-0 pt-1">
+                        {/* Selection Summary (1 row: Label and Value) */}
+                        <div className="flex flex-wrap items-center gap-2">
+                           <span className="text-xs font-semibold text-secondary whitespace-nowrap">
+                              {t(editingRecord ? 'new_selection_label' : 'selection_label', editingRecord ? 'New Selection:' : 'Selection:')}
                            </span>
-                        ) : (
-                           <span className="text-secondary italic">
-                              {editingRecord
-                                 ? 'Click a slot to pick a new time range (or re-click the current block).'
-                                 : 'No slots selected. Click available slots above.'}
-                           </span>
+                           {selectedCalSlot ? (
+                              <span className="text-xs font-bold text-primary">
+                                 {selectedCalSlot.date.toLocaleDateString(
+                                    calendarLocale === 'ms-MY' ? 'ms-MY' : 'en-GB',
+                                    {
+                                       weekday: 'long',
+                                       day: 'numeric',
+                                       month: 'long',
+                                       year: 'numeric',
+                                    }
+                                 )}
+                                 {' @ '}
+                                 {formatTimeWithAmPm(TIME_SLOTS[selectedCalSlot.startIndex])} –{' '}
+                                 {formatTimeWithAmPm(TIME_SLOTS[selectedCalSlot.endIndex])}
+                              </span>
+                           ) : (
+                              <span className="text-xs text-secondary italic">
+                                 {editingRecord
+                                    ? t('click_slot_edit_prompt', 'Click an available slot to pick a new time range (or re-click the current block).')
+                                    : t('select_slot_prompt', 'No slots selected. Click available slots above.')}
+                              </span>
+                           )}
+                        </div>
+
+                        {/* Reason */}
+                        <div className="space-y-2">
+                           <label className="block text-xs font-semibold text-secondary">
+                              {t('reason_description', 'Reason / Description')}
+                           </label>
+                           <textarea
+                              value={calReason}
+                              onChange={(e) => setCalReason(e.target.value)}
+                              placeholder={t('reason_description_placeholder', 'e.g., Scheduled equipment maintenance or lab renovation')}
+                              rows={2}
+                              className="w-full rounded-xl border border-light-gray bg-white px-3.5 py-2 outline-none text-primary text-xs resize-none focus:border-primary transition"
+                           />
+                        </div>
+
+                        {/* Error */}
+                        {calBlockError && (
+                           <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-2.5 text-xs font-medium text-red-700 animate-fadeIn">
+                              <AlertTriangle size={15} className="shrink-0" />
+                              <span>{calBlockError}</span>
+                           </div>
                         )}
                      </div>
+                  </div>
 
-                     {/* Reason */}
-                     <div>
-                        <label className="block text-sm font-bold text-secondary mb-1">
-                           {t('reason_description')}{' '}
-                           <span className="font-bold text-secondary"></span>
-                        </label>
-                        <textarea
-                           value={calReason}
-                           onChange={(e) => setCalReason(e.target.value)}
-                           placeholder={t('reason_description_placeholder')}
-                           rows={2}
-                           className="w-full rounded-xl border border-light-gray bg-field px-4 py-2.5 outline-none text-primary text-sm resize-none"
-                        />
-                     </div>
-
-                     {/* Error */}
-                     {calBlockError && (
-                        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700">
-                           <AlertTriangle size={16} className="shrink-0" />
-                           <span>{calBlockError}</span>
-                        </div>
-                     )}
-
-                     {/* Buttons */}
-                      <div className="flex justify-end gap-2">
-                         <button
-                            type="button"
-                            onClick={closeCalendarModal}
-                            className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95"
-                         >
-                            {t('close')}
-                         </button>
+                  {/* Modal Footer (matching Edit Maintenance Record modal) */}
+                  <div className="flex justify-end items-center gap-3 p-5 border-t border-light-gray shrink-0 bg-field">
+                     <button
+                        type="button"
+                        onClick={closeCalendarModal}
+                        disabled={calBlockSubmitting}
+                        className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
+                     >
+                        {t('cancel', 'Cancel')}
+                     </button>
+                     {isAdmin && (
                         <button
                            type="button"
                            disabled={!selectedCalSlot || calBlockSubmitting}
                            onClick={handleCalendarBlockSubmit}
-                           className={`px-5 py-2 rounded-xl bg-primary font-bold text-sm text-white transition ${
-                              selectedCalSlot && !calBlockSubmitting
-                                 ? 'hover:bg-selected cursor-pointer active:scale-95'
-                                 : 'opacity-50 cursor-not-allowed'
-                           }`}
+                           className="px-4 py-2 bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                            {calBlockSubmitting
                               ? editingRecord
-                                 ? 'Updating...'
-                                 : 'Blocking...'
+                                 ? t('updating', 'Updating...')
+                                 : t('blocking', 'Blocking...')
                               : editingRecord
-                                ? t('save_changes')
-                                : t('block_slot')}
+                                 ? t('save_changes', 'Save Changes')
+                                 : t('block_slot', 'Block Schedule')}
                         </button>
-                     </div>
+                     )}
                   </div>
                </div>
             </div>

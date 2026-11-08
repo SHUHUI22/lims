@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ChevronLeft, Image as ImageIcon, Upload, QrCode, Trash2 } from 'lucide-react';
+import { ChevronLeft, QrCode, Trash2, Info, FileText, FileUp, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { getAvailableLabs } from '../../services/manage.labs';
 import { resolveAssetUrl } from '../../services/auth.api';
@@ -90,7 +90,7 @@ function DropdownField({
             type="button"
             onClick={onToggle}
             disabled={disabled}
-            className={`${controlClassName} flex items-center justify-between text-left`}
+            className={`${controlClassName} flex items-center justify-between text-left cursor-pointer disabled:cursor-not-allowed`}
          >
             <span>{displayValue || placeholder}</span>
             <svg className="ml-2 h-4 w-4 text-secondary" viewBox="0 0 20 20" fill="currentColor">
@@ -155,7 +155,7 @@ const statusOptions: EquipmentFormValues['status'][] = [
 ];
 
 const controlClassName =
-   'w-full rounded-xl border border-light-gray bg-field px-4 py-3 outline-none text-primary';
+   'w-full rounded-lg border border-light-gray bg-white px-4 py-2.5 text-sm text-primary focus:border-primary focus:outline-none transition font-medium placeholder:text-secondary/60 disabled:bg-field disabled:cursor-not-allowed';
 
 export default function EquipmentForm({
    mode,
@@ -471,11 +471,30 @@ export default function EquipmentForm({
       }));
    };
 
+   const getStatusLabel = (status: string) => {
+      switch (status) {
+         case 'ACTIVE':
+            return t('active', 'Active');
+         case 'MAINTENANCE':
+            return t('maintenance', 'Maintenance');
+         case 'CALIBRATION':
+            return t('calibration', 'Calibration');
+         case 'IN_BREAKDOWN':
+            return t('in_breakdown', 'In Breakdown');
+         default:
+            return status ? status.charAt(0).toUpperCase() + status.slice(1).toLowerCase().replaceAll('_', ' ') : '';
+      }
+   };
+
    const handleImageChange = (file: File | null) => {
       setFormValues((current) => ({
          ...current,
          image_file: file,
+         image_url: file ? current.image_url : null,
       }));
+      if (!file) {
+         setImagePreview('');
+      }
    };
 
    const handleSave = () => {
@@ -494,68 +513,75 @@ export default function EquipmentForm({
    };
 
    return (
-      <div className="flex h-full flex-col space-y-6 mb-6">
+      <div className="flex h-full flex-col space-y-4 mb-6">
          <div className="flex items-center gap-3">
             <button
                type="button"
                onClick={onBack}
-               className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95"
+               className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer"
             >
                <ChevronLeft size={20} />
             </button>
             <h1 className="text-3xl font-bold text-primary">{title}</h1>
          </div>
 
-         <div className="flex flex-1 flex-col rounded-2xl border border-light-gray bg-white shadow-sm">
-            <div className="flex border-b border-light-gray px-6">
+         {/* Navigation Tabs Bar */}
+         <div className="flex items-center justify-between gap-3 border-b border-light-gray pb-1 flex-wrap sm:flex-nowrap">
+            <div className="flex items-center gap-2 overflow-x-auto min-w-0">
+               {/* Tab 1: Basic Information */}
                <button
                   type="button"
                   onClick={() => setActiveTab('basic')}
-                  className={`border-b-2 px-3 py-3 text-sm font-semibold cursor-pointer ${activeTab === 'basic'
-                     ? 'border-primary text-primary'
-                     : 'border-transparent text-secondary'
+                  className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 transition cursor-pointer whitespace-nowrap ${activeTab === 'basic'
+                     ? 'border-primary text-primary bg-white shadow-2xs'
+                     : 'border-transparent text-secondary hover:text-primary hover:bg-slate-50'
                      }`}
                >
-                  {t('basic_information')}
+                  <Info size={15} className={activeTab === 'basic' ? 'text-primary' : 'text-secondary'} />
+                  <span>{t('basic_information')}</span>
                </button>
+
+               {/* Tab 2: Additional Information */}
                <button
                   type="button"
                   onClick={() => setActiveTab('additional')}
-                  className={`border-b-2 px-3 py-3 text-sm font-semibold cursor-pointer ${activeTab === 'additional'
-                     ? 'border-primary text-primary'
-                     : 'border-transparent text-secondary'
+                  className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 transition cursor-pointer whitespace-nowrap ${activeTab === 'additional'
+                     ? 'border-primary text-primary bg-white shadow-2xs'
+                     : 'border-transparent text-secondary hover:text-primary hover:bg-slate-50'
                      }`}
                >
-                  {t('additional_information')}
+                  <FileText size={15} className={activeTab === 'additional' ? 'text-primary' : 'text-secondary'} />
+                  <span>{t('additional_information')}</span>
                </button>
             </div>
+         </div>
 
-            <form
-               className="flex flex-1 flex-col"
-               ref={formRef}
-               onSubmit={(e) => {
-                  // let browser perform constraint validation first; if invalid, report and stop
-                  if (!formRef.current?.checkValidity()) {
-                     e.preventDefault();
-                     formRef.current?.reportValidity();
-                     return;
-                  }
-
+         <form
+            className="flex flex-1 flex-col space-y-6"
+            ref={formRef}
+            onSubmit={(e) => {
+               // let browser perform constraint validation first; if invalid, report and stop
+               if (!formRef.current?.checkValidity()) {
                   e.preventDefault();
+                  formRef.current?.reportValidity();
+                  return;
+               }
 
-                  if (isReadOnly) return;
+               e.preventDefault();
 
-                  handleSave();
-               }}
-            >
-               {activeTab === 'basic' && (
-                  <div className="flex flex-1 flex-col gap-6 p-6">
-                     <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(320px,0.9fr)]">
-                        <div className="rounded-2xl border border-light-gray bg-white p-6 shadow-sm">
+               if (isReadOnly) return;
+
+               handleSave();
+            }}
+         >
+            {activeTab === 'basic' && (
+               <div className="flex flex-1 flex-col gap-6">
+                  <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(320px,0.9fr)]">
+                     <div className="rounded-2xl border border-light-gray bg-white p-6 shadow-sm">
                            <div className="grid gap-6 md:grid-cols-2">
                               <label className="block md:col-span-2">
-                                 <span className="mb-2 block text-sm font-medium text-secondary">
-                                    {t('equipment_name')}
+                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                    {t('equipment_name')} <span className="text-red">*</span>
                                  </span>
                                  <input
                                     value={formValues.equipment_name}
@@ -570,8 +596,8 @@ export default function EquipmentForm({
                               </label>
 
                               <label className="block">
-                                 <span className="mb-2 block text-sm font-medium text-secondary">
-                                    {t('tag_number')}
+                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                    {t('tag_number')} <span className="text-red">*</span>
                                  </span>
                                  <input
                                     value={formValues.tag_number}
@@ -587,8 +613,8 @@ export default function EquipmentForm({
                               </label>
 
                               <label className="block">
-                                 <span className="mb-2 block text-sm font-medium text-secondary">
-                                    {t('category')}
+                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                    {t('category')} <span className="text-red">*</span>
                                  </span>
                                  <input
                                     value={formValues.category}
@@ -604,18 +630,18 @@ export default function EquipmentForm({
                               </label>
 
                               <label className="block">
-                                 <span className="mb-2 block text-sm font-medium text-secondary">
-                                    {t('status')}
+                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                    {t('status')} <span className="text-red">*</span>
                                  </span>
                                  <DropdownField
-                                    displayValue={formValues.status}
+                                    displayValue={getStatusLabel(formValues.status)}
                                     placeholder={t('status')}
                                     isOpen={statusDropdownOpen}
                                     disabled={isReadOnly}
                                     onToggle={() => setStatusDropdownOpen((s) => !s)}
                                     items={statusOptions.map((status) => ({
                                        key: status,
-                                       label: status,
+                                       label: getStatusLabel(status),
                                        onSelect: () => {
                                           updateField('status', status);
                                           setStatusDropdownOpen(false);
@@ -625,8 +651,8 @@ export default function EquipmentForm({
                               </label>
 
                               <label className="block md:col-span-2">
-                                 <span className="mb-2 block text-sm font-medium text-secondary">
-                                    {t('lab_location')}
+                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                    {t('lab_location')} <span className="text-red">*</span>
                                  </span>
                                  {labsLoading ? (
                                     <div className="text-sm text-secondary">
@@ -664,8 +690,8 @@ export default function EquipmentForm({
                               </label>
 
                               <label className="block md:col-span-2">
-                                 <span className="mb-2 block text-sm font-medium text-secondary">
-                                    {t('responsible_staff')}
+                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                    {t('responsible_staff')} <span className="text-red">*</span>
                                  </span>
                                  {formValues.lab_location ? (
                                     labAdminsLoading ? (
@@ -714,7 +740,7 @@ export default function EquipmentForm({
                                        />
                                     )
                                  ) : (
-                                    <div className="rounded-xl border border-dashed border-light-gray bg-field px-4 py-3 text-sm text-secondary">
+                                    <div className="rounded-lg border border-dashed border-light-gray bg-field/60 px-4 py-2.5 text-xs text-secondary font-medium">
                                        {t('select_lab_first')}
                                     </div>
                                  )}
@@ -724,56 +750,87 @@ export default function EquipmentForm({
 
                         <div className="space-y-6">
                            <section className="space-y-4 rounded-2xl border border-light-gray bg-white p-5 shadow-sm">
-                              <h3 className="text-sm font-semibold uppercase tracking-wide text-primary">
+                              <h3 className="text-sm font-semibold text-primary">
                                  {t('image')}
                               </h3>
 
-                              <div className="flex items-center gap-15 rounded-2xl border border-light-gray bg-field p-4">
-                                 <button
-                                    type="button"
-                                    onClick={() => setShowImagePreview(Boolean(imagePreview))}
-                                    disabled={!imagePreview}
-                                    className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-xl border border-light-gray bg-white transition hover:border-primary hover:shadow-md active:scale-95 disabled:cursor-default disabled:hover:border-light-gray disabled:hover:shadow-none cursor-zoom-in"
-                                    aria-label={
-                                       imagePreview
-                                          ? 'Preview equipment image'
-                                          : 'No image available'
-                                    }
-                                 >
-                                    {imagePreview ? (
-                                       <img
-                                          src={imagePreview}
-                                          alt="Equipment preview"
-                                          className="h-full w-full object-cover"
-                                       />
-                                    ) : (
-                                       <ImageIcon size={32} className="text-secondary" />
+                              {imagePreview ? (
+                                 <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/20 bg-field/60 hover:bg-white hover:border-primary/40 px-3 py-2.5 text-xs text-primary transition shadow-2xs">
+                                    <div className="flex items-center gap-2.5 min-w-0 flex-1 overflow-hidden">
+                                       <button
+                                          type="button"
+                                          onClick={() => setShowImagePreview(true)}
+                                          className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-light-gray bg-white hover:border-primary transition cursor-zoom-in"
+                                          title="Click to preview image"
+                                       >
+                                          <img
+                                             src={imagePreview}
+                                             alt="Equipment preview"
+                                             className="h-full w-full object-cover"
+                                          />
+                                       </button>
+                                       <button
+                                          type="button"
+                                          onClick={() => setShowImagePreview(true)}
+                                          className="font-medium truncate hover:underline hover:text-selected text-xs text-left block min-w-0 flex-1 cursor-pointer text-primary"
+                                          title={formValues.image_file?.name || t('image')}
+                                       >
+                                          {formValues.image_file?.name || t('image')}
+                                       </button>
+                                    </div>
+                                    {!isReadOnly && (
+                                       <div className="flex items-center gap-1 shrink-0">
+                                          <button
+                                             type="button"
+                                             onClick={() => imageInputRef.current?.click()}
+                                             className="text-secondary/70 hover:text-primary transition p-1.5 rounded-lg hover:bg-light-gray/60 cursor-pointer text-xs font-semibold"
+                                             title="Change image"
+                                          >
+                                             {t('change', 'Change')}
+                                          </button>
+                                          <button
+                                             type="button"
+                                             onClick={() => handleImageChange(null)}
+                                             className="text-secondary/70 hover:text-red transition p-1.5 rounded-lg hover:bg-light-red/30 cursor-pointer"
+                                             title="Remove image"
+                                          >
+                                             <X size={14} />
+                                          </button>
+                                       </div>
                                     )}
-                                 </button>
-                                 <button
-                                    type="button"
-                                    disabled={isReadOnly}
-                                    onClick={() => imageInputRef.current?.click()}
-                                    className="inline-flex items-center gap-2 rounded-xl border border-light-gray bg-white px-4 py-3 text-sm text-primary cursor-pointer"
-                                 >
-                                    <Upload size={16} />
-                                    {t('upload_image')}
-                                 </button>
-                                 <input
-                                    ref={imageInputRef}
-                                    type="file"
-                                    accept="image/*"
-                                    className="hidden"
-                                    onChange={(event) =>
-                                       handleImageChange(event.target.files?.[0] ?? null)
-                                    }
-                                    disabled={isReadOnly}
-                                 />
-                              </div>
+                                    <input
+                                       ref={imageInputRef}
+                                       type="file"
+                                       accept="image/*"
+                                       className="hidden"
+                                       onChange={(event) =>
+                                          handleImageChange(event.target.files?.[0] ?? null)
+                                       }
+                                       disabled={isReadOnly}
+                                    />
+                                 </div>
+                              ) : (
+                                 <div className="border-2 border-dashed border-light-gray rounded-xl px-4 py-5 flex items-center justify-center gap-2.5 hover:border-primary transition relative bg-slate-50/50 cursor-pointer group">
+                                    <FileUp size={20} className="text-secondary group-hover:text-primary transition-colors shrink-0" />
+                                    <span className="text-sm font-semibold text-secondary group-hover:text-primary transition-colors truncate">
+                                       {t('select_or_drop_file', 'Select or drop file here')}
+                                    </span>
+                                    <input
+                                       ref={imageInputRef}
+                                       type="file"
+                                       accept="image/*"
+                                       disabled={isReadOnly}
+                                       className="absolute inset-0 opacity-0 cursor-pointer disabled:cursor-not-allowed"
+                                       onChange={(event) =>
+                                          handleImageChange(event.target.files?.[0] ?? null)
+                                       }
+                                    />
+                                 </div>
+                              )}
                            </section>
 
                            <section className="space-y-4 rounded-2xl border border-light-gray bg-white p-5 shadow-sm">
-                              <h3 className="text-sm font-semibold uppercase tracking-wide text-primary">
+                              <h3 className="text-sm font-semibold text-primary">
                                  {t('qr_information')}
                               </h3>
 
@@ -838,11 +895,11 @@ export default function EquipmentForm({
                />
 
                {activeTab === 'additional' && (
-                  <div className="flex flex-1 flex-col space-y-4 p-6">
+                  <div className="rounded-2xl border border-light-gray bg-white p-6 shadow-sm space-y-4">
                      <div className="grid gap-4 md:grid-cols-2">
                         <label className="block">
-                           <span className="mb-2 block text-sm font-medium text-secondary">
-                              {t('purchase_date')}
+                           <span className="mb-2 block text-xs font-semibold text-secondary">
+                              {t('purchase_date')} <span className="text-red">*</span>
                            </span>
                            <input
                               type="date"
@@ -856,8 +913,8 @@ export default function EquipmentForm({
                         </label>
 
                         <label className="block">
-                           <span className="mb-2 block text-sm font-medium text-secondary">
-                              {t('purchase_value_rm')}
+                           <span className="mb-2 block text-xs font-semibold text-secondary">
+                              {t('purchase_value_rm')} <span className="text-red">*</span>
                            </span>
                            <input
                               value={formValues.purchase_value}
@@ -873,8 +930,8 @@ export default function EquipmentForm({
                         </label>
 
                         <label className="block">
-                           <span className="mb-2 block text-sm font-medium text-secondary">
-                              {t('serial_number')}
+                           <span className="mb-2 block text-xs font-semibold text-secondary">
+                              {t('serial_number')} <span className="text-red">*</span>
                            </span>
                            <input
                               value={formValues.serial_number}
@@ -888,8 +945,8 @@ export default function EquipmentForm({
                         </label>
 
                         <label className="block md:col-span-2">
-                           <span className="mb-2 block text-sm font-medium text-secondary">
-                              {t('charging_type')}
+                           <span className="mb-2 block text-xs font-semibold text-secondary">
+                              {t('charging_type')} <span className="text-red">*</span>
                            </span>
                            <DropdownField
                               displayValue={
@@ -925,8 +982,8 @@ export default function EquipmentForm({
                         {formValues.charging_type === 'SAMPLE' ? (
                            <>
                               <label className="block">
-                                 <span className="mb-2 block text-sm font-medium text-secondary">
-                                    {t('max_samples_per_day')}
+                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                    {t('max_samples_per_day')} <span className="text-red">*</span>
                                  </span>
                                  <input
                                     value={formValues.max_samples_per_day}
@@ -942,8 +999,8 @@ export default function EquipmentForm({
                               </label>
 
                               <label className="block">
-                                 <span className="mb-2 block text-sm font-medium text-secondary">
-                                    {t('avg_duration_per_sample')}
+                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                    {t('avg_duration_per_sample')} <span className="text-red">*</span>
                                  </span>
                                  <input
                                     value={formValues.avg_duration_per_sample}
@@ -959,8 +1016,8 @@ export default function EquipmentForm({
                               </label>
 
                               <label className="block">
-                                 <span className="mb-2 block text-sm font-medium text-secondary">
-                                    {t('rate_sample_internal')}
+                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                    {t('rate_sample_internal')} <span className="text-red">*</span>
                                  </span>
                                  <input
                                     value={formValues.rate_sample_internal}
@@ -976,8 +1033,8 @@ export default function EquipmentForm({
                               </label>
 
                               <label className="block">
-                                 <span className="mb-2 block text-sm font-medium text-secondary">
-                                    {t('rate_sample_external')}
+                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                    {t('rate_sample_external')} <span className="text-red">*</span>
                                  </span>
                                  <input
                                     value={formValues.rate_sample_external}
@@ -994,8 +1051,8 @@ export default function EquipmentForm({
 
                               <div className="md:col-span-2 space-y-3 mt-2">
                                  <div className="flex justify-between items-center">
-                                    <span className="block text-sm font-medium text-secondary">
-                                       {t('processing_slots')}
+                                    <span className="block text-xs font-semibold text-secondary">
+                                       {t('processing_slots')} <span className="text-red">*</span>
                                     </span>
                                     {!isReadOnly && (
                                        <button
@@ -1085,8 +1142,8 @@ export default function EquipmentForm({
                         ) : (
                            <>
                               <label className="block">
-                                 <span className="mb-2 block text-sm font-medium text-secondary">
-                                    {t('max_hours_slot_hours')}
+                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                    {t('max_hours_slot_hours')} <span className="text-red">*</span>
                                  </span>
                                  <input
                                     value={formValues.max_hours_slot}
@@ -1102,8 +1159,8 @@ export default function EquipmentForm({
                               </label>
 
                               <label className="block">
-                                 <span className="mb-2 block text-sm font-medium text-secondary">
-                                    {t('rate_hour_internal')}
+                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                    {t('rate_hour_internal')} <span className="text-red">*</span>
                                  </span>
                                  <input
                                     value={formValues.rate_hour_internal}
@@ -1119,8 +1176,8 @@ export default function EquipmentForm({
                               </label>
 
                               <label className="block">
-                                 <span className="mb-2 block text-sm font-medium text-secondary">
-                                    {t('rate_hour_external')}
+                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                    {t('rate_hour_external')} <span className="text-red">*</span>
                                  </span>
                                  <input
                                     value={formValues.rate_hour_external}
@@ -1139,8 +1196,8 @@ export default function EquipmentForm({
                      </div>
 
                      <label className="block">
-                        <span className="mb-2 block text-sm font-medium text-secondary">
-                           {t('item_description')}
+                        <span className="mb-2 block text-xs font-semibold text-secondary">
+                           {t('item_description')} <span className="text-red">*</span>
                         </span>
                         <textarea
                            value={formValues.item_description}
@@ -1156,12 +1213,12 @@ export default function EquipmentForm({
                   </div>
                )}
 
-               <div className="px-6 py-4 flex justify-end gap-3">
+               <div className="flex justify-end gap-3 pt-2">
                   {mode === 'view' && (
                      <button
                         type="button"
                         onClick={onEdit}
-                        className="rounded-xl bg-primary px-8 py-2 font-semibold text-white transition hover:bg-selected"
+                        className="rounded-xl bg-primary px-8 py-2.5 font-semibold text-white transition hover:bg-selected cursor-pointer"
                      >
                         {t('edit')}
                      </button>
@@ -1171,14 +1228,13 @@ export default function EquipmentForm({
                      <button
                         type="submit"
                         disabled={isSubmitting || !isRequiredFieldsComplete}
-                        className="rounded-xl bg-primary px-8 py-2 font-semibold text-white transition hover:bg-selected active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary disabled:active:scale-100 cursor-pointer"
+                        className="rounded-xl bg-primary px-8 py-2.5 font-semibold text-white transition hover:bg-selected active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary disabled:active:scale-100 cursor-pointer shadow-xs"
                      >
                         {isSubmitting ? t('saving') : t('save_changes')}
                      </button>
                   )}
                </div>
             </form>
-         </div>
       </div>
    );
 }

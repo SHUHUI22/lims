@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, Edit, Trash2, Download, MapPin, ImageIcon, QrCode } from 'lucide-react';
+import { ChevronLeft, Edit, Trash2, Download, MapPin, ImageIcon, QrCode, Info, Calendar, Clock, Wrench, Sliders, AlertTriangle } from 'lucide-react';
 import ConfirmModal from '../components/ConfirmModal';
 import ImagePreviewModal from '../components/ImagePreviewModal';
 import { resolveAssetUrl } from '../services/auth.api';
@@ -104,13 +104,13 @@ export default function EquipmentDetails() {
       if (!equipment) return '';
       switch (equipment.status) {
          case 'ACTIVE':
-            return 'bg-light-green text-green border-green';
+            return 'bg-light-green text-green border-green/20';
          case 'MAINTENANCE':
-            return 'bg-light-yellow text-yellow border-yellow';
+            return 'bg-light-yellow text-yellow border-yellow/20';
          case 'CALIBRATION':
-            return 'bg-light-orange text-orange border-orange';
+            return 'bg-light-orange text-orange border-orange/20';
          case 'IN_BREAKDOWN':
-            return 'bg-light-red text-red border-red';
+            return 'bg-light-red text-red border-red/20';
          default:
             return 'bg-field text-secondary border-light-gray';
       }
@@ -118,8 +118,19 @@ export default function EquipmentDetails() {
 
    const statusLabel = useMemo(() => {
       if (!equipment) return '';
-      return equipment.status.replaceAll('_', ' ');
-   }, [equipment]);
+      switch (equipment.status) {
+         case 'ACTIVE':
+            return t('active', 'Active');
+         case 'MAINTENANCE':
+            return t('maintenance', 'Maintenance');
+         case 'CALIBRATION':
+            return t('calibration', 'Calibration');
+         case 'IN_BREAKDOWN':
+            return t('in_breakdown', 'In Breakdown');
+         default:
+            return equipment.status.replaceAll('_', ' ');
+      }
+   }, [equipment, t]);
 
    const formattedLocation = useMemo(() => {
       if (!equipment) return '';
@@ -225,7 +236,7 @@ export default function EquipmentDetails() {
                   {/* Status Badge */}
                   <div>
                      <span
-                        className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold border ${statusBadgeStyle}`}
+                        className={`inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${statusBadgeStyle}`}
                      >
                         {statusLabel}
                      </span>
@@ -271,88 +282,94 @@ export default function EquipmentDetails() {
             </div>
          </div>
 
-         {/* Navigation Tabs */}
-         <div className="rounded-2xl border border-light-gray bg-white shadow-sm overflow-hidden">
-            <div className="flex border-b border-light-gray px-6 overflow-x-auto whitespace-nowrap scrollbar-none">
+         {/* Navigation Tabs Bar */}
+         <div className="flex items-center justify-between gap-3 border-b border-light-gray pb-1 flex-wrap sm:flex-nowrap">
+            <div className="flex items-center gap-2 overflow-x-auto min-w-0">
                <button
                   type="button"
                   onClick={() => setActiveTab('overview')}
-                  className={`border-b-2 px-4 py-4 text-sm font-semibold transition cursor-pointer ${activeTab === 'overview'
-                        ? 'border-primary text-primary'
-                        : 'border-transparent text-secondary hover:text-primary'
+                  className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 transition cursor-pointer whitespace-nowrap ${activeTab === 'overview'
+                        ? 'border-primary text-primary bg-white shadow-2xs'
+                        : 'border-transparent text-secondary hover:text-primary hover:bg-slate-50'
                      }`}
                >
-                  {t('overview') || 'Overview'}
+                  <Info size={15} className={activeTab === 'overview' ? 'text-primary' : 'text-secondary'} />
+                  <span>{t('overview') || 'Overview'}</span>
                </button>
                <button
                   type="button"
                   onClick={() => setActiveTab('availability')}
-                  className={`border-b-2 px-4 py-4 text-sm font-semibold transition cursor-pointer ${activeTab === 'availability'
-                        ? 'border-primary text-primary'
-                        : 'border-transparent text-secondary hover:text-primary'
+                  className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 transition cursor-pointer whitespace-nowrap ${activeTab === 'availability'
+                        ? 'border-primary text-primary bg-white shadow-2xs'
+                        : 'border-transparent text-secondary hover:text-primary hover:bg-slate-50'
                      }`}
                >
-                  {t('manage_availability') || 'Manage Availability'}
+                  <Calendar size={15} className={activeTab === 'availability' ? 'text-primary' : 'text-secondary'} />
+                  <span>{t('manage_availability') || 'Manage Availability'}</span>
                </button>
                <button
                   type="button"
                   onClick={() => setActiveTab('usage')}
-                  className={`border-b-2 px-4 py-4 text-sm font-semibold transition cursor-pointer ${activeTab === 'usage'
-                        ? 'border-primary text-primary'
-                        : 'border-transparent text-secondary hover:text-primary'
+                  className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 transition cursor-pointer whitespace-nowrap ${activeTab === 'usage'
+                        ? 'border-primary text-primary bg-white shadow-2xs'
+                        : 'border-transparent text-secondary hover:text-primary hover:bg-slate-50'
                      }`}
                >
-                  {t('usage_logs') || 'Usage Logs'}
+                  <Clock size={15} className={activeTab === 'usage' ? 'text-primary' : 'text-secondary'} />
+                  <span>{t('usage_logs') || 'Usage Logs'}</span>
                </button>
                <button
                   type="button"
                   onClick={() => setActiveTab('maintenance')}
-                  className={`border-b-2 px-4 py-4 text-sm font-semibold transition cursor-pointer ${activeTab === 'maintenance'
-                        ? 'border-primary text-primary'
-                        : 'border-transparent text-secondary hover:text-primary'
+                  className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 transition cursor-pointer whitespace-nowrap ${activeTab === 'maintenance'
+                        ? 'border-primary text-primary bg-white shadow-2xs'
+                        : 'border-transparent text-secondary hover:text-primary hover:bg-slate-50'
                      }`}
                >
-                  {t('maintenance_history') || 'Maintenance'}
+                  <Wrench size={15} className={activeTab === 'maintenance' ? 'text-primary' : 'text-secondary'} />
+                  <span>{t('maintenance_history') || 'Maintenance'}</span>
                </button>
                <button
                   type="button"
                   onClick={() => setActiveTab('calibration')}
-                  className={`border-b-2 px-4 py-4 text-sm font-semibold transition cursor-pointer ${activeTab === 'calibration'
-                        ? 'border-primary text-primary'
-                        : 'border-transparent text-secondary hover:text-primary'
+                  className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 transition cursor-pointer whitespace-nowrap ${activeTab === 'calibration'
+                        ? 'border-primary text-primary bg-white shadow-2xs'
+                        : 'border-transparent text-secondary hover:text-primary hover:bg-slate-50'
                      }`}
                >
-                  {t('calibration_history') || 'Calibration'}
+                  <Sliders size={15} className={activeTab === 'calibration' ? 'text-primary' : 'text-secondary'} />
+                  <span>{t('calibration_history') || 'Calibration'}</span>
                </button>
                <button
                   type="button"
                   onClick={() => setActiveTab('breakdown')}
-                  className={`border-b-2 px-4 py-4 text-sm font-semibold transition cursor-pointer ${activeTab === 'breakdown'
-                        ? 'border-primary text-primary'
-                        : 'border-transparent text-secondary hover:text-primary'
+                  className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 transition cursor-pointer whitespace-nowrap ${activeTab === 'breakdown'
+                        ? 'border-primary text-primary bg-white shadow-2xs'
+                        : 'border-transparent text-secondary hover:text-primary hover:bg-slate-50'
                      }`}
                >
-                  {t('breakdown_history') || 'Breakdowns'}
+                  <AlertTriangle size={15} className={activeTab === 'breakdown' ? 'text-primary' : 'text-secondary'} />
+                  <span>{t('breakdown_history') || 'Breakdowns'}</span>
                </button>
             </div>
+         </div>
 
-            {/* Tab Panel Content */}
-            <div className="p-5">
-               {activeTab === 'overview' && <OverviewTab equipment={equipment} />}
-               {activeTab === 'availability' && equipmentId && (
-                  <BlockedSchedulesTab equipmentId={equipmentId} />
-               )}
-               {activeTab === 'usage' && equipmentId && <UsageLogsTab equipmentId={equipmentId} />}
-               {activeTab === 'maintenance' && equipmentId && (
-                  <MaintenanceHistoryTab equipmentId={equipmentId} />
-               )}
-               {activeTab === 'calibration' && equipmentId && (
-                  <CalibrationHistoryTab equipmentId={equipmentId} />
-               )}
-               {activeTab === 'breakdown' && equipmentId && (
-                  <BreakdownHistoryTab equipmentId={equipmentId} />
-               )}
-            </div>
+         {/* Tab Panel Content */}
+         <div>
+            {activeTab === 'overview' && <OverviewTab equipment={equipment} />}
+            {activeTab === 'availability' && equipmentId && (
+               <BlockedSchedulesTab equipmentId={equipmentId} />
+            )}
+            {activeTab === 'usage' && equipmentId && <UsageLogsTab equipmentId={equipmentId} />}
+            {activeTab === 'maintenance' && equipmentId && (
+               <MaintenanceHistoryTab equipmentId={equipmentId} />
+            )}
+            {activeTab === 'calibration' && equipmentId && (
+               <CalibrationHistoryTab equipmentId={equipmentId} />
+            )}
+            {activeTab === 'breakdown' && equipmentId && (
+               <BreakdownHistoryTab equipmentId={equipmentId} />
+            )}
          </div>
 
          {/* Confirm Delete Modal */}

@@ -3,27 +3,30 @@ import { useTranslation } from 'react-i18next';
 type ModalFooterProps = {
    onCancel: () => void;
    submitLabel?: string;
+   loading?: boolean;
 };
 
-export default function ModalFooter({ onCancel, submitLabel = 'save_changes' }: ModalFooterProps) {
+export default function ModalFooter({ onCancel, submitLabel = 'save_changes', loading = false }: ModalFooterProps) {
    const { t } = useTranslation();
 
    return (
-      <div className="flex justify-end gap-3 pt-3 border-t border-light-gray">
+      <div className="flex justify-end items-center gap-3 p-5 border-t border-light-gray shrink-0 bg-field">
          <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95"
+            disabled={loading}
+            className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
          >
-            {t('close')}
+            {t('cancel', 'Cancel')}
          </button>
          <button
             type="submit"
-            className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-selected active:scale-95 cursor-pointer"
+            disabled={loading}
+            className="px-4 py-2 bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 shadow-xs disabled:opacity-50"
          >
-            {(() => {
+            {loading ? t('saving', 'Saving...') : (() => {
                const translated = t(submitLabel);
-               return translated === submitLabel ? submitLabel : translated;
+               return translated === submitLabel ? (submitLabel === 'save_changes' ? 'Save Changes' : submitLabel === 'save' ? 'Save' : submitLabel) : translated;
             })()}
          </button>
       </div>

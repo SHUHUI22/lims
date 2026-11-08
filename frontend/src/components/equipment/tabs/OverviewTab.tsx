@@ -171,7 +171,7 @@ export default function OverviewTab({ equipment }: OverviewTabProps) {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
          {/* Details Grid (Left) */}
          <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-sm lg:col-span-8">
-            <h3 className="mb-4 text-lg font-bold text-primary">{t('specifications')}</h3>
+            <h3 className="font-bold text-primary text-lg border-b border-light-gray pb-3 mb-4">{t('specifications')}</h3>
             <div className={`grid gap-4 ${hasCol3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
                {/* Left side: Grid of Column 1 & Column 2 (aligned row-by-row) */}
                <div className="sm:col-span-2 grid grid-cols-2 gap-4 self-start">
@@ -183,10 +183,10 @@ export default function OverviewTab({ equipment }: OverviewTabProps) {
                               {detail.icon}
                            </div>
                            <div className="space-y-0.5">
-                              <span className="text-sm font-medium text-secondary block whitespace-nowrap">
+                              <span className="block text-xs text-secondary font-semibold whitespace-nowrap">
                                  {detail.label}
                               </span>
-                              <span className="font-medium text-primary block">{detail.value}</span>
+                              <span className="text-sm font-bold text-primary block">{detail.value}</span>
                            </div>
                         </div>
                      );
@@ -202,10 +202,10 @@ export default function OverviewTab({ equipment }: OverviewTabProps) {
                               {detail.icon}
                            </div>
                            <div className="space-y-0.5">
-                              <span className="text-sm font-medium text-secondary block whitespace-nowrap">
+                              <span className="block text-xs text-secondary font-semibold whitespace-nowrap">
                                  {detail.label}
                               </span>
-                              <span className="font-medium text-primary block">{detail.value}</span>
+                              <span className="text-sm font-bold text-primary block">{detail.value}</span>
                            </div>
                         </div>
                      ))}
@@ -218,7 +218,7 @@ export default function OverviewTab({ equipment }: OverviewTabProps) {
          <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-sm lg:col-span-4 flex flex-col gap-5">
             {hasSlots && (
                <div>
-                  <h3 className="mb-3 text-lg font-bold text-primary">{t('processing_slots')}</h3>
+                  <h3 className="font-bold text-primary text-lg border-b border-light-gray pb-3 mb-3">{t('processing_slots')}</h3>
                   <div className="overflow-x-auto rounded-xl border border-light-gray bg-white">
                      <table className="w-full text-left text-sm">
                         <thead>
@@ -243,7 +243,7 @@ export default function OverviewTab({ equipment }: OverviewTabProps) {
             )}
 
             <div className="flex-1 flex flex-col min-h-0">
-               <h3 className="mb-3 text-lg font-bold text-primary flex items-center gap-2">
+               <h3 className="font-bold text-primary text-lg border-b border-light-gray pb-3 mb-3 flex items-center gap-2">
                   <FileText className="h-5 w-5 text-secondary" />
                   {t('item_description')}
                </h3>

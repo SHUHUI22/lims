@@ -1,20 +1,19 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getEquipmentUsageLogs, type UsageLog } from '../../../services/equipment.management';
-import { formatDate, filterByDateRange, downloadCsv } from '../../../utils/dateUtils';
+import { formatDate, filterByDateRange } from '../../../utils/dateUtils';
 import { getBookingDetails, type BookingRow } from '../../../services/booking';
 import BookingDetailsModal from '../../BookingDetailsModal';
 import TabLoadingSpinner from './shared/TabLoadingSpinner';
 import TabError from './shared/TabError';
 import DateRangeFilter from './shared/DateRangeFilter';
-import ExportCsvButton from './shared/ExportCsvButton';
 import TablePagination from './shared/TablePagination';
 
 export type UsageLogsTabProps = {
    equipmentId: string;
 };
 
-const PAGE_SIZE = 4;
+const PAGE_SIZE = 5;
 
 export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
    const { t } = useTranslation();
@@ -122,21 +121,6 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
       [filteredLogs, page]
    );
 
-   const handleExportCsv = () => {
-      downloadCsv(
-         `equipment_usage_logs_${equipmentId}`,
-         ['Booking ID', 'User', 'Date', 'Session Time', 'Checked In At', 'Duration (Hours)'],
-         filteredLogs.map((log) => [
-            log.booking_ref,
-            log.user_name,
-            formatDate(log.date),
-            formatTimeSlot(log.date, log.duration),
-            formatTimeOnly(log.actual_check_in_at),
-            formatDurationOnly(log.duration),
-         ])
-      );
-   };
-
    if (loading) return <TabLoadingSpinner />;
    if (error) return <TabError message={error} />;
 
@@ -162,67 +146,73 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
                      setPage(1);
                   }}
                />
-               <ExportCsvButton onClick={handleExportCsv} disabled={filteredLogs.length === 0} />
             </div>
          </div>
 
-         <div className="overflow-x-auto rounded-2xl border border-light-gray shadow-sm">
-            <table className="min-w-full">
-               <thead className="bg-field">
-                  <tr className="text-left text-sm font-semibold text-secondary">
-                     <th className="px-6 py-3">{t('booking_ref')}</th>
-                     <th className="px-6 py-3">{t('user')}</th>
-                     <th className="px-6 py-3">{t('date')}</th>
-                     <th className="px-6 py-3">{t('session_time')}</th>
-                     <th className="px-6 py-3">{t('checked_in_at') || 'Checked In At'}</th>
-                     <th className="px-6 py-3">{t('duration_hours')}</th>
-                  </tr>
-               </thead>
-               <tbody className="bg-white">
-                  {paginatedLogs.length === 0 ? (
-                     <tr>
-                        <td className="px-6 py-8 text-center text-secondary" colSpan={6}>
-                           {t('no_usage_logs')}
-                        </td>
+         <div className="rounded-2xl bg-white shadow-sm border border-light-gray overflow-hidden">
+            <div className="overflow-x-auto">
+               <table className="w-full text-left border-collapse">
+                  <thead>
+                     <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
+                        <th className="px-6 py-3.5 whitespace-nowrap">{t('booking_ref')}</th>
+                        <th className="px-4 py-3.5">{t('user')}</th>
+                        <th className="px-4 py-3.5 whitespace-nowrap">{t('date')}</th>
+                        <th className="px-4 py-3.5 whitespace-nowrap">{t('session_time')}</th>
+                        <th className="px-4 py-3.5 whitespace-nowrap">{t('checked_in_at') || 'Checked In At'}</th>
+                        <th className="px-6 py-3.5 text-right whitespace-nowrap">{t('duration_hours')}</th>
                      </tr>
-                  ) : (
-                     paginatedLogs.map((log) => (
-                        <tr
-                           key={log.log_id}
-                           className="border-b border-light-gray bg-white text-primary hover:bg-gray-50 last:border-b-0"
-                        >
-                           <td className="px-6 py-4 font-semibold">
-                              <button
-                                 onClick={() => handleOpenBookingDetails(log.booking_ref)}
-                                 className="text-primary border-b border-dashed border-primary/40 hover:border-indigo hover:text-indigo transition-all duration-150 font-semibold cursor-pointer text-left pb-0.5"
-                              >
-                                 {log.booking_ref.slice(0, 8)}...
-                              </button>
+                  </thead>
+                  <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
+                     {paginatedLogs.length === 0 ? (
+                        <tr>
+                           <td className="px-6 py-8 text-center text-secondary font-medium" colSpan={6}>
+                              {t('no_usage_logs')}
                            </td>
-                           <td className="px-6 py-4">{log.user_name}</td>
-                           <td className="px-6 py-4 whitespace-nowrap">{formatDate(log.date)}</td>
-                           <td className="px-6 py-4 whitespace-nowrap">
-                              {formatTimeSlot(log.date, log.duration)}
-                           </td>
-                           <td className="px-6 py-4 whitespace-nowrap">
-                              {log.actual_check_in_at ? formatTimeOnly(log.actual_check_in_at) : '-'}
-                           </td>
-                           <td className="px-6 py-4">{formatDurationOnly(log.duration)}</td>
                         </tr>
-                     ))
-                  )}
-               </tbody>
-            </table>
-         </div>
+                     ) : (
+                        paginatedLogs.map((log) => (
+                           <tr
+                              key={log.log_id}
+                              className="hover:bg-slate-50/50 transition"
+                           >
+                              <td className="px-6 py-3.5 align-middle font-semibold text-xs text-primary whitespace-nowrap">
+                                 <button
+                                    onClick={() => handleOpenBookingDetails(log.booking_ref)}
+                                    className="font-mono text-xs font-bold text-primary border-b border-dashed border-primary/40 hover:border-indigo hover:text-indigo transition-all duration-150 cursor-pointer text-left pb-0.5 inline-block uppercase"
+                                    title="View booking details"
+                                 >
+                                    {log.booking_ref.slice(0, 8)}...
+                                 </button>
+                              </td>
+                              <td className="px-4 py-3.5 align-middle font-semibold text-xs text-primary">{log.user_name}</td>
+                              <td className="px-4 py-3.5 align-middle font-semibold text-xs text-primary whitespace-nowrap">{formatDate(log.date)}</td>
+                              <td className="px-4 py-3.5 align-middle font-semibold text-xs text-primary whitespace-nowrap">
+                                 {formatTimeSlot(log.date, log.duration)}
+                              </td>
+                              <td className="px-4 py-3.5 align-middle font-semibold text-xs text-primary whitespace-nowrap">
+                                 {log.actual_check_in_at ? formatTimeOnly(log.actual_check_in_at) : '-'}
+                              </td>
+                              <td className="px-6 py-3.5 align-middle text-right font-semibold text-xs text-primary whitespace-nowrap">{formatDurationOnly(log.duration)}</td>
+                           </tr>
+                        ))
+                     )}
+                  </tbody>
+               </table>
+            </div>
 
-         <TablePagination
-            page={page}
-            pageSize={PAGE_SIZE}
-            total={filteredLogs.length}
-            onPageChange={setPage}
-            onPrev={() => setPage((p) => Math.max(1, p - 1))}
-            onNext={() => setPage((p) => p + 1)}
-         />
+            {/* Pagination (card footer) */}
+            {filteredLogs.length > PAGE_SIZE && (
+               <div className="px-6 py-3.5 border-t border-light-gray bg-field/30">
+                  <TablePagination
+                     page={page}
+                     pageSize={PAGE_SIZE}
+                     total={filteredLogs.length}
+                     onPageChange={setPage}
+                     className="w-full"
+                  />
+               </div>
+            )}
+         </div>
 
          <BookingDetailsModal
             booking={modalBooking}

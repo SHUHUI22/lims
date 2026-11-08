@@ -7,12 +7,11 @@ import {
    deleteEquipmentBreakdown,
    type BreakdownHistory,
 } from '../../../services/equipment.management';
-import { formatDate, filterByDateRange, downloadCsv } from '../../../utils/dateUtils';
-import { Plus, Trash2, Edit3 } from 'lucide-react';
+import { formatDate, filterByDateRange } from '../../../utils/dateUtils';
+import { Plus, Trash2, Pencil, ChevronDown } from 'lucide-react';
 import TabLoadingSpinner from './shared/TabLoadingSpinner';
 import TabError from './shared/TabError';
 import DateRangeFilter from './shared/DateRangeFilter';
-import ExportCsvButton from './shared/ExportCsvButton';
 import ModalFooter from './shared/ModalFooter';
 import TablePagination from './shared/TablePagination';
 import ConfirmModal from '../../ConfirmModal';
@@ -88,20 +87,6 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
       () => filteredHistory.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
       [filteredHistory, page]
    );
-
-   const handleExportCsv = () => {
-      downloadCsv(
-         `equipment_breakdown_history_${equipmentId}`,
-         ['Date Reported', 'Issue', 'Action Taken', 'Resolved Date', 'Status'],
-         filteredHistory.map((item) => [
-            item.date_reported,
-            item.issue,
-            item.action_taken || '',
-            item.resolved_date || '',
-            item.status,
-         ])
-      );
-   };
 
    // CRUD Handlers
    const handleAddClick = () => {
@@ -206,7 +191,6 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
                      setPage(1);
                   }}
                />
-               <ExportCsvButton onClick={handleExportCsv} disabled={filteredHistory.length === 0} />
                <button
                   type="button"
                   onClick={handleAddClick}
@@ -218,167 +202,194 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
             </div>
          </div>
 
-         <div className="overflow-x-auto rounded-2xl border border-light-gray shadow-sm">
-            <table className="min-w-full">
-               <thead className="bg-field">
-                  <tr className="text-left text-sm font-semibold text-secondary">
-                     <th className="px-6 py-3">{t('date_reported')}</th>
-                     <th className="px-6 py-3">{t('issue')}</th>
-                     <th className="px-6 py-3">{t('action_taken')}</th>
-                     <th className="px-6 py-3">{t('resolved_date')}</th>
-                     <th className="px-6 py-3">{t('status')}</th>
-                     <th className="px-6 py-3 text-right">{t('actions')}</th>
-                  </tr>
-               </thead>
-               <tbody className="bg-white">
-                  {paginatedHistory.length === 0 ? (
-                     <tr>
-                        <td className="px-6 py-8 text-center text-secondary" colSpan={6}>
-                           {t('no_breakdown_history')}
-                        </td>
+         <div className="rounded-2xl bg-white shadow-sm border border-light-gray overflow-hidden">
+            <div className="overflow-x-auto">
+               <table className="w-full text-left border-collapse">
+                  <thead>
+                     <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
+                        <th className="px-6 py-3.5">{t('date_reported')}</th>
+                        <th className="px-4 py-3.5">{t('issue')}</th>
+                        <th className="px-4 py-3.5">{t('action_taken')}</th>
+                        <th className="px-4 py-3.5">{t('resolved_date')}</th>
+                        <th className="px-4 py-3.5 text-center">{t('status')}</th>
+                        <th className="px-6 py-3.5 text-right">{t('actions')}</th>
                      </tr>
-                  ) : (
-                     paginatedHistory.map((record) => (
-                        <tr
-                           key={record.breakdown_id}
-                           className="border-b border-light-gray bg-white text-primary hover:bg-gray-50 last:border-b-0"
-                        >
-                           <td className="px-6 py-4 whitespace-nowrap">
-                              {formatDate(record.date_reported)}
-                           </td>
-                           <td className="px-6 py-4 max-w-xs truncate">{record.issue}</td>
-                           <td className="px-6 py-4 max-w-xs truncate">
-                              {record.action_taken || '-'}
-                           </td>
-                           <td className="px-6 py-4 whitespace-nowrap">
-                              {formatDate(record.resolved_date)}
-                           </td>
-                           <td className="px-6 py-4">
-                              <span
-                                 className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold border ${record.status === 'RESOLVED' ? 'bg-light-green border-green text-green' : 'bg-light-red border-red text-red'}`}
-                              >
-                                 {record.status === 'RESOLVED' ? t('resolved') : t('pending')}
-                              </span>
-                           </td>
-                           <td className="px-6 py-4 text-right">
-                              <div className="flex items-center justify-end gap-2">
-                                 <button
-                                    type="button"
-                                    onClick={() => handleEditClick(record)}
-                                    className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer"
-                                 >
-                                    <Edit3 size={14} />
-                                 </button>
-                                 <button
-                                    type="button"
-                                    onClick={() => handleDeleteClick(record.breakdown_id)}
-                                    className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-red-max active:scale-95 cursor-pointer"
-                                 >
-                                    <Trash2 size={14} />
-                                 </button>
-                              </div>
+                  </thead>
+                  <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
+                     {paginatedHistory.length === 0 ? (
+                        <tr>
+                           <td className="px-6 py-8 text-center text-secondary font-medium" colSpan={6}>
+                              {t('no_breakdown_history')}
                            </td>
                         </tr>
-                     ))
-                  )}
-               </tbody>
-            </table>
-         </div>
+                     ) : (
+                        paginatedHistory.map((record) => (
+                           <tr
+                              key={record.breakdown_id}
+                              className="hover:bg-slate-50/50 transition"
+                           >
+                              <td className="px-6 py-3.5 align-middle font-semibold text-xs text-primary whitespace-nowrap">
+                                 {formatDate(record.date_reported)}
+                              </td>
+                              <td className="px-4 py-3.5 align-middle font-semibold text-xs text-primary max-w-xs truncate">{record.issue}</td>
+                              <td className="px-4 py-3.5 align-middle font-semibold text-xs text-primary max-w-xs truncate">
+                                 {record.action_taken || '-'}
+                              </td>
+                              <td className="px-4 py-3.5 align-middle font-semibold text-xs text-primary whitespace-nowrap">
+                                 {formatDate(record.resolved_date)}
+                              </td>
+                              <td className="px-4 py-3.5 align-middle text-center whitespace-nowrap">
+                                 <span
+                                    className={`inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${record.status === 'RESOLVED' ? 'bg-light-green border-green/20 text-green' : 'bg-light-red border-red/20 text-red'}`}
+                                 >
+                                    {record.status === 'RESOLVED' ? t('resolved', 'Resolved') : t('pending', 'Pending')}
+                                 </span>
+                              </td>
+                              <td className="px-6 py-3.5 align-middle text-right whitespace-nowrap">
+                                 <div className="flex items-center justify-end gap-2">
+                                    <button
+                                       type="button"
+                                       onClick={() => handleEditClick(record)}
+                                       className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center"
+                                       title={t('edit')}
+                                    >
+                                       <Pencil size={18} />
+                                    </button>
+                                    <button
+                                       type="button"
+                                       onClick={() => handleDeleteClick(record.breakdown_id)}
+                                       className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-light-red active:scale-95 cursor-pointer flex items-center justify-center"
+                                       title={t('delete')}
+                                    >
+                                       <Trash2 size={18} />
+                                    </button>
+                                 </div>
+                              </td>
+                           </tr>
+                        ))
+                     )}
+                  </tbody>
+               </table>
+            </div>
 
-         <TablePagination
-            page={page}
-            pageSize={PAGE_SIZE}
-            total={filteredHistory.length}
-            onPageChange={setPage}
-            onPrev={() => setPage((p) => Math.max(1, p - 1))}
-            onNext={() => setPage((p) => p + 1)}
-         />
+            {/* Pagination (card footer) */}
+            {filteredHistory.length > PAGE_SIZE && (
+               <div className="px-6 py-3.5 border-t border-light-gray bg-field/30">
+                  <TablePagination
+                     page={page}
+                     pageSize={PAGE_SIZE}
+                     total={filteredHistory.length}
+                     onPageChange={setPage}
+                     className="w-full"
+                  />
+               </div>
+            )}
+         </div>
 
          {/* Add/Edit Modal */}
          {showModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 px-4">
-               <form
-                  onSubmit={handleFormSubmit}
-                  className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4"
+            <div
+               className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 backdrop-blur-xs p-4"
+               onClick={() => setShowModal(false)}
+            >
+               <div
+                  className="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden border border-light-gray flex flex-col relative animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]"
+                  onClick={(e) => e.stopPropagation()}
                >
-                  <div className="border-b border-light-gray pb-3">
-                     <h3 className="text-lg font-bold text-primary">
-                        {editingRecord ? t('edit_breakdown_record') : t('add_breakdown_record')}
+                  {/* Modal Header */}
+                  <div className="p-5 border-b border-light-gray bg-field shrink-0">
+                     <h3 className="text-2xl font-semibold text-primary">
+                        {editingRecord ? t('edit_breakdown_record', 'Edit Breakdown Record') : t('add_breakdown_record', 'Add Breakdown Record')}
                      </h3>
                   </div>
 
-                  <div className="space-y-3">
-                     <label className="block">
-                        <span className="block text-sm font-semibold text-secondary mb-1">
-                           {t('date_reported')}
-                        </span>
-                        <input
-                           type="date"
-                           required
-                           value={formDateReported}
-                           onChange={(e) => setFormDateReported(e.target.value)}
-                           className="w-full rounded-xl border border-light-gray bg-field px-4 py-2.5 outline-none text-primary cursor-pointer"
-                        />
-                     </label>
-                     <label className="block">
-                        <span className="block text-sm font-semibold text-secondary mb-1">
-                           {t('status')}
-                        </span>
-                        <select
-                           value={formStatus}
-                           onChange={(e) => setFormStatus(e.target.value as any)}
-                           className="w-full rounded-xl border border-light-gray bg-field px-4 py-2.5 outline-none text-primary"
-                        >
-                           <option value="PENDING">{t('pending')}</option>
-                           <option value="RESOLVED">{t('resolved')}</option>
-                        </select>
-                     </label>
-                     <label className="block">
-                        <span className="block text-sm font-semibold text-secondary mb-1">
-                           {t('issue_description')}
-                        </span>
-                        <textarea
-                           required
-                           value={formIssue}
-                           onChange={(e) => setFormIssue(e.target.value)}
-                           placeholder={t('issue_description_placeholder')}
-                           rows={3}
-                           className="w-full rounded-xl border border-light-gray bg-field px-4 py-2.5 outline-none text-primary"
-                        />
-                     </label>
-                     {formStatus === 'RESOLVED' && (
-                        <>
-                           <label className="block">
-                              <span className="block text-sm font-semibold text-secondary mb-1">
-                                 {t('action_taken')}
-                              </span>
-                              <textarea
-                                 required
-                                 value={formActionTaken}
-                                 onChange={(e) => setFormActionTaken(e.target.value)}
-                                 placeholder={t('describe_actions_taken_placeholder')}
-                                 rows={2}
-                                 className="w-full rounded-xl border border-light-gray bg-field px-4 py-2.5 outline-none text-primary"
-                              />
+                  {/* Modal Body & Footer */}
+                  <form onSubmit={handleFormSubmit} className="flex flex-col flex-1 min-h-0">
+                     <div className="p-6 space-y-4 overflow-y-auto flex-1">
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">
+                              {t('date_reported')} <span className="text-red">*</span>
                            </label>
-                           <label className="block">
-                              <span className="block text-sm font-semibold text-secondary mb-1">
-                                 {t('resolved_date')}
-                              </span>
-                              <input
-                                 type="date"
-                                 required
-                                 value={formResolvedDate}
-                                 onChange={(e) => setFormResolvedDate(e.target.value)}
-                                 className="w-full rounded-xl border border-light-gray bg-field px-4 py-2.5 outline-none text-primary cursor-pointer"
-                              />
-                           </label>
-                        </>
-                     )}
-                  </div>
+                           <input
+                              type="date"
+                              required
+                              value={formDateReported}
+                              onChange={(e) => setFormDateReported(e.target.value)}
+                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110"
+                           />
+                        </div>
 
-                  <ModalFooter onCancel={() => setShowModal(false)} />
-               </form>
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">
+                              {t('status')} <span className="text-red">*</span>
+                           </label>
+                           <div className="relative">
+                              <select
+                                 value={formStatus}
+                                 onChange={(e) => setFormStatus(e.target.value as any)}
+                                 className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
+                              >
+                                 <option value="PENDING">{t('pending', 'Pending')}</option>
+                                 <option value="RESOLVED">{t('resolved', 'Resolved')}</option>
+                              </select>
+                              <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                                 <ChevronDown size={16} />
+                              </span>
+                           </div>
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">
+                              {t('issue_description')} <span className="text-red">*</span>
+                           </label>
+                           <textarea
+                              required
+                              rows={3}
+                              value={formIssue}
+                              onChange={(e) => setFormIssue(e.target.value)}
+                              placeholder={t('issue_description_placeholder')}
+                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
+                           />
+                        </div>
+
+                        {formStatus === 'RESOLVED' && (
+                           <>
+                              <div className="flex flex-col gap-2">
+                                 <label className="text-sm font-semibold text-secondary">
+                                    {t('action_taken')} <span className="text-red">*</span>
+                                 </label>
+                                 <textarea
+                                    required
+                                    rows={2}
+                                    value={formActionTaken}
+                                    onChange={(e) => setFormActionTaken(e.target.value)}
+                                    placeholder={t('describe_actions_taken_placeholder')}
+                                    className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
+                                 />
+                              </div>
+
+                              <div className="flex flex-col gap-2">
+                                 <label className="text-sm font-semibold text-secondary">
+                                    {t('resolved_date')} <span className="text-red">*</span>
+                                 </label>
+                                 <input
+                                    type="date"
+                                    required
+                                    value={formResolvedDate}
+                                    onChange={(e) => setFormResolvedDate(e.target.value)}
+                                    className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110"
+                                 />
+                              </div>
+                           </>
+                        )}
+                     </div>
+
+                     <ModalFooter
+                        onCancel={() => setShowModal(false)}
+                        submitLabel={editingRecord ? 'save_changes' : 'save'}
+                     />
+                  </form>
+               </div>
             </div>
          )}
          {/* Confirm Delete Modal */}

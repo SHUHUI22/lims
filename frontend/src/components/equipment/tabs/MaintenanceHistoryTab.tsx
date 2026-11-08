@@ -7,12 +7,11 @@ import {
    deleteEquipmentMaintenance,
    type MaintenanceHistory,
 } from '../../../services/equipment.management';
-import { formatDate, filterByDateRange, downloadCsv } from '../../../utils/dateUtils';
-import { Plus, Trash2, Edit3 } from 'lucide-react';
+import { formatDate, filterByDateRange } from '../../../utils/dateUtils';
+import { Plus, Trash2, Pencil, ChevronDown } from 'lucide-react';
 import TabLoadingSpinner from './shared/TabLoadingSpinner';
 import TabError from './shared/TabError';
 import DateRangeFilter from './shared/DateRangeFilter';
-import ExportCsvButton from './shared/ExportCsvButton';
 import ModalFooter from './shared/ModalFooter';
 import TablePagination from './shared/TablePagination';
 import ConfirmModal from '../../ConfirmModal';
@@ -72,20 +71,6 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
       () => filteredHistory.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
       [filteredHistory, page]
    );
-
-   const handleExportCsv = () => {
-      downloadCsv(
-         `equipment_maintenance_history_${equipmentId}`,
-         ['Date', 'Type', 'Performed By', 'Description', 'Status'],
-         filteredHistory.map((item) => [
-            item.date,
-            item.type,
-            item.performed_by,
-            item.description,
-            item.status,
-         ])
-      );
-   };
 
    const handleAddClick = () => {
       setEditingRecord(null);
@@ -182,7 +167,6 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
                      setPage(1);
                   }}
                />
-               <ExportCsvButton onClick={handleExportCsv} disabled={filteredHistory.length === 0} />
                <button
                   type="button"
                   onClick={handleAddClick}
@@ -194,163 +178,198 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
             </div>
          </div>
 
-         <div className="overflow-x-auto rounded-2xl border border-light-gray shadow-sm">
-            <table className="min-w-full">
-               <thead className="bg-field">
-                  <tr className="text-left text-sm font-semibold text-secondary">
-                     <th className="px-6 py-3">{t('date')}</th>
-                     <th className="px-6 py-3">{t('maintenance_type')}</th>
-                     <th className="px-6 py-3">{t('performed_by')}</th>
-                     <th className="px-6 py-3">{t('description')}</th>
-                     <th className="px-6 py-3">{t('status')}</th>
-                     <th className="px-6 py-3 text-right">{t('actions')}</th>
-                  </tr>
-               </thead>
-               <tbody className="bg-white">
-                  {paginatedHistory.length === 0 ? (
-                     <tr>
-                        <td className="px-6 py-8 text-center text-secondary" colSpan={6}>
-                           {t('no_maintenance_history')}
-                        </td>
+         <div className="rounded-2xl bg-white shadow-sm border border-light-gray overflow-hidden">
+            <div className="overflow-x-auto">
+               <table className="w-full text-left border-collapse">
+                  <thead>
+                     <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
+                        <th className="px-6 py-3.5">{t('date')}</th>
+                        <th className="px-4 py-3.5 text-center">{t('maintenance_type')}</th>
+                        <th className="px-4 py-3.5">{t('performed_by')}</th>
+                        <th className="px-4 py-3.5">{t('description')}</th>
+                        <th className="px-4 py-3.5 text-center">{t('status')}</th>
+                        <th className="px-6 py-3.5 text-right">{t('actions')}</th>
                      </tr>
-                  ) : (
-                     paginatedHistory.map((record) => (
-                        <tr
-                           key={record.maintenance_id}
-                           className="border-b border-light-gray bg-white text-primary hover:bg-gray-50 last:border-b-0"
-                        >
-                           <td className="px-6 py-4 whitespace-nowrap">
-                              {formatDate(record.date)}
-                           </td>
-                           <td className="px-6 py-4 whitespace-nowrap">
-                              <span
-                                 className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold border ${record.type === 'PREVENTIVE' ? 'bg-blue-50 border-selected text-selected' : 'bg-light-orange border-orange text-orange'}`}
-                              >
-                                 {record.type === 'PREVENTIVE' ? t('preventive') : t('corrective')}
-                              </span>
-                           </td>
-                           <td className="px-6 py-4">{record.performed_by}</td>
-                           <td className="px-6 py-4 max-w-xs truncate">{record.description}</td>
-                           <td className="px-6 py-4">
-                              <span
-                                 className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold border ${record.status === 'COMPLETED' ? 'bg-light-green border-green text-green' : 'bg-light-yellow border-yellow text-yellow'}`}
-                              >
-                                 {record.status === 'COMPLETED' ? t('completed') : t('scheduled')}
-                              </span>
-                           </td>
-                           <td className="px-6 py-4 text-right">
-                              <div className="flex items-center justify-end gap-2">
-                                 <button
-                                    type="button"
-                                    onClick={() => handleEditClick(record)}
-                                    className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer"
-                                 >
-                                    <Edit3 size={18} />
-                                 </button>
-                                 <button
-                                    type="button"
-                                    onClick={() => handleDeleteClick(record.maintenance_id)}
-                                    className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-red-max active:scale-95 cursor-pointer"
-                                 >
-                                    <Trash2 size={18} />
-                                 </button>
-                              </div>
+                  </thead>
+                  <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
+                     {paginatedHistory.length === 0 ? (
+                        <tr>
+                           <td className="px-6 py-8 text-center text-secondary font-medium" colSpan={6}>
+                              {t('no_maintenance_history')}
                            </td>
                         </tr>
-                     ))
-                  )}
-               </tbody>
-            </table>
+                     ) : (
+                        paginatedHistory.map((record) => (
+                           <tr
+                              key={record.maintenance_id}
+                              className="hover:bg-slate-50/50 transition"
+                           >
+                              <td className="px-6 py-3.5 align-middle font-semibold text-xs text-primary whitespace-nowrap">
+                                 {formatDate(record.date)}
+                              </td>
+                              <td className="px-4 py-3.5 align-middle text-center whitespace-nowrap">
+                                 <span
+                                    className={`inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${record.type === 'PREVENTIVE' ? 'bg-blue-50 border-selected/20 text-selected' : 'bg-light-orange border-orange/20 text-orange'}`}
+                                 >
+                                    {record.type === 'PREVENTIVE' ? t('preventive', 'Preventive') : t('corrective', 'Corrective')}
+                                 </span>
+                              </td>
+                              <td className="px-4 py-3.5 align-middle font-semibold text-xs text-primary">{record.performed_by}</td>
+                              <td className="px-4 py-3.5 align-middle font-semibold text-xs text-primary max-w-xs truncate">{record.description}</td>
+                              <td className="px-4 py-3.5 align-middle text-center whitespace-nowrap">
+                                 <span
+                                    className={`inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${record.status === 'COMPLETED' ? 'bg-light-green border-green/20 text-green' : 'bg-light-yellow border-yellow/20 text-yellow'}`}
+                                 >
+                                    {record.status === 'COMPLETED' ? t('completed', 'Completed') : t('scheduled', 'Scheduled')}
+                                 </span>
+                              </td>
+                              <td className="px-6 py-3.5 align-middle text-right whitespace-nowrap">
+                                 <div className="flex items-center justify-end gap-2">
+                                    <button
+                                       type="button"
+                                       onClick={() => handleEditClick(record)}
+                                       className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center"
+                                       title={t('edit')}
+                                    >
+                                       <Pencil size={18} />
+                                    </button>
+                                    <button
+                                       type="button"
+                                       onClick={() => handleDeleteClick(record.maintenance_id)}
+                                       className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-light-red active:scale-95 cursor-pointer flex items-center justify-center"
+                                       title={t('delete')}
+                                    >
+                                       <Trash2 size={18} />
+                                    </button>
+                                 </div>
+                              </td>
+                           </tr>
+                        ))
+                     )}
+                  </tbody>
+               </table>
+            </div>
+
+            {/* Pagination (card footer) */}
+            {filteredHistory.length > PAGE_SIZE && (
+               <div className="px-6 py-3.5 border-t border-light-gray bg-field/30">
+                  <TablePagination
+                     page={page}
+                     pageSize={PAGE_SIZE}
+                     total={filteredHistory.length}
+                     onPageChange={setPage}
+                     className="w-full"
+                  />
+               </div>
+            )}
          </div>
 
-         <TablePagination
-            page={page}
-            pageSize={PAGE_SIZE}
-            total={filteredHistory.length}
-            onPageChange={setPage}
-            onPrev={() => setPage((p) => Math.max(1, p - 1))}
-            onNext={() => setPage((p) => p + 1)}
-         />
-
+         {/* Add/Edit Modal */}
          {showModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 px-4">
-               <form
-                  onSubmit={handleFormSubmit}
-                  className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4"
+            <div
+               className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 backdrop-blur-xs p-4"
+               onClick={() => setShowModal(false)}
+            >
+               <div
+                  className="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden border border-light-gray flex flex-col relative animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]"
+                  onClick={(e) => e.stopPropagation()}
                >
-                  <div className="border-b border-light-gray pb-3">
-                     <h3 className="text-lg font-bold text-primary">
-                        {editingRecord ? t('edit_maintenance_record') : t('add_maintenance_record')}
+                  {/* Modal Header */}
+                  <div className="p-5 border-b border-light-gray bg-field shrink-0">
+                     <h3 className="text-2xl font-semibold text-primary">
+                        {editingRecord ? t('edit_maintenance_record', 'Edit Maintenance Record') : t('add_maintenance_record', 'Add Maintenance Record')}
                      </h3>
                   </div>
-                  <div className="space-y-3">
-                     <label className="block">
-                        <span className="block text-sm font-semibold text-secondary mb-1">
-                           {t('date')}
-                        </span>
-                        <input
-                           type="date"
-                           required
-                           value={formDate}
-                           onChange={(e) => setFormDate(e.target.value)}
-                           className="w-full rounded-xl border border-light-gray bg-field px-4 py-2.5 outline-none text-primary cursor-pointer"
-                        />
-                     </label>
-                     <label className="block">
-                        <span className="block text-sm font-semibold text-secondary mb-1">
-                           {t('maintenance_type')}
-                        </span>
-                        <select
-                           value={formType}
-                           onChange={(e) => setFormType(e.target.value as any)}
-                           className="w-full rounded-xl border border-light-gray bg-field px-4 py-2.5 outline-none text-primary cursor-pointer"
-                        >
-                           <option value="PREVENTIVE">{t('preventive')}</option>
-                           <option value="CORRECTIVE">{t('corrective')}</option>
-                        </select>
-                     </label>
-                     <label className="block">
-                        <span className="block text-sm font-semibold text-secondary mb-1">
-                           {t('performed_by')}
-                        </span>
-                        <input
-                           type="text"
-                           required
-                           value={formPerformedBy}
-                           onChange={(e) => setFormPerformedBy(e.target.value)}
-                           placeholder="e.g. Technician Name / Agency"
-                           className="w-full rounded-xl border border-light-gray bg-field px-4 py-2.5 outline-none text-primary"
-                        />
-                     </label>
-                     <label className="block">
-                        <span className="block text-sm font-semibold text-secondary mb-1">
-                           {t('status')}
-                        </span>
-                        <select
-                           value={formStatus}
-                           onChange={(e) => setFormStatus(e.target.value as any)}
-                           className="w-full rounded-xl border border-light-gray bg-field px-4 py-2.5 outline-none text-primary cursor-pointer"
-                        >
-                           <option value="COMPLETED">{t('completed')}</option>
-                           <option value="SCHEDULED">{t('scheduled')}</option>
-                        </select>
-                     </label>
-                     <label className="block">
-                        <span className="block text-sm font-semibold text-secondary mb-1">
-                           {t('description')}
-                        </span>
-                        <textarea
-                           required
-                           value={formDescription}
-                           onChange={(e) => setFormDescription(e.target.value)}
-                           placeholder={t('maintenance_description_placeholder')}
-                           rows={3}
-                           className="w-full rounded-xl border border-light-gray bg-field px-4 py-2.5 outline-none text-primary"
-                        />
-                     </label>
-                  </div>
-                  <ModalFooter onCancel={() => setShowModal(false)} />
-               </form>
+
+                  {/* Modal Body & Footer */}
+                  <form onSubmit={handleFormSubmit} className="flex flex-col flex-1 min-h-0">
+                     <div className="p-6 space-y-4 overflow-y-auto flex-1">
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">
+                              {t('date')} <span className="text-red">*</span>
+                           </label>
+                           <input
+                              type="date"
+                              required
+                              value={formDate}
+                              onChange={(e) => setFormDate(e.target.value)}
+                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110"
+                           />
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">
+                              {t('maintenance_type')} <span className="text-red">*</span>
+                           </label>
+                           <div className="relative">
+                              <select
+                                 value={formType}
+                                 onChange={(e) => setFormType(e.target.value as any)}
+                                 className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
+                              >
+                                 <option value="PREVENTIVE">{t('preventive', 'Preventive')}</option>
+                                 <option value="CORRECTIVE">{t('corrective', 'Corrective')}</option>
+                              </select>
+                              <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                                 <ChevronDown size={16} />
+                              </span>
+                           </div>
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">
+                              {t('performed_by')} <span className="text-red">*</span>
+                           </label>
+                           <input
+                              type="text"
+                              required
+                              value={formPerformedBy}
+                              onChange={(e) => setFormPerformedBy(e.target.value)}
+                              placeholder="e.g. Technician Name / Agency"
+                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
+                           />
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">
+                              {t('status')} <span className="text-red">*</span>
+                           </label>
+                           <div className="relative">
+                              <select
+                                 value={formStatus}
+                                 onChange={(e) => setFormStatus(e.target.value as any)}
+                                 className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
+                              >
+                                 <option value="COMPLETED">{t('completed', 'Completed')}</option>
+                                 <option value="SCHEDULED">{t('scheduled', 'Scheduled')}</option>
+                              </select>
+                              <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                                 <ChevronDown size={16} />
+                              </span>
+                           </div>
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                           <label className="text-sm font-semibold text-secondary">
+                              {t('description')} <span className="text-red">*</span>
+                           </label>
+                           <textarea
+                              required
+                              rows={3}
+                              value={formDescription}
+                              onChange={(e) => setFormDescription(e.target.value)}
+                              placeholder={t('maintenance_description_placeholder')}
+                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
+                           />
+                        </div>
+                     </div>
+
+                     <ModalFooter
+                        onCancel={() => setShowModal(false)}
+                        submitLabel={editingRecord ? 'save_changes' : 'save'}
+                     />
+                  </form>
+               </div>
             </div>
          )}
          {/* Confirm Delete Modal */}
