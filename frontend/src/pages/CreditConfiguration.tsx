@@ -876,7 +876,7 @@ export default function CreditConfiguration() {
                      </button>
                   </div>
                ) : rules.length === 0 ? (
-                  <div className="flex h-64 flex-col items-center justify-center text-secondary p-6 rounded-2xl bg-white shadow-sm border border-light-gray">
+                  <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Inbox size={48} className="mb-2 opacity-40 text-primary" />
                      <p className="text-lg font-bold text-secondary">No credit rules configured yet</p>
                      <p className="text-sm font-medium text-secondary mt-1">
@@ -888,41 +888,41 @@ export default function CreditConfiguration() {
                      <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
                            <thead className="bg-field">
-                              <tr className="border-b border-light-gray text-sm font-bold text-secondary">
-                                 <th className="px-6 py-3">{t('user_category')}</th>
-                                 <th className="px-6 py-3">{t('max_credit_limit')}</th>
-                                 <th className="px-6 py-3">{t('renewal_period')}</th>
-                                 <th className="px-6 py-3">{t('applications_per_period')}</th>
-                                 <th className="px-6 py-3">{t('total_application_limit')}</th>
-                                 <th className="px-6 py-3 text-right">{t('actions')}</th>
+                              <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
+                                 <th className="px-6 py-3.5">{t('user_category')}</th>
+                                 <th className="px-6 py-3.5">{t('max_credit_limit')}</th>
+                                 <th className="px-6 py-3.5">{t('renewal_period')}</th>
+                                 <th className="px-6 py-3.5">{t('applications_per_period')}</th>
+                                 <th className="px-6 py-3.5">{t('total_application_limit')}</th>
+                                 <th className="px-6 py-3.5 text-right">{t('actions')}</th>
                               </tr>
                            </thead>
-                           <tbody className="divide-y divide-light-gray bg-white text-sm">
+                           <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
                               {rules.map((rule) => (
                                  <tr key={rule.config_id} className="hover:bg-slate-50/50 transition">
-                                    <td className="px-6 py-3 font-semibold text-primary">{t(`role_${rule.user_category.toLowerCase()}`) || rule.user_category}</td>
-                                    <td className="px-6 py-3 font-semibold text-primary">RM {parseFloat(String(rule.max_credit_limit)).toFixed(2)}</td>
-                                    <td className="px-6 py-3 font-semibold text-primary">{getRenewalPeriodLabel(rule.validity_type)}</td>
-                                    <td className="px-6 py-3">
-                                       <span className="bg-light-indigo/20 text-indigo px-2.5 py-1 rounded-md text-xs font-semibold">
+                                    <td className="px-6 py-3.5 align-middle font-semibold text-xs text-primary whitespace-nowrap">{t(`role_${rule.user_category.toLowerCase()}`) || rule.user_category}</td>
+                                    <td className="px-6 py-3.5 align-middle font-semibold text-xs text-primary whitespace-nowrap">RM {parseFloat(String(rule.max_credit_limit)).toFixed(2)}</td>
+                                    <td className="px-6 py-3.5 align-middle font-semibold text-xs text-primary whitespace-nowrap">{getRenewalPeriodLabel(rule.validity_type)}</td>
+                                    <td className="px-6 py-3.5 align-middle">
+                                       <span className="bg-light-indigo/20 text-indigo px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap">
                                           {rule.max_application} {t('applications')}
                                        </span>
                                     </td>
-                                    <td className="px-6 py-3">
+                                    <td className="px-6 py-3.5 align-middle">
                                        {rule.max_lifetime_grants !== null ? (
-                                          <span className="bg-light-indigo/20 text-indigo px-2.5 py-1 rounded-md text-xs font-semibold">
+                                          <span className="bg-light-indigo/20 text-indigo px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap">
                                              {rule.max_lifetime_grants} {t('applications')}
                                           </span>
                                        ) : (
-                                          <span className="bg-light-indigo/20 text-indigo px-2.5 py-1 rounded-md text-xs font-semibold">
+                                          <span className="bg-light-indigo/20 text-indigo px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap">
                                              {rule.validity_type === 'STUDY_PERIOD' ? t('not_applicable') : t('no_overall_limit')}
                                           </span>
                                        )}
                                     </td>
-                                    <td className="px-6 py-3 text-right">
-                                       <div className="flex justify-end items-center gap-3">
+                                    <td className="px-6 py-3.5 align-middle text-right whitespace-nowrap">
+                                       <div className="flex justify-end items-center gap-2">
                                           <button
-                                             className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary hover:text-white active:scale-95 cursor-pointer shadow-2xs"
+                                             className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center"
                                              type="button"
                                              title={t('edit')}
                                              onClick={() => handleOpenEditRule(rule)}
@@ -930,7 +930,7 @@ export default function CreditConfiguration() {
                                              <Pencil size={18} />
                                           </button>
                                           <button
-                                             className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-red-max hover:text-white active:scale-95 cursor-pointer shadow-2xs"
+                                             className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-light-red active:scale-95 cursor-pointer flex items-center justify-center"
                                              type="button"
                                              title={t('delete')}
                                              onClick={() => handleDeleteRule(rule)}
@@ -1079,7 +1079,7 @@ export default function CreditConfiguration() {
                      </button>
                   </div>
                ) : approverRows.length === 0 ? (
-                  <div className="flex h-64 flex-col items-center justify-center text-secondary p-6 rounded-2xl bg-white shadow-sm border border-light-gray">
+                  <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Inbox size={48} className="mb-2 opacity-40 text-primary" />
                      <p className="text-lg font-bold text-secondary">{t('no_approvers_configured')}</p>
                      <p className="text-sm font-medium text-secondary mt-1">
@@ -1087,7 +1087,7 @@ export default function CreditConfiguration() {
                      </p>
                   </div>
                ) : filteredApproverRows.length === 0 ? (
-                  <div className="flex h-64 flex-col items-center justify-center text-secondary p-6 rounded-2xl bg-white shadow-sm border border-light-gray">
+                  <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Inbox size={48} className="mb-2 opacity-40 text-primary" />
                      <p className="text-lg font-bold text-secondary">{t('no_approvers_match_filter', 'No approvers match the filter criteria.')}</p>
                      <p className="text-sm font-medium text-secondary mt-1">
@@ -1099,23 +1099,23 @@ export default function CreditConfiguration() {
                      <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
                            <thead className="bg-field">
-                              <tr className="border-b border-light-gray text-sm font-bold text-secondary">
-                                 <th className="px-6 py-3">{t('faculty')}</th>
-                                 <th className="px-6 py-3">{t('department')}</th>
-                                 <th className="px-6 py-3">{t('workflow')}</th>
-                                 <th className="px-6 py-3">{t('stage')}</th>
-                                 <th className="px-6 py-3">{t('position')}</th>
-                                 <th className="px-6 py-3">{t('approver_name_email')}</th>
-                                 <th className="px-6 py-3 text-right">{t('actions')}</th>
+                              <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
+                                 <th className="px-6 py-3.5">{t('faculty')}</th>
+                                 <th className="px-6 py-3.5">{t('department')}</th>
+                                 <th className="px-6 py-3.5">{t('workflow')}</th>
+                                 <th className="px-6 py-3.5 whitespace-nowrap min-w-[110px]">{t('stage')}</th>
+                                 <th className="px-6 py-3.5">{t('position')}</th>
+                                 <th className="px-6 py-3.5">{t('approver_name_email')}</th>
+                                 <th className="px-6 py-3.5 text-right">{t('actions')}</th>
                               </tr>
                            </thead>
-                           <tbody className="divide-y divide-light-gray bg-white text-sm">
+                           <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
                               {filteredApproverRows.map((row) => (
                                  <tr key={row.stage_approver_id} className="hover:bg-slate-50/50 transition">
-                                    <td className="px-6 py-3 font-semibold text-primary">
+                                    <td className="px-6 py-3.5 align-middle font-semibold text-xs text-primary">
                                        {row.faculty_name}
                                     </td>
-                                    <td className="px-6 py-3 font-medium text-primary">
+                                    <td className="px-6 py-3.5 align-middle font-semibold text-xs text-primary">
                                        {row.department_name ? (
                                           row.department_name
                                        ) : (
@@ -1124,27 +1124,27 @@ export default function CreditConfiguration() {
                                           </span>
                                        )}
                                     </td>
-                                    <td className="px-6 py-3 font-semibold text-primary">
+                                    <td className="px-6 py-3.5 align-middle font-semibold text-xs text-primary">
                                        {getWorkflowLabel(row.workflow_code)}
                                     </td>
-                                    <td className="px-6 py-3">
-                                       <span className="bg-light-indigo/20 text-indigo px-2.5 py-1 rounded-md text-xs font-semibold">
+                                    <td className="px-6 py-3.5 align-middle">
+                                       <span className="bg-light-indigo/20 text-indigo px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap">
                                           {t('stage_label', { stage: row.stage_order })}
                                        </span>
                                     </td>
-                                    <td className="px-6 py-3 font-semibold text-primary">
+                                    <td className="px-6 py-3.5 align-middle font-semibold text-xs text-primary">
                                        {getPositionTitle(row.approver_position_code)}
                                     </td>
-                                    <td className="px-6 py-3">
+                                    <td className="px-6 py-3.5 align-middle">
                                        <div>
-                                          <p className="font-semibold text-primary">{row.approver_user.full_name}</p>
-                                          <p className="text-xs text-secondary font-medium">{row.approver_user.email}</p>
+                                          <div className="font-semibold text-xs text-primary">{row.approver_user.full_name}</div>
+                                          <div className="text-[11px] text-secondary mt-0.5">{row.approver_user.email}</div>
                                        </div>
                                     </td>
-                                    <td className="px-6 py-3 text-right">
-                                       <div className="flex justify-end items-center gap-3">
+                                    <td className="px-6 py-3.5 align-middle text-right whitespace-nowrap">
+                                       <div className="flex justify-end items-center gap-2">
                                           <button
-                                             className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary hover:text-white active:scale-95 cursor-pointer shadow-2xs"
+                                             className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center"
                                              type="button"
                                              title={t('edit')}
                                              onClick={() => handleOpenEditApprover(row)}
@@ -1152,7 +1152,7 @@ export default function CreditConfiguration() {
                                              <Pencil size={18} />
                                           </button>
                                           <button
-                                             className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-red-max hover:text-white active:scale-95 cursor-pointer shadow-2xs"
+                                             className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-light-red active:scale-95 cursor-pointer flex items-center justify-center"
                                              type="button"
                                              title={t('delete')}
                                              onClick={() => handleDeleteApprover(row)}
@@ -1202,7 +1202,7 @@ export default function CreditConfiguration() {
                      </button>
                   </div>
                ) : periods.length === 0 ? (
-                  <div className="flex h-64 flex-col items-center justify-center text-secondary p-6 rounded-2xl bg-white shadow-sm border border-light-gray">
+                  <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Inbox size={48} className="mb-2 opacity-40 text-primary" />
                      <p className="text-lg font-bold text-secondary">No academic periods configured yet</p>
                      <p className="text-sm font-medium text-secondary mt-1">
@@ -1214,44 +1214,44 @@ export default function CreditConfiguration() {
                      <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
                            <thead className="bg-field">
-                              <tr className="border-b border-light-gray text-sm font-bold text-secondary">
-                                 <th className="px-6 py-3">{t('period_name')}</th>
-                                 <th className="px-6 py-3">{t('period_type')}</th>
-                                 <th className="px-6 py-3">{t('start_date')}</th>
-                                 <th className="px-6 py-3">{t('end_date')}</th>
-                                 <th className="px-6 py-3">{t('status')}</th>
-                                 <th className="px-6 py-3 text-right">{t('actions')}</th>
+                              <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
+                                 <th className="px-6 py-3.5">{t('period_name')}</th>
+                                 <th className="px-6 py-3.5">{t('period_type')}</th>
+                                 <th className="px-6 py-3.5">{t('start_date')}</th>
+                                 <th className="px-6 py-3.5">{t('end_date')}</th>
+                                 <th className="px-6 py-3.5">{t('status')}</th>
+                                 <th className="px-6 py-3.5 text-right">{t('actions')}</th>
                               </tr>
                            </thead>
-                           <tbody className="divide-y divide-light-gray text-primary text-sm">
+                           <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
                               {periods.map((period) => (
                                  <tr key={period.period_id} className="hover:bg-slate-50/50 transition">
-                                    <td className="px-6 py-3 font-semibold text-primary">{period.period_name}</td>
-                                    <td className="px-6 py-3 font-semibold text-primary">
+                                    <td className="px-6 py-3.5 align-middle font-semibold text-xs text-primary">{period.period_name}</td>
+                                    <td className="px-6 py-3.5 align-middle font-semibold text-xs text-primary">
                                        {period.period_type === 'ACADEMIC_YEAR'
                                           ? 'Academic Year'
                                           : period.period_type === 'SEMESTER'
                                              ? 'Semester'
                                              : period.period_type}
                                     </td>
-                                    <td className="px-6 py-3 font-semibold text-primary">{formatDate(period.start_date)}</td>
-                                    <td className="px-6 py-3 font-semibold text-primary">{formatDate(period.end_date)}</td>
-                                    <td className="px-6 py-3">
+                                    <td className="px-6 py-3.5 align-middle font-semibold text-xs text-primary">{formatDate(period.start_date)}</td>
+                                    <td className="px-6 py-3.5 align-middle font-semibold text-xs text-primary">{formatDate(period.end_date)}</td>
+                                    <td className="px-6 py-3.5 align-middle">
                                        {period.status === 'ACTIVE' ? (
-                                          <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-24 py-1 rounded-full text-xs border border-green/20">
+                                          <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-24 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap border-green/20">
                                              <span>Active</span>
                                           </span>
                                        ) : period.status === 'PASSED' ? (
-                                          <span className="inline-flex items-center justify-center font-bold text-red bg-light-red w-24 py-1 rounded-full text-xs border border-red/20">
+                                          <span className="inline-flex items-center justify-center font-bold text-red bg-light-red w-24 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap border-red/20">
                                              <span>Passed</span>
                                           </span>
                                        ) : (
-                                          <span className="inline-flex items-center justify-center font-bold text-yellow bg-light-yellow w-24 py-1 rounded-full text-xs border border-yellow/20">
+                                          <span className="inline-flex items-center justify-center font-bold text-yellow bg-light-yellow w-24 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap border-yellow/20">
                                              <span>Upcoming</span>
                                           </span>
                                        )}
                                     </td>
-                                    <td className="px-6 py-3 text-right">
+                                    <td className="px-6 py-3.5 align-middle text-right whitespace-nowrap">
                                        <div className="flex justify-end items-center gap-2">
                                           {period.status === 'UPCOMING' && (
                                              <button
@@ -1265,7 +1265,7 @@ export default function CreditConfiguration() {
                                              </button>
                                           )}
                                           <button
-                                             className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary hover:text-white active:scale-95 cursor-pointer shadow-2xs"
+                                             className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center"
                                              type="button"
                                              title={t('edit')}
                                              onClick={() => handleOpenEditPeriod(period)}
@@ -1273,7 +1273,7 @@ export default function CreditConfiguration() {
                                              <Pencil size={18} />
                                           </button>
                                           <button
-                                             className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-red-max hover:text-white active:scale-95 cursor-pointer shadow-2xs"
+                                             className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-light-red active:scale-95 cursor-pointer flex items-center justify-center"
                                              type="button"
                                              title={t('delete')}
                                              onClick={() => handleDeletePeriod(period)}
@@ -1314,7 +1314,7 @@ export default function CreditConfiguration() {
                      <div className="p-6 space-y-4 overflow-y-auto flex-1">
                         {/* Category */}
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('user_category')}</label>
+                           <label className="text-sm font-semibold text-secondary">{t('user_category')} <span className="text-red">*</span></label>
                            <div className="relative">
                               <select
                                  value={ruleForm.user_category}
@@ -1335,7 +1335,7 @@ export default function CreditConfiguration() {
 
                         {/* Credit Limit */}
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('max_credit_limit')} (RM)</label>
+                           <label className="text-sm font-semibold text-secondary">{t('max_credit_limit')} (RM) <span className="text-red">*</span></label>
                            <input
                               type="number"
                               step="0.01"
@@ -1349,7 +1349,7 @@ export default function CreditConfiguration() {
 
                         {/* Renewal Period */}
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('renewal_period')}</label>
+                           <label className="text-sm font-semibold text-secondary">{t('renewal_period')} <span className="text-red">*</span></label>
                            <div className="relative">
                               <select
                                  value={ruleForm.validity_type}
@@ -1376,7 +1376,7 @@ export default function CreditConfiguration() {
 
                         {/* Applications per Period */}
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('applications_per_period')}</label>
+                           <label className="text-sm font-semibold text-secondary">{t('applications_per_period')} <span className="text-red">*</span></label>
                            <input
                               type="number"
                               step="1"
@@ -1391,7 +1391,9 @@ export default function CreditConfiguration() {
                         {/* Total Application Limit */}
                         <div className="flex flex-col gap-2">
                            <div className="flex justify-between items-center">
-                              <label className="text-sm font-semibold text-secondary">{t('total_application_limit')}</label>
+                              <label className="text-sm font-semibold text-secondary">
+                                 {t('total_application_limit')} {!ruleForm.isLifetimeGrantsUnlimited && ruleForm.validity_type !== 'STUDY_PERIOD' && <span className="text-red">*</span>}
+                              </label>
                               {ruleForm.validity_type !== 'STUDY_PERIOD' && (
                                  <label className="flex items-center gap-2 text-xs font-semibold text-secondary cursor-pointer select-none">
                                     <input
@@ -1466,7 +1468,7 @@ export default function CreditConfiguration() {
                      <div className="p-6 space-y-4 overflow-y-auto flex-1">
                         {/* Period Name */}
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('period_name')}</label>
+                           <label className="text-sm font-semibold text-secondary">{t('period_name')} <span className="text-red">*</span></label>
                            <input
                               type="text"
                               placeholder="e.g., Semester 1 2026/2027"
@@ -1479,7 +1481,7 @@ export default function CreditConfiguration() {
 
                         {/* Period Type */}
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('period_type')}</label>
+                           <label className="text-sm font-semibold text-secondary">{t('period_type')} <span className="text-red">*</span></label>
                            <div className="relative">
                               <select
                                  value={periodForm.period_type}
@@ -1502,7 +1504,7 @@ export default function CreditConfiguration() {
 
                         {/* Start Date */}
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('start_date')}</label>
+                           <label className="text-sm font-semibold text-secondary">{t('start_date')} <span className="text-red">*</span></label>
                            <input
                               type="date"
                               required
@@ -1514,7 +1516,7 @@ export default function CreditConfiguration() {
 
                         {/* End Date */}
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('end_date')}</label>
+                           <label className="text-sm font-semibold text-secondary">{t('end_date')} <span className="text-red">*</span></label>
                            <input
                               type="date"
                               required
@@ -1526,7 +1528,7 @@ export default function CreditConfiguration() {
 
                         {/* Status */}
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('status')}</label>
+                           <label className="text-sm font-semibold text-secondary">{t('status')} <span className="text-red">*</span></label>
                            <div className="relative">
                               <select
                                  value={periodForm.status}
@@ -1613,7 +1615,7 @@ export default function CreditConfiguration() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                            {/* Select Workflow */}
                            <div className="flex flex-col gap-2">
-                              <label className="text-sm font-semibold text-secondary">{t('workflow')}</label>
+                              <label className="text-sm font-semibold text-secondary">{t('workflow')} <span className="text-red">*</span></label>
                               <div className="relative">
                                  <select
                                     required
@@ -1654,7 +1656,7 @@ export default function CreditConfiguration() {
 
                            {/* Select Stage */}
                            <div className="flex flex-col gap-2">
-                              <label className="text-sm font-semibold text-secondary">{t('stage')}</label>
+                              <label className="text-sm font-semibold text-secondary">{t('stage')} <span className="text-red">*</span></label>
                               <div className="relative">
                                  <select
                                     required
@@ -1686,7 +1688,7 @@ export default function CreditConfiguration() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                            {/* Select Faculty */}
                            <div className="flex flex-col gap-2">
-                              <label className="text-sm font-semibold text-secondary">{t('faculty')}</label>
+                              <label className="text-sm font-semibold text-secondary">{t('faculty')} <span className="text-red">*</span></label>
                               <div className="relative">
                                  <select
                                     required
@@ -1715,7 +1717,7 @@ export default function CreditConfiguration() {
 
                            {/* Select Position */}
                            <div className="flex flex-col gap-2">
-                              <label className="text-sm font-semibold text-secondary">{t('position')}</label>
+                              <label className="text-sm font-semibold text-secondary">{t('position')} <span className="text-red">*</span></label>
                               <div className="relative">
                                  <select
                                     required
@@ -1747,7 +1749,7 @@ export default function CreditConfiguration() {
                         <div className={`flex flex-col sm:flex-row gap-4 items-end ${selectedPositionCode === 'HOD' ? 'justify-between' : 'justify-end'}`}>
                            {selectedPositionCode === 'HOD' && (
                               <div className="flex flex-col gap-2 flex-1 w-full">
-                                 <label className="text-sm font-semibold text-secondary">{t('department')}</label>
+                                 <label className="text-sm font-semibold text-secondary">{t('department')} <span className="text-red">*</span></label>
                                  <div className="relative">
                                     <select
                                        required
