@@ -114,44 +114,44 @@ const Profile = () => {
                )}
 
                {/* Full name */}
-               <div>
-                  <label className="mb-2 block text-sm font-medium text-secondary">
+               <div className="flex flex-col gap-2">
+                  <label className="text-sm font-semibold text-secondary">
                      {t('full_name')}
                   </label>
                   <input
                      value={profile?.full_name || ''}
                      disabled
-                     className="w-full rounded-xl border border-light-gray bg-field px-4 py-3 text-primary"
+                     className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium disabled:bg-field disabled:cursor-not-allowed"
                   />
                </div>
 
                {/* Email */}
-               <div>
-                  <label className="mb-2 block text-sm font-medium text-secondary">
+               <div className="flex flex-col gap-2">
+                  <label className="text-sm font-semibold text-secondary">
                      {t('email')}
                   </label>
                   <input
                      value={profile?.email || ''}
                      disabled
-                     className="w-full rounded-xl border border-light-gray bg-field px-4 py-3 text-primary"
+                     className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium disabled:bg-field disabled:cursor-not-allowed"
                   />
                </div>
 
                {/* Role */}
-               <div>
-                  <label className="mb-2 block text-sm font-medium text-secondary">
+               <div className="flex flex-col gap-2">
+                  <label className="text-sm font-semibold text-secondary">
                      {t('profile_role')}
                   </label>
                   <input
                      value={profile?.role ? t(`role_${profile.role.toLowerCase()}`) : '-'}
                      disabled
-                     className="w-full rounded-xl border border-light-gray bg-field px-4 py-3 text-primary"
+                     className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium disabled:bg-field disabled:cursor-not-allowed"
                   />
                </div>
 
                {/* Contact number (ONLY CHANGE HERE) */}
-               <div>
-                  <label className="mb-2 block text-sm font-medium text-secondary">
+               <div className="flex flex-col gap-2">
+                  <label className="text-sm font-semibold text-secondary">
                      {t('profile_contact_number')}
                   </label>
                   <input
@@ -161,7 +161,7 @@ const Profile = () => {
                      placeholder="e.g. 0123456789"
                      inputMode="numeric"
                      pattern="[0-9]*"
-                     className="w-full rounded-xl border border-light-gray px-4 py-3 text-primary"
+                     className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium disabled:bg-field disabled:cursor-not-allowed"
                   />
                </div>
 
@@ -171,7 +171,7 @@ const Profile = () => {
                      <button
                         type="button"
                         onClick={() => setIsEditing(true)}
-                        className="rounded-xl bg-primary px-5 py-3 font-medium text-white hover:bg-selected transition-all duration-200 active:scale-95 cursor-pointer"
+                        className="rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white hover:bg-selected transition active:scale-95 cursor-pointer shadow-xs"
                      >
                         {t('edit')}
                      </button>
@@ -182,7 +182,7 @@ const Profile = () => {
                      <button
                         type="button"
                         onClick={handleCancel}
-                        className="rounded-xl bg-light-gray px-5 py-3 font-medium hover:bg-red transition-all duration-200 active:scale-95 cursor-pointer"
+                        className="rounded-xl bg-secondary px-5 py-3 text-sm font-bold text-white hover:bg-light-gray hover:text-secondary transition active:scale-95 cursor-pointer disabled:opacity-50"
                      >
                         {t('cancel')}
                      </button>
@@ -193,7 +193,7 @@ const Profile = () => {
                      <button
                         type="submit"
                         disabled={saving}
-                        className="rounded-xl bg-primary px-5 py-3 font-medium text-white hover:bg-selected transition-all duration-200 active:scale-95 cursor-pointer"
+                        className="rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white hover:bg-selected transition active:scale-95 shadow-xs cursor-pointer disabled:opacity-50"
                      >
                         {saving ? 'Saving...' : t('save_changes')}
                      </button>
@@ -206,22 +206,22 @@ const Profile = () => {
 
                <div className="space-y-3 text-primary">
                   <div>
-                     <div className="text-secondary text-sm">{t('profile_faculty')}</div>
+                     <div className="text-sm font-semibold text-secondary">{t('profile_faculty')}</div>
                      <div className="font-medium">{profile?.faculty || '-'}</div>
                   </div>
 
                   <div>
-                     <div className="text-secondary text-sm">{t('profile_department')}</div>
+                     <div className="text-sm font-semibold text-secondary">{t('profile_department')}</div>
                      <div className="font-medium">{profile?.department || '-'}</div>
                   </div>
 
                   <div>
-                     <div className="text-secondary text-sm">{t('profile_staff_id')}</div>
+                     <div className="text-sm font-semibold text-secondary">{t('profile_staff_id')}</div>
                      <div className="font-medium">{profile?.matric_or_staff_id || '-'}</div>
                   </div>
 
                   <div>
-                     <div className="text-secondary text-sm">{t('profile_account_status')}</div>
+                     <div className="text-sm font-semibold text-secondary">{t('profile_account_status')}</div>
                      <div className="font-medium">{profile?.is_active ? 'Active' : 'Inactive'}</div>
                   </div>
                </div>
