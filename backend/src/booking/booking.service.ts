@@ -17,7 +17,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       private prisma: PrismaService,
       private notificationService: NotificationService,
       private storageService: StorageService,
-   ) {}
+   ) { }
 
    async onModuleInit() {
       await this.expireStalePendingBookings();
@@ -279,9 +279,9 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
 
          const picEmails = booking.equipment?.pic_email
             ? booking.equipment.pic_email
-                 .split(',')
-                 .map((e: string) => e.trim().toLowerCase())
-                 .filter(Boolean)
+               .split(',')
+               .map((e: string) => e.trim().toLowerCase())
+               .filter(Boolean)
             : [];
 
          const labAdmins = await this.prisma.labAdmin.findMany({
@@ -479,11 +479,11 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
          charging_type: equipment.charging_type,
          slots: equipment.charging_type === 'SAMPLE'
             ? equipment.processing_slots.map(s => ({
-                 slot_id: s.slot_id,
-                 start_time: s.start_time,
-                 end_time: s.end_time,
-                 max_sample_capacity: s.max_sample_capacity,
-              }))
+               slot_id: s.slot_id,
+               start_time: s.start_time,
+               end_time: s.end_time,
+               max_sample_capacity: s.max_sample_capacity,
+            }))
             : [],
          bookings: bookings.map((b) => ({
             date: b.date instanceof Date ? b.date.toISOString().split('T')[0] : b.date,
@@ -532,7 +532,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
 
       // Determine rate and cost
       const isInternal = STUDENT_AND_STAFF_ROLES.includes(user.role) || user.role === 'LAB_ADMIN' || user.role === 'SUPER_ADMIN';
-      
+
       let cost = 0;
       const numSamples = (equipment.charging_type === 'SAMPLE' && body.num_samples)
          ? Number.parseInt(body.num_samples, 10)
@@ -805,8 +805,8 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       let durationHours = (reqEnd.getTime() - reqStart.getTime()) / (1000 * 60 * 60);
 
       // Determine rate and cost
-      const isInternal = STUDENT_AND_STAFF_ROLES.includes(user.role) || user.role === 'LAB_ADMIN' || user.role === 'SUPER_ADMIN';
-      
+      const isInternal = STUDENT_AND_STAFF_ROLES.includes(user.role);
+
       let cost = 0;
       const numSamples = (booking.equipment.charging_type === 'SAMPLE' && body.num_samples)
          ? Number.parseInt(body.num_samples, 10)
@@ -1009,46 +1009,46 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       };
    }
 
-    // Helper: delete old files
-    private removeStoredFile(fileUrl?: string | null) {
-       if (!fileUrl) return;
-       try {
-          const parsed = JSON.parse(fileUrl);
-          if (parsed && typeof parsed === 'object') {
-             const u = parsed.file_url || parsed.url;
-             if (u) {
-                this.storageService.deleteFile(u);
-                return;
-             }
-          }
-       } catch {}
-       this.storageService.deleteFile(fileUrl);
-    }
+   // Helper: delete old files
+   private removeStoredFile(fileUrl?: string | null) {
+      if (!fileUrl) return;
+      try {
+         const parsed = JSON.parse(fileUrl);
+         if (parsed && typeof parsed === 'object') {
+            const u = parsed.file_url || parsed.url;
+            if (u) {
+               this.storageService.deleteFile(u);
+               return;
+            }
+         }
+      } catch { }
+      this.storageService.deleteFile(fileUrl);
+   }
 
-    private removeSupportingDocuments(docUrlOrJson?: string | null) {
-       if (!docUrlOrJson) return;
-       try {
-          const parsed = JSON.parse(docUrlOrJson);
-          if (Array.isArray(parsed)) {
-             for (const item of parsed) {
-                if (typeof item === 'string' && item) {
-                   this.storageService.deleteFile(item);
-                } else if (item && typeof item === 'object') {
-                   const u = item.file_url || item.url;
-                   if (u) this.storageService.deleteFile(u);
-                }
-             }
-             return;
-          } else if (parsed && typeof parsed === 'object') {
-             const u = parsed.file_url || parsed.url;
-             if (u) {
-                this.storageService.deleteFile(u);
-                return;
-             }
-          }
-       } catch {}
-       this.storageService.deleteFile(docUrlOrJson);
-    }
+   private removeSupportingDocuments(docUrlOrJson?: string | null) {
+      if (!docUrlOrJson) return;
+      try {
+         const parsed = JSON.parse(docUrlOrJson);
+         if (Array.isArray(parsed)) {
+            for (const item of parsed) {
+               if (typeof item === 'string' && item) {
+                  this.storageService.deleteFile(item);
+               } else if (item && typeof item === 'object') {
+                  const u = item.file_url || item.url;
+                  if (u) this.storageService.deleteFile(u);
+               }
+            }
+            return;
+         } else if (parsed && typeof parsed === 'object') {
+            const u = parsed.file_url || parsed.url;
+            if (u) {
+               this.storageService.deleteFile(u);
+               return;
+            }
+         }
+      } catch { }
+      this.storageService.deleteFile(docUrlOrJson);
+   }
 
    // 6. Cancel booking
    async cancelBooking(user: any, bookingId: string) {
