@@ -1,42 +1,132 @@
 /**
- * Shared date/export utilities used across equipment history tab components.
+ * Shared date/export utilities with full bilingual support (Bahasa Melayu & English).
  */
+import i18n from '../i18n';
 
-/** Format an ISO date string as a human-readable date (en-MY locale). */
-export const formatDate = (val?: string | null): string => {
+export const MALAY_MONTHS_LONG = [
+   'Januari',
+   'Februari',
+   'Mac',
+   'April',
+   'Mei',
+   'Jun',
+   'Julai',
+   'Ogos',
+   'September',
+   'Oktober',
+   'November',
+   'Disember',
+];
+
+export const ENGLISH_MONTHS_LONG = [
+   'January',
+   'February',
+   'March',
+   'April',
+   'May',
+   'June',
+   'July',
+   'August',
+   'September',
+   'October',
+   'November',
+   'December',
+];
+
+export const MALAY_MONTHS_SHORT = [
+   'Jan',
+   'Feb',
+   'Mac',
+   'Apr',
+   'Mei',
+   'Jun',
+   'Jul',
+   'Ogo',
+   'Sep',
+   'Okt',
+   'Nov',
+   'Dis',
+];
+
+export const ENGLISH_MONTHS_SHORT = [
+   'Jan',
+   'Feb',
+   'Mar',
+   'Apr',
+   'May',
+   'Jun',
+   'Jul',
+   'Aug',
+   'Sep',
+   'Oct',
+   'Nov',
+   'Dec',
+];
+
+/** Check if current active language or provided code is Malay (ms/bm). */
+export const isMalayLanguage = (lang?: string): boolean => {
+   const active = (lang || i18n.language || 'en').toLowerCase();
+   return active === 'ms' || active === 'bm' || active.startsWith('ms-') || active.startsWith('bm-');
+};
+
+/** Format an ISO date string or Date as a human-readable date, automatically localized to BM or EN. */
+export const formatDate = (val?: string | null | Date, lang?: string): string => {
    if (!val) return '-';
    try {
-      const date = new Date(val);
-      if (isNaN(date.getTime())) return val;
-      return date.toLocaleDateString('en-MY', {
-         year: 'numeric',
-         month: 'long',
-         day: 'numeric',
-      });
+      const date = val instanceof Date ? val : new Date(val);
+      if (isNaN(date.getTime())) return typeof val === 'string' ? val : '-';
+      const day = date.getDate();
+      const monthIdx = date.getMonth();
+      const year = date.getFullYear();
+      const months = isMalayLanguage(lang) ? MALAY_MONTHS_LONG : ENGLISH_MONTHS_LONG;
+      return `${day} ${months[monthIdx]} ${year}`;
    } catch {
-      return val;
+      return typeof val === 'string' ? val : '-';
    }
 };
 
-/** Format an ISO datetime string as a human-readable date + time (en-MY locale). */
-export const formatDatetime = (val?: string | null): string => {
+/** Explicit helper to format date specifically in Bahasa Melayu (e.g. 15 Mac 2026). */
+export const formatDateBm = (val?: string | null | Date): string => {
+   return formatDate(val, 'ms');
+};
+
+/** Format an ISO datetime string or Date as a human-readable date + time, automatically localized to BM or EN. */
+export const formatDatetime = (val?: string | null | Date, lang?: string): string => {
    if (!val) return '-';
    try {
-      const date = new Date(val);
-      if (isNaN(date.getTime())) return val;
+      const date = val instanceof Date ? val : new Date(val);
+      if (isNaN(date.getTime())) return typeof val === 'string' ? val : '-';
       const pad = (n: number) => n.toString().padStart(2, '0');
-      const datePart = date.toLocaleDateString('en-MY', {
-         year: 'numeric',
-         month: 'long',
-         day: 'numeric',
-      });
+      const datePart = formatDate(date, lang);
       const hours = date.getHours();
       const minutes = pad(date.getMinutes());
       const hour12 = hours % 12 === 0 ? 12 : hours % 12;
       const ampm = hours < 12 ? 'AM' : 'PM';
       return `${datePart}, ${pad(hour12)}:${minutes} ${ampm}`;
    } catch {
-      return val;
+      return typeof val === 'string' ? val : '-';
+   }
+};
+
+/** Explicit helper to format datetime specifically in Bahasa Melayu. */
+export const formatDatetimeBm = (val?: string | null | Date): string => {
+   return formatDatetime(val, 'ms');
+};
+
+/** Format time part only (hh:mm AM/PM). */
+export const formatTime = (val?: string | null | Date): string => {
+   if (!val) return '';
+   try {
+      const date = val instanceof Date ? val : new Date(val);
+      if (isNaN(date.getTime())) return '';
+      const pad = (n: number) => n.toString().padStart(2, '0');
+      const hours = date.getHours();
+      const minutes = pad(date.getMinutes());
+      const hour12 = hours % 12 === 0 ? 12 : hours % 12;
+      const ampm = hours < 12 ? 'AM' : 'PM';
+      return `${pad(hour12)}:${minutes} ${ampm}`;
+   } catch {
+      return '';
    }
 };
 
