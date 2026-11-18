@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
    Lock,
    Inbox,
    Eye,
    ShieldAlert,
+   AlertTriangle,
    Search,
    ChevronDown,
    ChevronLeft,
@@ -38,6 +40,7 @@ import { formatDate, formatDatetime } from '../utils/dateUtils';
 const PAGE_SIZE = 10;
 
 export default function Result() {
+   const { t } = useTranslation();
    const [bookings, setBookings] = useState<any[]>([]);
    const [loading, setLoading] = useState(true);
    const [error, setError] = useState('');
@@ -555,6 +558,22 @@ export default function Result() {
                                        </div>
                                     </div>
                                  </div>
+
+                                 {/* Confidential Result Banner for ISO and Industrial */}
+                                 {activeResultDetails.classification !== 'NON_ISO' && (
+                                    <div className="flex items-start gap-2.5 p-3.5 bg-light-yellow/30 border border-yellow/30 rounded-xl text-xs leading-relaxed text-amber-900">
+                                       <AlertTriangle size={16} className="text-yellow shrink-0 mt-0.5" />
+                                       <p className="font-medium leading-relaxed text-xs text-amber-900">
+                                          {t(
+                                             'confidential_result_survey_notice',
+                                             'Thank you for completing the survey. Because this is an {{type}} result (confidential), the assigned PIC has been notified and will email your laboratory result directly to your registered email address shortly.',
+                                             {
+                                                type: activeResultDetails.classification === 'ISO' ? 'ISO' : 'Industrial',
+                                             }
+                                          )}
+                                       </p>
+                                    </div>
+                                 )}
 
                                  {/* Uploaded By */}
                                  <div className="flex items-start gap-3">

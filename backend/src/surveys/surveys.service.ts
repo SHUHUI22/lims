@@ -1,9 +1,13 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationService } from '../notification/notification.service';
 
 @Injectable()
 export class SurveysService {
-   constructor(private prisma: PrismaService) {}
+   constructor(
+      private prisma: PrismaService,
+      private notificationService: NotificationService
+   ) {}
 
    // Get all active questions for the customer survey form
    async getActiveQuestions() {
@@ -118,6 +122,11 @@ export class SurveysService {
       // 1. Verify booking exists, is completed, and belongs to the user
       const booking = await this.prisma.booking.findUnique({
          where: { booking_id: bookingId },
+         include: {
+            equipment: true,
+            user: true,
+            result: true,
+         },
       });
 
       if (!booking) {
@@ -161,7 +170,7 @@ export class SurveysService {
       }
 
       // 4. Create response and answers transactionally
-      return this.prisma.$transaction(async (tx) => {
+      const savedResponse = await this.prisma.$transaction(async (tx) => {
          const surveyResponse = await tx.surveyResponse.create({
             data: {
                booking_id: bookingId,
@@ -188,5 +197,118 @@ export class SurveysService {
 
          return surveyResponse;
       });
+
+      // 5. If booking has an ISO or INDUSTRIAL result, notify assigned PIC & Lab Admin
+      try {
+         if (booking.result && (booking.result.classification === 'ISO' || booking.result.classification === 'INDUSTRIAL')) {
+            const classificationLabel = booking.result.classification === 'ISO' ? 'ISO' : 'Industrial';
+            const customerName = booking.user?.full_name || 'Customer';
+            const customerEmail = booking.user?.email || '';
+            const shortBookingId = booking.booking_id.substring(0, 8).toUpperCase() + '...';
+
+            const inAppMessage = `Customer survey completed for Booking ID: ${shortBookingId} , please proceed to email the confidential laboratory result (${classificationLabel}) to ${customerName} (${customerEmail}).`;
+            const emailTitle = 'Survey Response Completed';
+            const emailSubject = 'LIMS Notification: Survey Response Completed';
+            const emailContent = `Customer survey completed for Booking ID: ${shortBookingId} , please proceed to email the confidential laboratory result (${classificationLabel}) to ${customerName} (${customerEmail}).`;
+            const footerText = 'You can log in to the LIMS portal to view more details and manage the results.';
+
+            // Resolve recipients (PIC + Lab Admins of the lab + Result uploader)
+            const picEmails = booking.equipment?.pic_email
+               ? booking.equipment.pic_email
+                  .split(',')
+                  .map((e: string) => e.trim().toLowerCase())
+                  .filter(Boolean)
+               : [];
+
+            const labAdmins = await this.prisma.labAdmin.findMany({
+               where: { lab_id: booking.equipment.lab_id },
+               select: { user_id: true },
+            });
+            const labAdminUserIds = labAdmins.map((la: any) => la.user_id);
+
+            const adminUsers = await this.prisma.user.findMany({
+               where: { user_id: { in: labAdminUserIds } },
+               select: { user_id: true, email: true },
+            });
+
+            let recipientUserIds: string[] = [];
+            const notifiedEmails = new Set<string>();
+
+            if (picEmails.length > 0) {
+               const matchingAdmins = adminUsers.filter(
+                  (u: any) => u.email && picEmails.includes(u.email.toLowerCase())
+               );
+
+               if (matchingAdmins.length > 0) {
+                  recipientUserIds.push(...matchingAdmins.map((u: any) => u.user_id));
+               } else {
+                  const picUsers = await this.prisma.user.findMany({
+                     where: {
+                        email: { in: picEmails, mode: 'insensitive' },
+                     },
+                     select: { user_id: true, email: true },
+                  });
+                  if (picUsers.length > 0) {
+                     recipientUserIds.push(...picUsers.map((u: any) => u.user_id));
+                     picUsers.forEach((u: any) => {
+                        if (u.email) notifiedEmails.add(u.email.toLowerCase());
+                     });
+                  }
+               }
+            }
+
+            if (recipientUserIds.length === 0) {
+               recipientUserIds.push(...labAdminUserIds);
+            }
+
+            if (booking.result.uploaded_by) {
+               recipientUserIds.push(booking.result.uploaded_by);
+            }
+
+            recipientUserIds = Array.from(new Set(recipientUserIds));
+
+            for (const adminUserId of recipientUserIds) {
+               try {
+                  await this.notificationService.createResultNotification(
+                     adminUserId,
+                     inAppMessage,
+                     emailTitle,
+                     emailContent,
+                     emailSubject,
+                     footerText
+                  );
+                  const u = await this.prisma.user.findUnique({
+                     where: { user_id: adminUserId },
+                     select: { email: true },
+                  });
+                  if (u?.email) notifiedEmails.add(u.email.toLowerCase());
+               } catch (notifErr) {
+                  console.error('Failed to notify admin user:', adminUserId, notifErr);
+               }
+            }
+
+            // If any picEmails are not registered user accounts, dispatch direct email
+            for (const picEmail of picEmails) {
+               if (!notifiedEmails.has(picEmail)) {
+                  try {
+                     await this.notificationService.sendDirectResultNotificationEmail(
+                        picEmail,
+                        booking.equipment?.pic_name || 'Person-in-Charge',
+                        emailTitle,
+                        emailContent,
+                        emailSubject,
+                        footerText
+                     );
+                  } catch (directErr) {
+                     console.error('Failed to send direct email to PIC:', picEmail, directErr);
+                  }
+               }
+            }
+         }
+      } catch (err) {
+         console.error('Failed to dispatch survey completion notifications:', err);
+      }
+
+      return savedResponse;
    }
 }

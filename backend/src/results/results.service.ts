@@ -178,13 +178,29 @@ export class ResultsService {
       });
 
       const isUpdate = !!existingResult || !!existingResultNotification || !!existingSurvey;
+      const isConfidential = classification !== ResultClassification.NON_ISO;
+      const classificationLabel = classification === ResultClassification.ISO ? 'ISO' : 'Industrial';
 
       if (isUpdate) {
          // Updated result notification
-         const inAppMessage = `An updated laboratory result for Booking ID: ${bookingRef}… is now available.`;
+         let inAppMessage: string;
+         let emailContent: string;
+
+         if (isConfidential) {
+            if (!existingSurvey) {
+               inAppMessage = `Your laboratory result for Booking ID: ${bookingRef}... is ready for release. Please complete the required survey via LIMS portal. Once submitted, the laboratory result (${classificationLabel}) will be sent to you via email due to confidentiality.`;
+               emailContent = `Your laboratory result for Booking ID: ${bookingRef}... is ready for release. Please complete the required survey via LIMS portal. Once submitted, the laboratory result (${classificationLabel}) will be sent to you via email due to confidentiality.`;
+            } else {
+               inAppMessage = `An updated laboratory result for Booking ID: ${bookingRef}... is available. The updated confidential result (${classificationLabel}) will be sent directly to your registered email address.`;
+               emailContent = `An updated laboratory result for Booking ID: ${bookingRef}... is available. The updated confidential result (${classificationLabel}) will be sent directly to your registered email address.`;
+            }
+         } else {
+            inAppMessage = `An updated laboratory result for Booking ID: ${bookingRef}… is now available.`;
+            emailContent = `An updated laboratory result for Booking ID: ${bookingRef}… is now available in the LIMS portal.`;
+         }
+
          const emailTitle = 'Your Laboratory Result Is Updated';
          const emailSubject = 'LIMS Notification: Your Laboratory Result Is Updated';
-         const emailContent = `An updated laboratory result for Booking ID: ${bookingRef}… is now available in the LIMS portal.`;
 
          await this.notificationService.createResultNotification(
             booking.user_id,
@@ -195,10 +211,14 @@ export class ResultsService {
          );
       } else {
          // New result notification
-         const inAppMessage = `Your laboratory result for Booking ID: ${bookingRef}… is now available. Complete the survey to access your result.`;
+         const inAppMessage = isConfidential
+            ? `Your laboratory result for Booking ID: ${bookingRef}... is ready for release. Please complete the required survey via LIMS portal. Once submitted, the laboratory result (${classificationLabel}) will be sent to you via email due to confidentiality.`
+            : `Your laboratory result for Booking ID: ${bookingRef}… is now available. Complete the survey to access your result.`;
          const emailTitle = 'Your Laboratory Result Is Ready';
          const emailSubject = 'LIMS Notification: Your Laboratory Result Is Ready';
-         const emailContent = `Your laboratory result for Booking ID: ${bookingRef}… is now available. Please complete the survey to access your result.`;
+         const emailContent = isConfidential
+            ? `Your laboratory result for Booking ID: ${bookingRef}... is ready for release. Please complete the required survey via LIMS portal. Once submitted, the laboratory result (${classificationLabel}) will be sent to you via email due to confidentiality.`
+            : `Your laboratory result for Booking ID: ${bookingRef}… is now available. Please complete the survey to access your result.`;
 
          await this.notificationService.createResultNotification(
             booking.user_id,
