@@ -27,8 +27,8 @@ export class CreateBookingDto {
    project_title!: string;
 
    @IsString()
-   @IsNotEmpty()
-   supervisor!: string;
+   @IsOptional()
+   supervisor?: string;
 
    @IsString()
    @IsOptional()

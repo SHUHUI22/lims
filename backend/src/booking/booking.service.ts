@@ -533,6 +533,10 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       // Determine rate and cost
       const isInternal = STUDENT_AND_STAFF_ROLES.includes(user.role) || user.role === 'LAB_ADMIN' || user.role === 'SUPER_ADMIN';
 
+      if (isInternal && !body.supervisor?.trim()) {
+         throw new BadRequestException({ code: 'supervisor_required' });
+      }
+
       let cost = 0;
       const numSamples = (equipment.charging_type === 'SAMPLE' && body.num_samples)
          ? Number.parseInt(body.num_samples, 10)
@@ -679,7 +683,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
             payment_proof_url: paymentProofUrl,
             supporting_document_url: supportingDocumentUrl,
             project_title: body.project_title,
-            supervisor: body.supervisor,
+            supervisor: isInternal ? body.supervisor!.trim() : (body.supervisor?.trim() || 'N/A'),
             status: BookingStatus.PENDING,
             num_samples: numSamples,
             processing_slot_id: equipment.charging_type === 'SAMPLE' ? body.processing_slot_id : null,
@@ -805,7 +809,11 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       let durationHours = (reqEnd.getTime() - reqStart.getTime()) / (1000 * 60 * 60);
 
       // Determine rate and cost
-      const isInternal = STUDENT_AND_STAFF_ROLES.includes(user.role);
+      const isInternal = STUDENT_AND_STAFF_ROLES.includes(user.role) || user.role === 'LAB_ADMIN' || user.role === 'SUPER_ADMIN';
+
+      if (isInternal && !body.supervisor?.trim()) {
+         throw new BadRequestException({ code: 'supervisor_required' });
+      }
 
       let cost = 0;
       const numSamples = (booking.equipment.charging_type === 'SAMPLE' && body.num_samples)
@@ -960,7 +968,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
             payment_proof_url: paymentProofUrl,
             supporting_document_url: supportingDocumentUrl,
             project_title: body.project_title,
-            supervisor: body.supervisor,
+            supervisor: isInternal ? body.supervisor!.trim() : (body.supervisor?.trim() || 'N/A'),
             status: BookingStatus.PENDING,
             rejected_at: null,
             remark: null,
