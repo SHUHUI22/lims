@@ -3,7 +3,7 @@ import { getProfile, updateProfile, type ProfileResponse } from '../services/pro
 import { getUser, setAuthUser, type AuthRole } from '../services/auth.storage';
 import { useTranslation } from 'react-i18next';
 
-const contactNumberPattern = /^[0-9]{7,20}$/;
+const contactNumberPattern = /^[0-9]{9,12}$/;
 
 const Profile = () => {
    const { t } = useTranslation();

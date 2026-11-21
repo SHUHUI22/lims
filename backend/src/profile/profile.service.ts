@@ -61,7 +61,7 @@ export class ProfileService {
          throw new BadRequestException({ code: 'contact_number_required' });
       }
 
-      if (!/^[0-9]{7,20}$/.test(normalizedContact)) {
+      if (!/^[0-9]{9,12}$/.test(normalizedContact)) {
          throw new BadRequestException({ code: 'invalid_contact_number' });
       }
 
