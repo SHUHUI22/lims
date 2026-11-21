@@ -19,6 +19,30 @@ export class AuthService {
 
    // Register a new user
    async register(dto: RegisterDto) {
+      if (!dto.full_name || !dto.email || !dto.password) {
+         throw new BadRequestException({ code: 'required_field_missing' });
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(dto.email)) {
+         throw new BadRequestException({ code: 'invalid_email' });
+      }
+
+      const passwordRegex = /^(?=.*[0-9])(?=.*[!@#$%^&*])[A-Za-z0-9!@#$%^&*]{8,}$/;
+      if (!passwordRegex.test(dto.password)) {
+         throw new BadRequestException({
+            code: 'password_validation',
+            message: 'Password must be at least 8 characters and include a number and special character.',
+         });
+      }
+
+      if (dto.confirm_password && dto.password !== dto.confirm_password) {
+         throw new BadRequestException({
+            code: 'passwords_do_not_match',
+            message: 'Passwords do not match.',
+         });
+      }
+
       // 1. Check if email exists
       const existing = await this.prisma.user.findUnique({
          where: { email: dto.email },
@@ -64,6 +88,15 @@ export class AuthService {
 
    // Login user and return JWT
    async login(email: string, password: string) {
+      if (!email || !password) {
+         throw new BadRequestException({ code: 'required_field_missing' });
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+         throw new BadRequestException({ code: 'invalid_email' });
+      }
+
       // 1. find user
       const user = await this.prisma.user.findUnique({
          where: { email },

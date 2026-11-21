@@ -3,4 +3,6 @@ export class RegisterDto {
    email!: string;
    contact_number?: string;
    password!: string;
+   confirm_password?: string;
 }
+
