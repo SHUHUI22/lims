@@ -1,4 +1,4 @@
-import { IsEmail, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsEmail, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class SetStageApproverDto {
    @IsString()
@@ -20,4 +20,8 @@ export class SetStageApproverDto {
    @IsString()
    @IsNotEmpty()
    full_name: string;
+
+   @IsBoolean()
+   @IsOptional()
+   is_edit?: boolean;
 }

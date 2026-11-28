@@ -250,6 +250,14 @@ export class ApprovalWorkflowService {
          });
       }
 
+      // 4. Slot already occupied by another approver
+      if (existingApprover && dto.is_edit === false) {
+         throw new BadRequestException({
+            code: 'slot_already_occupied',
+            message: `An approver is already assigned to this stage for this faculty/department. Please edit the existing entry instead.`,
+         });
+      }
+
       let approverRecord;
       if (existingApprover) {
          approverRecord = await this.prisma.approvalStageApprover.update({

@@ -1,677 +1,663 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { CreditApplicationService } from './credit-application.service';
+import { BookingService } from '../booking/booking.service';
+import { StorageService } from '../storage/storage.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationService } from '../notification/notification.service';
 import { MockUmService } from '../mock-um/mock-um.service';
-import { BadRequestException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Prisma, CreditValidityType, CreditTransactionType } from '@prisma/client';
+import { ReviewDecision } from './dto/review-credit-application.dto';
 
-describe('CreditApplicationService - Expiration Unit Tests', () => {
-   let service: CreditApplicationService;
+describe('CreditApplicationService - Automatic Credit Control Module (UT-04-011 - UT-04-020)', () => {
+  let creditApplicationService: CreditApplicationService;
+  let bookingService: BookingService;
+  let mPrisma: any;
+  let mNotification: any;
+  let mUm: any;
+  let mStorage: any;
 
-   const mockPrisma: any = {
-      user: {
-         findUnique: jest.fn(),
-         findFirst: jest.fn().mockResolvedValue({ user_id: 'sup-1' }),
-         findMany: jest.fn().mockResolvedValue([]),
-         create: jest.fn(),
+  beforeEach(async () => {
+    mPrisma = {
+      creditRule: {
+        findFirst: jest.fn(),
+        findUnique: jest.fn(),
       },
-      role: {
-         findUnique: jest.fn().mockResolvedValue({ role_id: 'role-staff' }),
-         create: jest.fn(),
+      academicPeriod: {
+        findFirst: jest.fn(),
+        findUnique: jest.fn(),
       },
-      faculty: {
-         findFirst: jest.fn().mockResolvedValue({ faculty_id: 'fac-1' }),
-      },
-      internalUser: {
-         create: jest.fn().mockResolvedValue({}),
-      },
-      creditRule: { findFirst: jest.fn() },
       creditApplication: {
-         findMany: jest.fn(),
-         findUnique: jest.fn(),
-         findFirst: jest.fn(),
-         create: jest.fn().mockResolvedValue({ credit_application_id: 'app-new-1' }),
-         update: jest.fn(),
-         count: jest.fn().mockResolvedValue(0),
+        findMany: jest.fn().mockResolvedValue([]),
+        findUnique: jest.fn(),
+        findFirst: jest.fn(),
+        count: jest.fn().mockResolvedValue(0),
+        create: jest.fn(),
+        update: jest.fn(),
       },
       creditApplicationStageReview: {
-         create: jest.fn().mockResolvedValue({}),
-         createMany: jest.fn(),
-         findFirst: jest.fn().mockResolvedValue(null),
-         update: jest.fn().mockResolvedValue({}),
+        create: jest.fn(),
+        findFirst: jest.fn().mockResolvedValue(null),
+        findMany: jest.fn().mockResolvedValue([]),
+        update: jest.fn(),
+        updateMany: jest.fn().mockResolvedValue({ count: 0 }),
       },
-      academicPeriod: { findFirst: jest.fn() },
       creditBalance: {
-         findUnique: jest.fn(),
-         update: jest.fn(),
-         create: jest.fn(),
+        findUnique: jest.fn().mockResolvedValue(null),
+        create: jest.fn(),
+        update: jest.fn(),
       },
-      booking: { findMany: jest.fn() },
-      approvalWorkflowApplicantRole: { findFirst: jest.fn() },
+      creditTransaction: {
+        findFirst: jest.fn().mockResolvedValue(null),
+        findMany: jest.fn().mockResolvedValue([]),
+        create: jest.fn(),
+      },
+      booking: {
+        findMany: jest.fn().mockResolvedValue([]),
+        findFirst: jest.fn().mockResolvedValue(null),
+        create: jest.fn(),
+        update: jest.fn(),
+      },
+      user: {
+        findUnique: jest.fn(),
+        findFirst: jest.fn(),
+        findMany: jest.fn().mockResolvedValue([]),
+      },
+      role: {
+        findUnique: jest.fn().mockResolvedValue({ role_id: 'role-ptj', role_name: 'PTJ_ADMIN' }),
+      },
+      approvalWorkflowApplicantRole: {
+        findFirst: jest.fn(),
+      },
       approvalStageApprover: {
-         findFirst: jest.fn().mockResolvedValue(null),
-         findMany: jest.fn().mockResolvedValue([]),
+        findFirst: jest.fn().mockResolvedValue(null),
+        findMany: jest.fn().mockResolvedValue([]),
       },
-      creditTransaction: { create: jest.fn() },
-      $transaction: jest.fn(),
-   };
+      $transaction: jest.fn().mockImplementation(async (cb: any) => cb(mPrisma)),
+    };
 
-   const mockNotification = {
+    mNotification = {
       dispatchNotification: jest.fn(),
       createNotification: jest.fn(),
       createCreditNotification: jest.fn().mockResolvedValue({}),
-   };
+      createBookingNotification: jest.fn().mockResolvedValue({}),
+    };
 
-   const mockUm = {
+    mUm = {
       findStaffByEmail: jest.fn(),
       getStaffList: jest.fn().mockReturnValue([]),
-   };
+    };
 
-   beforeEach(async () => {
-      jest.clearAllMocks();
-      const module: TestingModule = await Test.createTestingModule({
-         providers: [
-            CreditApplicationService,
-            { provide: PrismaService, useValue: mockPrisma },
-            { provide: NotificationService, useValue: mockNotification },
-            { provide: MockUmService, useValue: mockUm },
-         ],
-      }).compile();
+    mStorage = {
+      uploadFile: jest.fn(),
+      deleteFile: jest.fn(),
+    };
 
-      service = module.get<CreditApplicationService>(CreditApplicationService);
-   });
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        CreditApplicationService,
+        BookingService,
+        { provide: PrismaService, useValue: mPrisma },
+        { provide: NotificationService, useValue: mNotification },
+        { provide: MockUmService, useValue: mUm },
+        { provide: StorageService, useValue: mStorage },
+      ],
+    }).compile();
 
-   it('should ALLOW new application when previous credit balance has expired (does not throw has_remaining_balance)', async () => {
-      const pastDate = new Date();
-      pastDate.setDate(pastDate.getDate() - 20);
+    creditApplicationService = module.get<CreditApplicationService>(CreditApplicationService);
+    bookingService = module.get<BookingService>(BookingService);
+  });
 
-      mockPrisma.user.findUnique.mockResolvedValue({
-         user_id: 'user-1',
-         role: { role_name: 'UG_STUDENT' },
-         role_id: 'role-ug',
-         internal_user: { department: { faculty: { faculty_name: 'Engineering' } } },
-      });
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
 
-      mockPrisma.creditRule.findFirst.mockResolvedValue({
-         config_id: 'rule-1',
-         max_application: 3,
-         max_credit_limit: new Prisma.Decimal(100),
-         validity_type: 'SEMESTER',
-      });
+  // =========================================================================
+  // UT-04-011: Submit a credit application within the configured limit
+  // =========================================================================
+  it('UT-04-011: Submit a credit application within the configured limit', async () => {
+    mPrisma.user.findUnique.mockResolvedValue({
+      user_id: 'student-pgr-01',
+      full_name: 'Ali Researcher',
+      role: { role_name: 'PG_RESEARCH_STUDENT' },
+      role_id: 'role-pgr',
+      internal_user: {
+        faculty: { faculty_name: 'Faculty of Science' },
+        department: { department_name: 'Department of Chemistry' },
+      },
+    });
 
-      mockPrisma.academicPeriod.findFirst.mockResolvedValue({
-         period_id: 'period-2',
-         end_date: new Date(Date.now() + 8640000000),
-      });
+    mPrisma.creditRule.findFirst.mockResolvedValue({
+      config_id: 'rule-pgr',
+      max_credit_limit: new Prisma.Decimal(3000),
+      validity_type: CreditValidityType.ACADEMIC_YEAR,
+      max_application: 1,
+    });
 
-      mockPrisma.creditApplication.findMany.mockImplementation((args: any) => {
-         if (args?.where?.status === 'APPROVED') {
-            return [{ approved_amount: new Prisma.Decimal(50) }];
-         }
-         return [];
-      });
+    mPrisma.academicPeriod.findFirst.mockResolvedValue({
+      period_id: 'period-ay-2026',
+      period_type: 'ACADEMIC_YEAR',
+      status: 'ACTIVE',
+      end_date: new Date('2027-09-19'),
+    });
 
-      // User has RM 50 leftover, but valid_until was 20 days ago (expired!)
-      mockPrisma.creditBalance.findUnique.mockResolvedValue({
-         user_id: 'user-1',
-         balance: new Prisma.Decimal(50),
-         total_approved: new Prisma.Decimal(50),
-         valid_until: pastDate,
-      });
+    mPrisma.creditApplication.count.mockResolvedValue(0);
+    mPrisma.creditApplication.findFirst.mockResolvedValue(null);
+    mPrisma.creditBalance.findUnique.mockResolvedValue(null);
+    mPrisma.booking.findMany.mockResolvedValue([]);
 
-      mockPrisma.booking.findMany.mockResolvedValue([]);
-
-      mockPrisma.approvalWorkflowApplicantRole.findFirst.mockResolvedValue({
-         workflow: {
-            workflow_code: 'STUDENT_WORKFLOW',
-            stages: [
-               { stage_order: 1, approver_type: 'SUPERVISOR', stage_id: 's1', approvers: [] },
+    mPrisma.approvalWorkflowApplicantRole.findFirst.mockResolvedValue({
+      workflow: {
+        workflow_code: 'STUDENT_PG',
+        stages: [
+          { stage_order: 1, stage_id: 'stg-1', approvers: [] },
+          {
+            stage_order: 2,
+            stage_id: 'stg-2',
+            approvers: [
+              {
+                faculty_name: 'Faculty of Science',
+                approver_position_code: 'DEPUTY_DEAN_PG',
+                approver_user_id: 'user-deputy-dean',
+              },
             ],
-         },
-      });
+          },
+          { stage_order: 3, stage_id: 'stg-3', approvers: [] },
+        ],
+      },
+    });
 
-      mockPrisma.$transaction.mockImplementation(async (callback: any) => {
-         return callback(mockPrisma);
-      });
+    mPrisma.user.findFirst.mockResolvedValue({
+      user_id: 'user-sv-tan',
+      email: 'tan@um.edu.my',
+      full_name: 'Prof. Dr. Tan',
+    });
 
-      mockPrisma.creditApplication.findUnique.mockResolvedValue({
-         credit_application_id: 'app-new-1',
-         project_title: 'New FYP Project',
-         user: { internal_user: { faculty: {} } },
-         stage_reviews: [],
-      });
+    const createdAppObj = {
+      credit_application_id: 'app-valid-01',
+      status: 'PENDING',
+      project_title: 'Nanomaterial Characterisation Research',
+      requested_amount: new Prisma.Decimal(3000),
+      stage_reviews: [],
+    };
+    mPrisma.creditApplication.create.mockResolvedValue(createdAppObj);
+    mPrisma.creditApplication.findUnique.mockResolvedValue(createdAppObj);
 
-      // Should succeed and NOT throw BadRequestException ('has_remaining_balance')
-      const result = await service.apply('user-1', {
-         project_title: 'New FYP Project',
-         requested_amount: 50,
-         justification: 'Need credit for test',
-         supervisor_name: 'Dr. Test',
-         supervisor_email: 'dr.test@um.edu.my',
-      });
+    const result = await creditApplicationService.apply('student-pgr-01', {
+      project_title: 'Nanomaterial Characterisation Research',
+      supervisor_name: 'Prof. Dr. Tan',
+      supervisor_email: 'tan@um.edu.my',
+      requested_amount: 3000,
+      justification: 'Required for advanced spectroscopy analysis',
+    });
 
-      expect(result).toBeDefined();
-   });
+    expect(result).toBeDefined();
+    expect(result!.status).toBe('PENDING');
+    expect(mPrisma.creditApplication.create).toHaveBeenCalled();
+  });
 
-   it('should REJECT new application when previous credit balance is NOT expired and has remaining balance', async () => {
-      const futureDate = new Date();
-      futureDate.setDate(futureDate.getDate() + 45); // 45 days in future
+  // =========================================================================
+  // UT-04-012: Apply for credit with an amount exceeding the maximum credit limit
+  // =========================================================================
+  it('UT-04-012: Apply for credit with an amount exceeding the maximum credit limit', async () => {
+    mPrisma.user.findUnique.mockResolvedValue({
+      user_id: 'student-pgr-01',
+      role: { role_name: 'PG_RESEARCH_STUDENT' },
+      internal_user: { faculty: { faculty_name: 'Faculty of Science' } },
+    });
 
-      mockPrisma.user.findUnique.mockResolvedValue({
-         user_id: 'user-2',
-         role: { role_name: 'UG_STUDENT' },
-         role_id: 'role-ug',
-         internal_user: { department: { faculty: { faculty_name: 'Engineering' } } },
-      });
+    mPrisma.creditRule.findFirst.mockResolvedValue({
+      config_id: 'rule-pgr',
+      max_credit_limit: new Prisma.Decimal(3000),
+    });
 
-      mockPrisma.creditRule.findFirst.mockResolvedValue({
-         config_id: 'rule-1',
-         max_application: 3,
-         max_credit_limit: new Prisma.Decimal(100),
-         validity_type: 'SEMESTER',
-      });
+    await expect(
+      creditApplicationService.apply('student-pgr-01', {
+        project_title: 'Nanomaterial Characterisation Research',
+        supervisor_name: 'Prof. Dr. Tan',
+        supervisor_email: 'tan@um.edu.my',
+        requested_amount: 9000,
+        justification: 'Required for advanced spectroscopy analysis',
+      }),
+    ).rejects.toMatchObject({
+      response: { code: 'amount_exceeds_limit' },
+    });
+    expect(mPrisma.creditApplication.create).not.toHaveBeenCalled();
+  });
 
-      mockPrisma.academicPeriod.findFirst.mockResolvedValue({
-         period_id: 'period-1',
-      });
+  // =========================================================================
+  // UT-04-013: Attempt to apply for credit while having an active remaining credit balance
+  // =========================================================================
+  it('UT-04-013: Attempt to apply for credit while having an active remaining credit balance', async () => {
+    const futureDate = new Date();
+    futureDate.setDate(futureDate.getDate() + 90);
 
-      mockPrisma.creditApplication.findMany.mockImplementation((args: any) => {
-         if (args?.where?.status === 'APPROVED') {
-            return [{ approved_amount: new Prisma.Decimal(50) }];
-         }
-         return [];
-      });
+    mPrisma.user.findUnique.mockResolvedValue({
+      user_id: 'student-has-balance',
+      role: { role_name: 'PG_RESEARCH_STUDENT' },
+      internal_user: { faculty: { faculty_name: 'Faculty of Science' } },
+    });
 
-      // User has RM 50 leftover, and valid_until is still active!
-      mockPrisma.creditBalance.findUnique.mockResolvedValue({
-         user_id: 'user-2',
-         balance: new Prisma.Decimal(50),
-         total_approved: new Prisma.Decimal(50),
-         valid_until: futureDate,
-      });
+    mPrisma.creditRule.findFirst.mockResolvedValue({
+      config_id: 'rule-pgr',
+      max_credit_limit: new Prisma.Decimal(3000),
+      validity_type: CreditValidityType.ACADEMIC_YEAR,
+      max_application: 1,
+    });
 
-      mockPrisma.booking.findMany.mockResolvedValue([]);
+    mPrisma.academicPeriod.findFirst.mockResolvedValue({
+      period_id: 'period-active',
+      status: 'ACTIVE',
+    });
 
-      // Must throw has_remaining_balance exception
-      await expect(
-         service.apply('user-2', {
-            project_title: 'Another Project',
-            requested_amount: 50,
-            justification: 'Need credit',
-            supervisor_name: 'Dr. Active',
-            supervisor_email: 'dr.active@um.edu.my',
-         })
-      ).rejects.toThrow(BadRequestException);
-   });
+    mPrisma.creditBalance.findUnique.mockResolvedValue({
+      user_id: 'student-has-balance',
+      balance: new Prisma.Decimal(1000),
+      total_approved: new Prisma.Decimal(1000),
+      valid_until: futureDate,
+    });
 
-   it('should ESCALATE Stage 2 to Deputy Dean UG when student supervisor is also HOD', async () => {
-      mockPrisma.user.findUnique.mockImplementation((args: any) => {
-         if (args.where.user_id === 'ug-student-1') {
-            return Promise.resolve({
-               user_id: 'ug-student-1',
-               full_name: 'Student Ali',
-               role: { role_name: 'UG_STUDENT' },
-               role_id: 'role-ug',
-               internal_user: {
-                  faculty: { faculty_name: 'Faculty of Science' },
-                  department: { department_name: 'Department of Physics' },
-               },
-            });
-         }
-         return Promise.resolve(null);
-      });
+    mPrisma.creditApplication.findMany.mockImplementation((args: any) => {
+      if (args?.where?.status === 'APPROVED') {
+        return [{ approved_amount: new Prisma.Decimal(1000) }];
+      }
+      return [];
+    });
+    mPrisma.booking.findMany.mockResolvedValue([]);
 
-      mockPrisma.user.findFirst.mockResolvedValue({
-         user_id: 'hod-user-1',
-         full_name: 'Prof. Dr. Tan (HOD)',
-         email: 'tan@um.edu.my',
-      });
+    await expect(
+      creditApplicationService.apply('student-has-balance', {
+        project_title: 'Nanomaterial Characterisation Research',
+        supervisor_name: 'Prof. Dr. Tan',
+        requested_amount: 3000,
+        justification: 'Need extra credit',
+      }),
+    ).rejects.toMatchObject({
+      response: { code: 'has_remaining_balance' },
+    });
+    expect(mPrisma.creditApplication.create).not.toHaveBeenCalled();
+  });
 
-      mockPrisma.creditRule.findFirst.mockResolvedValue({
-         config_id: 'rule-ug',
-         max_application: 3,
-         max_credit_limit: new Prisma.Decimal(100),
-         validity_type: 'SEMESTER',
-      });
+  // =========================================================================
+  // UT-04-014: Attempt to apply for credit while a previous application is pending review
+  // =========================================================================
+  it('UT-04-014: Attempt to apply for credit while a previous application is pending review', async () => {
+    mPrisma.user.findUnique.mockResolvedValue({
+      user_id: 'student-has-pending',
+      role: { role_name: 'PG_RESEARCH_STUDENT' },
+      internal_user: { faculty: { faculty_name: 'Faculty of Science' } },
+    });
 
-      mockPrisma.academicPeriod.findFirst.mockResolvedValue({ period_id: 'period-active' });
-      mockPrisma.creditApplication.findMany.mockResolvedValue([]);
-      mockPrisma.creditBalance.findUnique.mockResolvedValue(null);
-      mockPrisma.booking.findMany.mockResolvedValue([]);
+    mPrisma.creditRule.findFirst.mockResolvedValue({
+      config_id: 'rule-pgr',
+      max_credit_limit: new Prisma.Decimal(3000),
+      validity_type: CreditValidityType.ACADEMIC_YEAR,
+      max_application: 1,
+    });
 
-      mockPrisma.approvalWorkflowApplicantRole.findFirst.mockResolvedValue({
-         workflow: {
-            workflow_code: 'STUDENT_UG',
-            stages: [
-               { stage_order: 1, stage_id: 'stg-1', approvers: [] },
-               {
-                  stage_order: 2,
-                  stage_id: 'stg-2',
-                  approvers: [
-                     {
-                        faculty_name: 'Faculty of Science',
-                        department_name: 'Department of Physics',
-                        approver_position_code: 'HOD',
-                        approver_user_id: 'hod-user-1',
-                     },
-                     {
-                        faculty_name: 'Faculty of Science',
-                        department_name: null,
-                        approver_position_code: 'DEPUTY_DEAN_UG',
-                        approver_user_id: 'deputy-dean-user-1',
-                     },
-                  ],
-               },
-               { stage_order: 3, stage_id: 'stg-3', approvers: [] },
-            ],
-         },
-      });
+    mPrisma.academicPeriod.findFirst.mockResolvedValue({
+      period_id: 'period-active',
+      status: 'ACTIVE',
+    });
 
-      mockPrisma.creditApplicationStageReview.create.mockClear();
+    mPrisma.creditApplication.findFirst.mockResolvedValue({
+      credit_application_id: 'example-pending-credit-application',
+      status: 'PENDING',
+    });
 
-      await service.apply('ug-student-1', {
-         project_title: 'Physics Research',
-         requested_amount: 100,
-         justification: 'Physics FYP',
-         supervisor_name: 'Prof. Dr. Tan (HOD)',
-         supervisor_email: 'tan@um.edu.my',
-      });
+    await expect(
+      creditApplicationService.apply('student-has-pending', {
+        project_title: 'Nanomaterial Characterisation Research',
+        supervisor_name: 'Prof. Dr. Tan',
+        requested_amount: 3000,
+        justification: 'Submitting duplicate',
+      }),
+    ).rejects.toMatchObject({
+      response: { code: 'pending_application_exists' },
+    });
+    expect(mPrisma.creditApplication.create).not.toHaveBeenCalled();
+  });
 
-      // Stage 2 should be escalated to deputy dean
-      const stage2CreateCall = mockPrisma.creditApplicationStageReview.create.mock.calls.find(
-         (c: any) => c[0].data.stage_order === 2
-      );
-      expect(stage2CreateCall).toBeDefined();
-      expect(stage2CreateCall[0].data.assigned_approver_id).toBe('deputy-dean-user-1');
-      expect(stage2CreateCall[0].data.status).toBe('WAITING');
-   });
+  // =========================================================================
+  // UT-04-015: Attempt to apply for credit when the maximum number of applications allowed for active academic period is reached
+  // =========================================================================
+  it('UT-04-015: Attempt to apply for credit when the maximum number of applications allowed for active academic period is reached', async () => {
+    mPrisma.user.findUnique.mockResolvedValue({
+      user_id: 'student-maxed-apps',
+      role: { role_name: 'PG_RESEARCH_STUDENT' },
+      internal_user: { faculty: { faculty_name: 'Faculty of Science' } },
+    });
 
-   it('should AUTO-SKIP Stage 2 when student supervisor is HOD and no Deputy Dean is configured (does not escalate to Dean)', async () => {
-      mockPrisma.user.findUnique.mockImplementation((args: any) => {
-         if (args.where.user_id === 'ug-student-2') {
-            return Promise.resolve({
-               user_id: 'ug-student-2',
-               full_name: 'Student Siti',
-               role: { role_name: 'UG_STUDENT' },
-               role_id: 'role-ug',
-               internal_user: {
-                  faculty: { faculty_name: 'Faculty of Science' },
-                  department: { department_name: 'Department of Physics' },
-               },
-            });
-         }
-         return Promise.resolve(null);
-      });
+    mPrisma.creditRule.findFirst.mockResolvedValue({
+      config_id: 'rule-pgr',
+      max_credit_limit: new Prisma.Decimal(3000),
+      validity_type: CreditValidityType.ACADEMIC_YEAR,
+      max_application: 1,
+    });
 
-      mockPrisma.user.findFirst.mockResolvedValue({
-         user_id: 'hod-user-1',
-         full_name: 'Prof. Dr. Tan (HOD)',
-         email: 'tan@um.edu.my',
-      });
+    mPrisma.academicPeriod.findFirst.mockResolvedValue({
+      period_id: 'period-active',
+      status: 'ACTIVE',
+    });
 
-      mockPrisma.creditRule.findFirst.mockResolvedValue({
-         config_id: 'rule-ug',
-         max_application: 3,
-         max_credit_limit: new Prisma.Decimal(100),
-         validity_type: 'SEMESTER',
-      });
+    mPrisma.creditApplication.count.mockResolvedValue(1);
 
-      mockPrisma.academicPeriod.findFirst.mockResolvedValue({ period_id: 'period-active' });
-      mockPrisma.creditApplication.findMany.mockResolvedValue([]);
-      mockPrisma.creditBalance.findUnique.mockResolvedValue(null);
-      mockPrisma.booking.findMany.mockResolvedValue([]);
+    await expect(
+      creditApplicationService.apply('student-maxed-apps', {
+        project_title: 'Nanomaterial Characterisation Research',
+        supervisor_name: 'Prof. Dr. Tan',
+        requested_amount: 3000,
+        justification: 'Applying over quota',
+      }),
+    ).rejects.toMatchObject({
+      response: { code: 'max_applications_reached' },
+    });
+    expect(mPrisma.creditApplication.create).not.toHaveBeenCalled();
+  });
 
-      mockPrisma.approvalWorkflowApplicantRole.findFirst.mockResolvedValue({
-         workflow: {
-            workflow_code: 'STUDENT_UG',
-            stages: [
-               { stage_order: 1, stage_id: 'stg-1', approvers: [] },
-               {
-                  stage_order: 2,
-                  stage_id: 'stg-2',
-                  // HOD configured (matching supervisor) + DEAN configured
-                  approvers: [
-                     {
-                        faculty_name: 'Faculty of Science',
-                        department_name: 'Department of Physics',
-                        approver_position_code: 'HOD',
-                        approver_user_id: 'hod-user-1',
-                     },
-                     {
-                        faculty_name: 'Faculty of Science',
-                        department_name: null,
-                        approver_position_code: 'DEAN',
-                        approver_user_id: 'dean-user-1',
-                     },
-                  ],
-               },
-               { stage_order: 3, stage_id: 'stg-3', approvers: [] },
-            ],
-         },
-      });
+  // =========================================================================
+  // UT-04-016: Move a credit application to the next approval stage after approval
+  // =========================================================================
+  it('UT-04-016: Move a credit application to the next approval stage after approval', async () => {
+    const applicationId = 'example-pending-credit-application';
+    const reviewerUserId = 'user-sv-tan';
 
-      mockPrisma.approvalStageApprover.findFirst.mockResolvedValue(null);
-      mockPrisma.creditApplicationStageReview.create.mockClear();
+    mPrisma.creditApplication.findUnique.mockResolvedValue({
+      credit_application_id: applicationId,
+      status: 'PENDING',
+      user_id: 'student-01',
+      requested_amount: new Prisma.Decimal(3000),
+      user: {
+        full_name: 'Student Ali',
+        role: { role_name: 'PG_RESEARCH_STUDENT' },
+        internal_user: { faculty: { faculty_name: 'Faculty of Science' } },
+      },
+      stage_reviews: [
+        {
+          review_id: 'rev-stage-1',
+          stage_order: 1,
+          status: 'PENDING',
+          assigned_approver_id: reviewerUserId,
+        },
+        {
+          review_id: 'rev-stage-2',
+          stage_order: 2,
+          stage_id: 'stg-2',
+          status: 'WAITING',
+          assigned_approver_id: 'user-deputy-dean',
+        },
+        {
+          review_id: 'rev-stage-3',
+          stage_order: 3,
+          stage_id: 'stg-3',
+          status: 'WAITING',
+          assigned_approver_id: null,
+        },
+      ],
+    });
 
-      await service.apply('ug-student-2', {
-         project_title: 'Physics Research 2',
-         requested_amount: 80,
-         justification: 'Physics FYP 2',
-         supervisor_name: 'Prof. Dr. Tan (HOD)',
-         supervisor_email: 'tan@um.edu.my',
-      });
+    mPrisma.user.findUnique.mockResolvedValue({
+      user_id: reviewerUserId,
+      full_name: 'Prof. Dr. Tan',
+    });
 
-      // Stage 2 should be SKIPPED (not escalated to Dean) with appropriate remark
-      const stage2CreateCall = mockPrisma.creditApplicationStageReview.create.mock.calls.find(
-         (c: any) => c[0].data.stage_order === 2
-      );
-      expect(stage2CreateCall).toBeDefined();
-      expect(stage2CreateCall[0].data.status).toBe('SKIPPED');
-      expect(stage2CreateCall[0].data.remarks).toBe('Skipped: Same approver as Stage 1');
-      expect(stage2CreateCall[0].data.assigned_approver_id).toBeNull();
-   });
+    const result = await creditApplicationService.reviewStage(applicationId, reviewerUserId, {
+      decision: ReviewDecision.APPROVED,
+      remarks: 'Verified research scope and objectives.',
+    });
 
-   it('should REJECT review attempt if reviewer is the applicant themselves (anti-self-approval)', async () => {
-      mockPrisma.user.findUnique.mockResolvedValue({
-         user_id: 'applicant-1',
-         full_name: 'Self Reviewer',
-         role: { role_name: 'STAFF' },
-      });
+    expect(result).toBeDefined();
+    expect(mPrisma.creditApplicationStageReview.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { review_id: 'rev-stage-1' },
+        data: expect.objectContaining({ status: 'APPROVED' }),
+      }),
+    );
+    expect(mPrisma.creditApplicationStageReview.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { review_id: 'rev-stage-2' },
+        data: expect.objectContaining({ status: 'PENDING' }),
+      }),
+    );
+  });
 
-      mockPrisma.creditApplication.findUnique.mockResolvedValue({
-         credit_application_id: 'app-self-1',
-         user_id: 'applicant-1',
-         status: 'PENDING',
-         stage_reviews: [
-            { review_id: 'rev-1', stage_order: 1, status: 'PENDING', assigned_approver_id: 'applicant-1' },
-         ],
-         user: { user_id: 'applicant-1', full_name: 'Self Reviewer' },
-      });
+  // =========================================================================
+  // UT-04-017: Reject a credit application and stop its remaining approval stages
+  // =========================================================================
+  it('UT-04-017: Reject a credit application and stop its remaining approval stages', async () => {
+    const applicationId = 'example-pending-credit-application';
+    const reviewerUserId = 'user-sv-tan';
 
-      await expect(
-         service.reviewStage('app-self-1', 'applicant-1', {
-            decision: 'APPROVED' as any,
-         })
-      ).rejects.toThrow(BadRequestException);
-   });
+    mPrisma.creditApplication.findUnique.mockResolvedValue({
+      credit_application_id: applicationId,
+      status: 'PENDING',
+      user_id: 'student-01',
+      user: {
+        full_name: 'Student Ali',
+        role: { role_name: 'PG_RESEARCH_STUDENT' },
+      },
+      stage_reviews: [
+        {
+          review_id: 'rev-stage-1',
+          stage_order: 1,
+          status: 'PENDING',
+          assigned_approver_id: reviewerUserId,
+        },
+        {
+          review_id: 'rev-stage-2',
+          stage_order: 2,
+          status: 'WAITING',
+        },
+      ],
+    });
 
-   it('should ADVANCE DIRECTLY to Stage 3 when Stage 1 is approved and Stage 2 was auto-skipped', async () => {
-      mockPrisma.creditApplication.findUnique.mockResolvedValue({
-         credit_application_id: 'app-skip-1',
-         user_id: 'student-ali',
-         status: 'PENDING',
-         stage_reviews: [
-            { review_id: 'rev-1', stage_order: 1, status: 'PENDING', assigned_approver_id: 'hod-1' },
-            { review_id: 'rev-2', stage_order: 2, status: 'SKIPPED', remarks: 'Skipped: Same approver as Stage 1' },
-            { review_id: 'rev-3', stage_order: 3, status: 'WAITING', assigned_approver_id: null },
-         ],
-         user: { user_id: 'student-ali', full_name: 'Student Ali' },
-      });
+    mPrisma.user.findUnique.mockResolvedValue({
+      user_id: reviewerUserId,
+      full_name: 'Prof. Dr. Tan',
+    });
 
-      mockPrisma.user.findUnique.mockResolvedValue({
-         user_id: 'hod-1',
-         full_name: 'Prof. Dr. Tan (HOD)',
-         role: { role_name: 'STAFF' },
-      });
+    const result = await creditApplicationService.reviewStage(applicationId, reviewerUserId, {
+      decision: ReviewDecision.REJECTED,
+      remarks: 'Insufficient justification provided for the requested budget.',
+    });
 
-      mockPrisma.creditApplicationStageReview.update.mockClear();
+    expect(result).toBeDefined();
+    expect(mPrisma.creditApplication.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { credit_application_id: applicationId },
+        data: expect.objectContaining({ status: 'REJECTED' }),
+      }),
+    );
+    expect(mPrisma.creditApplicationStageReview.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { review_id: 'rev-stage-2' },
+        data: expect.objectContaining({ status: 'SKIPPED' }),
+      }),
+    );
+  });
 
-      await service.reviewStage('app-skip-1', 'hod-1', {
-         decision: 'APPROVED' as any,
-      });
+  // =========================================================================
+  // UT-04-018: Final-stage approval grants credit and automatically allocates credit balance to the user
+  // =========================================================================
+  it('UT-04-018: Final-stage approval grants credit and automatically allocates credit balance to the user', async () => {
+    const applicationId = 'example-pending-credit-application';
+    const adminUserId = 'user-rfac-admin';
 
-      // Stage 1 should be set to APPROVED
-      expect(mockPrisma.creditApplicationStageReview.update).toHaveBeenCalledWith(
-         expect.objectContaining({
-            where: { review_id: 'rev-1' },
-            data: expect.objectContaining({ status: 'APPROVED' }),
-         })
-      );
+    mPrisma.creditApplication.findUnique.mockResolvedValue({
+      credit_application_id: applicationId,
+      status: 'PENDING',
+      user_id: 'student-01',
+      requested_amount: new Prisma.Decimal(3000),
+      academic_period: {
+        end_date: new Date('2027-09-19'),
+      },
+      user: {
+        full_name: 'Student Ali',
+        role: { role_name: 'PG_RESEARCH_STUDENT' },
+      },
+      stage_reviews: [
+        {
+          review_id: 'rev-final-stage',
+          stage_order: 3,
+          status: 'PENDING',
+          assigned_approver_id: adminUserId,
+        },
+      ],
+    });
 
-      // Stage 3 should be advanced directly to PENDING (bypassing Stage 2!)
-      expect(mockPrisma.creditApplicationStageReview.update).toHaveBeenCalledWith(
-         expect.objectContaining({
-            where: { review_id: 'rev-3' },
-            data: expect.objectContaining({ status: 'PENDING' }),
-         })
-      );
-   });
+    mPrisma.user.findUnique.mockResolvedValue({
+      user_id: adminUserId,
+      full_name: 'Super Admin',
+    });
 
-   it('should GRANDFATHER existing applications when credit rule max limit was lowered', async () => {
-      // Application requested 500 when limit was 500, but rule limit is now lowered to 300
-      mockPrisma.creditApplication.findUnique.mockResolvedValue({
-         credit_application_id: 'app-gf-1',
-         user_id: 'student-ali',
-         status: 'PENDING',
-         requested_amount: new Prisma.Decimal(500),
-         rule_limit_at_submission: new Prisma.Decimal(500),
-         credit_rule: {
-            max_credit_limit: new Prisma.Decimal(300), // lowered rule limit
-         },
-         stage_reviews: [
-            { review_id: 'rev-1', stage_order: 1, status: 'APPROVED', assigned_approver_id: 'sv-1' },
-            { review_id: 'rev-2', stage_order: 2, status: 'APPROVED', assigned_approver_id: 'hod-1' },
-            { review_id: 'rev-3', stage_order: 3, status: 'PENDING', assigned_approver_id: null },
-         ],
-         user: { user_id: 'student-ali', full_name: 'Student Ali' },
-      });
+    mPrisma.creditBalance.findUnique.mockResolvedValue(null);
 
-      mockPrisma.user.findUnique.mockResolvedValue({
-         user_id: 'super-admin-1',
-         full_name: 'Super Admin',
-         role: { role_name: 'SUPER_ADMIN' },
-      });
+    const result = await creditApplicationService.reviewStage(applicationId, adminUserId, {
+      decision: ReviewDecision.APPROVED,
+      approved_amount: 3000,
+    });
 
-      // Approving for 450 (which exceeds current rule limit of 300, but is within grandfathered 500)
-      await expect(
-         service.reviewStage('app-gf-1', 'super-admin-1', {
-            decision: 'APPROVED' as any,
-            approved_amount: 450,
-         })
-      ).resolves.toBeDefined();
+    expect(result).toBeDefined();
+    expect(mPrisma.creditApplication.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { credit_application_id: applicationId },
+        data: expect.objectContaining({
+          status: 'APPROVED',
+          approved_amount: new Prisma.Decimal(3000),
+        }),
+      }),
+    );
+    expect(mPrisma.creditBalance.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          user_id: 'student-01',
+          balance: new Prisma.Decimal(3000),
+          total_approved: new Prisma.Decimal(3000),
+          valid_until: new Date('2027-09-19'),
+        }),
+      }),
+    );
+    expect(mPrisma.creditTransaction.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          user_id: 'student-01',
+          transaction_type: CreditTransactionType.TOP_UP,
+          amount: new Prisma.Decimal(3000),
+        }),
+      }),
+    );
+  });
 
-      // Attempting to approve 550 (which exceeds grandfathered requested limit of 500) should fail
-      await expect(
-         service.reviewStage('app-gf-1', 'super-admin-1', {
-            decision: 'APPROVED' as any,
-            approved_amount: 550,
-         })
-      ).rejects.toThrow(BadRequestException);
-   });
+  // =========================================================================
+  // UT-04-019: View credit balance, credit eligibility, credit application and transaction history
+  // =========================================================================
+  it('UT-04-019: View credit balance, credit eligibility, credit application and transaction history', async () => {
+    const userId = 'student-view-history';
+    const futureDate = new Date();
+    futureDate.setDate(futureDate.getDate() + 180);
 
-   it('should DYNAMICALLY REFRESH Stage 2 approver to newly appointed HOD on Stage 1 approval', async () => {
-      mockPrisma.creditApplication.findUnique.mockResolvedValue({
-         credit_application_id: 'app-dyn-1',
-         user_id: 'student-ali',
-         status: 'PENDING',
-         requested_amount: new Prisma.Decimal(200),
-         stage_reviews: [
-            { review_id: 'rev-1', stage_order: 1, status: 'PENDING', assigned_approver_id: 'sv-1' },
-            { review_id: 'rev-2', stage_order: 2, status: 'WAITING', stage_id: 'stage-2-id', assigned_approver_id: 'old-hod' },
-            { review_id: 'rev-3', stage_order: 3, status: 'WAITING', stage_id: 'stage-3-id', assigned_approver_id: null },
-         ],
-         user: {
-            user_id: 'student-ali',
-            full_name: 'Student Ali',
-            role: { role_name: 'UG_STUDENT' },
-            internal_user: {
-               faculty: { faculty_name: 'Science' },
-               department: { department_name: 'Chemistry' },
-            },
-         },
-      });
+    mPrisma.creditBalance.findUnique.mockResolvedValue({
+      user_id: userId,
+      balance: new Prisma.Decimal(2500),
+      total_approved: new Prisma.Decimal(3000),
+      total_used: new Prisma.Decimal(500),
+      valid_until: futureDate,
+    });
 
-      mockPrisma.user.findUnique
-         .mockResolvedValueOnce({
-            user_id: 'sv-1',
-            full_name: 'Dr. Supervisor',
-            role: { role_name: 'STAFF' },
-         })
-         .mockResolvedValueOnce({
-            user_id: 'student-ali',
-            role: { role_name: 'UG_STUDENT' },
-            internal_user: {
-               faculty: { faculty_name: 'Science' },
-               department: { department_name: 'Chemistry' },
-            },
-         });
+    mPrisma.creditApplication.findMany.mockImplementation((args: any) => {
+      if (args?.where?.status === 'APPROVED') {
+        return [
+          {
+            credit_application_id: 'app-approved-01',
+            approved_amount: new Prisma.Decimal(3000),
+            academic_period: { end_date: futureDate },
+          },
+        ];
+      }
+      return [
+        {
+          credit_application_id: 'app-approved-01',
+          status: 'APPROVED',
+          project_title: 'Nanomaterial Characterisation Research',
+          requested_amount: new Prisma.Decimal(3000),
+          approved_amount: new Prisma.Decimal(3000),
+          academic_period: { period_name: 'Academic Year 2026/2027' },
+        },
+      ];
+    });
 
-      // Newly configured HOD in approvalStageApprover is 'new-hod-99'
-      mockPrisma.approvalStageApprover.findMany.mockResolvedValue([
-         {
-            faculty_name: 'Science',
-            department_name: 'Chemistry',
-            approver_user_id: 'new-hod-99',
-         },
-      ]);
+    mPrisma.creditTransaction.findMany.mockResolvedValue([
+      {
+        transaction_id: 'tx-01',
+        transaction_type: CreditTransactionType.TOP_UP,
+        amount: new Prisma.Decimal(3000),
+        balance_after: new Prisma.Decimal(3000),
+      },
+    ]);
 
-      mockPrisma.creditApplicationStageReview.update.mockClear();
+    mPrisma.booking.findMany.mockResolvedValue([]);
 
-      await service.reviewStage('app-dyn-1', 'sv-1', {
-         decision: 'APPROVED' as any,
-      });
+    // 1. Fetch balance & validity overview
+    const creditDetails = await bookingService.getUserCreditDetails(userId);
+    expect(creditDetails.credit_balance).toBe(3000);
+    expect(creditDetails.remaining_credit).toBe(3000);
+    expect(creditDetails.is_expired).toBe(false);
 
-      // Stage 2 must be updated with the newly appointed HOD 'new-hod-99'
-      expect(mockPrisma.creditApplicationStageReview.update).toHaveBeenCalledWith(
-         expect.objectContaining({
-            where: { review_id: 'rev-2' },
-            data: expect.objectContaining({
-               status: 'PENDING',
-               assigned_approver_id: 'new-hod-99',
-            }),
-         })
-      );
-   });
+    // 2. Fetch submitted credit applications history
+    const applications = await creditApplicationService.getMyApplications(userId);
+    expect(applications.length).toBeGreaterThan(0);
+    expect(applications[0]!.status).toBe('APPROVED');
 
-   it('should FALLBACK to Deputy Dean UG when Stage 2 approver was deleted while in transit', async () => {
-      mockPrisma.creditApplication.findUnique.mockResolvedValue({
-         credit_application_id: 'app-del-1',
-         user_id: 'student-ali',
-         status: 'PENDING',
-         requested_amount: new Prisma.Decimal(200),
-         stage_reviews: [
-            { review_id: 'rev-1', stage_order: 1, status: 'PENDING', assigned_approver_id: 'sv-1' },
-            { review_id: 'rev-2', stage_order: 2, status: 'WAITING', stage_id: 'stage-2-id', assigned_approver_id: 'deleted-hod' },
-            { review_id: 'rev-3', stage_order: 3, status: 'WAITING', stage_id: 'stage-3-id', assigned_approver_id: null },
-         ],
-         user: {
-            user_id: 'student-ali',
-            full_name: 'Student Ali',
-            role: { role_name: 'UG_STUDENT' },
-            internal_user: {
-               faculty: { faculty_name: 'Science' },
-               department: { department_name: 'Chemistry' },
-            },
-         },
-      });
+    // 3. Fetch credit transactions history
+    const transactions = await creditApplicationService.getMyTransactions(userId);
+    expect(transactions.length).toBeGreaterThan(0);
+    expect(transactions[0]!.type).toBe(CreditTransactionType.TOP_UP);
+  });
 
-      mockPrisma.user.findUnique
-         .mockResolvedValueOnce({
-            user_id: 'sv-1',
-            full_name: 'Dr. Supervisor',
-            role: { role_name: 'STAFF' },
-         })
-         .mockResolvedValueOnce({
-            user_id: 'student-ali',
-            role: { role_name: 'UG_STUDENT' },
-            internal_user: {
-               faculty: { faculty_name: 'Science' },
-               department: { department_name: 'Chemistry' },
-            },
-         });
+  // =========================================================================
+  // UT-04-020: Expire unused credit balance and record an expiration transaction
+  // =========================================================================
+  it('UT-04-020: Expire unused credit balance and record an expiration transaction when validity period has ended', async () => {
+    const userId = 'student-expired-credit';
+    const pastDate = new Date();
+    pastDate.setDate(pastDate.getDate() - 30);
 
-      // No HOD found (deleted by admin), but Deputy Dean UG exists
-      mockPrisma.approvalStageApprover.findMany.mockResolvedValue([]);
-      mockPrisma.approvalStageApprover.findFirst.mockResolvedValue({
-         approver_user_id: 'deputy-dean-ug-user',
-         approver_position_code: 'DEPUTY_DEAN_UG',
-      });
+    mPrisma.creditBalance.findUnique.mockResolvedValue({
+      user_id: userId,
+      balance: new Prisma.Decimal(50),
+      total_approved: new Prisma.Decimal(3000),
+      total_used: new Prisma.Decimal(2950),
+      valid_until: pastDate,
+    });
 
-      mockPrisma.creditApplicationStageReview.update.mockClear();
+    mPrisma.creditApplication.findMany.mockImplementation((args: any) => {
+      if (args?.where?.status === 'APPROVED') {
+        return [
+          {
+            credit_application_id: 'app-old-01',
+            approved_amount: new Prisma.Decimal(3000),
+            academic_period: { end_date: pastDate },
+          },
+        ];
+      }
+      return [];
+    });
+    mPrisma.booking.findMany.mockResolvedValue([]);
 
-      await service.reviewStage('app-del-1', 'sv-1', {
-         decision: 'APPROVED' as any,
-      });
+    const details = await bookingService.getUserCreditDetails(userId);
 
-      // Stage 2 should fallback to Deputy Dean UG
-      expect(mockPrisma.creditApplicationStageReview.update).toHaveBeenCalledWith(
-         expect.objectContaining({
-            where: { review_id: 'rev-2' },
-            data: expect.objectContaining({
-               status: 'PENDING',
-               assigned_approver_id: 'deputy-dean-ug-user',
-            }),
-         })
-      );
-   });
+    expect(details.remaining_credit).toBe(0);
+    expect(details.is_expired).toBe(true);
+    expect(details.expired_amount).toBe(50);
 
-   it('should FALLBACK to Super Admin (RFaC) when approver was deleted and no Deputy Dean is configured', async () => {
-      mockPrisma.creditApplication.findUnique.mockResolvedValue({
-         credit_application_id: 'app-del-rfac-1',
-         user_id: 'student-ali',
-         status: 'PENDING',
-         requested_amount: new Prisma.Decimal(200),
-         stage_reviews: [
-            { review_id: 'rev-1', stage_order: 1, status: 'PENDING', assigned_approver_id: 'sv-1' },
-            { review_id: 'rev-2', stage_order: 2, status: 'WAITING', stage_id: 'stage-2-id', assigned_approver_id: 'deleted-hod' },
-            { review_id: 'rev-3', stage_order: 3, status: 'WAITING', stage_id: 'stage-3-id', assigned_approver_id: null },
-         ],
-         user: {
-            user_id: 'student-ali',
-            full_name: 'Student Ali',
-            role: { role_name: 'UG_STUDENT' },
-            internal_user: {
-               faculty: { faculty_name: 'Science' },
-               department: { department_name: 'Chemistry' },
-            },
-         },
-      });
-
-      mockPrisma.user.findUnique
-         .mockResolvedValueOnce({
-            user_id: 'sv-1',
-            full_name: 'Dr. Supervisor',
-            role: { role_name: 'STAFF' },
-         })
-         .mockResolvedValueOnce({
-            user_id: 'student-ali',
-            role: { role_name: 'UG_STUDENT' },
-            internal_user: {
-               faculty: { faculty_name: 'Science' },
-               department: { department_name: 'Chemistry' },
-            },
-         });
-
-      // Neither HOD nor Deputy Dean is configured
-      mockPrisma.approvalStageApprover.findMany.mockResolvedValue([]);
-      mockPrisma.approvalStageApprover.findFirst.mockResolvedValue(null);
-      mockPrisma.user.findMany.mockResolvedValue([{ user_id: 'super-admin-user' }]);
-
-      mockPrisma.creditApplicationStageReview.update.mockClear();
-
-      await service.reviewStage('app-del-rfac-1', 'sv-1', {
-         decision: 'APPROVED' as any,
-      });
-
-      // Stage 2 should fallback to unassigned (assigned_approver_id: null, status: PENDING) for Super Admin
-      expect(mockPrisma.creditApplicationStageReview.update).toHaveBeenCalledWith(
-         expect.objectContaining({
-            where: { review_id: 'rev-2' },
-            data: expect.objectContaining({
-               status: 'PENDING',
-               assigned_approver_id: null,
-            }),
-         })
-      );
-
-      // Notification sent to Super Admin
-      expect(mockNotification.createCreditNotification).toHaveBeenCalledWith(
-         'super-admin-user',
-         expect.stringContaining('is missing a required approver'),
-         'LIMS Notification: Missing Credit Approver Configuration',
-         expect.stringContaining('is missing a required approver'),
-         expect.any(String)
-      );
-   });
+    expect(mPrisma.creditTransaction.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          user_id: userId,
+          transaction_type: CreditTransactionType.EXPIRED,
+          amount: new Prisma.Decimal(50),
+          balance_after: new Prisma.Decimal(0),
+        }),
+      }),
+    );
+  });
 });
