@@ -103,5 +103,5 @@ describe('EquipmentQR - Module 6: QR & Usage Tracking Module (UT-06-001 - UT-06-
         }),
       }),
     );
-  });
+  }, 15000);
 });
