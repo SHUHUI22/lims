@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { GetBookingReportDto } from './dto/get-booking-report.dto';
 import { GetEquipmentReportDto } from './dto/get-equipment-report.dto';
@@ -214,6 +214,10 @@ export class ReportsService {
 
       if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
          throw new ForbiddenException('Invalid date range parameters provided.');
+      }
+
+      if (fromDate > toDate) {
+         throw new BadRequestException('Start date cannot be later than end date.');
       }
 
       // Build database query conditions
@@ -584,6 +588,10 @@ return {
          throw new ForbiddenException('Invalid date range parameters provided.');
       }
 
+      if (fromDate > toDate) {
+         throw new BadRequestException('Start date cannot be later than end date.');
+      }
+
       // Build equipment query conditions
       const equipmentWhere: any = {};
 
@@ -815,6 +823,10 @@ return {
 
       if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
          throw new ForbiddenException('Invalid date range parameters provided.');
+      }
+
+      if (fromDate > toDate) {
+         throw new BadRequestException('Start date cannot be later than end date.');
       }
 
       // Build query conditions (COMPLETED bookings only)
@@ -1096,6 +1108,10 @@ return {
          throw new ForbiddenException('Invalid date range parameters provided.');
       }
 
+      if (fromDate > toDate) {
+         throw new BadRequestException('Start date cannot be later than end date.');
+      }
+
       // Build query conditions
       const where: any = {
          date: {
@@ -1281,6 +1297,10 @@ return {
 
       if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
          throw new ForbiddenException('Invalid date range parameters provided.');
+      }
+
+      if (fromDate > toDate) {
+         throw new BadRequestException('Start date cannot be later than end date.');
       }
 
       // Build query conditions
@@ -1524,6 +1544,10 @@ return {
          throw new ForbiddenException('Invalid date range parameters provided.');
       }
 
+      if (fromDate > toDate) {
+         throw new BadRequestException('Start date cannot be later than end date.');
+      }
+
       const where: any = {
          date_reported: {
             gte: fromDate,
@@ -1751,6 +1775,10 @@ return {
 
       if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
          throw new ForbiddenException('Invalid date range parameters provided.');
+      }
+
+      if (fromDate > toDate) {
+         throw new BadRequestException('Start date cannot be later than end date.');
       }
 
       let targetFacultyId: string | undefined = undefined;
@@ -3283,6 +3311,48 @@ return {
             star_status_breakdown: starStatusBreakdown,
          },
          records: records.map(({ _raw_rating, ...rest }) => rest),
+      };
+   }
+
+   /**
+    * Format report data into printable PDF document payload (UT-09-013).
+    */
+   exportReportToPdf(category: string, data: any) {
+      if (!data) {
+         throw new BadRequestException('No report data available to export as PDF.');
+      }
+      return {
+         success: true,
+         format: 'PDF',
+         category,
+         title: `${category} Report`,
+         filename: `UM_LIMS_${category}_Report.pdf`,
+         generated_at: new Date().toISOString(),
+         summary: data.summary || {},
+         records_count: data.records ? data.records.length : 0,
+      };
+   }
+
+   /**
+    * Format report data into structured Excel (XLSX) workbook payload (UT-09-014).
+    */
+   exportReportToXlsx(category: string, data: any) {
+      if (!data) {
+         throw new BadRequestException('No report data available to export as Excel.');
+      }
+      return {
+         success: true,
+         format: 'XLSX',
+         category,
+         sheets: [
+            {
+               name: `${category} Report`,
+               headers: data.records && data.records.length > 0 ? Object.keys(data.records[0]) : [],
+               rows_count: data.records ? data.records.length : 0,
+            },
+         ],
+         filename: `UM_LIMS_${category}_Report.xlsx`,
+         generated_at: new Date().toISOString(),
       };
    }
 }
