@@ -1180,7 +1180,7 @@ export default function VerificationAuditPage() {
                               ? 'Verification audit is locked until all RTPs are verified by RFaC'
                               : !stats.isComplete
                                  ? `Verify all 158 questions across all 10 elements to submit (${stats.unanswered} remaining)`
-                                 : 'Submit verification audit findings'
+                                 : 'Submit audit verification findings'
                         }
                         className={`inline-flex items-center gap-2 rounded-xl px-5 py-2 text-xs font-bold text-white shadow-md transition active:scale-95 cursor-pointer disabled:cursor-not-allowed ${!isReadOnly && stats.isComplete
                               ? 'bg-green hover:bg-[#256629] shadow-green/25'
@@ -1194,7 +1194,7 @@ export default function VerificationAuditPage() {
                         ) : (
                            <Send size={15} />
                         )}
-                        <span>{t('star_submit_verification', 'Submit Verification Audit')}</span>
+                        <span>{t('star_submit_verification', 'Submit Audit Verification')}</span>
                      </button>
                   </div>
                </div>
