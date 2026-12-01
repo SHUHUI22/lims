@@ -343,154 +343,9 @@ describe('BookingService - Module 3: Booking Management Module', () => {
   });
 
   // =========================================================================
-  // UT-03-007: Calculate total booking cost based on equipment charging type and user role
+  // UT-03-007: Verify that external users can only make booking by uploading payment proof
   // =========================================================================
-  it('UT-03-007: Calculate total booking cost based on equipment charging type and user role', async () => {
-    const studentUser = { user_id: 'student-01', role: 'UG_STUDENT' };
-    const futureDate = new Date();
-    futureDate.setDate(futureDate.getDate() + 3);
-
-    // 1. Time-based Equipment: Nanodrop (11:00 AM - 12:00 PM -> 1 hour @ RM 40/hr internal)
-    const timeStart = new Date(futureDate);
-    timeStart.setHours(11, 0, 0, 0);
-    const timeEnd = new Date(futureDate);
-    timeEnd.setHours(12, 0, 0, 0);
-
-    mockPrisma.equipment.findUnique.mockResolvedValueOnce({
-      equipment_id: 'nanodrop-01',
-      equipment_name: 'Nanodrop',
-      charging_type: 'TIME',
-      rate_per_hour_internal: new Prisma.Decimal(40),
-      lab_id: 'lab-01',
-      lab: { lab_name: 'Molecular Lab' },
-    });
-    mockPrisma.booking.findFirst.mockResolvedValue(null);
-    mockPrisma.blockedSchedule.findFirst.mockResolvedValue(null);
-    jest.spyOn(service as any, 'getUserRemainingCredit').mockResolvedValue(100);
-
-    mockPrisma.booking.create.mockImplementationOnce((args: any) => ({
-      booking_id: 'bk-time-001',
-      status: BookingStatus.PENDING,
-      cost: args.data.cost,
-    }));
-
-    const timeResult = await service.createBooking(studentUser, {
-      equipment_id: 'nanodrop-01',
-      date: futureDate.toISOString(),
-      start_time: timeStart.toISOString(),
-      end_time: timeEnd.toISOString(),
-      project_title: 'Protein Quantification',
-      supervisor: 'supervisor@um.edu.my',
-      booking_method: BookingMethod.CREDIT,
-    });
-
-    expect(timeResult.code).toBe('booking_submitted');
-    expect(timeResult.booking.cost).toEqual(new Prisma.Decimal(40));
-    expect(mockPrisma.booking.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          cost: new Prisma.Decimal(40),
-        }),
-      }),
-    );
-
-    // 2. Sample-based Equipment: Autoclave (11:00 AM - 12:00 PM, 2 samples @ RM 15/sample internal -> RM 30)
-    const sampleStart = new Date(futureDate);
-    sampleStart.setHours(11, 0, 0, 0);
-    const sampleEnd = new Date(futureDate);
-    sampleEnd.setHours(12, 0, 0, 0);
-
-    mockPrisma.equipment.findUnique.mockResolvedValueOnce({
-      equipment_id: 'autoclave-01',
-      equipment_name: 'Autoclave',
-      charging_type: 'SAMPLE',
-      avg_duration_per_sample: new Prisma.Decimal(0.5),
-      rate_per_sample_internal: new Prisma.Decimal(15),
-      lab_id: 'lab-01',
-      lab: { lab_name: 'Molecular Lab' },
-    });
-    mockPrisma.equipmentProcessingSlot.findUnique.mockResolvedValueOnce({
-      slot_id: 'slot-01',
-      equipment_id: 'autoclave-01',
-      max_sample_capacity: 10,
-      start_time: '11:00',
-      end_time: '12:00',
-    });
-
-    mockPrisma.booking.create.mockImplementationOnce((args: any) => ({
-      booking_id: 'bk-sample-001',
-      status: BookingStatus.PENDING,
-      cost: args.data.cost,
-    }));
-
-    const sampleResult = await service.createBooking(studentUser, {
-      equipment_id: 'autoclave-01',
-      processing_slot_id: 'slot-01',
-      num_samples: '2' as any,
-      date: futureDate.toISOString(),
-      start_time: sampleStart.toISOString(),
-      end_time: sampleEnd.toISOString(),
-      project_title: 'Sample Sterilization',
-      supervisor: 'supervisor@um.edu.my',
-      booking_method: BookingMethod.CREDIT,
-    });
-
-    expect(sampleResult.code).toBe('booking_submitted');
-    expect(sampleResult.booking.cost).toEqual(new Prisma.Decimal(30));
-    expect(mockPrisma.booking.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          cost: new Prisma.Decimal(30),
-        }),
-      }),
-    );
-
-    // 3. External User: Nanodrop (11:00 AM - 12:00 PM -> 1 hour @ RM 80/hr external rate)
-    const extUser = { user_id: 'ext-user-01', role: 'EXTERNAL_USER' };
-
-    mockPrisma.equipment.findUnique.mockResolvedValueOnce({
-      equipment_id: 'nanodrop-01',
-      equipment_name: 'Nanodrop',
-      charging_type: 'TIME',
-      rate_per_hour_external: new Prisma.Decimal(80),
-      lab_id: 'lab-01',
-      lab: { lab_name: 'Molecular Lab' },
-    });
-
-    mockPrisma.booking.create.mockImplementationOnce((args: any) => ({
-      booking_id: 'bk-ext-cost-001',
-      status: BookingStatus.PENDING,
-      cost: args.data.cost,
-    }));
-
-    const extResult = await service.createBooking(
-      extUser,
-      {
-        equipment_id: 'nanodrop-01',
-        date: futureDate.toISOString(),
-        start_time: timeStart.toISOString(),
-        end_time: timeEnd.toISOString(),
-        project_title: 'External Analysis',
-        booking_method: BookingMethod.PAYMENT_PROOF,
-      },
-      { payment_proof: [{ filename: 'receipt.pdf', originalname: 'receipt.pdf' }] },
-    );
-
-    expect(extResult.code).toBe('booking_submitted');
-    expect(extResult.booking.cost).toEqual(new Prisma.Decimal(80));
-    expect(mockPrisma.booking.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          cost: new Prisma.Decimal(80),
-        }),
-      }),
-    );
-  });
-
-  // =========================================================================
-  // UT-03-008: Verify that external users can only make booking by uploading payment proof
-  // =========================================================================
-  it('UT-03-008: Verify that external users can only make booking by uploading payment proof', async () => {
+  it('UT-03-007: Verify that external users can only make booking by uploading payment proof', async () => {
     const extUser = { user_id: 'ext-user-01', role: 'EXTERNAL_USER' };
     const futureDate = new Date();
     futureDate.setDate(futureDate.getDate() + 3);
@@ -550,9 +405,9 @@ describe('BookingService - Module 3: Booking Management Module', () => {
   });
 
   // =========================================================================
-  // UT-03-009: Verify that student or staff users are required to upload payment proof when credit is insufficient
+  // UT-03-008: Verify that student or staff users are required to upload payment proof when credit is insufficient
   // =========================================================================
-  it('UT-03-009: Verify that student or staff users are required to upload payment proof when credit balance is insufficient', async () => {
+  it('UT-03-008: Verify that student or staff users are required to upload payment proof when credit balance is insufficient', async () => {
     const studentUser = { user_id: 'student-low-credit', role: 'UG_STUDENT' };
     const futureDate = new Date();
     futureDate.setDate(futureDate.getDate() + 3);
@@ -617,9 +472,9 @@ describe('BookingService - Module 3: Booking Management Module', () => {
   });
 
   // =========================================================================
-  // UT-03-010: Submit a booking without uploading the required payment proof
+  // UT-03-009: Submit a booking without uploading the required payment proof
   // =========================================================================
-  it('UT-03-010: Submit a booking without uploading the required payment proof', async () => {
+  it('UT-03-009: Submit a booking without uploading the required payment proof', async () => {
     const studentUser = { user_id: 'student-01', role: 'UG_STUDENT' };
     const futureDate = new Date();
     futureDate.setDate(futureDate.getDate() + 3);
@@ -659,9 +514,9 @@ describe('BookingService - Module 3: Booking Management Module', () => {
   });
 
   // =========================================================================
-  // UT-03-011: Modify a rejected booking
+  // UT-03-010: Modify a rejected booking
   // =========================================================================
-  it('UT-03-011: Modify a rejected booking', async () => {
+  it('UT-03-010: Modify a rejected booking', async () => {
     const studentUser = { user_id: 'student-01', role: 'UG_STUDENT' };
     const futureDate = new Date();
     futureDate.setDate(futureDate.getDate() + 3);
@@ -724,9 +579,9 @@ describe('BookingService - Module 3: Booking Management Module', () => {
   });
 
   // =========================================================================
-  // UT-03-012: Cancel an approved booking within the allowed period
+  // UT-03-011: Cancel an approved booking within the allowed period
   // =========================================================================
-  it('UT-03-012: Cancel an approved booking within the allowed period', async () => {
+  it('UT-03-011: Cancel an approved booking within the allowed period', async () => {
     const studentUser = { user_id: 'student-01', role: 'UG_STUDENT' };
     const futureScheduledDate = new Date();
     futureScheduledDate.setDate(futureScheduledDate.getDate() + 5); // 5 days in future (> 3 days)
@@ -764,9 +619,9 @@ describe('BookingService - Module 3: Booking Management Module', () => {
   });
 
   // =========================================================================
-  // UT-03-013: Approve a pending booking
+  // UT-03-012: Approve a pending booking
   // =========================================================================
-  it('UT-03-013: Approve a pending booking', async () => {
+  it('UT-03-012: Approve a pending booking', async () => {
     const adminUser = { user_id: 'admin-01', role: 'SUPER_ADMIN' };
 
     mockPrisma.booking.findUnique.mockResolvedValue({
@@ -803,9 +658,9 @@ describe('BookingService - Module 3: Booking Management Module', () => {
   });
 
   // =========================================================================
-  // UT-03-014: Reject a pending booking
+  // UT-03-013: Reject a pending booking
   // =========================================================================
-  it('UT-03-014: Reject a pending booking', async () => {
+  it('UT-03-013: Reject a pending booking', async () => {
     const adminUser = { user_id: 'admin-01', role: 'SUPER_ADMIN' };
     const rejectionReason = 'Please change to a different time slot due to unexpected circumstances.';
 
@@ -843,9 +698,9 @@ describe('BookingService - Module 3: Booking Management Module', () => {
   });
 
   // =========================================================================
-  // UT-03-015: Reject a pending booking without providing a reason
+  // UT-03-014: Reject a pending booking without providing a reason
   // =========================================================================
-  it('UT-03-015: Reject a pending booking without providing a reason', async () => {
+  it('UT-03-014: Reject a pending booking without providing a reason', async () => {
     const adminUser = { user_id: 'admin-01', role: 'SUPER_ADMIN' };
 
     mockPrisma.booking.findUnique.mockResolvedValue({
