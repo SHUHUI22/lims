@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { UsageLogsService } from './usage-logs.service';
 import { PrismaService } from '../prisma/prisma.service';
 
-describe('UsageLogsService - Module 6: QR & Usage Tracking Module (UT-06-007)', () => {
+describe('UsageLogsService - Module 6: QR & Usage Tracking Module (UT-06-005)', () => {
   let service: UsageLogsService;
   let mockPrisma: any;
 
@@ -34,9 +34,9 @@ describe('UsageLogsService - Module 6: QR & Usage Tracking Module (UT-06-007)', 
   });
 
   // =========================================================================
-  // UT-06-007: View equipment usage logs
+  // UT-06-005: View equipment usage logs
   // =========================================================================
-  it('UT-06-007: View equipment usage logs', async () => {
+  it('UT-06-005: View equipment usage logs', async () => {
     const mockLogs = [
       {
         log_id: 'log-001',
