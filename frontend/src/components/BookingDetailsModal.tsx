@@ -235,7 +235,7 @@ export default function BookingDetailsModal({
                               </div>
                               <div className="space-y-0.5 min-w-0">
                                  <span className="block text-xs text-secondary font-semibold">
-                                    {t('equipment') || 'Equipment'}
+                                    {t('equipment.equipment') || 'Equipment'}
                                  </span>
                                  <span className="text-sm font-bold text-primary block leading-snug">
                                     {booking.equipment?.equipment_name || 'N/A'}

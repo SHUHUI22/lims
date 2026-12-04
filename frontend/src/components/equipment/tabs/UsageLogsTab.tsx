@@ -127,7 +127,7 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
    return (
       <div className="space-y-4">
          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <h3 className="text-lg font-bold text-primary">{t('usage_logs')}</h3>
+            <h3 className="text-lg font-bold text-primary">{t('equipment.usage_logs')}</h3>
             <div className="flex flex-wrap items-center gap-3">
                <DateRangeFilter
                   fromDate={fromDate}
@@ -159,14 +159,14 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
                         <th className="px-4 py-3.5 whitespace-nowrap">{t('date')}</th>
                         <th className="px-4 py-3.5 whitespace-nowrap">{t('session_time')}</th>
                         <th className="px-4 py-3.5 whitespace-nowrap">{t('checked_in_at') || 'Checked In At'}</th>
-                        <th className="px-6 py-3.5 text-right whitespace-nowrap">{t('duration_hours')}</th>
+                        <th className="px-6 py-3.5 text-right whitespace-nowrap">{t('equipment.duration_hours')}</th>
                      </tr>
                   </thead>
                   <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
                      {paginatedLogs.length === 0 ? (
                         <tr>
                            <td className="px-6 py-8 text-center text-secondary font-medium" colSpan={6}>
-                              {t('no_usage_logs')}
+                              {t('equipment.no_usage_logs')}
                            </td>
                         </tr>
                      ) : (
@@ -179,7 +179,7 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
                                  <button
                                     onClick={() => handleOpenBookingDetails(log.booking_ref)}
                                     className="font-mono text-xs font-bold text-primary border-b border-dashed border-primary/40 hover:border-indigo hover:text-indigo transition-all duration-150 cursor-pointer text-left pb-0.5 inline-block uppercase"
-                                    title="View booking details"
+                                    title={t('common.view_details')}
                                  >
                                     {log.booking_ref.slice(0, 8)}...
                                  </button>

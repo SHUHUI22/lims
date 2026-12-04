@@ -208,7 +208,7 @@ export default function ScanCheckIn() {
                <div>
                   <div className="bg-field rounded-2xl p-5 border border-light-gray mb-6 space-y-4">
                      <div>
-                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('equipment') || 'Equipment'}</div>
+                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('equipment.equipment') || 'Equipment'}</div>
                         <div className="font-extrabold text-lg text-primary">{equipment?.equipment_name}</div>
                         {equipment?.lab_name && (
                            <div className="text-xs text-secondary font-semibold mt-0.5">
@@ -262,7 +262,7 @@ export default function ScanCheckIn() {
 
                   <div className="bg-field rounded-2xl p-5 border border-light-gray mb-6 text-left space-y-4">
                      <div>
-                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('equipment') || 'Equipment'}</div>
+                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('equipment.equipment') || 'Equipment'}</div>
                         <div className="font-extrabold text-md text-primary">{equipment?.equipment_name || booking?.equipment_name}</div>
                         {equipment?.lab_name && (
                            <div className="text-xs text-secondary font-semibold mt-0.5">
@@ -347,7 +347,7 @@ export default function ScanCheckIn() {
 
                   <div className="bg-field rounded-2xl p-5 border border-light-gray mb-6 text-left space-y-4">
                      <div>
-                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('equipment') || 'Equipment'}</div>
+                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('equipment.equipment') || 'Equipment'}</div>
                         <div className="font-extrabold text-md text-primary">{equipment?.equipment_name}</div>
                         {equipment?.lab_name && (
                            <div className="text-xs text-secondary font-semibold mt-0.5">

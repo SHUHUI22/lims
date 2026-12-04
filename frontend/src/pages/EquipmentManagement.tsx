@@ -8,14 +8,17 @@ import {
    getEquipmentList,
    type EquipmentRow,
 } from '../services/equipment.management';
+import { getAvailableLabs, type LaboratorySummary } from '../services/manage.labs';
 import { getUser } from '../services/auth.storage';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
 
 export default function EquipmentManagement() {
    const { t } = useTranslation();
    const [equipmentRows, setEquipmentRows] = useState<EquipmentRow[]>([]);
+   const [labs, setLabs] = useState<LaboratorySummary[]>([]);
    const [search, setSearch] = useState('');
    const [filterStatus, setFilterStatus] = useState('ALL');
+   const [filterLab, setFilterLab] = useState('ALL');
    const [loading, setLoading] = useState(true);
    const [error, setError] = useState('');
    const [page, setPage] = useState(1);
@@ -47,23 +50,32 @@ export default function EquipmentManagement() {
    const getStatusLabel = (status: string) => {
       switch (status) {
          case 'ACTIVE':
-            return t('active', 'Active');
+            return t('common.active', 'Active');
          case 'MAINTENANCE':
             return t('maintenance', 'Maintenance');
          case 'CALIBRATION':
             return t('calibration', 'Calibration');
          case 'IN_BREAKDOWN':
-            return t('in_breakdown', 'In Breakdown');
+            return t('equipment.in_breakdown', 'In Breakdown');
          default:
             return status.replaceAll('_', ' ');
       }
    };
+
+   const showLabFilter = useMemo(
+      () => isSuperAdmin || (role === 'LAB_ADMIN' && labs.length > 1),
+      [isSuperAdmin, role, labs.length]
+   );
 
    const filteredEquipmentRows = useMemo(() => {
       const query = search.trim().toLowerCase();
 
       return equipmentRows.filter((equipment) => {
          if (filterStatus !== 'ALL' && equipment.status !== filterStatus) {
+            return false;
+         }
+
+         if (showLabFilter && filterLab !== 'ALL' && equipment.lab_id !== filterLab) {
             return false;
          }
 
@@ -81,7 +93,7 @@ export default function EquipmentManagement() {
 
          return fields.some((value) => value.toLowerCase().includes(query));
       });
-   }, [equipmentRows, search, filterStatus]);
+   }, [equipmentRows, search, filterStatus, showLabFilter, filterLab]);
 
    const paginatedEquipmentRows = useMemo(() => {
       const start = (page - 1) * pageSize;
@@ -98,26 +110,35 @@ export default function EquipmentManagement() {
       }
    }, [filteredEquipmentRows, page, pageSize]);
 
-   const hasActiveFilters = Boolean(search.trim() || (filterStatus && filterStatus !== 'ALL'));
+   const hasActiveFilters = Boolean(
+      search.trim() ||
+         (filterStatus && filterStatus !== 'ALL') ||
+         (showLabFilter && filterLab && filterLab !== 'ALL')
+   );
 
    const resetFilters = () => {
       setSearch('');
       setFilterStatus('ALL');
+      setFilterLab('ALL');
       setPage(1);
    };
 
    const loadEquipment = async () => {
       if (!canShowEquipment) {
          setLoading(false);
-         setError(t('forbidden'));
+         setError(t('equipment.forbidden'));
          return;
       }
 
       try {
          setLoading(true);
          setError('');
-         const response = await getEquipmentList();
-         setEquipmentRows(response.data || []);
+         const [equipmentResponse, labsResponse] = await Promise.all([
+            getEquipmentList(),
+            getAvailableLabs().catch(() => ({ data: [] as LaboratorySummary[] })),
+         ]);
+         setEquipmentRows(equipmentResponse.data || []);
+         setLabs(labsResponse.data || []);
       } catch (loadError: any) {
          const code = loadError?.response?.data?.code;
          setError(code ? t(code) : t('unable_to_load_equipment'));
@@ -156,7 +177,7 @@ export default function EquipmentManagement() {
          {/* Page Header */}
          <div>
             <h1 className="text-3xl font-bold text-primary">{t('menu_equipment_management')}</h1>
-            <p className="mt-2 text-secondary">{t('equipment_management_message')}</p>
+            <p className="mt-2 text-secondary">{t('equipment.equipment_management_message')}</p>
          </div>
 
          {/* Filter Section & Add Equipment Action */}
@@ -171,7 +192,7 @@ export default function EquipmentManagement() {
                         setSearch(event.target.value);
                         setPage(1);
                      }}
-                     placeholder={t('search_equipment_placeholder', 'Search by equipment name, category, lab, or PIC...')}
+                     placeholder={t('equipment.search_equipment_placeholder', 'Search by equipment name, category, lab, or PIC...')}
                      className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
                   />
                   <Search
@@ -179,6 +200,31 @@ export default function EquipmentManagement() {
                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none"
                   />
                </div>
+
+               {/* Lab Filter Dropdown (Super Admin, or Lab Admin assigned to > 1 lab) */}
+               {showLabFilter && (
+                  <div className="relative">
+                     <select
+                        value={filterLab}
+                        onChange={(e) => {
+                           setFilterLab(e.target.value);
+                           setPage(1);
+                        }}
+                        aria-label={t('lab.filter_by_lab', 'Filter by lab')}
+                        className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer max-w-[220px] truncate"
+                     >
+                        <option value="ALL">{t('lab.all_labs', 'All Labs')}</option>
+                        {labs.map((lab) => (
+                           <option key={lab.lab_id} value={lab.lab_id}>
+                              {lab.lab_name}
+                           </option>
+                        ))}
+                     </select>
+                     <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
+                        <ChevronDown size={14} />
+                     </span>
+                  </div>
+               )}
 
                {/* Status Filter Dropdown */}
                <div className="relative">
@@ -188,14 +234,14 @@ export default function EquipmentManagement() {
                         setFilterStatus(e.target.value);
                         setPage(1);
                      }}
-                     aria-label="Filter by status"
+                     aria-label={t('equipment.filter_by_status')}
                      className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                   >
-                     <option value="ALL">{t('all_statuses', 'All Statuses')}</option>
-                     <option value="ACTIVE">{t('active', 'Active')}</option>
+                     <option value="ALL">{t('common.all_statuses', 'All Statuses')}</option>
+                     <option value="ACTIVE">{t('common.active', 'Active')}</option>
                      <option value="MAINTENANCE">{t('maintenance', 'Maintenance')}</option>
                      <option value="CALIBRATION">{t('calibration', 'Calibration')}</option>
-                     <option value="IN_BREAKDOWN">{t('in_breakdown', 'In Breakdown')}</option>
+                     <option value="IN_BREAKDOWN">{t('equipment.in_breakdown', 'In Breakdown')}</option>
                   </select>
                   <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
                      <ChevronDown size={14} />
@@ -208,9 +254,9 @@ export default function EquipmentManagement() {
                      type="button"
                      onClick={resetFilters}
                      className="bg-primary text-white hover:bg-selected px-5 py-2.5 rounded-xl font-bold text-xs shadow-xs hover:shadow-md transition cursor-pointer shrink-0 active:scale-95"
-                     title="Reset all filters"
+                     title={t('lab.reset_all_filters')}
                   >
-                     <span>{t('reset', 'Reset')}</span>
+                     <span>{t('common.reset', 'Reset')}</span>
                   </button>
                )}
             </div>
@@ -222,7 +268,7 @@ export default function EquipmentManagement() {
                className="flex items-center justify-center gap-2 bg-primary text-white hover:bg-selected px-5 py-3.5 rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition cursor-pointer active:scale-95 shrink-0 whitespace-nowrap self-stretch sm:self-auto"
             >
                <Plus size={18} />
-               {t('add_equipment')}
+               {t('equipment.add_equipment')}
             </button>
          </div>
 
@@ -230,7 +276,7 @@ export default function EquipmentManagement() {
          {loading ? (
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-12 text-center min-h-[360px]">
                <div className="h-8 w-8 animate-spin rounded-full border-3 border-primary border-t-transparent mb-3" />
-               <p className="text-sm font-semibold text-secondary">{t('loading_equipment')}</p>
+               <p className="text-sm font-semibold text-secondary">{t('equipment.loading_equipment')}</p>
             </div>
          ) : error ? (
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-red p-12 text-center min-h-[360px]">
@@ -241,13 +287,13 @@ export default function EquipmentManagement() {
                <Inbox size={48} className="mb-2 opacity-40 text-primary" />
                <p className="text-lg font-bold text-secondary">
                   {hasActiveFilters
-                     ? t('no_equipment_match_filter', 'No equipment matches the filter criteria.')
+                     ? t('equipment.no_equipment_match_filter', 'No equipment matches the filter criteria.')
                      : t('no_equipment_found', 'No equipment found.')}
                </p>
                <p className="text-sm font-medium text-secondary mt-1">
                   {hasActiveFilters
-                     ? t('try_clearing_filters_applications', 'Try clearing filters or changing your search term.')
-                     : t('no_equipment_sub', 'Add your first equipment to get started.')}
+                     ? t('common.try_clearing_filters', 'Try clearing filters or changing your search term.')
+                     : t('equipment.no_equipment_sub', 'Add your first equipment to get started.')}
                </p>
             </div>
          ) : (
@@ -259,9 +305,9 @@ export default function EquipmentManagement() {
                            <th className="px-6 py-3.5">{t('equipment_name')}</th>
                            <th className="px-4 py-3.5">{t('category')}</th>
                            {isSuperAdmin && <th className="px-4 py-3.5">{t('lab.lab', 'Lab')}</th>}
-                           <th className="px-4 py-3.5">{t('assigned_pic', 'Assigned PIC')}</th>
-                           <th className="px-4 py-3.5 text-center">{t('status')}</th>
-                           <th className="px-6 py-3.5 text-right">{t('actions')}</th>
+                           <th className="px-4 py-3.5">{t('equipment.assigned_pic', 'Assigned PIC')}</th>
+                           <th className="px-4 py-3.5 text-center">{t('common.status')}</th>
+                           <th className="px-6 py-3.5 text-right">{t('common.actions')}</th>
                         </tr>
                      </thead>
                      <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
@@ -296,7 +342,7 @@ export default function EquipmentManagement() {
                                     <button
                                        className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center"
                                        type="button"
-                                       title={t('view')}
+                                       title={t('common.view')}
                                        onClick={() =>
                                           navigate(`/equipment-management/${equipment.equipment_id}`)
                                        }
@@ -307,7 +353,7 @@ export default function EquipmentManagement() {
                                     <button
                                        className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center"
                                        type="button"
-                                       title={t('edit')}
+                                       title={t('common.edit')}
                                        onClick={() =>
                                           navigate(`/equipment-management/${equipment.equipment_id}/edit`)
                                        }
@@ -318,7 +364,7 @@ export default function EquipmentManagement() {
                                     <button
                                        className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-light-red active:scale-95 cursor-pointer flex items-center justify-center"
                                        type="button"
-                                       title={t('delete')}
+                                       title={t('common.delete')}
                                        onClick={() => handleDeleteClick(equipment)}
                                     >
                                        <Trash2 size={18} />
@@ -348,18 +394,18 @@ export default function EquipmentManagement() {
 
          <ConfirmModal
             open={Boolean(deleteTarget)}
-            title={t('confirm_delete')}
+            title={t('common.confirm_delete')}
             message={
                deleteTarget ? (
                   <span>
-                     {t('delete_equipment_confirmation_message', {
+                     {t('equipment.delete_equipment_confirmation_message', {
                         equipment_name: deleteTarget.equipment_name,
                      })}
                   </span>
                ) : null
             }
-            confirmLabel={t('delete')}
-            cancelLabel={t('cancel')}
+            confirmLabel={t('common.delete')}
+            cancelLabel={t('common.cancel')}
             loading={deleting}
             onCancel={() => {
                if (!deleting) {

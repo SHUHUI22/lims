@@ -1603,7 +1603,7 @@ export default function BookEquipment() {
                            <Microscope className="h-5 w-5 text-secondary" />
                         </div>
                         <div className="space-y-0.5">
-                           <span className="block text-xs text-secondary font-semibold">{t('equipment')}</span>
+                           <span className="block text-xs text-secondary font-semibold">{t('equipment.equipment')}</span>
                            <span className="text-sm font-bold text-primary block">{selectedEquipment.equipment_name}</span>
                         </div>
                      </div>

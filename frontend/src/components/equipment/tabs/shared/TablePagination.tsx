@@ -74,7 +74,7 @@ export default function TablePagination({
    return (
       <div className={`flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-secondary ${className}`}>
          <div>
-            {t('showing_pagination', {
+            {t('common.showing_pagination', {
                start: from,
                end: to,
                total,
@@ -86,8 +86,8 @@ export default function TablePagination({
                type="button"
                onClick={handlePrev}
                disabled={page === 1}
-               aria-label={t('previous')}
-               title={t('previous')}
+               aria-label={t('common.previous')}
+               title={t('common.previous')}
                className="h-7 w-7 rounded-lg border border-light-gray bg-white text-xs font-semibold text-primary hover:bg-light-gray transition disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed flex items-center justify-center"
             >
                <ChevronLeft size={16} />
@@ -124,8 +124,8 @@ export default function TablePagination({
                type="button"
                onClick={handleNext}
                disabled={page >= totalPages}
-               aria-label={t('next')}
-               title={t('next')}
+               aria-label={t('common.next')}
+               title={t('common.next')}
                className="h-7 w-7 rounded-lg border border-light-gray bg-white text-xs font-semibold text-primary hover:bg-light-gray transition disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed flex items-center justify-center"
             >
                <ChevronRight size={16} />

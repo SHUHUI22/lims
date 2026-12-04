@@ -6,7 +6,7 @@ type ModalFooterProps = {
    loading?: boolean;
 };
 
-export default function ModalFooter({ onCancel, submitLabel = 'save_changes', loading = false }: ModalFooterProps) {
+export default function ModalFooter({ onCancel, submitLabel = 'common.save_changes', loading = false }: ModalFooterProps) {
    const { t } = useTranslation();
 
    return (
@@ -17,16 +17,16 @@ export default function ModalFooter({ onCancel, submitLabel = 'save_changes', lo
             disabled={loading}
             className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
          >
-            {t('cancel', 'Cancel')}
+            {t('common.cancel', 'Cancel')}
          </button>
          <button
             type="submit"
             disabled={loading}
             className="px-4 py-2 bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 shadow-xs disabled:opacity-50"
          >
-            {loading ? t('saving', 'Saving...') : (() => {
+            {loading ? t('common.saving', 'Saving...') : (() => {
                const translated = t(submitLabel);
-               return translated === submitLabel ? (submitLabel === 'save_changes' ? 'Save Changes' : submitLabel === 'save' ? 'Save' : submitLabel) : translated;
+               return translated === submitLabel ? (submitLabel) : translated;
             })()}
          </button>
       </div>

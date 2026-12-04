@@ -248,14 +248,14 @@ export default function EquipmentForm({
 
    const title = useMemo(() => {
       if (mode === 'add') {
-         return t('add_equipment_title');
+         return t('equipment.add_equipment');
       }
 
       if (mode === 'edit') {
-         return t('edit_equipment_title');
+         return t('equipment.edit_equipment_title');
       }
 
-      return t('view_equipment_title');
+      return t('equipment.view_equipment_title');
    }, [mode, t]);
 
    useEffect(() => {
@@ -474,13 +474,13 @@ export default function EquipmentForm({
    const getStatusLabel = (status: string) => {
       switch (status) {
          case 'ACTIVE':
-            return t('active', 'Active');
+            return t('common.active', 'Active');
          case 'MAINTENANCE':
             return t('maintenance', 'Maintenance');
          case 'CALIBRATION':
             return t('calibration', 'Calibration');
          case 'IN_BREAKDOWN':
-            return t('in_breakdown', 'In Breakdown');
+            return t('equipment.in_breakdown', 'In Breakdown');
          default:
             return status ? status.charAt(0).toUpperCase() + status.slice(1).toLowerCase().replaceAll('_', ' ') : '';
       }
@@ -538,7 +538,7 @@ export default function EquipmentForm({
                      }`}
                >
                   <Info size={15} className={activeTab === 'basic' ? 'text-primary' : 'text-secondary'} />
-                  <span>{t('basic_information')}</span>
+                  <span>{t('equipment.basic_information')}</span>
                </button>
 
                {/* Tab 2: Additional Information */}
@@ -551,7 +551,7 @@ export default function EquipmentForm({
                      }`}
                >
                   <FileText size={15} className={activeTab === 'additional' ? 'text-primary' : 'text-secondary'} />
-                  <span>{t('additional_information')}</span>
+                  <span>{t('equipment.additional_information')}</span>
                </button>
             </div>
          </div>
@@ -597,7 +597,7 @@ export default function EquipmentForm({
 
                               <label className="block">
                                  <span className="mb-2 block text-xs font-semibold text-secondary">
-                                    {t('tag_number')} <span className="text-red">*</span>
+                                    {t('equipment.tag_number')} <span className="text-red">*</span>
                                  </span>
                                  <input
                                     value={formValues.tag_number}
@@ -631,11 +631,11 @@ export default function EquipmentForm({
 
                               <label className="block">
                                  <span className="mb-2 block text-xs font-semibold text-secondary">
-                                    {t('status')} <span className="text-red">*</span>
+                                    {t('common.status')} <span className="text-red">*</span>
                                  </span>
                                  <DropdownField
                                     displayValue={getStatusLabel(formValues.status)}
-                                    placeholder={t('status')}
+                                    placeholder={t('common.status')}
                                     isOpen={statusDropdownOpen}
                                     disabled={isReadOnly}
                                     onToggle={() => setStatusDropdownOpen((s) => !s)}
@@ -652,15 +652,15 @@ export default function EquipmentForm({
 
                               <label className="block md:col-span-2">
                                  <span className="mb-2 block text-xs font-semibold text-secondary">
-                                    {t('lab_location')} <span className="text-red">*</span>
+                                    {t('equipment.lab_location')} <span className="text-red">*</span>
                                  </span>
                                  {labsLoading ? (
                                     <div className="text-sm text-secondary">
-                                       {t('loading_labs')}
+                                       {t('lab.loading_labs')}
                                     </div>
                                  ) : labs.length === 0 ? (
                                     <div className="text-sm text-secondary">
-                                       {t('no_labs_found')}
+                                       {t('lab.no_labs_found')}
                                     </div>
                                  ) : (
                                     <DropdownField
@@ -668,14 +668,14 @@ export default function EquipmentForm({
                                           labs.find((l) => l.lab_id === formValues.lab_location)
                                              ?.label
                                        }
-                                       placeholder={t('select_lab')}
+                                       placeholder={t('equipment.select_lab')}
                                        isOpen={labDropdownOpen}
                                        disabled={isReadOnly}
                                        onToggle={() => setLabDropdownOpen((s) => !s)}
                                        items={[
                                           {
                                              key: 'empty',
-                                             label: t('select_lab'),
+                                             label: t('equipment.select_lab'),
                                              isSecondary: true,
                                              onSelect: () => selectLab(''),
                                           },
@@ -691,28 +691,28 @@ export default function EquipmentForm({
 
                               <label className="block md:col-span-2">
                                  <span className="mb-2 block text-xs font-semibold text-secondary">
-                                    {t('responsible_staff')} <span className="text-red">*</span>
+                                    {t('equipment.responsible_staff')} <span className="text-red">*</span>
                                  </span>
                                  {formValues.lab_location ? (
                                     labAdminsLoading ? (
                                        <div className="text-sm text-secondary">
-                                          {t('searching')}
+                                          {t('common.searching')}
                                        </div>
                                     ) : labAdmins.length === 0 ? (
                                        <div className="text-sm text-secondary">
-                                          {t('no_lab_admins_assigned')}
+                                          {t('lab.no_lab_admins_assigned')}
                                        </div>
                                     ) : (
                                        <DropdownField
                                           displayValue={formValues.responsible_staff}
-                                          placeholder={t('select_pic')}
+                                          placeholder={t('equipment.select_pic')}
                                           isOpen={picDropdownOpen}
                                           disabled={isReadOnly}
                                           onToggle={() => setPicDropdownOpen((s) => !s)}
                                           items={[
                                              {
                                                 key: 'empty',
-                                                label: t('select_pic'),
+                                                label: t('equipment.select_pic'),
                                                 isSecondary: true,
                                                 onSelect: () => resetPicSelection(),
                                              },
@@ -741,7 +741,7 @@ export default function EquipmentForm({
                                     )
                                  ) : (
                                     <div className="rounded-lg border border-dashed border-light-gray bg-field/60 px-4 py-2.5 text-xs text-secondary font-medium">
-                                       {t('select_lab_first')}
+                                       {t('equipment.select_lab_first')}
                                     </div>
                                  )}
                               </label>
@@ -761,7 +761,7 @@ export default function EquipmentForm({
                                           type="button"
                                           onClick={() => setShowImagePreview(true)}
                                           className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-light-gray bg-white hover:border-primary transition cursor-zoom-in"
-                                          title="Click to preview image"
+                                          title={t('equipment.click_to_preview_image')}
                                        >
                                           <img
                                              src={imagePreview}
@@ -784,15 +784,15 @@ export default function EquipmentForm({
                                              type="button"
                                              onClick={() => imageInputRef.current?.click()}
                                              className="text-secondary/70 hover:text-primary transition p-1.5 rounded-lg hover:bg-light-gray/60 cursor-pointer text-xs font-semibold"
-                                             title="Change image"
+                                             title={t('equipment.change_image')}
                                           >
-                                             {t('change', 'Change')}
+                                             {t('common.change', 'Change')}
                                           </button>
                                           <button
                                              type="button"
                                              onClick={() => handleImageChange(null)}
                                              className="text-secondary/70 hover:text-red transition p-1.5 rounded-lg hover:bg-light-red/30 cursor-pointer"
-                                             title="Remove image"
+                                             title={t('equipment.remove_image')}
                                           >
                                              <X size={14} />
                                           </button>
@@ -831,10 +831,10 @@ export default function EquipmentForm({
 
                            <section className="space-y-4 rounded-2xl border border-light-gray bg-white p-5 shadow-sm">
                               <h3 className="text-sm font-semibold text-primary">
-                                 {t('qr_information')}
+                                 {t('equipment.qr_information')}
                               </h3>
 
-                              <p className="text-sm text-secondary">{t('qr_message')}</p>
+                              <p className="text-sm text-secondary">{t('equipment.qr_message')}</p>
 
                               <div className="flex items-center gap-15 rounded-2xl border border-light-gray bg-field p-4">
                                  <button
@@ -869,7 +869,7 @@ export default function EquipmentForm({
                                     }}
                                     className="rounded-xl bg-primary px-5 py-3 text-sm font-medium text-white hover:bg-selected disabled:cursor-not-allowed disabled:bg-light-gray disabled:text-secondary disabled:hover:bg-light-gray cursor-pointer"
                                  >
-                                    {t('generate_new_qr')}
+                                    {t('equipment.generate_new_qr')}
                                  </button>
                               </div>
                            </section>
@@ -890,7 +890,7 @@ export default function EquipmentForm({
                   open={showQrPreview}
                   src={qrPreview}
                   alt="QR preview"
-                  title={t('qr_information') || 'QR preview'}
+                  title={t('equipment.qr_information') || 'QR preview'}
                   onClose={() => setShowQrPreview(false)}
                />
 
@@ -899,7 +899,7 @@ export default function EquipmentForm({
                      <div className="grid gap-4 md:grid-cols-2">
                         <label className="block">
                            <span className="mb-2 block text-xs font-semibold text-secondary">
-                              {t('purchase_date')} <span className="text-red">*</span>
+                              {t('equipment.purchase_date')} <span className="text-red">*</span>
                            </span>
                            <input
                               type="date"
@@ -914,7 +914,7 @@ export default function EquipmentForm({
 
                         <label className="block">
                            <span className="mb-2 block text-xs font-semibold text-secondary">
-                              {t('purchase_value_rm')} <span className="text-red">*</span>
+                              {t('equipment.purchase_value_rm')} <span className="text-red">*</span>
                            </span>
                            <input
                               value={formValues.purchase_value}
@@ -931,7 +931,7 @@ export default function EquipmentForm({
 
                         <label className="block">
                            <span className="mb-2 block text-xs font-semibold text-secondary">
-                              {t('serial_number')} <span className="text-red">*</span>
+                              {t('equipment.serial_number')} <span className="text-red">*</span>
                            </span>
                            <input
                               value={formValues.serial_number}
@@ -1000,7 +1000,7 @@ export default function EquipmentForm({
 
                               <label className="block">
                                  <span className="mb-2 block text-xs font-semibold text-secondary">
-                                    {t('avg_duration_per_sample')} <span className="text-red">*</span>
+                                    {t('equipment.avg_duration_per_sample')} <span className="text-red">*</span>
                                  </span>
                                  <input
                                     value={formValues.avg_duration_per_sample}
@@ -1017,7 +1017,7 @@ export default function EquipmentForm({
 
                               <label className="block">
                                  <span className="mb-2 block text-xs font-semibold text-secondary">
-                                    {t('rate_sample_internal')} <span className="text-red">*</span>
+                                    {t('equipment.rate_sample_internal')} <span className="text-red">*</span>
                                  </span>
                                  <input
                                     value={formValues.rate_sample_internal}
@@ -1034,7 +1034,7 @@ export default function EquipmentForm({
 
                               <label className="block">
                                  <span className="mb-2 block text-xs font-semibold text-secondary">
-                                    {t('rate_sample_external')} <span className="text-red">*</span>
+                                    {t('equipment.rate_sample_external')} <span className="text-red">*</span>
                                  </span>
                                  <input
                                     value={formValues.rate_sample_external}
@@ -1052,7 +1052,7 @@ export default function EquipmentForm({
                               <div className="md:col-span-2 space-y-3 mt-2">
                                  <div className="flex justify-between items-center">
                                     <span className="block text-xs font-semibold text-secondary">
-                                       {t('processing_slots')} <span className="text-red">*</span>
+                                       {t('equipment.processing_slots')} <span className="text-red">*</span>
                                     </span>
                                     {!isReadOnly && (
                                        <button
@@ -1060,13 +1060,13 @@ export default function EquipmentForm({
                                           onClick={handleAddSlot}
                                           className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-white hover:bg-selected cursor-pointer active:scale-95 transition-all"
                                        >
-                                          {t('add_slot')}
+                                          {t('equipment.add_slot')}
                                        </button>
                                     )}
                                  </div>
                                  {formValues.processing_slots.length === 0 ? (
                                     <div className="text-sm text-secondary italic py-3 bg-field rounded-xl border border-light-gray text-center">
-                                       {t('no_slots_configured')}
+                                       {t('equipment.no_slots_configured')}
                                     </div>
                                  ) : (
                                     <div className="overflow-x-auto rounded-xl border border-light-gray bg-white">
@@ -1076,7 +1076,7 @@ export default function EquipmentForm({
                                                 <th className="px-4 py-3">{t('start_time')}</th>
                                                 <th className="px-4 py-3">{t('end_time')}</th>
                                                 <th className="px-4 py-3">{t('max_sample_capacity')}</th>
-                                                {!isReadOnly && <th className="px-4 py-3 text-right">{t('actions')}</th>}
+                                                {!isReadOnly && <th className="px-4 py-3 text-right">{t('common.actions')}</th>}
                                              </tr>
                                           </thead>
                                           <tbody className="divide-y divide-light-gray">
@@ -1120,7 +1120,7 @@ export default function EquipmentForm({
                                                             type="button"
                                                             onClick={() => handleRemoveSlot(index)}
                                                             className="ml-auto rounded-lg bg-light-gray p-1.5 text-red hover:bg-red hover:text-white transition active:scale-95 cursor-pointer flex items-center justify-center"
-                                                            title={t('delete')}
+                                                            title={t('common.delete')}
                                                          >
                                                             <Trash2 size={14} />
                                                          </button>
@@ -1134,7 +1134,7 @@ export default function EquipmentForm({
                                  )}
                                  {formValues.processing_slots.reduce((sum, s) => sum + (Number(s.max_sample_capacity) || 0), 0) > (Number(formValues.max_samples_per_day) || 999) && (
                                     <div className="text-xs text-red font-semibold mt-1">
-                                       * {t('slot_capacity_exceeds_max_daily')}
+                                       * {t('equipment.slot_capacity_exceeds_max_daily')}
                                     </div>
                                  )}
                               </div>
@@ -1143,7 +1143,7 @@ export default function EquipmentForm({
                            <>
                               <label className="block">
                                  <span className="mb-2 block text-xs font-semibold text-secondary">
-                                    {t('max_hours_slot_hours')} <span className="text-red">*</span>
+                                    {t('equipment.max_hours_slot_hours')} <span className="text-red">*</span>
                                  </span>
                                  <input
                                     value={formValues.max_hours_slot}
@@ -1160,7 +1160,7 @@ export default function EquipmentForm({
 
                               <label className="block">
                                  <span className="mb-2 block text-xs font-semibold text-secondary">
-                                    {t('rate_hour_internal')} <span className="text-red">*</span>
+                                    {t('equipment.rate_hour_internal')} <span className="text-red">*</span>
                                  </span>
                                  <input
                                     value={formValues.rate_hour_internal}
@@ -1177,7 +1177,7 @@ export default function EquipmentForm({
 
                               <label className="block">
                                  <span className="mb-2 block text-xs font-semibold text-secondary">
-                                    {t('rate_hour_external')} <span className="text-red">*</span>
+                                    {t('equipment.rate_hour_external')} <span className="text-red">*</span>
                                  </span>
                                  <input
                                     value={formValues.rate_hour_external}
@@ -1206,7 +1206,7 @@ export default function EquipmentForm({
                            rows={8}
                            name="item_description"
                            required
-                           placeholder={t('item_description_placeholder')}
+                           placeholder={t('equipment.item_description_placeholder')}
                            className={controlClassName}
                         />
                      </label>
@@ -1220,7 +1220,7 @@ export default function EquipmentForm({
                         onClick={onEdit}
                         className="rounded-xl bg-primary px-8 py-2.5 font-semibold text-white transition hover:bg-selected cursor-pointer"
                      >
-                        {t('edit')}
+                        {t('common.edit')}
                      </button>
                   )}
 
@@ -1230,7 +1230,7 @@ export default function EquipmentForm({
                         disabled={isSubmitting || !isRequiredFieldsComplete}
                         className="rounded-xl bg-primary px-8 py-2.5 font-semibold text-white transition hover:bg-selected active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary disabled:active:scale-100 cursor-pointer shadow-xs"
                      >
-                        {isSubmitting ? t('saving') : t('save_changes')}
+                        {isSubmitting ? t('common.saving') : t('common.save_changes')}
                      </button>
                   )}
                </div>

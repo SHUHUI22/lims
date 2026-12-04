@@ -23,7 +23,7 @@ export default function DateRangeFilter({
             type="date"
             value={fromDate}
             onChange={(e) => onFromChange(e.target.value)}
-            aria-label="Start date"
+            aria-label={t('common.start_date')}
             className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110 text-xs font-semibold"
          />
          <span className="text-secondary font-bold">-</span>
@@ -31,7 +31,7 @@ export default function DateRangeFilter({
             type="date"
             value={toDate}
             onChange={(e) => onToChange(e.target.value)}
-            aria-label="End date"
+            aria-label={t('common.end_date')}
             className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110 text-xs font-semibold"
          />
          {(fromDate || toDate) && (
@@ -40,7 +40,7 @@ export default function DateRangeFilter({
                onClick={onClear}
                className="ml-1 font-bold text-red hover:text-red-max cursor-pointer text-xs shrink-0"
             >
-               {t('clear', 'Clear')}
+               {t('common.clear', 'Clear')}
             </button>
          )}
       </div>

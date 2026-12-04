@@ -28,7 +28,7 @@ export default function AddEquipment() {
          navigate('/equipment-management');
       } catch (createError: any) {
          const code = createError?.response?.data?.code;
-         setError(code ? t(code) : t('unable_to_add_equipment'));
+         setError(code ? t(code) : t('equipment.unable_to_add_equipment'));
       } finally {
          setSaving(false);
       }

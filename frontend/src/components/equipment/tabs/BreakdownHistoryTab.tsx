@@ -121,7 +121,7 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
          setHistory((prev) => prev.filter((item) => item.breakdown_id !== deleteTargetId));
          setDeleteTargetId(null);
       } catch (err) {
-         alert(t('failed_delete_breakdown_record'));
+         alert(t('equipment.failed_delete_breakdown_record'));
       } finally {
          setIsDeleting(false);
       }
@@ -161,7 +161,7 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
          }
          setShowModal(false);
       } catch (err) {
-         alert(t('failed_save_breakdown_record'));
+         alert(t('equipment.failed_save_breakdown_record'));
       }
    };
 
@@ -171,7 +171,7 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
    return (
       <div className="space-y-4">
          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <h3 className="text-lg font-bold text-primary">{t('breakdown_history')}</h3>
+            <h3 className="text-lg font-bold text-primary">{t('equipment.breakdown_history')}</h3>
 
             <div className="flex flex-wrap items-center gap-3">
                <DateRangeFilter
@@ -197,7 +197,7 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
                   className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-selected active:scale-95 transition cursor-pointer"
                >
                   <Plus size={14} />
-                  {t('add_record')}
+                  {t('equipment.add_record')}
                </button>
             </div>
          </div>
@@ -207,19 +207,19 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
                <table className="w-full text-left border-collapse">
                   <thead>
                      <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                        <th className="px-6 py-3.5">{t('date_reported')}</th>
-                        <th className="px-4 py-3.5">{t('issue')}</th>
-                        <th className="px-4 py-3.5">{t('action_taken')}</th>
-                        <th className="px-4 py-3.5">{t('resolved_date')}</th>
-                        <th className="px-4 py-3.5 text-center">{t('status')}</th>
-                        <th className="px-6 py-3.5 text-right">{t('actions')}</th>
+                        <th className="px-6 py-3.5">{t('equipment.date_reported')}</th>
+                        <th className="px-4 py-3.5">{t('equipment.issue')}</th>
+                        <th className="px-4 py-3.5">{t('equipment.action_taken')}</th>
+                        <th className="px-4 py-3.5">{t('equipment.resolved_date')}</th>
+                        <th className="px-4 py-3.5 text-center">{t('common.status')}</th>
+                        <th className="px-6 py-3.5 text-right">{t('common.actions')}</th>
                      </tr>
                   </thead>
                   <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
                      {paginatedHistory.length === 0 ? (
                         <tr>
                            <td className="px-6 py-8 text-center text-secondary font-medium" colSpan={6}>
-                              {t('no_breakdown_history')}
+                              {t('equipment.no_breakdown_history')}
                            </td>
                         </tr>
                      ) : (
@@ -242,7 +242,7 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
                                  <span
                                     className={`inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${record.status === 'RESOLVED' ? 'bg-light-green border-green/20 text-green' : 'bg-light-red border-red/20 text-red'}`}
                                  >
-                                    {record.status === 'RESOLVED' ? t('resolved', 'Resolved') : t('pending', 'Pending')}
+                                    {record.status === 'RESOLVED' ? t('equipment.resolved', 'Resolved') : t('pending', 'Pending')}
                                  </span>
                               </td>
                               <td className="px-6 py-3.5 align-middle text-right whitespace-nowrap">
@@ -251,7 +251,7 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
                                        type="button"
                                        onClick={() => handleEditClick(record)}
                                        className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center"
-                                       title={t('edit')}
+                                       title={t('common.edit')}
                                     >
                                        <Pencil size={18} />
                                     </button>
@@ -259,7 +259,7 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
                                        type="button"
                                        onClick={() => handleDeleteClick(record.breakdown_id)}
                                        className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-light-red active:scale-95 cursor-pointer flex items-center justify-center"
-                                       title={t('delete')}
+                                       title={t('common.delete')}
                                     >
                                        <Trash2 size={18} />
                                     </button>
@@ -299,7 +299,7 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
                   {/* Modal Header */}
                   <div className="p-5 border-b border-light-gray bg-field shrink-0">
                      <h3 className="text-2xl font-semibold text-primary">
-                        {editingRecord ? t('edit_breakdown_record', 'Edit Breakdown Record') : t('add_breakdown_record', 'Add Breakdown Record')}
+                        {editingRecord ? t('equipment.edit_breakdown_record', 'Edit Breakdown Record') : t('equipment.add_breakdown_record', 'Add Breakdown Record')}
                      </h3>
                   </div>
 
@@ -308,7 +308,7 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
                      <div className="p-6 space-y-4 overflow-y-auto flex-1">
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('date_reported')} <span className="text-red">*</span>
+                              {t('equipment.date_reported')} <span className="text-red">*</span>
                            </label>
                            <input
                               type="date"
@@ -321,7 +321,7 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
 
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('status')} <span className="text-red">*</span>
+                              {t('common.status')} <span className="text-red">*</span>
                            </label>
                            <div className="relative">
                               <select
@@ -330,7 +330,7 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
                                  className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
                               >
                                  <option value="PENDING">{t('pending', 'Pending')}</option>
-                                 <option value="RESOLVED">{t('resolved', 'Resolved')}</option>
+                                 <option value="RESOLVED">{t('equipment.resolved', 'Resolved')}</option>
                               </select>
                               <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
                                  <ChevronDown size={16} />
@@ -340,14 +340,14 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
 
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('issue_description')} <span className="text-red">*</span>
+                              {t('equipment.issue_description')} <span className="text-red">*</span>
                            </label>
                            <textarea
                               required
                               rows={3}
                               value={formIssue}
                               onChange={(e) => setFormIssue(e.target.value)}
-                              placeholder={t('issue_description_placeholder')}
+                              placeholder={t('equipment.issue_description_placeholder')}
                               className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
                            />
                         </div>
@@ -356,21 +356,21 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
                            <>
                               <div className="flex flex-col gap-2">
                                  <label className="text-sm font-semibold text-secondary">
-                                    {t('action_taken')} <span className="text-red">*</span>
+                                    {t('equipment.action_taken')} <span className="text-red">*</span>
                                  </label>
                                  <textarea
                                     required
                                     rows={2}
                                     value={formActionTaken}
                                     onChange={(e) => setFormActionTaken(e.target.value)}
-                                    placeholder={t('describe_actions_taken_placeholder')}
+                                    placeholder={t('equipment.describe_actions_taken_placeholder')}
                                     className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
                                  />
                               </div>
 
                               <div className="flex flex-col gap-2">
                                  <label className="text-sm font-semibold text-secondary">
-                                    {t('resolved_date')} <span className="text-red">*</span>
+                                    {t('equipment.resolved_date')} <span className="text-red">*</span>
                                  </label>
                                  <input
                                     type="date"
@@ -386,7 +386,7 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
 
                      <ModalFooter
                         onCancel={() => setShowModal(false)}
-                        submitLabel={editingRecord ? 'save_changes' : 'save'}
+                        submitLabel={editingRecord ? 'common.save_changes' : 'common.save'}
                      />
                   </form>
                </div>
@@ -395,10 +395,10 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
          {/* Confirm Delete Modal */}
          <ConfirmModal
             open={deleteTargetId !== null}
-            title={t('confirm_delete') || 'Confirm Delete'}
-            message={t('delete_breakdown_record_confirmation')}
-            confirmLabel={t('delete') || 'Delete'}
-            cancelLabel={t('cancel') || 'Cancel'}
+            title={t('common.confirm_delete') || 'Confirm Delete'}
+            message={t('equipment.delete_breakdown_record_confirmation')}
+            confirmLabel={t('common.delete') || 'Delete'}
+            cancelLabel={t('common.cancel') || 'Cancel'}
             loading={isDeleting}
             onCancel={() => setDeleteTargetId(null)}
             onConfirm={handleDeleteConfirm}

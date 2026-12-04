@@ -331,7 +331,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
    // Open for edit
    const handleEditClick = (record: BlockedSchedule) => {
       if (isPast(record.end_time)) {
-         alert(t('past_blocked_slots_cannot_edit'));
+         alert(t('equipment.past_blocked_slots_cannot_edit'));
          return;
       }
       // Navigate to the week that contains the blocked slot
@@ -357,7 +357,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
    // Delete
    const handleDeleteClick = (id: string, endTime: string) => {
       if (isPast(endTime)) {
-         alert(t('past_blocked_slots_cannot_remove'));
+         alert(t('equipment.past_blocked_slots_cannot_remove'));
          return;
       }
       setDeleteTargetId(id);
@@ -371,7 +371,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
          setHistory((prev) => prev.filter((item) => item.block_id !== deleteTargetId));
          setDeleteTargetId(null);
       } catch (err) {
-         alert(t('failed_remove_blocked_schedule'));
+         alert(t('equipment.failed_remove_blocked_schedule'));
       } finally {
          setIsDeleting(false);
       }
@@ -418,7 +418,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
       <div className="space-y-4">
          {/* Header */}
          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <h3 className="text-lg font-bold text-primary">{t('manage_availability')}</h3>
+            <h3 className="text-lg font-bold text-primary">{t('equipment.manage_availability')}</h3>
 
             {isAdmin && (
                <button
@@ -427,7 +427,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                   className="inline-flex items-center gap-1.5 rounded-xl border border-light-gray bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-selected active:scale-95 transition cursor-pointer"
                >
                   <Calendar size={14} />
-                  {t('view_calendar_block')}
+                  {t('equipment.view_calendar_block')}
                </button>
             )}
          </div>
@@ -438,11 +438,11 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                <table className="w-full text-left border-collapse">
                   <thead>
                      <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                        <th className="px-6 py-3.5">{t('start_date_time')}</th>
-                        <th className="px-4 py-3.5">{t('end_date_time')}</th>
-                        <th className="px-4 py-3.5">{t('reason_description')}</th>
-                        <th className="px-4 py-3.5 text-center">{t('status')}</th>
-                        {isAdmin && <th className="px-6 py-3.5 text-right">{t('actions')}</th>}
+                        <th className="px-6 py-3.5">{t('equipment.start_date_time')}</th>
+                        <th className="px-4 py-3.5">{t('equipment.end_date_time')}</th>
+                        <th className="px-4 py-3.5">{t('equipment.reason_description')}</th>
+                        <th className="px-4 py-3.5 text-center">{t('common.status')}</th>
+                        {isAdmin && <th className="px-6 py-3.5 text-right">{t('common.actions')}</th>}
                      </tr>
                   </thead>
                   <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
@@ -452,7 +452,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                               className="px-6 py-8 text-center text-secondary font-medium"
                               colSpan={isAdmin ? 5 : 4}
                            >
-                              {t('no_blocked_schedules')}
+                              {t('equipment.no_blocked_schedules')}
                            </td>
                         </tr>
                      ) : (
@@ -470,17 +470,17 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                                     {formatDatetime(record.end_time)}
                                  </td>
                                  <td className="px-4 py-3.5 align-middle font-semibold text-xs text-primary max-w-xs truncate">
-                                    {record.reason || t('blocked')}
+                                    {record.reason || t('equipment.blocked')}
                                  </td>
                                  <td className="px-4 py-3.5 align-middle text-center whitespace-nowrap">
                                     {past ? (
                                        <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap bg-light-red text-red border-red/20">
                                           <Lock size={12} className="mr-1" />
-                                          {t('past')}
+                                          {t('equipment.past')}
                                        </span>
                                     ) : (
                                        <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap bg-light-green text-green border-green/20">
-                                          {t('active_future')}
+                                          {t('equipment.active_future')}
                                        </span>
                                     )}
                                  </td>
@@ -494,8 +494,8 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                                              className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center disabled:cursor-not-allowed disabled:text-secondary"
                                              title={
                                                 past
-                                                   ? t('past_blocked_slots_cannot_edit')
-                                                   : t('edit_blocked_slot_title')
+                                                   ? t('equipment.past_blocked_slots_cannot_edit')
+                                                   : t('equipment.edit_blocked_slot_title')
                                              }
                                           >
                                              <Pencil size={18} />
@@ -509,8 +509,8 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                                              className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-light-red active:scale-95 cursor-pointer flex items-center justify-center disabled:cursor-not-allowed disabled:text-secondary"
                                              title={
                                                 past
-                                                   ? t('past_blocked_slots_cannot_remove')
-                                                   : t('remove_blocked_slot_title')
+                                                   ? t('equipment.past_blocked_slots_cannot_remove')
+                                                   : t('equipment.remove_blocked_slot_title')
                                              }
                                           >
                                              <Trash2 size={18} />
@@ -543,10 +543,10 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
          {/* Confirm Delete Modal */}
          <ConfirmModal
             open={deleteTargetId !== null}
-            title={t('confirm_delete') || 'Confirm Delete'}
-            message={t('delete_blocked_schedule_confirmation')}
-            confirmLabel={t('delete') || 'Delete'}
-            cancelLabel={t('cancel') || 'Cancel'}
+            title={t('common.confirm_delete') || 'Confirm Delete'}
+            message={t('equipment.delete_blocked_schedule_confirmation')}
+            confirmLabel={t('common.delete') || 'Delete'}
+            cancelLabel={t('common.cancel') || 'Cancel'}
             loading={isDeleting}
             onCancel={() => setDeleteTargetId(null)}
             onConfirm={handleDeleteConfirm}
@@ -570,7 +570,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                         </div>
                         <div>
                            <h2 className="text-xl font-bold text-primary">
-                              {editingRecord ? t('edit_blocked_slot', 'Edit Blocked Schedule') : t('view_calendar_block', 'View Calendar & Block Schedule')}
+                              {editingRecord ? t('equipment.edit_blocked_slot', 'Edit Blocked Schedule') : t('equipment.view_calendar_block', 'View Calendar & Block Schedule')}
                            </h2>
                         </div>
                      </div>
@@ -704,11 +704,11 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                                        } else if (status === 'BLOCKED') {
                                           cellBg =
                                              'bg-slate-50 bg-[repeating-linear-gradient(45deg,_transparent,_transparent_5px,_rgba(148,163,184,0.14)_5px,_rgba(148,163,184,0.14)_10px)] text-slate-400 text-[11px] font-medium cursor-not-allowed';
-                                          label = t('blocked', 'Blocked');
+                                          label = t('equipment.blocked', 'Blocked');
                                        } else if (status === 'BOOKED') {
                                           cellBg =
                                              'bg-light-orange/60 text-orange font-bold text-[11px] cursor-not-allowed border border-orange/20';
-                                          label = t('booked', 'Booked');
+                                          label = t('equipment.booked', 'Booked');
                                        } else if (status === 'PAST') {
                                           cellBg = 'bg-slate-50 cursor-not-allowed';
                                        }
@@ -785,7 +785,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                            ) : (
                               <span className="text-xs text-secondary italic">
                                  {editingRecord
-                                    ? t('click_slot_edit_prompt', 'Click an available slot to pick a new time range (or re-click the current block).')
+                                    ? t('equipment.click_slot_edit_prompt', 'Click an available slot to pick a new time range (or re-click the current block).')
                                     : t('select_slot_prompt', 'No slots selected. Click available slots above.')}
                               </span>
                            )}
@@ -794,7 +794,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                         {/* Reason */}
                         <div className="space-y-2">
                            <label className="block text-xs font-semibold text-secondary">
-                              {t('reason_description', 'Reason / Description')}
+                              {t('equipment.reason_description', 'Reason / Description')}
                            </label>
                            <textarea
                               value={calReason}
@@ -823,7 +823,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                         disabled={calBlockSubmitting}
                         className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
                      >
-                        {t('cancel', 'Cancel')}
+                        {t('common.cancel', 'Cancel')}
                      </button>
                      {isAdmin && (
                         <button
@@ -834,11 +834,11 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                         >
                            {calBlockSubmitting
                               ? editingRecord
-                                 ? t('updating', 'Updating...')
-                                 : t('blocking', 'Blocking...')
+                                 ? t('common.updating', 'Updating...')
+                                 : t('equipment.blocking', 'Blocking...')
                               : editingRecord
-                                 ? t('save_changes', 'Save Changes')
-                                 : t('block_slot', 'Block Schedule')}
+                                 ? t('common.save_changes', 'Save Changes')
+                                 : t('equipment.block_slot', 'Block Schedule')}
                         </button>
                      )}
                   </div>
