@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
    ChevronLeft,
    Plus,
@@ -26,6 +27,7 @@ import StatusModal from '../components/StatusModal';
 import SurveyPreviewModal from '../components/SurveyPreviewModal';
 
 export default function SurveyQuestionsManagement() {
+   const { t } = useTranslation();
    const navigate = useNavigate();
    const user = getUser();
 
@@ -66,7 +68,7 @@ export default function SurveyQuestionsManagement() {
          const response = await getQuestionsForAdmin();
          setQuestions(response.data);
       } catch (err: any) {
-         setError('Failed to load survey questions.');
+         setError(t('results.failed_load_survey_questions_admin'));
       } finally {
          setLoading(false);
       }
@@ -84,8 +86,8 @@ export default function SurveyQuestionsManagement() {
          setStatusModal({
             open: true,
             type: 'error',
-            title: 'Action Failed',
-            message: err.response?.data?.message || 'Failed to toggle question status.',
+            title: t('results.action_failed'),
+            message: err.response?.data?.message || t('results.failed_toggle_question_status'),
          });
       }
    };
@@ -122,8 +124,8 @@ export default function SurveyQuestionsManagement() {
          setStatusModal({
             open: true,
             type: 'error',
-            title: 'Failed to Swap Order',
-            message: err.response?.data?.message || 'Failed to update question order.',
+            title: t('results.failed_swap_order'),
+            message: err.response?.data?.message || t('results.failed_update_question_order'),
          });
       }
    };
@@ -135,7 +137,7 @@ export default function SurveyQuestionsManagement() {
 
       const sectionValue = formSection === 'CUSTOM' ? customSectionName.trim().toUpperCase() : formSection;
       if (formSection === 'CUSTOM' && !sectionValue) {
-         setFormError('Custom section name is required.');
+         setFormError(t('results.custom_section_required'));
          return;
       }
 
@@ -156,12 +158,12 @@ export default function SurveyQuestionsManagement() {
          setStatusModal({
             open: true,
             type: 'success',
-            title: 'Question Added',
-            message: 'New survey question has been created successfully.',
+            title: t('results.question_added'),
+            message: t('results.question_added_msg'),
          });
          void loadQuestions();
       } catch (err: any) {
-         setFormError(err.response?.data?.message || 'Failed to create question.');
+         setFormError(err.response?.data?.message || t('results.failed_create_question'));
       } finally {
          setFormLoading(false);
       }
@@ -188,12 +190,12 @@ export default function SurveyQuestionsManagement() {
          setStatusModal({
             open: true,
             type: 'success',
-            title: 'Question Updated',
-            message: 'Survey question has been updated successfully.',
+            title: t('results.question_updated'),
+            message: t('results.question_updated_msg'),
          });
          void loadQuestions();
       } catch (err: any) {
-         setFormError(err.response?.data?.message || 'Failed to update question.');
+         setFormError(err.response?.data?.message || t('results.failed_update_question'));
       } finally {
          setFormLoading(false);
       }
@@ -251,14 +253,14 @@ export default function SurveyQuestionsManagement() {
                <button
                   onClick={() => navigate('/result-management')}
                   className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center"
-                  title="Back to Result Management"
+                  title={t('results.back_to_result_management')}
                >
                   <ChevronLeft size={20} />
                </button>
                <div>
-                  <h1 className="text-3xl font-bold text-primary">Survey Questions</h1>
+                  <h1 className="text-3xl font-bold text-primary">{t('results.survey_questions')}</h1>
                   <p className="mt-1.5 text-secondary">
-                     Create, edit and manage survey questions
+                     {t('results.survey_questions_subtitle')}
                   </p>
                </div>
             </div>
@@ -269,14 +271,14 @@ export default function SurveyQuestionsManagement() {
                   className="flex items-center gap-2 border border-light-gray bg-white text-secondary hover:text-primary hover:bg-slate-50 px-5 py-3 rounded-xl font-bold text-sm shadow-xs transition cursor-pointer select-none"
                >
                   <Eye size={18} />
-                  Preview Survey
+                  {t('results.preview_survey')}
                </button>
                <button
                   onClick={openAddModal}
                   className="flex items-center gap-2 bg-primary text-white hover:bg-selected px-5 py-3 rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition cursor-pointer"
                >
                   <Plus size={18} />
-                  Add Question
+                  {t('results.add_question')}
                </button>
             </div>
          </div>
@@ -293,7 +295,7 @@ export default function SurveyQuestionsManagement() {
                   onClick={loadQuestions}
                   className="mt-4 bg-primary text-white font-semibold px-4 py-2 rounded-lg hover:bg-selected cursor-pointer text-sm"
                >
-                  Try Again
+                  {t('common.try_again')}
                </button>
             </div>
          ) : (
@@ -311,14 +313,14 @@ export default function SurveyQuestionsManagement() {
                               {sec === 'OVERALL' ? '4. OVERALL SERVICE SATISFACTORY' : (standardSections.includes(sec) ? `${standardSections.indexOf(sec) + 1}. ${sec}` : sec)}
                            </h3>
                            <span className="px-2.5 py-0.5 text-xs font-bold bg-slate-200 text-slate-700 rounded-full">
-                              {secQuestions.length} Questions
+                              {secQuestions.length} {secQuestions.length === 1 ? t('results.question_singular') : t('results.question_plural')}
                            </span>
                         </div>
 
                         {/* Questions List */}
                         {secQuestions.length === 0 ? (
                            <div className="p-6 text-center text-secondary italic text-sm font-medium">
-                              No questions registered under this section.
+                              {t('results.no_questions_in_section')}
                            </div>
                         ) : (
                            <div className="divide-y divide-light-gray">
@@ -342,12 +344,12 @@ export default function SurveyQuestionsManagement() {
                                        {q.is_active ? (
                                           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold leading-none bg-light-green text-green border border-green/20 select-none">
                                              <CheckCircle2 size={12} />
-                                             Active
+                                             {t('common.active')}
                                           </span>
                                        ) : (
                                           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold leading-none bg-light-gray text-secondary border border-light-gray/60 select-none">
                                              <X size={12} />
-                                             Inactive
+                                             {t('common.inactive')}
                                           </span>
                                        )}
 
@@ -359,7 +361,7 @@ export default function SurveyQuestionsManagement() {
                                           onClick={() => handleMoveOrder(q, 'UP', flatQuestions)}
                                           disabled={flatQuestions.indexOf(q) === 0}
                                           className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer disabled:opacity-30 disabled:hover:bg-light-gray disabled:cursor-not-allowed flex items-center justify-center shrink-0"
-                                          title="Move Up"
+                                          title={t('results.move_up')}
                                        >
                                           <ArrowUp size={18} />
                                        </button>
@@ -368,7 +370,7 @@ export default function SurveyQuestionsManagement() {
                                           onClick={() => handleMoveOrder(q, 'DOWN', flatQuestions)}
                                           disabled={flatQuestions.indexOf(q) === flatQuestions.length - 1}
                                           className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer disabled:opacity-30 disabled:hover:bg-light-gray disabled:cursor-not-allowed flex items-center justify-center shrink-0"
-                                          title="Move Down"
+                                          title={t('results.move_down')}
                                        >
                                           <ArrowDown size={18} />
                                        </button>
@@ -378,7 +380,7 @@ export default function SurveyQuestionsManagement() {
                                           type="button"
                                           onClick={() => openEditModal(q)}
                                           className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center shrink-0"
-                                          title="Edit Question"
+                                          title={t('results.edit_question')}
                                        >
                                           <Pencil size={18} />
                                        </button>
@@ -391,7 +393,7 @@ export default function SurveyQuestionsManagement() {
                                                 ? 'text-red hover:bg-red hover:text-white'
                                                 : 'text-green hover:bg-green hover:text-white'
                                              }`}
-                                          title={q.is_active ? 'Deactivate Question' : 'Activate Question'}
+                                          title={q.is_active ? t('results.deactivate_question') : t('results.activate_question')}
                                        >
                                           {q.is_active ? <EyeOff size={18} /> : <Eye size={18} />}
                                        </button>
@@ -422,7 +424,7 @@ export default function SurveyQuestionsManagement() {
                   {/* Modal Header */}
                   <div className="p-5 border-b border-light-gray bg-field shrink-0">
                      <h3 className="text-2xl font-semibold text-primary">
-                        {editQuestion ? 'Edit Question' : 'Add New Question'}
+                        {editQuestion ? t('results.edit_question') : t('results.add_new_question')}
                      </h3>
                   </div>
 
@@ -440,7 +442,7 @@ export default function SurveyQuestionsManagement() {
                            <div className="flex items-start gap-2.5 p-3 bg-light-yellow border border-yellow/40 rounded-xl text-xs font-medium text-amber-900 leading-relaxed">
                               <AlertCircle size={16} className="shrink-0 text-yellow mt-0.5" />
                               <p>
-                                 This question has been used in existing surveys. Changes will apply to future surveys only. Existing responses will keep the original question text.
+                                 {t('results.question_used_notice')}
                               </p>
                            </div>
                         )}
@@ -449,7 +451,7 @@ export default function SurveyQuestionsManagement() {
                         {!editQuestion && (
                            <>
                               <div className="flex flex-col gap-2">
-                                 <label className="text-sm font-semibold text-secondary">Form Section <span className="text-red">*</span></label>
+                                 <label className="text-sm font-semibold text-secondary">{t('results.form_section')} <span className="text-red">*</span></label>
                                  <div className="relative">
                                     <select
                                        required
@@ -473,7 +475,7 @@ export default function SurveyQuestionsManagement() {
                                              {sec}
                                           </option>
                                        ))}
-                                       <option value="CUSTOM">+ Create Custom Section...</option>
+                                       <option value="CUSTOM">{t('results.create_custom_section')}</option>
                                     </select>
                                     <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
                                        <ChevronDown size={16} />
@@ -484,11 +486,11 @@ export default function SurveyQuestionsManagement() {
                               {/* Custom Section Input */}
                               {showCustomSectionInput && (
                                  <div className="flex flex-col gap-2 animate-in fade-in slide-in-from-top-1 duration-150">
-                                    <label className="text-sm font-semibold text-secondary">Custom Section Name <span className="text-red">*</span></label>
+                                    <label className="text-sm font-semibold text-secondary">{t('results.custom_section_name')} <span className="text-red">*</span></label>
                                     <input
                                        type="text"
                                        required={showCustomSectionInput}
-                                       placeholder="e.g. FACILITIES / ENVIRONMENT"
+                                       placeholder={t('results.custom_section_placeholder')}
                                        value={customSectionName}
                                        onChange={(e) => setCustomSectionName(e.target.value.toUpperCase())}
                                        className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
@@ -500,11 +502,11 @@ export default function SurveyQuestionsManagement() {
 
                         {/* Question Description text */}
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">Question Description <span className="text-red">*</span></label>
+                           <label className="text-sm font-semibold text-secondary">{t('results.question_description')} <span className="text-red">*</span></label>
                            <textarea
                               required
                               rows={3}
-                              placeholder="e.g. Quality of reporting / Timeliness of work performed"
+                              placeholder={t('results.question_description_placeholder')}
                               value={formDescription}
                               onChange={(e) => setFormDescription(e.target.value)}
                               className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
@@ -513,7 +515,7 @@ export default function SurveyQuestionsManagement() {
 
                         {/* Rating Scale Info */}
                         <p className="text-xs text-secondary font-medium">
-                           * Rating scale (1 - Very poor to 5 - Excellent) is fixed for all questions.
+                           {t('results.rating_scale_fixed_note')}
                         </p>
                      </div>
 
@@ -528,14 +530,14 @@ export default function SurveyQuestionsManagement() {
                            disabled={formLoading}
                            className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
                         >
-                           Cancel
+                           {t('common.cancel')}
                         </button>
                         <button
                            type="submit"
                            disabled={formLoading}
                            className="px-4 py-2 bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 shadow-xs disabled:opacity-50"
                         >
-                           {formLoading ? 'Saving...' : (editQuestion ? 'Save Changes' : 'Add Question')}
+                           {formLoading ? t('common.saving') : (editQuestion ? t('common.save_changes') : t('results.add_question'))}
                         </button>
                      </div>
                   </form>
