@@ -49,7 +49,7 @@ export default function StatusModal({
                onClick={onClose}
                className="mt-2 w-full py-2.5 bg-primary text-white font-bold rounded-xl shadow-md hover:bg-selected hover:shadow-lg transition active:scale-95 cursor-pointer text-sm"
             >
-               {buttonLabel || (type === 'success' ? t('ok') : t('close'))}
+               {buttonLabel || (type === 'success' ? t('common.ok') : t('common.close'))}
             </button>
          </div>
       </div>,

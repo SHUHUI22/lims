@@ -44,7 +44,7 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile }: SidebarPr
                <div className="flex items-center justify-center gap-3">
                   <h1 className="text-2xl text-yellow font-bold tracking-wide">LIMS</h1>
                   <div className="w-px h-10 bg-yellow md:h-12" />
-                  <p className="text-xs text-yellow">Research Facility Centre</p>
+                  <p className="text-xs text-yellow">{t('common.rfac_short_name')}</p>
                </div>
             )}
 
@@ -60,7 +60,7 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile }: SidebarPr
             <button
                onClick={onCloseMobile}
                className="block md:hidden rounded-md p-2 hover:bg-selected transition-all duration-200 active:scale-95 cursor-pointer"
-               aria-label="Close menu"
+               aria-label={t('common.close_menu')}
             >
                <X size={20} />
             </button>
@@ -106,7 +106,7 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile }: SidebarPr
          >
             <LogOut size={20} />
             <span className={collapsed ? 'md:hidden' : 'inline'}>
-               {t('logout') || 'Log Out'}
+               {t('common.logout')}
             </span>
          </button>
       </div>

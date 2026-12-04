@@ -35,13 +35,13 @@ const Register = () => {
       setPassword(value);
 
       if (!regex.test(value)) {
-         setPasswordError('password_validation');
+         setPasswordError('auth.password_validation');
       } else {
          setPasswordError('');
       }
 
       if (confirmPassword && value !== confirmPassword) {
-         setConfirmPasswordError('password_not_match');
+         setConfirmPasswordError('auth.password_not_match');
       } else {
          setConfirmPasswordError('');
       }
@@ -54,7 +54,7 @@ const Register = () => {
       setConfirmPassword(value);
 
       if (value !== password) {
-         setConfirmPasswordError('password_not_match');
+         setConfirmPasswordError('auth.password_not_match');
       } else {
          setConfirmPasswordError('');
       }
@@ -90,14 +90,14 @@ const Register = () => {
          setPassword('');
          setConfirmPassword('');
       } catch (err: any) {
-         setErrorMessage(err.response?.data?.code || t('register_failed'));
+         setErrorMessage(err.response?.data?.code || t('auth.register_failed'));
       }
    };
 
    return (
       <AuthLayout>
          <div className="bg-primary w-full py-3 center">
-            <h1 className="text-2xl font-bold text-center text-white">{t('register')}</h1>
+            <h1 className="text-2xl font-bold text-center text-white">{t('auth.register')}</h1>
          </div>
 
          <div className="p-8">
@@ -122,7 +122,7 @@ const Register = () => {
                   id="name"
                   name="name"
                   type="text"
-                  placeholder={t('full_name')}
+                  placeholder={t('common.full_name')}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
@@ -134,7 +134,7 @@ const Register = () => {
                   id="email"
                   name="email"
                   type="email"
-                  placeholder={t('email')}
+                  placeholder={t('common.email')}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -148,7 +148,7 @@ const Register = () => {
                         id="password"
                         name="password"
                         type={showPassword ? 'text' : 'password'}
-                        placeholder={t('password')}
+                        placeholder={t('auth.password')}
                         value={password}
                         onChange={(e) => validatePassword(e.target.value)}
                         required
@@ -176,7 +176,7 @@ const Register = () => {
                         id="confirmPassword"
                         name="confirmPassword"
                         type={showConfirmPassword ? 'text' : 'password'}
-                        placeholder={t('confirm_password')}
+                        placeholder={t('auth.confirm_password')}
                         value={confirmPassword}
                         onChange={(e) => validateConfirmPassword(e.target.value)}
                         required
@@ -208,15 +208,15 @@ const Register = () => {
                     active:scale-95 cursor-pointer
                 "
                >
-                  {t('register')}
+                  {t('auth.register')}
                </button>
             </form>
 
             {/* Login link */}
             <p className="text-center text-md mt-6 text-secondary">
-               {t('have_account')}{' '}
+               {t('auth.have_account')}{' '}
                <Link to="/login-external" className="font-bold text-primary hover:underline">
-                  {t('login')}
+                  {t('auth.login')}
                </Link>
             </p>
          </div>

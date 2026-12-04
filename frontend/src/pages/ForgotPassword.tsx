@@ -31,10 +31,10 @@ const ForgotPassword = () => {
    return (
       <AuthLayout>
          <div className="bg-primary w-full py-3 center">
-            <h1 className="text-2xl font-bold text-center text-white">{t('reset_password')}</h1>
+            <h1 className="text-2xl font-bold text-center text-white">{t('auth.reset_password')}</h1>
          </div>
          <div className="p-8">
-            <p className="text-center text-secondary mb-6">{t('forgot_password_instruction')}</p>
+            <p className="text-center text-secondary mb-6">{t('auth.forgot_password_instruction')}</p>
 
             {/* Success message */}
             {successMessage && (
@@ -56,7 +56,7 @@ const ForgotPassword = () => {
                   id="email"
                   name="email"
                   type="email"
-                  placeholder={t('email')}
+                  placeholder={t('common.email')}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full bg-field rounded-lg p-3 border border-light-gray"
@@ -66,14 +66,14 @@ const ForgotPassword = () => {
                   type="submit"
                   className="w-full bg-primary text-white py-2 rounded-lg font-medium hover:bg-selected transition"
                >
-                  {t('send_reset_link')}
+                  {t('auth.send_reset_link')}
                </button>
             </form>
 
             <p className="text-center text-md mt-6 text-secondary">
-               {t('have_account')}{' '}
+               {t('auth.have_account')}{' '}
                <Link to="/login-external" className="font-bold text-primary hover:underline">
-                  {t('login')}
+                  {t('auth.login')}
                </Link>
             </p>
          </div>

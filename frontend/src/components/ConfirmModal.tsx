@@ -49,7 +49,7 @@ export default function ConfirmModal({
             </div>
 
             <h3 className="text-xl font-bold text-primary">
-               {title || t('confirm')}
+               {title || t('common.confirm')}
             </h3>
 
             {message && (
@@ -65,7 +65,7 @@ export default function ConfirmModal({
                   disabled={loading}
                   className="flex-1 py-2.5 border border-light-gray text-secondary hover:text-primary hover:bg-light-gray font-bold rounded-xl text-sm cursor-pointer transition active:scale-95 disabled:opacity-50"
                >
-                  {cancelLabel || t('cancel', 'Cancel')}
+                  {cancelLabel || t('common.cancel')}
                </button>
                <button
                   type="button"
@@ -73,7 +73,7 @@ export default function ConfirmModal({
                   disabled={loading}
                   className={`flex-1 py-2.5 ${confirmBtnClass} font-bold rounded-xl shadow-md hover:shadow-lg transition active:scale-95 cursor-pointer text-sm disabled:opacity-50`}
                >
-                  {loading ? `${confirmLabel || t('confirm')}...` : (confirmLabel || t('confirm'))}
+                  {loading ? `${confirmLabel || t('common.confirm')}...` : (confirmLabel || t('common.confirm'))}
                </button>
             </div>
          </div>

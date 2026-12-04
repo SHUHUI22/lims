@@ -47,18 +47,18 @@ const LoginExternal = () => {
             navigate('/dashboard');
          }
       } catch (err: any) {
-         setErrorMessage(err.response?.data?.code || t('login_failed'));
+         setErrorMessage(err.response?.data?.code || t('auth.login_failed'));
       }
    };
 
    return (
       <AuthLayout>
          <div className="bg-primary w-full py-3 center">
-            <h1 className="text-2xl font-bold text-center text-white">{t('login')}</h1>
+            <h1 className="text-2xl font-bold text-center text-white">{t('auth.login')}</h1>
          </div>
 
          <div className="p-8">
-            <p className="text-center text-secondary mb-6">{t('welcome_back')}</p>
+            <p className="text-center text-secondary mb-6">{t('auth.welcome_back')}</p>
 
             {/* Error message */}
             {errorMessage && (
@@ -73,7 +73,7 @@ const LoginExternal = () => {
                   id="email"
                   name="email"
                   type="email"
-                  placeholder={t('email')}
+                  placeholder={t('common.email')}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -85,7 +85,7 @@ const LoginExternal = () => {
                      id="password"
                      name="password"
                      type={showPassword ? 'text' : 'password'}
-                     placeholder={t('password')}
+                     placeholder={t('auth.password')}
                      value={password}
                      onChange={(e) => setPassword(e.target.value)}
                      required
@@ -106,7 +106,7 @@ const LoginExternal = () => {
                      to="/forgot-password"
                      className=" font-bold text-sm text-primary hover:underline"
                   >
-                     {t('forgot_password')}
+                     {t('auth.forgot_password')}
                   </Link>
                </div>
 
@@ -114,14 +114,14 @@ const LoginExternal = () => {
                   type="submit"
                   className="w-full bg-primary text-white py-2 rounded-lg font-medium hover:bg-selected transition-all duration-200 active:scale-95 cursor-pointer"
                >
-                  {t('login')}
+                  {t('auth.login')}
                </button>
             </form>
 
             <p className="text-center text-md mt-6 text-secondary">
-               {t('no_account')}{' '}
+               {t('auth.no_account')}{' '}
                <Link to="/register" className="font-bold text-primary hover:underline">
-                  {t('register_here')}
+                  {t('auth.register_here')}
                </Link>
             </p>
          </div>

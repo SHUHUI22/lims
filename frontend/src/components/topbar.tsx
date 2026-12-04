@@ -209,7 +209,7 @@ export default function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => vo
             <button
                onClick={onToggleSidebar}
                className="md:hidden p-2 rounded-lg text-primary hover:bg-light-gray/50 transition-colors cursor-pointer flex items-center justify-center shrink-0"
-               aria-label="Toggle navigation menu"
+               aria-label={t('common.toggle_menu')}
             >
                <Menu size={22} />
             </button>
@@ -230,7 +230,7 @@ export default function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => vo
                   text-primary transition-all duration-200 active:scale-95 cursor-pointer ${
                      isOpen ? 'bg-light-gray' : 'hover:bg-light-gray'
                   }`}
-                  aria-label="Notifications"
+                  aria-label={t('common.notifications')}
                >
                   <Bell size={20} />
                   {unreadCount > 0 && (
@@ -247,7 +247,7 @@ export default function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => vo
                      className="absolute right-[-60px] sm:right-0 mt-3 w-80 sm:w-96 rounded-xl border border-light-gray bg-white shadow-xl z-50 overflow-hidden animate-dropdown-fade-in origin-top-right"
                   >
                      <div className="flex items-center justify-between border-b border-light-gray px-4 py-3 bg-light-indigo">
-                        <span className="font-bold text-primary text-base">{t('notifications')}</span>
+                        <span className="font-bold text-primary text-base">{t('common.notifications')}</span>
                         <div className="flex items-center gap-3">
                            {unreadCount > 0 && (
                               <button
@@ -255,7 +255,7 @@ export default function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => vo
                                  className="text-xs font-semibold text-selected hover:text-primary transition-colors flex items-center gap-1 cursor-pointer"
                               >
                                  <Check size={14} />
-                                 {t('mark_all_read')}
+                                 {t('common.mark_all_read')}
                               </button>
                            )}
                            {notifications.length > 0 && (
@@ -264,7 +264,7 @@ export default function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => vo
                                  className="text-xs font-semibold text-red hover:text-red-max transition-colors flex items-center gap-1 cursor-pointer"
                               >
                                  <Trash2 size={14} />
-                                 {t('clear_all')}
+                                 {t('common.clear_all')}
                               </button>
                            )}
                         </div>
@@ -276,8 +276,8 @@ export default function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => vo
                               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-light-gray/30 text-secondary mb-3">
                                  <Inbox size={22} />
                               </div>
-                              <p className="text-sm font-semibold text-primary">{t('no_notifications')}</p>
-                              <p className="text-xs text-secondary mt-1">{t('caught_up')}</p>
+                              <p className="text-sm font-semibold text-primary">{t('common.no_notifications')}</p>
+                              <p className="text-xs text-secondary mt-1">{t('common.caught_up')}</p>
                            </div>
                         ) : (
                            notifications.map((item) => (
@@ -314,7 +314,7 @@ export default function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => vo
                                        handleDeleteNotification(item.notification_id);
                                     }}
                                     className="text-secondary hover:text-red p-1 rounded-lg hover:bg-light-gray/50 transition-colors flex-shrink-0 cursor-pointer self-center"
-                                    title={t('delete')}
+                                    title={t('common.delete')}
                                  >
                                     <Trash2 size={14} />
                                  </button>

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import logo from '../../assets/logo.png';
 import LanguageSwitcher from '../LanguageSwitcher';
 
@@ -8,6 +9,8 @@ interface Props {
 }
 
 const AuthLayout = ({ children }: Props) => {
+   const { t } = useTranslation();
+
    return (
       <div className="min-h-screen bg-background flex flex-col items-center">
          <div className="w-full max-w-3xl px-4 pt-6 md:pt-10">
@@ -29,7 +32,7 @@ const AuthLayout = ({ children }: Props) => {
                   <div className="leading-tight">
                      <h1 className="text-3xl font-bold text-primary md:text-4xl">LIMS</h1>
                      <p className="text-sm text-secondary md:text-md">
-                        Research Facility Centre (RFaC)
+                        {t('common.rfac_name')}
                      </p>
                   </div>
                </Link>

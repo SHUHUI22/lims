@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { decodeJwtPayload, setAuthSession, setAuthUser } from '../services/auth.storage';
 import { getProfile } from '../services/profile.api';
 
 const SsoSuccess = () => {
+   const { t } = useTranslation();
    const [searchParams] = useSearchParams();
 
    const navigate = useNavigate();
@@ -51,7 +53,7 @@ const SsoSuccess = () => {
       finishLogin();
    }, [navigate, searchParams]);
 
-   return <div>Logging in...</div>;
+   return <div>{t('auth.logging_in')}</div>;
 };
 
 export default SsoSuccess;

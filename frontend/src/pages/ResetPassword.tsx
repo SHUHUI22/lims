@@ -42,14 +42,14 @@ const ResetPassword = () => {
       setNewPassword(value);
 
       if (!regex.test(value)) {
-         setNewPasswordError('password_validation');
+         setNewPasswordError('auth.password_validation');
       } else {
          setNewPasswordError('');
       }
 
       // re-check confirm password
       if (confirmNewPassword && value !== confirmNewPassword) {
-         setConfirmPasswordError('password_not_match');
+         setConfirmPasswordError('auth.password_not_match');
       } else {
          setConfirmPasswordError('');
       }
@@ -63,7 +63,7 @@ const ResetPassword = () => {
       setConfirmNewPassword(value);
 
       if (value !== newPassword) {
-         setConfirmPasswordError('password_not_match');
+         setConfirmPasswordError('auth.password_not_match');
       } else {
          setConfirmPasswordError('');
       }
@@ -105,14 +105,14 @@ const ResetPassword = () => {
             navigate('/login-external');
          }, 3000);
       } catch (err: any) {
-         setErrorMessage(err.response?.data?.code || 'invalid_or_expired_token');
+         setErrorMessage(err.response?.data?.code || 'auth.invalid_or_expired_token');
       }
    };
 
    return (
       <AuthLayout>
          <div className="bg-primary w-full py-3 center">
-            <h1 className="text-2xl font-bold text-center text-white">{t('reset_password')}</h1>
+            <h1 className="text-2xl font-bold text-center text-white">{t('auth.reset_password')}</h1>
          </div>
 
          <div className="p-8">
@@ -137,7 +137,7 @@ const ResetPassword = () => {
                   <div className="relative">
                      <input
                         type={showNewPassword ? 'text' : 'password'}
-                        placeholder={t('new_password')}
+                        placeholder={t('auth.new_password')}
                         value={newPassword}
                         onChange={(e) => validatePassword(e.target.value)}
                         required
@@ -165,7 +165,7 @@ const ResetPassword = () => {
                   <div className="relative">
                      <input
                         type={showConfirmNewPassword ? 'text' : 'password'}
-                        placeholder={t('confirm_new_password')}
+                        placeholder={t('auth.confirm_new_password')}
                         value={confirmNewPassword}
                         onChange={(e) => validateConfirmPassword(e.target.value)}
                         required
@@ -197,15 +197,15 @@ const ResetPassword = () => {
                      active:scale-95 cursor-pointer
                   "
                >
-                  {t('reset_password')}
+                  {t('auth.reset_password')}
                </button>
             </form>
 
             {/* Login link */}
             <p className="text-center text-md mt-6 text-secondary">
-               {t('remember_password')}{' '}
+               {t('auth.remember_password')}{' '}
                <Link to="/login-external" className="font-bold text-primary hover:underline">
-                  {t('login')}
+                  {t('auth.login')}
                </Link>
             </p>
          </div>
