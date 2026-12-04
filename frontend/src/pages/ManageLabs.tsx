@@ -120,7 +120,7 @@ function ManageLabs() {
             setTotal(response.data.total);
          } catch (loadError: any) {
             const code = loadError?.response?.data?.code;
-            setError(code ? t(code) : t('unable_to_load_laboratories'));
+            setError(code ? t(code) : t('lab.unable_to_load_laboratories'));
          } finally {
             setLoading(false);
          }
@@ -275,7 +275,7 @@ function ManageLabs() {
          setDeletingLab(null);
       } catch (deleteError: any) {
          const code = deleteError?.response?.data?.code;
-         setError(code ? t(code) : t('unable_to_delete_laboratory'));
+         setError(code ? t(code) : t('lab.unable_to_delete_laboratory'));
       } finally {
          setIsDeleting(false);
       }
@@ -406,7 +406,7 @@ function ManageLabs() {
          setEditingId(null);
       } catch (createLabError: any) {
          const code = createLabError?.response?.data?.code;
-         setError(code ? t(code) : t('unable_to_create_laboratory'));
+         setError(code ? t(code) : t('lab.unable_to_create_laboratory'));
       } finally {
          setIsCreating(false);
       }
@@ -415,9 +415,9 @@ function ManageLabs() {
    return (
       <div className="space-y-4 flex-1 flex flex-col">
          <div>
-            <h1 className="text-3xl font-bold text-primary">{t('manage_labs')}</h1>
+            <h1 className="text-3xl font-bold text-primary">{t('lab.manage_labs')}</h1>
 
-            <p className="mt-2 text-secondary">{t('manage_labs_message')}</p>
+            <p className="mt-2 text-secondary">{t('lab.manage_labs_message')}</p>
          </div>
 
          {/* Filter Section & Add Lab Action */}
@@ -432,7 +432,7 @@ function ManageLabs() {
                         setSearch(event.target.value);
                         setPage(1);
                      }}
-                     placeholder={t('search_lab_placeholder', 'Search by lab name, location, department, or faculty...')}
+                     placeholder={t('lab.search_lab_placeholder', 'Search by lab name, location, department, or faculty...')}
                      className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
                   />
                   <Search
@@ -449,10 +449,10 @@ function ManageLabs() {
                         setFilterFaculty(e.target.value);
                         setPage(1);
                      }}
-                     aria-label="Filter by faculty"
+                     aria-label={t('lab.filter_by_faculty')}
                      className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                   >
-                     <option value="ALL">{t('all_faculties', 'All Faculties')}</option>
+                     <option value="ALL">{t('common.all_faculties', 'All Faculties')}</option>
                      {faculties.map((f) => (
                         <option key={f.faculty_id} value={f.faculty_id}>
                            {f.faculty_name}
@@ -470,9 +470,9 @@ function ManageLabs() {
                      type="button"
                      onClick={resetFilters}
                      className="bg-primary text-white hover:bg-selected px-5 py-2.5 rounded-xl font-bold text-xs shadow-xs hover:shadow-md transition cursor-pointer shrink-0 active:scale-95"
-                     title="Reset all filters"
+                     title={t('lab.reset_all_filters')}
                   >
-                     <span>{t('reset', 'Reset')}</span>
+                     <span>{t('common.reset', 'Reset')}</span>
                   </button>
                )}
             </div>
@@ -484,7 +484,7 @@ function ManageLabs() {
                className="flex items-center justify-center gap-2 bg-primary text-white hover:bg-selected px-5 py-3.5 rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition cursor-pointer active:scale-95 shrink-0 whitespace-nowrap self-stretch sm:self-auto"
             >
                <Plus size={18} />
-               {t('add_lab')}
+               {t('lab.add_lab')}
             </button>
          </div>
 
@@ -492,7 +492,7 @@ function ManageLabs() {
          {loading ? (
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-12 text-center min-h-[360px]">
                <div className="h-8 w-8 animate-spin rounded-full border-3 border-primary border-t-transparent mb-3" />
-               <p className="text-sm font-semibold text-secondary">{t('loading_labs')}</p>
+               <p className="text-sm font-semibold text-secondary">{t('lab.loading_labs')}</p>
             </div>
          ) : error ? (
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-red p-12 text-center min-h-[360px]">
@@ -503,13 +503,13 @@ function ManageLabs() {
                <Inbox size={48} className="mb-2 opacity-40 text-primary" />
                <p className="text-lg font-bold text-secondary">
                   {hasActiveFilters
-                     ? t('no_labs_match_filter', 'No laboratories match the filter criteria.')
-                     : t('no_labs_found', 'No laboratories found')}
+                     ? t('lab.no_labs_match_filter', 'No laboratories match the filter criteria.')
+                     : t('lab.no_labs_found', 'No laboratories found')}
                </p>
                <p className="text-sm font-medium text-secondary mt-1">
                   {hasActiveFilters
-                     ? t('try_clearing_filters_applications', 'Try clearing filters or changing your search term.')
-                     : t('no_labs_sub', 'Add your first laboratory to get started.')}
+                     ? t('common.try_clearing_filters', 'Try clearing filters or changing your search term.')
+                     : t('lab.no_labs_sub', 'Add your first laboratory to get started.')}
                </p>
             </div>
          ) : (
@@ -518,12 +518,12 @@ function ManageLabs() {
                   <table className="w-full text-left border-collapse">
                      <thead>
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                           <th className="px-4 py-3.5">{t('lab_name')}</th>
-                           <th className="px-4 py-3.5">{t('faculty')}</th>
-                           <th className="px-4 py-3.5">{t('department')}</th>
-                           <th className="px-4 py-3.5">{t('location')}</th>
-                           <th className="px-4 py-3.5 text-center">{t('equipment_count')}</th>
-                           <th className="px-4 py-3.5 text-center">{t('actions')}</th>
+                           <th className="px-4 py-3.5">{t('lab.lab_name')}</th>
+                           <th className="px-4 py-3.5">{t('common.faculty')}</th>
+                           <th className="px-4 py-3.5">{t('common.department')}</th>
+                           <th className="px-4 py-3.5">{t('common.location')}</th>
+                           <th className="px-4 py-3.5 text-center">{t('lab.equipment_count')}</th>
+                           <th className="px-4 py-3.5 text-center">{t('common.actions')}</th>
                         </tr>
                      </thead>
                      <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
@@ -553,7 +553,7 @@ function ManageLabs() {
                                        className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center"
                                        type="button"
                                        onClick={() => handleEdit(lab)}
-                                       title={t('edit_lab', 'Edit Lab')}
+                                       title={t('lab.edit_lab', 'Edit Lab')}
                                     >
                                        <Pencil size={18} />
                                     </button>
@@ -561,7 +561,7 @@ function ManageLabs() {
                                        className="rounded-lg bg-light-gray p-2 text-red transition hover:bg-light-red active:scale-95 cursor-pointer flex items-center justify-center"
                                        type="button"
                                        onClick={() => handleDelete(lab.lab_id, lab.lab_name)}
-                                       title={t('delete_lab', 'Delete Lab')}
+                                       title={t('lab.delete_lab', 'Delete Lab')}
                                     >
                                        <Trash2 size={18} />
                                     </button>
@@ -600,7 +600,7 @@ function ManageLabs() {
                   {/* Modal Header */}
                   <div className="p-5 border-b border-light-gray bg-field shrink-0">
                      <h3 className="text-2xl font-semibold text-primary">
-                        {editingId ? t('edit_lab') : t('add_lab')}
+                        {editingId ? t('lab.edit_lab') : t('lab.add_lab')}
                      </h3>
                   </div>
 
@@ -617,7 +617,7 @@ function ManageLabs() {
                         {/* Faculty Field */}
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('faculty')} <span className="text-red">*</span>
+                              {t('common.faculty')} <span className="text-red">*</span>
                            </label>
                            <div className="relative">
                               <select
@@ -629,7 +629,7 @@ function ManageLabs() {
                                  className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer disabled:bg-field disabled:cursor-not-allowed"
                               >
                                  <option value="" disabled className="text-secondary">
-                                    {facultyLoading ? t('loading_faculties') : t('select_faculty')}
+                                    {facultyLoading ? t('lab.loading_faculties') : t('lab.select_faculty')}
                                  </option>
                                  {faculties.map((faculty) => (
                                     <option
@@ -650,7 +650,7 @@ function ManageLabs() {
                         {/* Department Field */}
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('department')} <span className="text-red">*</span>
+                              {t('common.department')} <span className="text-red">*</span>
                            </label>
                            <div className="relative">
                               <select
@@ -663,10 +663,10 @@ function ManageLabs() {
                               >
                                  <option value="" disabled className="text-secondary">
                                     {!createForm.faculty_id
-                                       ? t('select_faculty_first')
+                                       ? t('lab.select_faculty_first')
                                        : departmentLoading
-                                          ? t('loading_departments')
-                                          : t('select_department')}
+                                          ? t('lab.loading_departments')
+                                          : t('lab.select_department')}
                                  </option>
                                  {departments.map((dept) => (
                                     <option
@@ -687,7 +687,7 @@ function ManageLabs() {
                         {/* Lab Name Field */}
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('lab_name')} <span className="text-red">*</span>
+                              {t('lab.lab_name')} <span className="text-red">*</span>
                            </label>
                            <input
                               name="lab_name"
@@ -703,7 +703,7 @@ function ManageLabs() {
                         {/* Location Field */}
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('location')} <span className="text-red">*</span>
+                              {t('common.location')} <span className="text-red">*</span>
                            </label>
                            <input
                               name="location"
@@ -719,13 +719,13 @@ function ManageLabs() {
                         {/* Lab Admins Section */}
                         <div className="mt-4 border-t border-light-gray pt-4 space-y-3">
                            <label className="text-sm font-semibold text-secondary block">
-                              {t('lab_admins_assigned', 'Lab Admins Assigned')}
+                              {t('lab.lab_admins_assigned', 'Lab Admins Assigned')}
                            </label>
 
                            <ul className="divide-y divide-light-gray/60 rounded-xl border border-light-gray bg-field/30 overflow-hidden px-3">
                               {editingId && admins.length === 0 && (
                                  <li className="py-3 text-xs text-secondary font-medium text-center">
-                                    {t('no_lab_admins_assigned')}
+                                    {t('lab.no_lab_admins_assigned')}
                                  </li>
                               )}
                               {editingId &&
@@ -746,7 +746,7 @@ function ManageLabs() {
                                           className="rounded-lg bg-light-gray p-1.5 text-red transition hover:bg-light-red active:scale-95 cursor-pointer shrink-0"
                                           type="button"
                                           onClick={() => handleUnassign(a.user_id)}
-                                          title="Remove admin"
+                                          title={t('lab.remove_admin')}
                                        >
                                           <Trash2 size={16} />
                                        </button>
@@ -755,7 +755,7 @@ function ManageLabs() {
 
                               {!editingId && createModalSelectedAdmins.length === 0 && (
                                  <li className="py-3 text-xs text-secondary font-medium text-center">
-                                    {t('no_lab_admins_assigned')}
+                                    {t('lab.no_lab_admins_assigned')}
                                  </li>
                               )}
                               {!editingId &&
@@ -776,7 +776,7 @@ function ManageLabs() {
                                           className="rounded-lg bg-light-gray p-1.5 text-red transition hover:bg-light-red active:scale-95 cursor-pointer shrink-0"
                                           type="button"
                                           onClick={() => handleUnassign(u.user_id)}
-                                          title="Remove admin"
+                                          title={t('lab.remove_admin')}
                                        >
                                           <Trash2 size={16} />
                                        </button>
@@ -786,7 +786,7 @@ function ManageLabs() {
 
                             <div className="space-y-2 pt-1">
                                <label className="text-sm font-semibold text-secondary block">
-                                  {t('search_lab_admin', 'Search Lab Admin')}
+                                  {t('lab.search_lab_admin', 'Search Lab Admin')}
                                </label>
                                <div ref={adminDropdownRef} className="relative">
                                   <div className="relative">
@@ -805,8 +805,7 @@ function ManageLabs() {
                                         onFocus={() => {
                                            setIsAdminDropdownOpen(true);
                                         }}
-                                        placeholder={t(
-                                           'search_lab_admin_placeholder',
+                                        placeholder={t('lab.search_lab_admin_placeholder',
                                            'Search lab admin by name or email (e.g. Ahmad or ahmad@um.edu.my)...'
                                         )}
                                         className="w-full rounded-xl border border-light-gray bg-white pl-10 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
@@ -832,7 +831,7 @@ function ManageLabs() {
                                      <div className="absolute z-20 mt-1.5 w-full bg-white rounded-xl border border-light-gray shadow-xl max-h-64 overflow-y-auto divide-y divide-light-gray animate-in fade-in duration-100">
                                         {searchLoading ? (
                                            <div className="p-4 text-center text-xs text-secondary font-medium">
-                                              {t('searching', 'Searching...')}
+                                              {t('common.searching', 'Searching...')}
                                            </div>
                                         ) : searchResults.length > 0 ? (
                                            searchResults.map((u) => {
@@ -862,11 +861,11 @@ function ManageLabs() {
                                                     </div>
                                                     {isAlreadyAssigned ? (
                                                        <span className="text-xs font-semibold text-secondary shrink-0">
-                                                          {t('already_assigned', 'Assigned')}
+                                                          {t('lab.already_assigned', 'Assigned')}
                                                        </span>
                                                     ) : (
                                                        <span className="text-xs font-semibold text-primary group-hover:text-selected opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                                                          {t('assign', 'Assign')} &rarr;
+                                                          {t('lab.assign', 'Assign')} &rarr;
                                                        </span>
                                                     )}
                                                  </button>
@@ -875,8 +874,8 @@ function ManageLabs() {
                                         ) : (
                                            <div className="p-4 text-center text-xs text-secondary font-medium">
                                               {searchUsersQuery.trim()
-                                                 ? t('user_not_found', 'No matching user found')
-                                                 : t('type_to_search_users', 'Type name or email to search users')}
+                                                 ? t('lab.user_not_found', 'No matching user found')
+                                                 : t('lab.type_to_search_users', 'Type name or email to search users')}
                                            </div>
                                         )}
                                      </div>
@@ -894,7 +893,7 @@ function ManageLabs() {
                            disabled={isCreating}
                            className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
                         >
-                           {t('cancel')}
+                           {t('common.cancel')}
                         </button>
                         <button
                            type="submit"
@@ -902,10 +901,10 @@ function ManageLabs() {
                            className="px-4 py-2 bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 shadow-xs disabled:opacity-50"
                         >
                            {isCreating
-                              ? t('saving')
+                              ? t('common.saving')
                               : editingId
-                                 ? t('save_changes')
-                                 : t('add_lab')}
+                                 ? t('common.save_changes')
+                                 : t('lab.add_lab')}
                         </button>
                      </div>
                   </form>
@@ -915,14 +914,14 @@ function ManageLabs() {
 
          <ConfirmModal
             open={!!deletingLab}
-            title={t('confirm_delete') || 'Confirm delete'}
+            title={t('common.confirm_delete') || 'Confirm delete'}
             message={
                deletingLab
-                  ? `${t('delete_lab_confirmation_message').replace('{{lab_name}}', deletingLab.lab_name)}`
+                  ? `${t('lab.delete_lab_confirmation_message').replace('{{lab_name}}', deletingLab.lab_name)}`
                   : ''
             }
-            confirmLabel={t('delete') || 'Delete'}
-            cancelLabel={t('cancel')}
+            confirmLabel={t('common.delete') || 'Delete'}
+            cancelLabel={t('common.cancel')}
             loading={isDeleting}
             onCancel={() => setDeletingLab(null)}
             onConfirm={confirmDelete}

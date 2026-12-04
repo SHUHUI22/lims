@@ -258,7 +258,7 @@ export default function EquipmentManagement() {
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
                            <th className="px-6 py-3.5">{t('equipment_name')}</th>
                            <th className="px-4 py-3.5">{t('category')}</th>
-                           {isSuperAdmin && <th className="px-4 py-3.5">{t('lab', 'Lab')}</th>}
+                           {isSuperAdmin && <th className="px-4 py-3.5">{t('lab.lab', 'Lab')}</th>}
                            <th className="px-4 py-3.5">{t('assigned_pic', 'Assigned PIC')}</th>
                            <th className="px-4 py-3.5 text-center">{t('status')}</th>
                            <th className="px-6 py-3.5 text-right">{t('actions')}</th>
