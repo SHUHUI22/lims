@@ -61,10 +61,12 @@ const missingInEn = bmKeys.filter((k) => !enSet.has(k));
 // Scan source files for key references and files without useTranslation
 const sourceFiles = collectSourceFiles(srcDir);
 const literalSet = new Set();
+const usedTKeys = new Set();
 const dynamicPrefixes = [];
 const pagesWithoutI18n = [];
 
 const literalRegex = /['"]([a-zA-Z0-9_.-]+)['"]/g;
+const tCallRegex = /\bt\(\s*['"]([a-zA-Z0-9_.-]+)['"]/g;
 const dynamicTRegex = /\bt\(\s*`([^`]+)`/g;
 
 for (const file of sourceFiles) {
@@ -72,6 +74,9 @@ for (const file of sourceFiles) {
    let match;
    while ((match = literalRegex.exec(content)) !== null) {
       literalSet.add(match[1]);
+   }
+   while ((match = tCallRegex.exec(content)) !== null) {
+      usedTKeys.add(match[1]);
    }
    while ((match = dynamicTRegex.exec(content)) !== null) {
       const tpl = match[1];
@@ -87,6 +92,8 @@ for (const file of sourceFiles) {
       pagesWithoutI18n.push(rel);
    }
 }
+
+const missingInJson = [...usedTKeys].filter((k) => !enSet.has(k)).sort();
 
 const unusedKeys = enKeys.filter((k) => {
    if (literalSet.has(k)) return false;
@@ -108,9 +115,15 @@ const duplicateValues = [...byEnValue.entries()]
 console.log('=== i18n Audit Summary ===');
 console.log(`EN keys: ${enKeys.length} | BM keys: ${bmKeys.length}`);
 console.log(`Missing in BM: ${missingInBm.length} | Missing in EN: ${missingInEn.length}`);
+console.log(`Used t() keys missing in JSON: ${missingInJson.length}`);
 console.log(`Potentially unused keys: ${unusedKeys.length} (run with --unused to list)`);
 console.log(`Duplicate EN values: ${duplicateValues.length} (run with --dups to list)`);
 console.log(`Pages/components without useTranslation: ${pagesWithoutI18n.length}`);
+
+if (missingInJson.length > 0) {
+   console.error('\nUsed t() keys missing in en.json:');
+   missingInJson.forEach((k) => console.error(`  - ${k}`));
+}
 
 if (missingInBm.length > 0) {
    console.error('\nMissing in bm.json:');

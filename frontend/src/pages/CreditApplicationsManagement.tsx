@@ -46,7 +46,7 @@ const getAppStages = (app?: CreditApplication | null): StageReview[] => {
 };
 
 export default function CreditApplicationsManagement() {
-   const { t } = useTranslation();
+   const { t, i18n } = useTranslation();
    const currentUser = getUser();
    const [searchParams, setSearchParams] = useSearchParams();
 
@@ -164,7 +164,7 @@ export default function CreditApplicationsManagement() {
 
             if (!isNaN(amount) && amount > maxRuleLimit) {
                setApprovedAmountError(
-                  t('amount_cannot_exceed_requested', 'Approved amount cannot exceed maximum limit of RM {{amt}}', {
+                  t('credit.amount_cannot_exceed_requested', 'Approved amount cannot exceed maximum limit of RM {{amt}}', {
                      amt: maxRuleLimit.toFixed(2),
                   })
                );
@@ -294,7 +294,7 @@ export default function CreditApplicationsManagement() {
 
          if (numAmount > maxRuleLimit) {
             setApprovedAmountError(
-               t('amount_cannot_exceed_requested', 'Approved amount cannot exceed maximum limit of RM {{amt}}', {
+               t('credit.amount_cannot_exceed_requested', 'Approved amount cannot exceed maximum limit of RM {{amt}}', {
                   amt: maxRuleLimit.toFixed(2),
                })
             );
@@ -316,17 +316,22 @@ export default function CreditApplicationsManagement() {
          setStatusModal({
             open: true,
             type: 'success',
-            title: t('review_submitted', 'Review Submitted'),
-            message: t('review_submitted_msg', 'Your decision has been submitted successfully.'),
+            title: t('credit.review_submitted', 'Review Submitted'),
+            message: t('credit.review_submitted_msg', 'Your decision has been submitted successfully.'),
          });
          await loadData();
       } catch (err: any) {
          setReviewError(
-            err.response?.data?.message || t('review_failed', 'Failed to submit review. Please try again.')
+            err.response?.data?.message || t('credit.review_failed', 'Failed to submit review. Please try again.')
          );
       } finally {
          setSubmittingReview(false);
       }
+   };
+
+   const getDateLocale = () => {
+      const lang = i18n.language || 'en';
+      return lang === 'bm' || lang === 'ms' || lang.startsWith('ms') ? 'ms-MY' : 'en-GB';
    };
 
    const formatSubmittedDate = (dateStr?: string) => {
@@ -334,7 +339,7 @@ export default function CreditApplicationsManagement() {
       try {
          const d = new Date(dateStr);
          if (isNaN(d.getTime())) return dateStr;
-         return d.toLocaleDateString('en-GB', {
+         return d.toLocaleDateString(getDateLocale(), {
             day: 'numeric',
             month: 'long',
             year: 'numeric',
@@ -349,7 +354,7 @@ export default function CreditApplicationsManagement() {
       try {
          const d = new Date(dateStr);
          if (isNaN(d.getTime())) return dateStr;
-         const datePart = d.toLocaleDateString('en-GB', {
+         const datePart = d.toLocaleDateString(getDateLocale(), {
             day: 'numeric',
             month: 'long',
             year: 'numeric',
@@ -512,25 +517,25 @@ export default function CreditApplicationsManagement() {
       switch (step.status) {
          case 'APPROVED':
             return {
-               label: t('status_approved', 'Approved'),
+               label: t('common.status_approved', 'Approved'),
                icon: <CheckCircle2 size={20} className="text-green fill-light-green shrink-0 z-10 bg-white" />,
                badgeClass: 'text-green font-bold text-xs',
             };
          case 'REJECTED':
             return {
-               label: t('status_rejected', 'Rejected'),
+               label: t('common.status_rejected', 'Rejected'),
                icon: <XCircle size={20} className="text-red fill-light-red shrink-0 z-10 bg-white" />,
                badgeClass: 'text-red font-bold text-xs',
             };
          case 'PENDING':
             return {
-               label: t('awaiting_decision', 'Awaiting decision'),
+               label: t('credit.awaiting_decision', 'Awaiting decision'),
                icon: <Clock size={20} className="text-yellow fill-light-yellow shrink-0 z-10 bg-white" />,
                badgeClass: 'text-yellow font-bold text-xs',
             };
          case 'SKIPPED':
             return {
-               label: t('skipped', 'Skipped'),
+               label: t('credit.skipped', 'Skipped'),
                icon: <MinusCircle size={20} className="text-slate-400 fill-slate-100 shrink-0 z-10 bg-white" />,
                badgeClass: 'text-slate-400 font-medium text-xs',
             };
@@ -550,20 +555,20 @@ export default function CreditApplicationsManagement() {
          case 'APPROVED':
             return (
                <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-28 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
-                  {t('status_approved', 'Approved')}
+                  {t('common.status_approved', 'Approved')}
                </span>
             );
          case 'REJECTED':
             return (
                <span className="inline-flex items-center justify-center font-bold text-red bg-light-red w-28 py-1.5 leading-none rounded-full text-xs border border-red/20 whitespace-nowrap">
-                  {t('status_rejected', 'Rejected')}
+                  {t('common.status_rejected', 'Rejected')}
                </span>
             );
          case 'PENDING':
          default:
             return (
                <span className="inline-flex items-center justify-center font-bold text-yellow bg-light-yellow w-28 py-1.5 leading-none rounded-full text-xs border border-yellow/20 whitespace-nowrap">
-                  {t('status_pending', 'Pending')}
+                  {t('common.status_pending', 'Pending')}
                </span>
             );
       }
@@ -576,14 +581,14 @@ export default function CreditApplicationsManagement() {
       if (myReview.status === 'APPROVED') {
          return (
             <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-28 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
-               {t('status_approved', 'Approved')}
+               {t('common.status_approved', 'Approved')}
             </span>
          );
       }
       if (myReview.status === 'REJECTED') {
          return (
             <span className="inline-flex items-center justify-center font-bold text-red bg-light-red w-28 py-1.5 leading-none rounded-full text-xs border border-red/20 whitespace-nowrap">
-               {t('status_rejected', 'Rejected')}
+               {t('common.status_rejected', 'Rejected')}
             </span>
          );
       }
@@ -596,21 +601,21 @@ export default function CreditApplicationsManagement() {
       if (s === 'APPROVED') {
          return (
             <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-28 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
-               {t('status_approved', 'Approved')}
+               {t('common.status_approved', 'Approved')}
             </span>
          );
       }
       if (s === 'REJECTED') {
          return (
             <span className="inline-flex items-center justify-center font-bold text-red bg-light-red w-28 py-1.5 leading-none rounded-full text-xs border border-red/20 whitespace-nowrap">
-               {t('status_rejected', 'Rejected')}
+               {t('common.status_rejected', 'Rejected')}
             </span>
          );
       }
 
       return (
          <span className="inline-flex items-center justify-center font-bold text-yellow bg-light-yellow w-28 py-1.5 leading-none rounded-full text-xs border border-yellow/20 whitespace-nowrap">
-            {t('status_pending', 'Pending')}
+            {t('common.status_pending', 'Pending')}
          </span>
       );
    };
@@ -642,7 +647,7 @@ export default function CreditApplicationsManagement() {
          return (
             <div className="flex-1 flex flex-col items-center justify-center py-20">
                <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-               <p className="mt-4 text-sm text-secondary font-medium">{t('loading', 'Loading application details...')}</p>
+               <p className="mt-4 text-sm text-secondary font-medium">{t('credit.loading_application_details')}</p>
             </div>
          );
       }
@@ -655,26 +660,26 @@ export default function CreditApplicationsManagement() {
                      type="button"
                      onClick={handleBackToList}
                      className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary hover:text-white active:scale-95 cursor-pointer flex items-center justify-center shrink-0"
-                     title={t('back_to_credit_applications', 'Back to Credit Applications')}
+                     title={t('credit.back_to_credit_applications', 'Back to Credit Applications')}
                   >
                      <ChevronLeft size={20} />
                   </button>
                   <h1 className="text-3xl font-bold text-primary">
-                     {t('credit_applications', 'Credit Applications')}
+                     {t('credit.credit_applications', 'Credit Applications')}
                   </h1>
                </div>
                <div className="bg-white rounded-2xl border border-light-gray p-12 text-center shadow-xs">
                   <Inbox size={48} className="mx-auto mb-3 text-secondary opacity-40" />
-                  <h3 className="text-xl font-bold text-primary">{t('application_not_found', 'Application Not Found')}</h3>
+                  <h3 className="text-xl font-bold text-primary">{t('credit.application_not_found', 'Application Not Found')}</h3>
                   <p className="text-sm text-secondary mt-1 max-w-md mx-auto">
-                     {t('application_not_found_desc', 'The requested credit application could not be found or you do not have permission to view it.')}
+                     {t('credit.application_not_found_desc', 'The requested credit application could not be found or you do not have permission to view it.')}
                   </p>
                   <button
                      type="button"
                      onClick={handleBackToList}
                      className="mt-6 px-5 py-2.5 bg-primary text-white font-bold text-xs rounded-xl shadow-xs hover:bg-selected transition cursor-pointer"
                   >
-                     {t('return_to_applications', 'Return to Applications List')}
+                     {t('credit.return_to_applications', 'Return to Applications List')}
                   </button>
                </div>
             </div>
@@ -692,15 +697,15 @@ export default function CreditApplicationsManagement() {
                   type="button"
                   onClick={handleBackToList}
                   className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary hover:text-white active:scale-95 cursor-pointer flex items-center justify-center shrink-0"
-                  title={t('back_to_credit_applications', 'Back to Credit Applications')}
+                  title={t('credit.back_to_credit_applications', 'Back to Credit Applications')}
                >
                   <ChevronLeft size={20} />
                </button>
                <div>
                   <h1 className="text-3xl font-bold text-primary">
                      {isReviewing
-                        ? t('review_credit_application', 'Review Credit Application')
-                        : t('credit_application_details', 'Credit Application Details')}
+                        ? t('credit.review_credit_application', 'Review Credit Application')
+                        : t('credit.credit_application_details', 'Credit Application Details')}
                   </h1>
                </div>
             </div>
@@ -715,7 +720,7 @@ export default function CreditApplicationsManagement() {
                         <Hash size={20} />
                      </div>
                      <div className="min-w-0 flex-1">
-                        <span className="text-xs font-semibold text-secondary block">{t('credit_application_id', 'Credit Application ID')}</span>
+                        <span className="text-xs font-semibold text-secondary block">{t('credit.credit_application_id', 'Credit Application ID')}</span>
                         <code className="text-sm font-mono text-primary font-bold select-all block pt-0.5 break-all">
                            {currentActiveApp.credit_application_id || currentActiveApp.id}
                         </code>
@@ -745,7 +750,7 @@ export default function CreditApplicationsManagement() {
                         <Calendar size={20} />
                      </div>
                      <div className="min-w-0">
-                        <span className="text-xs font-semibold text-secondary block">{t('submitted_date', 'Submitted Date')}</span>
+                        <span className="text-xs font-semibold text-secondary block">{t('credit.submitted_date', 'Submitted Date')}</span>
                         <span className="text-sm font-bold text-primary truncate block">
                            {formatSubmittedDate(currentActiveApp.submitted_at || currentActiveApp.dateTime)}
                         </span>
@@ -758,9 +763,9 @@ export default function CreditApplicationsManagement() {
                         <CalendarClock size={20} />
                      </div>
                      <div className="min-w-0">
-                        <span className="text-xs font-semibold text-secondary block">{t('academic_period', 'Academic Period')}</span>
+                        <span className="text-xs font-semibold text-secondary block">{t('credit.academic_period', 'Academic Period')}</span>
                         <span className="text-sm font-bold text-primary truncate block">
-                           {currentActiveApp.academic_period?.period_name || t('not_specified', 'Standard')}
+                           {currentActiveApp.academic_period?.period_name || t('credit.not_specified', 'Standard')}
                         </span>
                      </div>
                   </div>
@@ -775,7 +780,7 @@ export default function CreditApplicationsManagement() {
                      </h4>
                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('full_name', 'Full Name')}</label>
+                           <label className="text-sm font-semibold text-secondary">{t('common.full_name', 'Full Name')}</label>
                            <input
                               type="text"
                               disabled
@@ -784,7 +789,7 @@ export default function CreditApplicationsManagement() {
                            />
                         </div>
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('faculty', 'Faculty')}</label>
+                           <label className="text-sm font-semibold text-secondary">{t('common.faculty', 'Faculty')}</label>
                            <input
                               type="text"
                               disabled
@@ -799,7 +804,7 @@ export default function CreditApplicationsManagement() {
                         </div>
                         {!currentActiveApp.user?.role?.role_name?.includes('STUDENT') && (
                            <div className="flex flex-col gap-2">
-                              <label className="text-sm font-semibold text-secondary">{t('position', 'Position')}</label>
+                              <label className="text-sm font-semibold text-secondary">{t('credit.position', 'Position')}</label>
                               <input
                                  type="text"
                                  disabled
@@ -811,8 +816,8 @@ export default function CreditApplicationsManagement() {
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
                               {currentActiveApp.user?.role?.role_name?.includes('STUDENT')
-                                 ? t('matric_number', 'Matric Number')
-                                 : t('staff_id', 'Staff ID')}
+                                 ? t('credit.matric_number', 'Matric Number')
+                                 : t('credit.staff_id', 'Staff ID')}
                            </label>
                            <input
                               type="text"
@@ -822,7 +827,7 @@ export default function CreditApplicationsManagement() {
                            />
                         </div>
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('contact_number', 'Contact Number')}</label>
+                           <label className="text-sm font-semibold text-secondary">{t('credit.contact_number', 'Contact Number')}</label>
                            <input
                               type="text"
                               disabled
@@ -831,7 +836,7 @@ export default function CreditApplicationsManagement() {
                            />
                         </div>
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('official_email', 'Official UM Email')}</label>
+                           <label className="text-sm font-semibold text-secondary">{t('credit.official_email', 'Official UM Email')}</label>
                            <input
                               type="text"
                               disabled
@@ -850,7 +855,7 @@ export default function CreditApplicationsManagement() {
                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="flex flex-col gap-2 sm:col-span-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('research_project_title', 'Research / Project Title')}
+                              {t('credit.research_project_title', 'Research / Project Title')}
                            </label>
                            <input
                               type="text"
@@ -872,7 +877,7 @@ export default function CreditApplicationsManagement() {
                         </div>
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('supervisor_email_req', 'Supervisor / Principal Investigator (PI) Email')}
+                              {t('credit.supervisor_email_req', 'Supervisor / Principal Investigator (PI) Email')}
                            </label>
                            <input
                               type="text"
@@ -893,7 +898,7 @@ export default function CreditApplicationsManagement() {
                         <div className={`grid gap-4 ${currentActiveApp.status === 'APPROVED' && currentActiveApp.approvedAmount !== undefined && currentActiveApp.approvedAmount !== null ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'}`}>
                            <div className="flex flex-col gap-2">
                               <label className="text-sm font-semibold text-secondary">
-                                 {t('requested_amount_rm', 'Requested Amount (RM)')}
+                                 {t('credit.requested_amount_rm', 'Requested Amount (RM)')}
                               </label>
                               <input
                                  type="text"
@@ -905,7 +910,7 @@ export default function CreditApplicationsManagement() {
                            {currentActiveApp.status === 'APPROVED' && currentActiveApp.approvedAmount !== undefined && currentActiveApp.approvedAmount !== null && (
                               <div className="flex flex-col gap-2">
                                  <label className="text-sm font-semibold text-green">
-                                    {t('approved_amount_rm', 'Approved Amount (RM)')}
+                                    {t('credit.approved_amount_rm', 'Approved Amount (RM)')}
                                  </label>
                                  <input
                                     type="text"
@@ -918,7 +923,7 @@ export default function CreditApplicationsManagement() {
                         </div>
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('justification', 'Justification of Application')}
+                              {t('credit.justification', 'Justification of Application')}
                            </label>
                            <div className="w-full rounded-xl border border-light-gray bg-field px-4 py-3 text-primary text-sm focus:outline-none font-medium cursor-not-allowed whitespace-pre-wrap leading-relaxed min-h-[90px]">
                               {currentActiveApp.justification || '-'}
@@ -931,7 +936,7 @@ export default function CreditApplicationsManagement() {
                   <div className="p-5 sm:p-6 bg-slate-50 border border-light-gray rounded-2xl space-y-4">
                      <div className="flex items-center justify-between border-b border-light-gray pb-2.5">
                         <h4 className="text-sm font-bold text-primary">
-                           {t('section_d_approval_workflow', 'Section D - Approval Stages')}
+                           {t('credit.section_d_approval_workflow', 'Section D - Approval Stages')}
                         </h4>
                         {renderAppStatusBadge(currentActiveApp.status)}
                      </div>
@@ -963,7 +968,7 @@ export default function CreditApplicationsManagement() {
                                  <div className="flex-1 min-w-0">
                                     <div className="flex flex-wrap items-center gap-2">
                                        <span className="text-sm font-bold text-primary">
-                                          {t('stage_n', 'Stage {{n}}', { n: stage.stage_order })}
+                                          {t('credit.stage_n', 'Stage {{n}}', { n: stage.stage_order })}
                                        </span>
                                        <span className="text-secondary/70 font-medium select-none">•</span>
                                        <span className={statusConfig.badgeClass}>
@@ -980,7 +985,7 @@ export default function CreditApplicationsManagement() {
                                     </div>
 
                                     <div className="text-xs text-secondary mt-1">
-                                       <span className="font-normal">{t('approver', 'Approver')}: </span>
+                                       <span className="font-normal">{t('credit.approver', 'Approver')}: </span>
                                        <span className="font-semibold text-primary">{approverName || 'Not assigned'}</span>
                                     </div>
 
@@ -1028,7 +1033,7 @@ export default function CreditApplicationsManagement() {
                   {isReviewing ? (
                      <div className="p-5 sm:p-6 bg-slate-50 border border-light-gray rounded-2xl space-y-4">
                         <h4 className="text-sm font-bold text-primary border-b border-light-gray pb-2.5 flex items-center gap-1">
-                           <span>{t('section_e_review_decision', 'Section E - Review Decision')}</span>
+                           <span>{t('credit.section_e_review_decision', 'Section E - Review Decision')}</span>
                            <span className="text-red">*</span>
                         </h4>
 
@@ -1043,7 +1048,7 @@ export default function CreditApplicationsManagement() {
                                  }`}
                            >
                               <CheckCircle2 size={18} className="text-green" />
-                              <span>{t('approve', 'Approve')}</span>
+                              <span>{t('common.approve', 'Approve')}</span>
                            </button>
 
                            <button
@@ -1055,7 +1060,7 @@ export default function CreditApplicationsManagement() {
                                  }`}
                            >
                               <XCircle size={18} className="text-red" />
-                              <span>{t('reject', 'Reject')}</span>
+                              <span>{t('common.reject', 'Reject')}</span>
                            </button>
                         </div>
 
@@ -1078,7 +1083,7 @@ export default function CreditApplicationsManagement() {
                               <div className="flex flex-col gap-2">
                                  <div className="flex justify-between items-center">
                                     <label className="text-sm font-semibold text-secondary flex items-center gap-1">
-                                       <span>{t('approved_amount_rm', 'Approved Amount (RM)')}</span>
+                                       <span>{t('credit.approved_amount_rm', 'Approved Amount (RM)')}</span>
                                        <span className="text-red">*</span>
                                     </label>
                                     <span className="text-xs text-secondary font-medium">
@@ -1100,8 +1105,7 @@ export default function CreditApplicationsManagement() {
                                     <span className="text-xs text-amber-800 font-semibold flex items-center gap-1.5 mt-0.5">
                                        <AlertCircle size={14} className="shrink-0 text-amber-600" />
                                        <span>
-                                          {t(
-                                             'grandfathered_approval_rule_hint',
+                                          {t('credit.grandfathered_approval_rule_hint',
                                              'You can approve up to RM {{maxLimit}} (max limit at time of submission). New max limit is now RM {{currentLimit}}.',
                                              {
                                                 maxLimit: submissionLimit.toFixed(2),
@@ -1126,8 +1130,8 @@ export default function CreditApplicationsManagement() {
                            <label className="text-sm font-semibold text-secondary flex items-center gap-1">
                               <span>
                                  {decision === 'REJECTED'
-                                    ? t('rejection_reason_remarks', 'Rejection Remarks (Mandatory)')
-                                    : t('approval_remarks_optional', 'Remarks (Optional)')}
+                                    ? t('credit.rejection_reason_remarks', 'Rejection Remarks (Mandatory)')
+                                    : t('credit.approval_remarks_optional', 'Remarks (Optional)')}
                               </span>
                               {decision === 'REJECTED' && <span className="text-red">*</span>}
                            </label>
@@ -1138,8 +1142,8 @@ export default function CreditApplicationsManagement() {
                               required={decision === 'REJECTED'}
                               placeholder={
                                  decision === 'REJECTED'
-                                    ? t('rejection_reason_placeholder', 'Specify the reason for rejection...')
-                                    : t('approval_remarks_placeholder', 'Add any instructions or remarks...')
+                                    ? t('credit.rejection_reason_placeholder', 'Specify the reason for rejection...')
+                                    : t('credit.approval_remarks_placeholder', 'Add any instructions or remarks...')
                               }
                               className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
                            />
@@ -1166,7 +1170,7 @@ export default function CreditApplicationsManagement() {
                                  disabled={submittingReview}
                                  className="flex-1 py-2.5 border border-light-gray text-secondary hover:text-primary hover:bg-slate-50 font-bold rounded-xl text-sm transition cursor-pointer"
                               >
-                                 {t('cancel', 'Cancel')}
+                                 {t('common.cancel', 'Cancel')}
                               </button>
                               <button
                                  type="submit"
@@ -1183,8 +1187,8 @@ export default function CreditApplicationsManagement() {
                                     </>
                                  ) : (
                                     decision === 'APPROVED'
-                                       ? t('confirm_approval', 'Confirm Approval')
-                                       : t('confirm_rejection', 'Confirm Rejection')
+                                       ? t('credit.confirm_approval', 'Confirm Approval')
+                                       : t('credit.confirm_rejection', 'Confirm Rejection')
                                  )}
                               </button>
                            </>
@@ -1195,7 +1199,7 @@ export default function CreditApplicationsManagement() {
                               className="w-full sm:w-auto px-6 py-2.5 bg-primary text-white hover:bg-selected font-bold rounded-xl shadow-md hover:shadow-lg transition cursor-pointer text-sm flex items-center justify-center gap-1.5 ml-auto"
                            >
                               <Eye size={16} />
-                              <span>{t('review_this_application', 'Review This Application')}</span>
+                              <span>{t('credit.review_this_application', 'Review This Application')}</span>
                            </button>
                         ) : null}
                      </div>
@@ -1225,7 +1229,7 @@ export default function CreditApplicationsManagement() {
          {/* Page Header */}
          <div>
             <h1 className="text-3xl font-bold text-primary">
-               {t('credit_applications', 'Credit Applications')}
+               {t('credit.credit_applications', 'Credit Applications')}
             </h1>
          </div>
 
@@ -1245,7 +1249,7 @@ export default function CreditApplicationsManagement() {
                      }`}
                >
                   <Clock size={15} className={activeTab === 'pending' ? 'text-primary' : 'text-secondary'} />
-                  <span>{t('pending_my_review', 'Pending My Review')}</span>
+                  <span>{t('credit.pending_my_review', 'Pending My Review')}</span>
                   {pendingCount > 0 && (
                      <span className="ml-2 inline-flex items-center justify-center min-w-5 h-5 px-1.5 text-xs font-semibold rounded-full bg-orange/20 text-orange leading-none">
                         {pendingCount}
@@ -1266,7 +1270,7 @@ export default function CreditApplicationsManagement() {
                      }`}
                >
                   <ClipboardCheck size={15} className={activeTab === 'all' ? 'text-primary' : 'text-secondary'} />
-                  <span>{t('my_decisions', 'My Decisions')}</span>
+                  <span>{t('credit.my_decisions', 'My Decisions')}</span>
                   <span className="ml-2 inline-flex items-center justify-center min-w-5 h-5 px-1.5 text-xs font-semibold rounded-full bg-slate-100 text-secondary leading-none">
                      {totalDecisionsCount}
                   </span>
@@ -1277,8 +1281,8 @@ export default function CreditApplicationsManagement() {
          {/* Tab Subtitle */}
          <p className="text-sm text-secondary">
             {activeTab === 'pending'
-               ? t('pending_reviews_subtitle', 'Applications waiting for your review and decision.')
-               : t('my_decisions_subtitle', 'Applications you have already approved or rejected.')}
+               ? t('credit.pending_reviews_subtitle', 'Applications waiting for your review and decision.')
+               : t('credit.my_decisions_subtitle', 'Applications you have already approved or rejected.')}
          </p>
 
          {/* Filter Bar */}
@@ -1292,7 +1296,7 @@ export default function CreditApplicationsManagement() {
                      setSearchQuery(e.target.value);
                      setPage(1);
                   }}
-                  placeholder={t('search_applications_placeholder', 'Search by application ID, applicant name, applicant email...')}
+                  placeholder={t('credit.search_applications_placeholder', 'Search by application ID, applicant name, applicant email...')}
                   className="w-full pl-10 pr-9 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
                />
                <Search
@@ -1307,7 +1311,7 @@ export default function CreditApplicationsManagement() {
                         setPage(1);
                      }}
                      className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-primary p-0.5 rounded-full hover:bg-slate-100 transition cursor-pointer"
-                     title={t('clear', 'Clear')}
+                     title={t('common.clear', 'Clear')}
                   >
                      <X size={14} />
                   </button>
@@ -1326,9 +1330,9 @@ export default function CreditApplicationsManagement() {
                      aria-label="Filter by my decision"
                      className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer hover:border-slate-300 transition"
                   >
-                     <option value="ALL">{t('my_decision_all', 'My Decision: All')}</option>
-                     <option value="APPROVED">{t('my_decision_approved', 'My Decision: Approved')}</option>
-                     <option value="REJECTED">{t('my_decision_rejected', 'My Decision: Rejected')}</option>
+                     <option value="ALL">{t('credit.my_decision_all', 'My Decision: All')}</option>
+                     <option value="APPROVED">{t('credit.my_decision_approved', 'My Decision: Approved')}</option>
+                     <option value="REJECTED">{t('credit.my_decision_rejected', 'My Decision: Rejected')}</option>
                   </select>
                   <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
                      <ChevronDown size={14} />
@@ -1348,10 +1352,10 @@ export default function CreditApplicationsManagement() {
                      aria-label="Filter by overall application status"
                      className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer hover:border-slate-300 transition"
                   >
-                     <option value="ALL">{t('current_status_all', 'Overall Application Status: All')}</option>
-                     <option value="PENDING">{t('current_status_pending', 'Overall Application Status: Pending')}</option>
-                     <option value="APPROVED">{t('current_status_approved', 'Overall Application Status: Approved')}</option>
-                     <option value="REJECTED">{t('current_status_rejected', 'Overall Application Status: Rejected')}</option>
+                     <option value="ALL">{t('credit.current_status_all', 'Overall Application Status: All')}</option>
+                     <option value="PENDING">{t('credit.current_status_pending', 'Overall Application Status: Pending')}</option>
+                     <option value="APPROVED">{t('credit.current_status_approved', 'Overall Application Status: Approved')}</option>
+                     <option value="REJECTED">{t('credit.current_status_rejected', 'Overall Application Status: Rejected')}</option>
                   </select>
                   <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
                      <ChevronDown size={14} />
@@ -1392,7 +1396,7 @@ export default function CreditApplicationsManagement() {
                         setPage(1);
                      }}
                      className="ml-1 p-0.5 text-secondary hover:text-red rounded-full hover:bg-light-red transition cursor-pointer shrink-0"
-                     title={t('clear', 'Clear')}
+                     title={t('common.clear', 'Clear')}
                   >
                      <X size={13} />
                   </button>
@@ -1407,7 +1411,7 @@ export default function CreditApplicationsManagement() {
                   className="bg-primary text-white hover:bg-selected px-5 py-2.5 rounded-xl font-bold text-xs shadow-xs hover:shadow-md transition cursor-pointer shrink-0 active:scale-95"
                   title="Reset all filters"
                >
-                  <span>{t('reset', 'Reset')}</span>
+                  <span>{t('common.reset', 'Reset')}</span>
                </button>
             )}
          </div>
@@ -1416,24 +1420,24 @@ export default function CreditApplicationsManagement() {
          {loading ? (
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center py-16 min-h-[360px]">
                <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-               <p className="mt-3 text-xs text-secondary font-medium">{t('loading', 'Loading applications...')}</p>
+               <p className="mt-3 text-xs text-secondary font-medium">{t('credit.loading_applications')}</p>
             </div>
          ) : filteredApplications.length === 0 ? (
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                <Inbox size={48} className="mb-2 opacity-40 text-primary" />
                <p className="text-lg font-bold text-secondary">
                   {hasActiveFilters
-                     ? t('no_applications_match_filter', 'No credit applications match the filter criteria.')
+                     ? t('credit.no_applications_match_filter', 'No credit applications match the filter criteria.')
                      : (activeTab === 'pending'
-                        ? t('no_pending_reviews', 'No applications awaiting your review.')
-                        : t('no_reviewed_applications_yet', 'No reviewed applications yet'))}
+                        ? t('credit.no_pending_reviews', 'No applications awaiting your review.')
+                        : t('credit.no_reviewed_applications_yet', 'No reviewed applications yet'))}
                </p>
                <p className="text-sm font-medium text-secondary mt-1">
                   {hasActiveFilters
-                     ? t('try_clearing_filters_applications', 'Try clearing filters or changing your search term.')
+                     ? t('common.try_clearing_filters', 'Try clearing filters or changing your search term.')
                      : (activeTab === 'pending'
-                        ? t('all_caught_up', 'You are all caught up! New applications assigned to you will appear here.')
-                        : t('no_reviewed_applications_desc', 'Applications you have approved or rejected will appear here.'))}
+                        ? t('credit.all_caught_up', 'You are all caught up! New applications assigned to you will appear here.')
+                        : t('credit.no_reviewed_applications_desc', 'Applications you have approved or rejected will appear here.'))}
                </p>
             </div>
          ) : (
@@ -1442,20 +1446,20 @@ export default function CreditApplicationsManagement() {
                   <table className="w-full text-left border-collapse">
                      <thead className="bg-field sticky top-0 z-10 shadow-2xs">
                         <tr className="border-b border-light-gray text-xs font-extrabold text-secondary bg-field">
-                           <th className="px-6 py-3.5 bg-field">{t('credit_application_id', 'Credit Application ID')}</th>
-                           <th className="px-6 py-3.5 bg-field">{t('applicant', 'Applicant')}</th>
-                           <th className="px-6 py-3.5 bg-field">{t('submitted_date', 'Submitted Date')}</th>
-                           <th className="px-6 py-3.5 bg-field whitespace-nowrap">{t('requested_amount', 'Requested Amount (RM)')}</th>
-                           <th className="px-6 py-3.5 bg-field whitespace-nowrap">{t('approved_amount_rm', 'Approved Amount (RM)')}</th>
+                           <th className="px-6 py-3.5 bg-field">{t('credit.credit_application_id', 'Credit Application ID')}</th>
+                           <th className="px-6 py-3.5 bg-field">{t('credit.applicant', 'Applicant')}</th>
+                           <th className="px-6 py-3.5 bg-field">{t('credit.submitted_date', 'Submitted Date')}</th>
+                           <th className="px-6 py-3.5 bg-field whitespace-nowrap">{t('credit.requested_amount_rm', 'Requested Amount (RM)')}</th>
+                           <th className="px-6 py-3.5 bg-field whitespace-nowrap">{t('credit.approved_amount_rm', 'Approved Amount (RM)')}</th>
                            {activeTab === 'all' ? (
                               <>
-                                 <th className="px-6 py-3.5 bg-field text-center">{t('my_decision', 'My Decision')}</th>
-                                 <th className="px-6 py-3.5 bg-field text-center">{t('current_status', 'Overall Application Status')}</th>
+                                 <th className="px-6 py-3.5 bg-field text-center">{t('credit.my_decision', 'My Decision')}</th>
+                                 <th className="px-6 py-3.5 bg-field text-center">{t('credit.current_status', 'Overall Application Status')}</th>
                               </>
                            ) : (
-                              <th className="px-6 py-3.5 bg-field text-center">{t('status', 'Status')}</th>
+                              <th className="px-6 py-3.5 bg-field text-center">{t('common.status', 'Status')}</th>
                            )}
-                           <th className="px-6 py-3.5 bg-field text-center w-32">{t('actions', 'Actions')}</th>
+                           <th className="px-6 py-3.5 bg-field text-center w-32">{t('credit.actions', 'Actions')}</th>
                         </tr>
                      </thead>
                      <tbody className="divide-y divide-light-gray bg-white text-xs">
@@ -1538,7 +1542,7 @@ export default function CreditApplicationsManagement() {
                                              className="flex items-center justify-center gap-1.5 font-bold px-4 py-2 rounded-xl text-xs bg-primary text-white hover:bg-selected transition cursor-pointer shadow-xs active:scale-95 shrink-0"
                                           >
                                              <Eye size={14} />
-                                             <span>{t('review', 'Review')}</span>
+                                             <span>{t('credit.review', 'Review')}</span>
                                           </button>
                                        ) : (
                                           <button
@@ -1547,7 +1551,7 @@ export default function CreditApplicationsManagement() {
                                              className="flex items-center justify-center gap-1.5 font-bold px-4 py-2 rounded-xl text-xs bg-primary text-white hover:bg-selected transition cursor-pointer shadow-xs active:scale-95 shrink-0"
                                           >
                                              <Eye size={14} />
-                                             <span>{t('view', 'View')}</span>
+                                             <span>{t('common.view', 'View')}</span>
                                           </button>
                                        )}
                                     </div>

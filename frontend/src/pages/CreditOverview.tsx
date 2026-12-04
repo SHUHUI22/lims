@@ -228,10 +228,10 @@ export default function CreditOverview() {
          const amount = parseFloat(requestedAmount);
          const maxLimit = parseFloat(String(userRule.max_credit_limit));
          if (isNaN(amount) || amount <= 0) {
-            setAmountError(t('invalid_amount', 'Please enter a valid amount'));
+            setAmountError(t('credit.invalid_amount', 'Please enter a valid amount'));
          } else if (amount > maxLimit) {
             setAmountError(
-               t('amount_exceeds_limit', 'Requested amount exceeds your maximum limit of RM {{limit}}', {
+               t('credit.amount_exceeds_limit', 'Requested amount exceeds your maximum limit of RM {{limit}}', {
                   limit: maxLimit.toFixed(2),
                })
             );
@@ -467,8 +467,8 @@ export default function CreditOverview() {
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('error', 'Error'),
-            message: t('pending_app_exists_err', 'You already have a credit application pending review.'),
+            title: t('common.error', 'Error'),
+            message: t('credit.pending_app_exists_err', 'You already have a credit application pending review.'),
          });
          return;
       }
@@ -477,8 +477,8 @@ export default function CreditOverview() {
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('error', 'Error'),
-            message: t('max_applications_reached', 'Application limit reached for the active period'),
+            title: t('common.error', 'Error'),
+            message: t('credit.max_applications_reached', 'Application limit reached for the active period'),
          });
          return;
       }
@@ -487,9 +487,8 @@ export default function CreditOverview() {
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('error', 'Error'),
-            message: t(
-               'remaining_balance_blocked_banner',
+            title: t('common.error', 'Error'),
+            message: t('credit.remaining_balance_blocked_banner',
                'You have an active balance of RM {{balance}}. New credit applications are only permitted once your remaining balance is exhausted.',
                { balance: remainingBalance.toFixed(2) }
             ),
@@ -498,7 +497,7 @@ export default function CreditOverview() {
       }
 
       if (isStudent && !selectedSupervisor) {
-         setSupervisorError(t('supervisor_required', 'Please search and select your supervisor from the UM directory.'));
+         setSupervisorError(t('credit.supervisor_required', 'Please search and select your supervisor from the UM directory.'));
          return;
       }
 
@@ -525,28 +524,25 @@ export default function CreditOverview() {
          setStatusModal({
             open: true,
             type: 'success',
-            title: t('application_submitted', 'Application Submitted'),
-            message: t('credit_app_success', 'Your credit application submitted successfully for review!'),
+            title: t('credit.application_submitted', 'Application Submitted'),
+            message: t('credit.credit_app_success', 'Your credit application submitted successfully for review!'),
          });
       } catch (err: any) {
          const errorCode = err.response?.data?.code;
          let errorMsg =
             err.response?.data?.message ||
-            t('credit_app_error', 'Failed to submit credit application. Please try again.');
+            t('credit.credit_app_error', 'Failed to submit credit application. Please try again.');
 
          if (errorCode === 'missing_approver_configuration') {
-            errorMsg = t(
-               'missing_approver_configuration_msg',
+            errorMsg = t('credit.missing_approver_configuration_msg',
                'Your application cannot be submitted because one or more required approvers for your faculty are not configured. Please contact the administrator or try again later.'
             );
          } else if (errorCode === 'pending_application_exists') {
-            errorMsg = t(
-               'pending_app_exists_err',
+            errorMsg = t('credit.pending_app_exists_err',
                'You already have a credit application pending review.'
             );
          } else if (errorCode === 'has_remaining_balance') {
-            errorMsg = t(
-               'has_remaining_balance_err',
+            errorMsg = t('credit.has_remaining_balance_err',
                'You cannot apply for credit while you have an active balance.'
             );
          }
@@ -554,7 +550,7 @@ export default function CreditOverview() {
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('error', 'Error'),
+            title: t('common.error', 'Error'),
             message: errorMsg,
          });
       } finally {
@@ -589,11 +585,11 @@ export default function CreditOverview() {
    const getValidityLabel = (type: string) => {
       switch (String(type).toUpperCase()) {
          case 'SEMESTER':
-            return t('semester', 'Semester');
+            return t('credit.semester', 'Semester');
          case 'ACADEMIC_YEAR':
-            return t('academic_year', 'Academic Year');
+            return t('common.academic_year', 'Academic Year');
          case 'STUDY_PERIOD':
-            return t('study_period_based', 'Study Period');
+            return t('credit.study_period', 'Study Period');
          default:
             return type;
       }
@@ -602,11 +598,11 @@ export default function CreditOverview() {
    const getRenewalPeriodLabel = (type: string) => {
       switch (String(type).toUpperCase()) {
          case 'SEMESTER':
-            return t('semester', 'Semester');
+            return t('credit.semester', 'Semester');
          case 'ACADEMIC_YEAR':
-            return t('academic_year_period', 'Academic Year');
+            return t('common.academic_year', 'Academic Year');
          case 'STUDY_PERIOD':
-            return t('study_period_period', 'Study Period');
+            return t('credit.study_period', 'Study Period');
          default:
             return type;
       }
@@ -616,11 +612,11 @@ export default function CreditOverview() {
       const limit = rule.max_application;
       switch (String(rule.validity_type).toUpperCase()) {
          case 'SEMESTER':
-            return t('applications_per_semester', '{{limit}} per semester', { limit });
+            return t('credit.applications_per_semester', '{{limit}} per semester', { limit });
          case 'ACADEMIC_YEAR':
-            return t('applications_per_academic_year', '{{limit}} per academic year', { limit });
+            return t('credit.applications_per_academic_year', '{{limit}} per academic year', { limit });
          case 'STUDY_PERIOD':
-            return t('applications_per_study_period', '{{limit}} per study period', { limit });
+            return t('credit.applications_per_study_period', '{{limit}} per study period', { limit });
          default:
             return `${limit} per ${rule.validity_type}`;
       }
@@ -691,7 +687,7 @@ export default function CreditOverview() {
 
       if (stageOrder === 1) {
          if (!rawName || rawName === 'Not assigned') {
-            return t('not_assigned', 'Not assigned');
+            return t('credit.not_assigned', 'Not assigned');
          }
 
          const applicantRole =
@@ -716,11 +712,11 @@ export default function CreditOverview() {
          }
 
          if (lower.includes('hod') || lower.includes('head of department')) {
-            return `${cleaned} (${t('head_of_department', 'Head of Department')})`;
+            return `${cleaned} (${t('credit.head_of_department', 'Head of Department')})`;
          }
 
          if (isStaff) {
-            return `${cleaned} (${t('head_of_department', 'Head of Department')})`;
+            return `${cleaned} (${t('credit.head_of_department', 'Head of Department')})`;
          }
 
          return `${cleaned} (${t('supervisor', 'Supervisor')})`;
@@ -728,7 +724,7 @@ export default function CreditOverview() {
 
       if (stageOrder === 2) {
          if (!rawName || rawName === 'Not assigned') {
-            return t('not_assigned', 'Not assigned');
+            return t('credit.not_assigned', 'Not assigned');
          }
          const name = rawName;
          const lower = name.toLowerCase();
@@ -743,24 +739,24 @@ export default function CreditOverview() {
          }
 
          if (lower.includes('deputy dean')) {
-            return `${name} (${t('deputy_dean', 'Deputy Dean')})`;
+            return `${name} (${t('credit.deputy_dean', 'Deputy Dean')})`;
          }
          if (lower.includes('executive director')) {
-            return `${name} (${t('executive_director', 'Executive Director')})`;
+            return `${name} (${t('credit.executive_director', 'Executive Director')})`;
          }
          if (lower.includes('director')) {
-            return `${name} (${t('director', 'Director')})`;
+            return `${name} (${t('credit.director', 'Director')})`;
          }
          if (lower.includes('dean')) {
-            return `${name} (${t('dean', 'Dean')})`;
+            return `${name} (${t('credit.dean', 'Dean')})`;
          }
          if (lower.includes('hod') || lower.includes('head of department')) {
-            return `${name} (${t('head_of_department', 'Head of Department')})`;
+            return `${name} (${t('credit.head_of_department', 'Head of Department')})`;
          }
-         return `${name} (${t('dean', 'Dean')})`;
+         return `${name} (${t('credit.dean', 'Dean')})`;
       }
 
-      return rawName || t('not_assigned', 'Not assigned');
+      return rawName || t('credit.not_assigned', 'Not assigned');
    };
 
    const getAppStages = (app: any): ApprovalStep[] => {
@@ -821,7 +817,7 @@ export default function CreditOverview() {
                approverName: formatApproverDisplay(1, supervisor, app),
                status: 'REJECTED',
                decidedAt: app.dateTime || app.submitted_at,
-               remarks: app.remarks || app.rejectionRemark || app.rejectionReason || t('criteria_not_met', 'Application criteria not met.'),
+               remarks: app.remarks || app.rejectionRemark || app.rejectionReason || t('credit.criteria_not_met', 'Application criteria not met.'),
             },
             {
                order: 2,
@@ -859,25 +855,25 @@ export default function CreditOverview() {
       switch (step.status) {
          case 'APPROVED':
             return {
-               label: t('status_approved', 'Approved'),
+               label: t('common.status_approved', 'Approved'),
                icon: <CheckCircle2 size={20} className="text-green fill-light-green shrink-0 z-10 bg-white" />,
                badgeClass: 'text-green font-bold text-xs',
             };
          case 'REJECTED':
             return {
-               label: t('status_rejected', 'Rejected'),
+               label: t('common.status_rejected', 'Rejected'),
                icon: <XCircle size={20} className="text-red fill-light-red shrink-0 z-10 bg-white" />,
                badgeClass: 'text-red font-bold text-xs',
             };
          case 'PENDING':
             return {
-               label: t('awaiting_decision', 'Awaiting decision'),
+               label: t('credit.awaiting_decision', 'Awaiting decision'),
                icon: <Clock size={20} className="text-yellow fill-light-yellow shrink-0 z-10 bg-white" />,
                badgeClass: 'text-yellow font-bold text-xs',
             };
          case 'SKIPPED':
             return {
-               label: t('skipped', 'Skipped'),
+               label: t('credit.skipped', 'Skipped'),
                icon: <MinusCircle size={20} className="text-slate-400 fill-slate-100 shrink-0 z-10 bg-white" />,
                badgeClass: 'text-slate-400 font-medium text-xs',
             };
@@ -897,20 +893,20 @@ export default function CreditOverview() {
          case 'APPROVED':
             return (
                <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-28 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
-                  {t('status_approved', 'Approved')}
+                  {t('common.status_approved', 'Approved')}
                </span>
             );
          case 'REJECTED':
             return (
                <span className="inline-flex items-center justify-center font-bold text-red bg-light-red w-28 py-1.5 leading-none rounded-full text-xs border border-red/20 whitespace-nowrap">
-                  {t('status_rejected', 'Rejected')}
+                  {t('common.status_rejected', 'Rejected')}
                </span>
             );
          case 'PENDING':
          default:
             return (
                <span className="inline-flex items-center justify-center font-bold text-yellow bg-light-yellow w-28 py-1.5 leading-none rounded-full text-xs border border-yellow/20 whitespace-nowrap">
-                  {t('status_pending', 'Pending')}
+                  {t('common.status_pending', 'Pending')}
                </span>
             );
       }
@@ -923,7 +919,7 @@ export default function CreditOverview() {
             .filter((app) => app.status === 'APPROVED')
             .map((app) => {
                const appId = app.credit_application_id || app.id;
-               const desc = t('approved_credit_app', 'Approved credit application');
+               const desc = t('credit.approved_credit_app', 'Approved credit application');
                return {
                   transaction_id: appId,
                   id: appId,
@@ -1002,15 +998,15 @@ export default function CreditOverview() {
                      type="button"
                      onClick={handleCloseApplyPage}
                      className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary hover:text-white active:scale-95 cursor-pointer flex items-center justify-center shrink-0"
-                     title={t('back_to_credit_overview', 'Back to Credit Overview')}
+                     title={t('credit.back_to_credit_overview', 'Back to Credit Overview')}
                   >
                      <ChevronLeft size={20} />
                   </button>
-                  <h1 className="text-3xl font-bold text-primary">{t('credit_application_form', 'Credit Application Form')}</h1>
+                  <h1 className="text-3xl font-bold text-primary">{t('credit.credit_application_form', 'Credit Application Form')}</h1>
                </div>
                <div className="p-4 bg-light-red border border-red/10 rounded-2xl text-sm text-red font-semibold flex items-center gap-2">
                   <AlertCircle size={18} />
-                  <span>{t('no_rules_configured', 'No credit rules configured for your category. Please contact administration.')}</span>
+                  <span>{t('credit.no_rules_configured', 'No credit rules configured for your category. Please contact administration.')}</span>
                </div>
             </div>
          );
@@ -1024,16 +1020,16 @@ export default function CreditOverview() {
                      type="button"
                      onClick={handleCloseApplyPage}
                      className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary hover:text-white active:scale-95 cursor-pointer flex items-center justify-center shrink-0"
-                     title={t('back_to_credit_overview', 'Back to Credit Overview')}
+                     title={t('credit.back_to_credit_overview', 'Back to Credit Overview')}
                   >
                      <ChevronLeft size={20} />
                   </button>
-                  <h1 className="text-3xl font-bold text-primary">{t('credit_application_form', 'Credit Application Form')}</h1>
+                  <h1 className="text-3xl font-bold text-primary">{t('credit.credit_application_form', 'Credit Application Form')}</h1>
                </div>
                <div className="p-4 bg-light-red border border-red/10 rounded-2xl text-sm text-red font-semibold flex items-center gap-2">
                   <AlertCircle size={18} className="text-red shrink-0" />
                   <span>
-                     {t('max_applications_reached', 'Application limit reached for the active period')}
+                     {t('credit.max_applications_reached', 'Application limit reached for the active period')}
                   </span>
                </div>
             </div>
@@ -1048,17 +1044,16 @@ export default function CreditOverview() {
                      type="button"
                      onClick={handleCloseApplyPage}
                      className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary hover:text-white active:scale-95 cursor-pointer flex items-center justify-center shrink-0"
-                     title={t('back_to_credit_overview', 'Back to Credit Overview')}
+                     title={t('credit.back_to_credit_overview', 'Back to Credit Overview')}
                   >
                      <ChevronLeft size={20} />
                   </button>
-                  <h1 className="text-3xl font-bold text-primary">{t('credit_application_form', 'Credit Application Form')}</h1>
+                  <h1 className="text-3xl font-bold text-primary">{t('credit.credit_application_form', 'Credit Application Form')}</h1>
                </div>
                <div className="p-4 bg-amber-50 border border-amber-200/60 rounded-2xl text-sm text-amber-800 font-semibold flex items-center gap-2">
                   <AlertCircle size={18} className="text-amber-600 shrink-0" />
                   <span>
-                     {t(
-                        'remaining_balance_blocked_banner',
+                     {t('credit.remaining_balance_blocked_banner',
                         'You have an active balance of RM {{balance}}. New credit applications are only permitted once your remaining balance is exhausted.',
                         { balance: remainingBalance.toFixed(2) }
                      )}
@@ -1087,13 +1082,13 @@ export default function CreditOverview() {
                   type="button"
                   onClick={handleCloseApplyPage}
                   className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary hover:text-white active:scale-95 cursor-pointer flex items-center justify-center shrink-0"
-                  title={t('back_to_credit_overview', 'Back to Credit Overview')}
+                  title={t('credit.back_to_credit_overview', 'Back to Credit Overview')}
                >
                   <ChevronLeft size={20} />
                </button>
                <div>
                   <h1 className="text-3xl font-bold text-primary">
-                     {t('credit_application_form', 'Credit Application Form')}
+                     {t('credit.credit_application_form', 'Credit Application Form')}
                   </h1>
                </div>
             </div>
@@ -1119,7 +1114,7 @@ export default function CreditOverview() {
                         <Coins size={20} />
                      </div>
                      <div className="min-w-0">
-                        <span className="text-xs font-semibold text-secondary block">{t('max_credit_per_application', 'Max Credit / Application')}</span>
+                        <span className="text-xs font-semibold text-secondary block">{t('credit.max_credit_per_application', 'Max Credit / Application')}</span>
                         <span className="text-sm font-bold text-primary block">RM {parseFloat(String(userRule.max_credit_limit)).toFixed(2)}</span>
                      </div>
                   </div>
@@ -1130,7 +1125,7 @@ export default function CreditOverview() {
                         <CalendarClock size={20} />
                      </div>
                      <div className="min-w-0">
-                        <span className="text-xs font-semibold text-secondary block">{t('renewal_period', 'Renewal Period')}</span>
+                        <span className="text-xs font-semibold text-secondary block">{t('credit.renewal_period', 'Renewal Period')}</span>
                         <span className="text-sm font-bold text-primary block">{getValidityLabel(userRule.validity_type)}</span>
                      </div>
                   </div>
@@ -1141,11 +1136,11 @@ export default function CreditOverview() {
                   {/* Section A - Applicant Information */}
                   <div className="p-5 sm:p-6 bg-slate-50 border border-light-gray rounded-2xl space-y-4">
                      <h4 className="text-sm font-bold text-primary border-b border-light-gray pb-2.5">
-                        {t('section_a_applicant_info', 'Section A - Applicant Information')}
+                        {t('credit.section_a_applicant_info', 'Section A - Applicant Information')}
                      </h4>
                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('full_name', 'Full Name')}</label>
+                           <label className="text-sm font-semibold text-secondary">{t('common.full_name', 'Full Name')}</label>
                            <input
                               type="text"
                               disabled
@@ -1154,7 +1149,7 @@ export default function CreditOverview() {
                            />
                         </div>
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('faculty', 'Faculty')}</label>
+                           <label className="text-sm font-semibold text-secondary">{t('common.faculty', 'Faculty')}</label>
                            <input
                               type="text"
                               disabled
@@ -1164,7 +1159,7 @@ export default function CreditOverview() {
                         </div>
                         {!isStudent && (
                            <div className="flex flex-col gap-2">
-                              <label className="text-sm font-semibold text-secondary">{t('position', 'Position')}</label>
+                              <label className="text-sm font-semibold text-secondary">{t('credit.position', 'Position')}</label>
                               <input
                                  type="text"
                                  disabled
@@ -1175,7 +1170,7 @@ export default function CreditOverview() {
                         )}
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {isStudent ? t('matric_number', 'Matric Number') : t('staff_id', 'Staff ID')}
+                              {isStudent ? t('credit.matric_number', 'Matric Number') : t('credit.staff_id', 'Staff ID')}
                            </label>
                            <input
                               type="text"
@@ -1185,7 +1180,7 @@ export default function CreditOverview() {
                            />
                         </div>
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('contact_number', 'Contact Number')}</label>
+                           <label className="text-sm font-semibold text-secondary">{t('credit.contact_number', 'Contact Number')}</label>
                            <input
                               type="text"
                               disabled
@@ -1194,7 +1189,7 @@ export default function CreditOverview() {
                            />
                         </div>
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('official_email', 'Official UM Email')}</label>
+                           <label className="text-sm font-semibold text-secondary">{t('credit.official_email', 'Official UM Email')}</label>
                            <input
                               type="text"
                               disabled
@@ -1208,7 +1203,7 @@ export default function CreditOverview() {
                   {/* Section B - Research Information */}
                   <div className="p-5 sm:p-6 bg-slate-50 border border-light-gray rounded-2xl space-y-4">
                      <h4 className="text-sm font-bold text-primary border-b border-light-gray pb-2.5">
-                        {t('section_b_research_info', 'Section B - Research Information')}
+                        {t('credit.section_b_research_info', 'Section B - Research Information')}
                      </h4>
                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="flex flex-col gap-2 sm:col-span-2">
@@ -1221,14 +1216,14 @@ export default function CreditOverview() {
                               required
                               value={projectTitle}
                               onChange={(e) => setProjectTitle(e.target.value)}
-                              placeholder={t('research_title_placeholder', 'e.g. Synthesis of Nanomaterials for Energy Storage')}
+                              placeholder={t('credit.research_title_placeholder', 'e.g. Synthesis of Nanomaterials for Energy Storage')}
                               className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
                            />
                         </div>
                         {/* Supervisor Search / Selection */}
                         <div className="flex flex-col gap-2 sm:col-span-2">
                            <label className="text-sm font-semibold text-secondary flex items-center gap-1">
-                              <span>{t('supervisor_selection_label', 'Academic Supervisor / Principal Investigator (PI)')}</span>
+                              <span>{t('credit.supervisor_selection_label', 'Academic Supervisor / Principal Investigator (PI)')}</span>
                               {isStudent && <span className="text-red">*</span>}
                            </label>
 
@@ -1307,7 +1302,7 @@ export default function CreditOverview() {
                                           className="h-3.5 w-3.5 rounded border-light-gray text-primary focus:ring-primary cursor-pointer"
                                        />
                                        <span className="font-medium">
-                                          {t('filter_my_faculty', 'Filter to my faculty only')}
+                                          {t('credit.filter_my_faculty', 'Filter to my faculty only')}
                                           {profile?.faculty ? ` (${profile.faculty})` : ''}
                                        </span>
                                     </label>
@@ -1344,13 +1339,13 @@ export default function CreditOverview() {
                                                    </div>
                                                 </div>
                                                 <span className="text-xs font-semibold text-primary group-hover:text-selected opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                                                   {t('select', 'Select')} &rarr;
+                                                   {t('common.select', 'Select')} &rarr;
                                                 </span>
                                              </button>
                                           ))
                                        ) : !isSearchingSupervisor ? (
                                           <div className="p-4 text-center text-xs text-secondary font-medium">
-                                             {t('no_matching_people_found', 'No matching people found')}
+                                             {t('common.no_matching_people_found', 'No matching people found')}
                                           </div>
                                        ) : null}
                                     </div>
@@ -1364,17 +1359,17 @@ export default function CreditOverview() {
                   {/* Section C - Credit Request Information */}
                   <div className="p-5 sm:p-6 bg-slate-50 border border-light-gray rounded-2xl space-y-4">
                      <h4 className="text-sm font-bold text-primary border-b border-light-gray pb-2.5">
-                        {t('section_c_credit_info', 'Section C - Credit Request Information')}
+                        {t('credit.section_c_credit_info', 'Section C - Credit Request Information')}
                      </h4>
                      <div className="space-y-4">
                         <div className="flex flex-col gap-2">
                            <div className="flex justify-between items-center">
                               <label className="text-sm font-semibold text-secondary flex items-center gap-1">
-                                 <span>{t('requested_amount_rm', 'Requested Amount (RM)')}</span>
+                                 <span>{t('credit.requested_amount_rm', 'Requested Amount (RM)')}</span>
                                  <span className="text-red">*</span>
                               </label>
                               <span className="text-xs text-secondary font-medium">
-                                 {t('max_limit', 'Max Limit')}: RM {parseFloat(String(userRule.max_credit_limit)).toFixed(2)}
+                                 {t('credit.max_limit', 'Max Limit')}: RM {parseFloat(String(userRule.max_credit_limit)).toFixed(2)}
                               </span>
                            </div>
                            <input
@@ -1384,7 +1379,7 @@ export default function CreditOverview() {
                               required
                               value={requestedAmount}
                               onChange={(e) => setRequestedAmount(e.target.value)}
-                              placeholder={t('amount_placeholder', 'e.g. 500.00')}
+                              placeholder={t('credit.amount_placeholder', 'e.g. 500.00')}
                               className={`w-full rounded-xl border bg-white px-4 py-3 text-primary text-sm focus:outline-none transition font-medium ${amountError ? 'border-red focus:border-red' : 'border-light-gray focus:border-primary'
                                  }`}
                            />
@@ -1397,7 +1392,7 @@ export default function CreditOverview() {
                         </div>
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary flex items-center gap-1">
-                              <span>{t('justification', 'Justification of Application')}</span>
+                              <span>{t('credit.justification', 'Justification of Application')}</span>
                               <span className="text-red">*</span>
                            </label>
                            <textarea
@@ -1405,7 +1400,7 @@ export default function CreditOverview() {
                               rows={4}
                               value={justification}
                               onChange={(e) => setJustification(e.target.value)}
-                              placeholder={t('justification_placeholder', 'Please provide the details and purpose of this credit application...')}
+                              placeholder={t('credit.justification_placeholder', 'Please provide the details and purpose of this credit application...')}
                               className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
                            />
                         </div>
@@ -1415,7 +1410,7 @@ export default function CreditOverview() {
                   {/* Section D - Declaration */}
                   <div className="p-5 sm:p-6 bg-slate-50 border border-light-gray rounded-2xl space-y-4">
                      <h4 className="text-sm font-bold text-primary border-b border-light-gray pb-2.5">
-                        {t('section_d_declaration', 'Section D - Declaration')}
+                        {t('credit.section_d_declaration', 'Section D - Declaration')}
                      </h4>
                      <label className="flex items-start gap-3 cursor-pointer select-none">
                         <input
@@ -1426,7 +1421,7 @@ export default function CreditOverview() {
                            className="mt-0.5 h-4 w-4 rounded border-light-gray text-primary focus:ring-primary cursor-pointer"
                         />
                         <span className="text-xs text-secondary font-medium leading-relaxed">
-                           {t('declaration_confirm_text', 'I hereby confirm that all information provided is true and correct.')} <span className="text-red font-bold">*</span>
+                           {t('credit.declaration_confirm_text', 'I hereby confirm that all information provided is true and correct.')} <span className="text-red font-bold">*</span>
                         </span>
                      </label>
                   </div>
@@ -1439,7 +1434,7 @@ export default function CreditOverview() {
                         disabled={applyingCredit}
                         className="flex-1 py-2.5 border border-light-gray text-secondary hover:text-primary hover:bg-slate-50 font-bold rounded-xl text-sm transition cursor-pointer"
                      >
-                        {t('cancel', 'Cancel')}
+                        {t('common.cancel', 'Cancel')}
                      </button>
                      <button
                         type="submit"
@@ -1449,10 +1444,10 @@ export default function CreditOverview() {
                         {applyingCredit ? (
                            <>
                               <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                              <span>{t('submitting', 'Submitting...')}</span>
+                              <span>{t('common.submitting', 'Submitting...')}</span>
                            </>
                         ) : (
-                           t('submit_application', 'Submit Application')
+                           t('credit.submit_application', 'Submit Application')
                         )}
                      </button>
                   </div>
@@ -1537,7 +1532,7 @@ export default function CreditOverview() {
                {/* Available Credit */}
                <div className="flex flex-col gap-0.5 sm:gap-1 items-center justify-center text-center px-1">
                   <span className="text-xs sm:text-sm font-semibold text-slate-300 truncate w-full">
-                     {t('available_credit', 'Available Credit')}
+                     {t('credit.available_credit', 'Available Credit')}
                   </span>
                   <span className="text-sm sm:text-xl md:text-3xl font-bold text-yellow">
                      RM {availableCredit.toFixed(2)}
@@ -1545,12 +1540,12 @@ export default function CreditOverview() {
                   <span className="text-[10px] sm:text-xs text-slate-400 leading-tight">
                      {isCreditPeriodExpired ? (
                         <span>
-                           {t('amount_expired', 'RM {{amount}} expired', { amount: displayExpiredAmount.toFixed(2) })}
+                           {t('credit.amount_expired', 'RM {{amount}} expired', { amount: displayExpiredAmount.toFixed(2) })}
                         </span>
                      ) : pendingHold > 0 ? (
-                        t('amount_on_hold', 'RM {{amount}} on hold', { amount: pendingHold.toFixed(2) })
+                        t('credit.amount_on_hold', 'RM {{amount}} on hold', { amount: pendingHold.toFixed(2) })
                      ) : (
-                        t('percent_remaining_of_total', '{{percent}}% remaining of RM {{total}}', {
+                        t('credit.percent_remaining_of_total', '{{percent}}% remaining of RM {{total}}', {
                            percent,
                            total: totalApproved.toFixed(2),
                         })
@@ -1561,7 +1556,7 @@ export default function CreditOverview() {
                {/* Total Approved */}
                <div className="flex flex-col gap-0.5 sm:gap-1 items-center justify-center text-center px-1">
                   <span className="text-xs sm:text-sm font-semibold text-slate-300 truncate w-full">
-                     {t('total_approved', 'Total Approved')}
+                     {t('credit.total_approved', 'Total Approved')}
                   </span>
                   <span className="text-sm sm:text-xl md:text-3xl font-bold text-light-green">
                      RM {totalApproved.toFixed(2)}
@@ -1569,7 +1564,7 @@ export default function CreditOverview() {
                   <span className="text-[10px] sm:text-xs text-slate-400 leading-tight flex items-center justify-center gap-1 flex-wrap">
                      <span>{t('expired_at', 'Expired At')}: {latestExpiryDate ? formatDate(latestExpiryDate) : '-'}</span>
                      {isCreditPeriodExpired && latestExpiryDate && (
-                        <span className="text-red font-bold">({t('expired', 'Expired')})</span>
+                        <span className="text-red font-bold">({t('common.expired', 'Expired')})</span>
                      )}
                   </span>
                </div>
@@ -1577,13 +1572,13 @@ export default function CreditOverview() {
                {/* Total Used */}
                <div className="flex flex-col gap-0.5 sm:gap-1 items-center justify-center text-center px-1">
                   <span className="text-xs sm:text-sm font-semibold text-slate-300 truncate w-full">
-                     {t('total_used', 'Total Used')}
+                     {t('credit.total_used', 'Total Used')}
                   </span>
                   <span className="text-sm sm:text-xl md:text-3xl font-bold text-red-400">
                      RM {displayTotalUsed.toFixed(2)}
                   </span>
                   <span className="text-[10px] sm:text-xs text-slate-400 leading-tight">
-                     {t('last_updated', 'Last Updated')}: {latestUpdatedDate ? formatDate(latestUpdatedDate) : '-'}
+                     {t('credit.last_updated', 'Last Updated')}: {latestUpdatedDate ? formatDate(latestUpdatedDate) : '-'}
                   </span>
                </div>
             </div>
@@ -1606,7 +1601,7 @@ export default function CreditOverview() {
                            }`}
                      >
                         <ClipboardList size={15} className={activeTab === 'eligibility' ? 'text-primary' : 'text-secondary'} />
-                        <span>{t('credit_applications', 'Credit Applications')}</span>
+                        <span>{t('credit.credit_applications', 'Credit Applications')}</span>
                      </button>
 
                      {/* Tab 2: Credit Transactions */}
@@ -1619,7 +1614,7 @@ export default function CreditOverview() {
                            }`}
                      >
                         <ArrowLeftRight size={15} className={activeTab === 'history' ? 'text-primary' : 'text-secondary'} />
-                        <span>{t('credit_transactions', 'Credit Transactions')}</span>
+                        <span>{t('credit.credit_transactions', 'Credit Transactions')}</span>
                      </button>
                   </div>
                </div>
@@ -1635,8 +1630,7 @@ export default function CreditOverview() {
                               type="text"
                               value={appSearchQuery}
                               onChange={(e) => setAppSearchQuery(e.target.value)}
-                              placeholder={t(
-                                 'search_applications_placeholder',
+                              placeholder={t('credit.search_applications_placeholder',
                                  'Search by application ID, title, supervisor...'
                               )}
                               className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
@@ -1652,13 +1646,13 @@ export default function CreditOverview() {
                            <select
                               value={eligibilityFilter}
                               onChange={(e) => setEligibilityFilter(e.target.value as EligibilityFilter)}
-                              aria-label={t('filter_by_status', 'Filter by status')}
+                              aria-label={t('credit.filter_by_status', 'Filter by status')}
                               className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                            >
-                              <option value="ALL">{t('all_statuses', 'All Statuses')}</option>
-                              <option value="PENDING">{t('status_pending', 'Pending')}</option>
-                              <option value="APPROVED">{t('status_approved', 'Approved')}</option>
-                              <option value="REJECTED">{t('status_rejected', 'Rejected')}</option>
+                              <option value="ALL">{t('common.all_statuses', 'All Statuses')}</option>
+                              <option value="PENDING">{t('common.status_pending', 'Pending')}</option>
+                              <option value="APPROVED">{t('common.status_approved', 'Approved')}</option>
+                              <option value="REJECTED">{t('common.status_rejected', 'Rejected')}</option>
                            </select>
                            <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
                               <ChevronDown size={14} />
@@ -1689,7 +1683,7 @@ export default function CreditOverview() {
                                  }}
                                  className="ml-1 font-bold text-red hover:text-red-max cursor-pointer text-xs shrink-0"
                               >
-                                 {t('clear', 'Clear')}
+                                 {t('common.clear', 'Clear')}
                               </button>
                            )}
                         </div>
@@ -1700,9 +1694,9 @@ export default function CreditOverview() {
                               type="button"
                               onClick={resetAppFilters}
                               className="bg-primary text-white hover:bg-selected px-5 py-2.5 rounded-xl font-bold text-xs shadow-xs hover:shadow-md transition cursor-pointer shrink-0 active:scale-95"
-                              title={t('reset_all_filters', 'Reset all filters')}
+                              title={t('credit.reset_all_filters', 'Reset all filters')}
                            >
-                              <span>{t('reset', 'Reset')}</span>
+                              <span>{t('common.reset', 'Reset')}</span>
                            </button>
                         )}
                      </div>
@@ -1714,11 +1708,11 @@ export default function CreditOverview() {
                               <table className="w-full text-left border-collapse">
                                  <thead className="bg-field sticky top-0 z-10 shadow-2xs">
                                     <tr className="border-b border-light-gray text-xs font-extrabold text-secondary">
-                                       <th className="px-6 py-3.5">{t('credit_application_id', 'Credit Application ID')}</th>
-                                       <th className="px-6 py-3.5">{t('submitted_date', 'Submitted Date')}</th>
-                                       <th className="px-6 py-3.5 whitespace-nowrap">{t('requested_amount', 'Requested Amount (RM)')}</th>
-                                       <th className="px-6 py-3.5 whitespace-nowrap">{t('approved_amount_rm', 'Approved Amount (RM)')}</th>
-                                       <th className="px-6 py-3.5 text-center">{t('status', 'Status')}</th>
+                                       <th className="px-6 py-3.5">{t('credit.credit_application_id', 'Credit Application ID')}</th>
+                                       <th className="px-6 py-3.5">{t('credit.submitted_date', 'Submitted Date')}</th>
+                                       <th className="px-6 py-3.5 whitespace-nowrap">{t('credit.requested_amount_rm', 'Requested Amount (RM)')}</th>
+                                       <th className="px-6 py-3.5 whitespace-nowrap">{t('credit.approved_amount_rm', 'Approved Amount (RM)')}</th>
+                                       <th className="px-6 py-3.5 text-center">{t('common.status', 'Status')}</th>
                                        <th className="px-6 py-3.5 text-right w-12"></th>
                                     </tr>
                                  </thead>
@@ -1798,17 +1792,17 @@ export default function CreditOverview() {
                                                          {/* Justification, Research Title & Supervisor */}
                                                          <div className="space-y-1.5">
                                                             <div className="text-xs leading-relaxed">
-                                                               <span className="font-bold text-primary mr-1.5">{t('justification', 'Justification')}:</span>
+                                                               <span className="font-bold text-primary mr-1.5">{t('credit.justification', 'Justification')}:</span>
                                                                <span className="text-secondary font-medium whitespace-pre-wrap">{app.justification || '—'}</span>
                                                             </div>
 
                                                             <div className="text-xs leading-relaxed">
-                                                               <span className="font-bold text-primary mr-1.5">{t('research_project_title', 'Research / Project Title')}:</span>
+                                                               <span className="font-bold text-primary mr-1.5">{t('credit.research_project_title', 'Research / Project Title')}:</span>
                                                                <span className="text-secondary font-medium">{app.projectTitle || '—'}</span>
                                                             </div>
 
                                                             <div className="text-xs leading-relaxed">
-                                                               <span className="font-bold text-primary mr-1.5">{t('supervisor_pi', 'Supervisor / Principal Investigator (PI)')}:</span>
+                                                               <span className="font-bold text-primary mr-1.5">{t('credit.supervisor_pi', 'Supervisor / Principal Investigator (PI)')}:</span>
                                                                <span className="text-secondary font-medium">
                                                                   {(app.supervisorName || app.supervisor) ? (
                                                                      <>
@@ -1826,7 +1820,7 @@ export default function CreditOverview() {
                                                          {/* Approval Stages Timeline */}
                                                          <div className="pt-3 border-t border-light-gray/50">
                                                             <div className="text-xs font-bold text-primary mb-3.5">
-                                                               {t('approval_stages', 'Approval Stages')}
+                                                               {t('credit.approval_stages', 'Approval Stages')}
                                                             </div>
 
                                                             <div className="space-y-0 pl-1">
@@ -1850,7 +1844,7 @@ export default function CreditOverview() {
                                                                         <div className="flex-1 min-w-0">
                                                                            <div className="flex flex-wrap items-center gap-2">
                                                                               <span className="text-xs font-bold text-primary">
-                                                                                 {t('stage_num', 'Stage {{num}}', { num: stage.order })}
+                                                                                 {t('credit.stage_num', 'Stage {{num}}', { num: stage.order })}
                                                                               </span>
                                                                               <span className="text-secondary/70 font-medium select-none">•</span>
                                                                               <span className={statusConfig.badgeClass}>
@@ -1867,8 +1861,8 @@ export default function CreditOverview() {
                                                                            </div>
 
                                                                            <div className="text-xs text-secondary mt-1">
-                                                                              <span className="font-normal">{t('approver', 'Approver')}: </span>
-                                                                              <span className="font-semibold text-primary">{stage.approverName || t('not_assigned', 'Not assigned')}</span>
+                                                                              <span className="font-normal">{t('credit.approver', 'Approver')}: </span>
+                                                                              <span className="font-semibold text-primary">{stage.approverName || t('credit.not_assigned', 'Not assigned')}</span>
                                                                            </div>
 
 
@@ -1924,12 +1918,12 @@ export default function CreditOverview() {
                               <Inbox size={48} className="mb-2 opacity-40 text-primary" />
                               <p className="text-lg font-bold text-secondary">
                                  {hasActiveAppFilters
-                                    ? t('no_applications_match_filter', 'No credit applications match the filter criteria.')
-                                    : t('no_credit_applications', 'No credit applications found.')}
+                                    ? t('credit.no_applications_match_filter', 'No credit applications match the filter criteria.')
+                                    : t('credit.no_credit_applications', 'No credit applications found.')}
                               </p>
                               <p className="text-sm font-medium text-secondary mt-1">
                                  {hasActiveAppFilters
-                                    ? t('try_clearing_filters_applications', 'Try clearing filters or changing your search term.')
+                                    ? t('common.try_clearing_filters', 'Try clearing filters or changing your search term.')
                                     : undefined}
                               </p>
                            </div>
@@ -1949,8 +1943,7 @@ export default function CreditOverview() {
                               type="text"
                               value={txSearchQuery}
                               onChange={(e) => setTxSearchQuery(e.target.value)}
-                              placeholder={t(
-                                 'search_transactions_placeholder',
+                              placeholder={t('credit.search_transactions_placeholder',
                                  'Search by description...'
                               )}
                               className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
@@ -1966,13 +1959,13 @@ export default function CreditOverview() {
                            <select
                               value={historyFilter}
                               onChange={(e) => setHistoryFilter(e.target.value as HistoryFilter)}
-                              aria-label={t('filter_by_type', 'Filter by type')}
+                              aria-label={t('credit.filter_by_type', 'Filter by type')}
                               className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                            >
-                              <option value="ALL">{t('all_types', 'All Types')}</option>
-                              <option value="TOP_UP">{t('top_up', 'Top Up')}</option>
-                              <option value="DEDUCTION">{t('deduction', 'Deduction')}</option>
-                              <option value="EXPIRED">{t('expired', 'Expired')}</option>
+                              <option value="ALL">{t('credit.all_types', 'All Types')}</option>
+                              <option value="TOP_UP">{t('credit.top_up', 'Top Up')}</option>
+                              <option value="DEDUCTION">{t('credit.deduction', 'Deduction')}</option>
+                              <option value="EXPIRED">{t('common.expired', 'Expired')}</option>
                            </select>
                            <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
                               <ChevronDown size={14} />
@@ -2003,7 +1996,7 @@ export default function CreditOverview() {
                                  }}
                                  className="ml-1 font-bold text-red hover:text-red-max cursor-pointer text-xs shrink-0"
                               >
-                                 {t('clear', 'Clear')}
+                                 {t('common.clear', 'Clear')}
                               </button>
                            )}
                         </div>
@@ -2014,9 +2007,9 @@ export default function CreditOverview() {
                               type="button"
                               onClick={resetTxFilters}
                               className="bg-primary text-white hover:bg-selected px-5 py-2.5 rounded-xl font-bold text-xs shadow-xs hover:shadow-md transition cursor-pointer shrink-0 active:scale-95"
-                              title={t('reset_all_filters', 'Reset all filters')}
+                              title={t('credit.reset_all_filters', 'Reset all filters')}
                            >
-                              <span>{t('reset', 'Reset')}</span>
+                              <span>{t('common.reset', 'Reset')}</span>
                            </button>
                         )}
                      </div>
@@ -2028,11 +2021,11 @@ export default function CreditOverview() {
                               <table className="w-full text-left border-collapse">
                                  <thead className="bg-field sticky top-0 z-10 shadow-2xs">
                                     <tr className="border-b border-light-gray text-xs font-extrabold text-secondary">
-                                       <th className="px-6 py-3.5 whitespace-nowrap w-48">{t('transaction_date_time', 'Transaction Date & Time')}</th>
-                                       <th className="px-6 py-3.5 whitespace-nowrap w-28">{t('type', 'Type')}</th>
-                                       <th className="px-6 py-3.5">{t('description', 'Description')}</th>
-                                       <th className="px-6 py-3.5 whitespace-nowrap w-36">{t('amount', 'Amount')}</th>
-                                       <th className="px-6 py-3.5 whitespace-nowrap w-36">{t('balance', 'Balance')}</th>
+                                       <th className="px-6 py-3.5 whitespace-nowrap w-48">{t('credit.transaction_date_time', 'Transaction Date & Time')}</th>
+                                       <th className="px-6 py-3.5 whitespace-nowrap w-28">{t('credit.type', 'Type')}</th>
+                                       <th className="px-6 py-3.5">{t('common.description', 'Description')}</th>
+                                       <th className="px-6 py-3.5 whitespace-nowrap w-36">{t('credit.amount', 'Amount')}</th>
+                                       <th className="px-6 py-3.5 whitespace-nowrap w-36">{t('credit.balance', 'Balance')}</th>
                                     </tr>
                                  </thead>
                                  <tbody className="divide-y divide-light-gray bg-white text-xs">
@@ -2055,7 +2048,7 @@ export default function CreditOverview() {
                                                       : 'bg-light-red text-red'
                                                    }`}
                                              >
-                                                {tx.type === 'TOP_UP' ? t('top_up', 'Top Up') : tx.type === 'EXPIRED' ? t('expired', 'Expired') : tx.type === 'DEDUCTION' ? t('deduction', 'Deduction') : tx.type}
+                                                {tx.type === 'TOP_UP' ? t('credit.top_up', 'Top Up') : tx.type === 'EXPIRED' ? t('common.expired', 'Expired') : tx.type === 'DEDUCTION' ? t('credit.deduction', 'Deduction') : tx.type}
                                              </span>
                                           </td>
 
@@ -2063,16 +2056,16 @@ export default function CreditOverview() {
                                           <td className="px-6 py-4 border-b border-light-gray">
                                              <div className="font-semibold text-primary">
                                                 {tx.type === 'TOP_UP'
-                                                   ? t('approved_credit_app', 'Approved credit application')
+                                                   ? t('credit.approved_credit_app', 'Approved credit application')
                                                    : tx.type === 'EXPIRED'
-                                                      ? (tx.description || t('credit_balance_expired', 'Credit balance expired'))
+                                                      ? (tx.description || t('credit.credit_balance_expired', 'Credit balance expired'))
                                                       : (tx as any).equipmentName
-                                                         ? t('booking_equipment_desc', 'Booking - {{equipment}}', { equipment: (tx as any).equipmentName })
+                                                         ? t('credit.booking_equipment_desc', 'Booking - {{equipment}}', { equipment: (tx as any).equipmentName })
                                                          : (tx.description || tx.details || '').replace(/^Booking(\s*#[a-f0-9-]+)?\s*-\s*/i, 'Booking - ')}
                                              </div>
                                              {(tx as any).applicationId && (
                                                 <div className="text-xs text-secondary mt-1 flex items-center gap-1.5 flex-wrap">
-                                                   <span>{t('credit_app_id_label', 'Credit Application ID')}:</span>
+                                                   <span>{t('credit.credit_application_id', 'Credit Application ID')}:</span>
                                                    <span
                                                       onClick={(e) => {
                                                          e.stopPropagation();
@@ -2090,7 +2083,7 @@ export default function CreditOverview() {
                                              )}
                                              {(tx as any).bookingId && (
                                                 <div className="text-xs text-secondary mt-1 flex items-center gap-1.5 flex-wrap">
-                                                   <span>{t('booking_id_label', 'Booking ID')}:</span>
+                                                   <span>{t('credit.booking_id_label', 'Booking ID')}:</span>
                                                    <span
                                                       onClick={(e) => {
                                                          e.stopPropagation();
@@ -2128,12 +2121,12 @@ export default function CreditOverview() {
                               <Inbox size={48} className="mb-2 opacity-40 text-primary" />
                               <p className="text-lg font-bold text-secondary">
                                  {hasActiveTxFilters
-                                    ? t('no_transactions_match_filter', 'No transactions match the filter criteria.')
-                                    : t('no_transactions_found', 'No credit transactions found.')}
+                                    ? t('credit.no_transactions_match_filter', 'No transactions match the filter criteria.')
+                                    : t('credit.no_transactions_found', 'No credit transactions found.')}
                               </p>
                               <p className="text-sm font-medium text-secondary mt-1">
                                  {hasActiveTxFilters
-                                    ? t('try_clearing_filters_transactions', 'Try clearing filters or changing your search term.')
+                                    ? t('common.try_clearing_filters', 'Try clearing filters or changing your search term.')
                                     : undefined}
                               </p>
                            </div>
@@ -2153,7 +2146,7 @@ export default function CreditOverview() {
                            <UserCheck size={16} />
                         </div>
                         <h2 className="text-base font-bold text-primary truncate">
-                           {t('your_eligibility', 'Your Eligibility')}
+                           {t('credit.your_eligibility', 'Your Eligibility')}
                         </h2>
                      </div>
                      {!loadingRules && userCategoryLabel && (
@@ -2182,10 +2175,10 @@ export default function CreditOverview() {
                         <div className="space-y-2">
                            <div className="flex justify-between items-center text-xs font-bold">
                               <span className="text-secondary">
-                                 {t('remaining_application', 'Remaining Application')}:
+                                 {t('credit.remaining_application', 'Remaining Application')}:
                               </span>
                               <span className={!userRule ? 'text-slate-400' : remainingApps === 0 ? 'text-red font-bold' : 'text-green font-extrabold'}>
-                                 {userRule ? t('remaining_application_format', '{{remaining}} of {{total}}', { remaining: remainingApps, total: maxApps }) : '-'}
+                                 {userRule ? t('credit.remaining_application_format', '{{remaining}} of {{total}}', { remaining: remainingApps, total: maxApps }) : '-'}
                               </span>
                            </div>
                            {/* Progress bar visual */}
@@ -2203,7 +2196,7 @@ export default function CreditOverview() {
                            {/* Max Credit Limit */}
                            <div className="flex justify-between items-center py-3.5">
                               <span className="text-secondary font-medium">
-                                 {t('max_credit_limit', 'Max Credit Limit')}
+                                 {t('credit.max_credit_limit', 'Max Credit Limit')}
                               </span>
                               <span className="text-primary font-bold">
                                  {userRule ? `RM ${parseFloat(String(userRule.max_credit_limit)).toFixed(2)}` : '-'}
@@ -2213,7 +2206,7 @@ export default function CreditOverview() {
                            {/* Renewal Period */}
                            <div className="flex justify-between items-center py-3.5">
                               <span className="text-secondary font-medium">
-                                 {t('renewal_period', 'Renewal Period')}
+                                 {t('credit.renewal_period', 'Renewal Period')}
                               </span>
                               <span className="text-primary font-bold">
                                  {userRule ? getRenewalPeriodLabel(userRule.validity_type) : '-'}
@@ -2223,7 +2216,7 @@ export default function CreditOverview() {
                            {/* Applications Allowed */}
                            <div className="flex justify-between items-center py-3.5">
                               <span className="text-secondary font-medium">
-                                 {t('applications_allowed', 'Applications Allowed')}
+                                 {t('credit.applications_allowed', 'Applications Allowed')}
                               </span>
                               <span className="text-primary font-bold">
                                  {userRule ? getApplicationsAllowedLabel(userRule) : '-'}
@@ -2234,12 +2227,12 @@ export default function CreditOverview() {
                            {userRule && String(userRule.validity_type).toUpperCase() !== 'STUDY_PERIOD' && (
                               <div className="flex justify-between items-center py-3.5">
                                  <span className="text-secondary font-medium">
-                                    {t('maximum_total_applications', 'Maximum Total Applications')}
+                                    {t('credit.maximum_total_applications', 'Maximum Total Applications')}
                                  </span>
                                  <span className="text-primary font-bold">
                                     {userRule.max_lifetime_grants !== null
-                                       ? t('lifetime_grants_wording', '{{limit}} throughout your study period', { limit: userRule.max_lifetime_grants })
-                                       : t('no_overall_limit', 'No overall limit')
+                                       ? t('credit.lifetime_grants_wording', '{{limit}} throughout your study period', { limit: userRule.max_lifetime_grants })
+                                       : t('credit.no_overall_limit', 'No overall limit')
                                     }
                                  </span>
                               </div>
@@ -2251,15 +2244,14 @@ export default function CreditOverview() {
                            <div className="p-2.5 bg-light-red border border-red/10 rounded-xl text-xs text-red font-semibold leading-relaxed flex gap-2">
                               <AlertCircle size={14} className="shrink-0 text-red" />
                               <span>
-                                 {t('no_rules_configured', 'No credit rules configured for your category. Please contact administration.')}
+                                 {t('credit.no_rules_configured', 'No credit rules configured for your category. Please contact administration.')}
                               </span>
                            </div>
                         ) : (hasRemainingBalance && remainingApps > 0) ? (
                            <div className="p-3 bg-amber-50 border border-amber-200/60 rounded-xl text-xs text-amber-800 leading-relaxed font-medium flex gap-2">
                               <AlertCircle size={14} className="shrink-0 text-amber-600 mt-0.5" />
                               <span>
-                                 {t(
-                                    'remaining_balance_blocked_banner',
+                                 {t('credit.remaining_balance_blocked_banner',
                                     'You have an active balance of RM {{balance}}. New credit applications are only permitted once your remaining balance is exhausted.',
                                     { balance: remainingBalance.toFixed(2) }
                                  )}
@@ -2267,8 +2259,7 @@ export default function CreditOverview() {
                            </div>
                         ) : (
                            <div className="p-3.5 bg-slate-50 border border-slate-100 rounded-xl text-xs text-secondary leading-relaxed font-medium">
-                              {t(
-                                 'credit_eligibility_note',
+                              {t('credit.credit_eligibility_note',
                                  'Note: The university reserves the right to limit or reject your credit applications.'
                               )}
                            </div>
@@ -2286,7 +2277,7 @@ export default function CreditOverview() {
                         onClick={handleOpenApplyPage}
                         className="w-full py-2.5 bg-primary text-white hover:bg-selected font-bold rounded-xl shadow-md hover:shadow-lg transition active:scale-95 disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none disabled:cursor-not-allowed disabled:active:scale-100 cursor-pointer flex items-center justify-center gap-2 text-sm"
                      >
-                        {t('apply_for_credit', 'Apply for Credit')}
+                        {t('credit.apply_for_credit', 'Apply for Credit')}
                      </button>
                   </div>
                )}

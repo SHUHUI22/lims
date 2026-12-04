@@ -1941,7 +1941,7 @@ export default function BookEquipment() {
                                     </div>
                                     <div className="flex items-center gap-2 min-w-0">
                                        <span className="text-xs font-bold text-primary truncate">
-                                          {t('credit')}
+                                          {t('credit.credit')}
                                        </span>
                                        {!isCreditSufficient && (
                                           <span className="inline-flex items-center justify-center font-bold px-2 py-0.5 leading-none rounded-full text-xs border whitespace-nowrap bg-light-red text-red border-red/20 shrink-0">
