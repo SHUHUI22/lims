@@ -861,7 +861,7 @@ const Dashboard = () => {
                   className="bg-white/10 hover:bg-white/15 border border-white/20 rounded-2xl p-5 flex flex-col items-start transition-all active:scale-95 duration-200 relative z-10 shrink-0 group hover:shadow-lg"
                >
                   <span className="text-xs text-white font-bold uppercase tracking-wider flex items-center gap-1.5 mb-1">
-                     <CreditCard size={14} /> {t('credit.available_credit')}
+                     <CreditCard size={14} /> {t('credit.common.available_credit')}
                   </span>
                   <div className="flex items-baseline gap-1">
                      <span className="text-3xl font-black text-yellow">
@@ -874,11 +874,11 @@ const Dashboard = () => {
                   </div>
                   {credits.is_expired ? (
                      <span className="text-xs text-slate-300 font-medium mt-1">
-                        {t('credit.amount_expired', 'RM {{amount}} expired', { amount: Number(credits.expired_amount || 0).toFixed(2) })}
+                        {t('credit.common.amount_expired', 'RM {{amount}} expired', { amount: Number(credits.expired_amount || 0).toFixed(2) })}
                      </span>
                   ) : Number(credits.pending_hold) > 0 ? (
                      <span className="text-xs text-slate-300 font-medium mt-1">
-                        {t('credit.amount_on_hold', 'RM {{amount}} on hold', { amount: Number(credits.pending_hold).toFixed(2) })}
+                        {t('credit.common.amount_on_hold', 'RM {{amount}} on hold', { amount: Number(credits.pending_hold).toFixed(2) })}
                      </span>
                   ) : null}
                </Link>

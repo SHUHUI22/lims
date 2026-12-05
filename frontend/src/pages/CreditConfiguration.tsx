@@ -56,7 +56,7 @@ export default function CreditConfiguration() {
    const { t } = useTranslation();
    const [activeTab, setActiveTab] = useState<ActiveTab>('rules');
 
-   const getErrorMessage = (err: any) => getApiErrorMessage(t, err, 'credit.action_failed');
+   const getErrorMessage = (err: any) => getApiErrorMessage(t, err, 'credit.config.action_failed');
 
    // Loading & Errors
    const [loadingRules, setLoadingRules] = useState(false);
@@ -146,7 +146,7 @@ export default function CreditConfiguration() {
          const res = await getCreditRules();
          setRules(res.data);
       } catch (err: any) {
-         setErrorRules(t('credit.unable_to_load_rules') || 'Unable to load credit rules');
+         setErrorRules(t('credit.config.unable_to_load_rules') || 'Unable to load credit rules');
       } finally {
          setLoadingRules(false);
       }
@@ -159,7 +159,7 @@ export default function CreditConfiguration() {
          const res = await getAcademicPeriods();
          setPeriods(res.data);
       } catch (err: any) {
-         setErrorPeriods(t('credit.unable_to_load_periods') || 'Unable to load academic periods');
+         setErrorPeriods(t('credit.config.unable_to_load_periods') || 'Unable to load academic periods');
       } finally {
          setLoadingPeriods(false);
       }
@@ -172,7 +172,7 @@ export default function CreditConfiguration() {
          const res = await getApprovalWorkflows();
          setWorkflows(res.data);
       } catch (err: any) {
-         setErrorWorkflows(t('credit.unable_to_load_workflows') || 'Unable to load approval workflows');
+         setErrorWorkflows(t('credit.config.unable_to_load_workflows') || 'Unable to load approval workflows');
       } finally {
          setLoadingWorkflows(false);
       }
@@ -205,19 +205,19 @@ export default function CreditConfiguration() {
 
    const getWorkflowLabel = (code: string): string => {
       if (code === 'STUDENT_UG') return t('roles.ug_student', 'Undergraduate Student');
-      if (code === 'STUDENT_PG') return t('credit.workflow_student_pg', 'Postgraduate Student');
-      if (code === 'STUDENT') return t('credit.workflow_student', 'Student');
+      if (code === 'STUDENT_PG') return t('credit.config.workflow_student_pg', 'Postgraduate Student');
+      if (code === 'STUDENT') return t('credit.config.workflow_student', 'Student');
       return t('roles.staff', 'Staff');
    };
 
    const getRenewalPeriodLabel = (type: string): string => {
       switch (String(type).toUpperCase()) {
          case 'SEMESTER':
-            return t('credit.semester', 'Semester');
+            return t('credit.common.semester', 'Semester');
          case 'ACADEMIC_YEAR':
             return t('common.academic_year', 'Academic Year');
          case 'STUDY_PERIOD':
-            return t('credit.study_period', 'Study Period');
+            return t('credit.common.study_period', 'Study Period');
          default:
             return type
                .toLowerCase()
@@ -308,7 +308,7 @@ export default function CreditConfiguration() {
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('credit.failed'),
+            title: t('credit.config.failed'),
             message: getErrorMessage(err),
          });
       }
@@ -318,7 +318,7 @@ export default function CreditConfiguration() {
       setConfirmModal({
          open: true,
          title: t('common.confirm_delete'),
-         message: t('credit.confirm_delete_rule'),
+         message: t('credit.config.confirm_delete_rule'),
          onConfirm: async () => {
             setConfirmModal(null);
             try {
@@ -328,7 +328,7 @@ export default function CreditConfiguration() {
                setStatusModal({
                   open: true,
                   type: 'error',
-                  title: t('credit.failed'),
+                  title: t('credit.config.failed'),
                   message: getErrorMessage(err),
                });
             }
@@ -393,7 +393,7 @@ export default function CreditConfiguration() {
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('credit.failed'),
+            title: t('credit.config.failed'),
             message: getErrorMessage(err),
          });
       }
@@ -403,7 +403,7 @@ export default function CreditConfiguration() {
       setConfirmModal({
          open: true,
          title: t('common.confirm_delete'),
-         message: t('credit.confirm_delete_period'),
+         message: t('credit.config.confirm_delete_period'),
          onConfirm: async () => {
             setConfirmModal(null);
             try {
@@ -413,7 +413,7 @@ export default function CreditConfiguration() {
                setStatusModal({
                   open: true,
                   type: 'error',
-                  title: t('credit.failed'),
+                  title: t('credit.config.failed'),
                   message: getErrorMessage(err),
                });
             }
@@ -424,10 +424,10 @@ export default function CreditConfiguration() {
    const handleActivatePeriod = (period: AcademicPeriod) => {
       setConfirmModal({
          open: true,
-         title: t('credit.activate'),
-         message: t('credit.confirm_activate_period', {
+         title: t('credit.config.activate'),
+         message: t('credit.config.confirm_activate_period', {
             name: period.period_name,
-            type: period.period_type === 'ACADEMIC_YEAR' ? t('common.academic_year') : t('credit.semester'),
+            type: period.period_type === 'ACADEMIC_YEAR' ? t('common.academic_year') : t('credit.common.semester'),
          }),
          onConfirm: async () => {
             setConfirmModal(null);
@@ -438,7 +438,7 @@ export default function CreditConfiguration() {
                setStatusModal({
                   open: true,
                   type: 'error',
-                  title: t('credit.failed'),
+                  title: t('credit.config.failed'),
                   message: getErrorMessage(err),
                });
             }
@@ -516,7 +516,7 @@ export default function CreditConfiguration() {
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('credit.action_failed'),
+            title: t('credit.config.action_failed'),
             message: getErrorMessage(err),
          });
       } finally {
@@ -540,8 +540,8 @@ export default function CreditConfiguration() {
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('credit.approver_conflict_title', 'Approver Assignment Conflict'),
-            message: t('credit.deputy_dean_pg_mismatch',
+            title: t('credit.config.approver_conflict_title', 'Approver Assignment Conflict'),
+            message: t('credit.config.deputy_dean_pg_mismatch',
                'Deputy Dean (Postgraduate) cannot be assigned to the Undergraduate Student workflow.'
             ),
          });
@@ -552,8 +552,8 @@ export default function CreditConfiguration() {
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('credit.approver_conflict_title', 'Approver Assignment Conflict'),
-            message: t('credit.deputy_dean_ug_mismatch',
+            title: t('credit.config.approver_conflict_title', 'Approver Assignment Conflict'),
+            message: t('credit.config.deputy_dean_ug_mismatch',
                'Deputy Dean (Undergraduate) cannot be assigned to the Postgraduate Student workflow.'
             ),
          });
@@ -584,8 +584,8 @@ export default function CreditConfiguration() {
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('credit.approver_conflict_title', 'Approver Assignment Conflict'),
-            message: t('credit.same_person_multi_stage', {
+            title: t('credit.config.approver_conflict_title', 'Approver Assignment Conflict'),
+            message: t('credit.config.same_person_multi_stage', {
                name: selectedStaff.full_name,
                defaultValue: `${selectedStaff.full_name} is already assigned to another stage for this faculty/department. The same person cannot be assigned to both stages.`,
             }),
@@ -611,8 +611,8 @@ export default function CreditConfiguration() {
             setStatusModal({
                open: true,
                type: 'error',
-               title: t('credit.approver_conflict_title', 'Approver Assignment Conflict'),
-               message: t('credit.identical_approver_assigned', {
+               title: t('credit.config.approver_conflict_title', 'Approver Assignment Conflict'),
+               message: t('credit.config.identical_approver_assigned', {
                   name: selectedStaff.full_name,
                   defaultValue: `${selectedStaff.full_name} is already assigned as the approver for this stage for this faculty/department.`,
                }),
@@ -625,8 +625,8 @@ export default function CreditConfiguration() {
             setStatusModal({
                open: true,
                type: 'error',
-               title: t('credit.approver_conflict_title', 'Approver Assignment Conflict'),
-               message: t('credit.slot_already_occupied', {
+               title: t('credit.config.approver_conflict_title', 'Approver Assignment Conflict'),
+               message: t('credit.config.slot_already_occupied', {
                   name: existingSlot.approver_user.full_name,
                   defaultValue: `An approver (${existingSlot.approver_user.full_name}) is already assigned to this stage for this faculty/department. Please edit the existing entry instead.`,
                }),
@@ -652,7 +652,7 @@ export default function CreditConfiguration() {
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('credit.action_failed'),
+            title: t('credit.config.action_failed'),
             message: getErrorMessage(err),
          });
       } finally {
@@ -664,7 +664,7 @@ export default function CreditConfiguration() {
       setConfirmModal({
          open: true,
          title: t('common.confirm_delete'),
-         message: t('credit.confirm_delete_approver'),
+         message: t('credit.config.confirm_delete_approver'),
          onConfirm: async () => {
             setConfirmModal(null);
             try {
@@ -675,7 +675,7 @@ export default function CreditConfiguration() {
                setStatusModal({
                   open: true,
                   type: 'error',
-                  title: t('credit.action_failed'),
+                  title: t('credit.config.action_failed'),
                   message: getErrorMessage(err),
                });
             }
@@ -749,7 +749,7 @@ export default function CreditConfiguration() {
             const emailMatch = row.approver_user?.email?.toLowerCase().includes(q);
             const posMatch = getPositionTitle(row.approver_position_code)?.toLowerCase().includes(q);
             const facMatch = row.faculty_name?.toLowerCase().includes(q);
-            const deptMatch = (row.department_name || t('credit.all_departments', 'All Departments'))?.toLowerCase().includes(q);
+            const deptMatch = (row.department_name || t('credit.config.all_departments', 'All Departments'))?.toLowerCase().includes(q);
             const wfMatch = getWorkflowLabel(row.workflow_code)?.toLowerCase().includes(q);
             if (!nameMatch && !emailMatch && !posMatch && !facMatch && !wfMatch && !deptMatch) {
                return false;
@@ -792,7 +792,7 @@ export default function CreditConfiguration() {
             <div className="max-w-2xl">
                <h1 className="text-3xl font-bold text-primary">{t('nav.credit_configuration')}</h1>
                <p className="mt-2 text-secondary">
-                  {t('credit.credit_configuration_desc')}
+                  {t('credit.config.credit_configuration_desc')}
                </p>
             </div>
          </div>
@@ -810,7 +810,7 @@ export default function CreditConfiguration() {
                      }`}
                >
                   <Layers3 size={15} className={activeTab === 'rules' ? 'text-primary' : 'text-secondary'} />
-                  <span>{t('credit.credit_rules')}</span>
+                  <span>{t('credit.config.credit_rules')}</span>
                </button>
 
                {/* Tab 2: Assign Approver */}
@@ -823,7 +823,7 @@ export default function CreditConfiguration() {
                      }`}
                >
                   <UserCheck size={15} className={activeTab === 'approvers' ? 'text-primary' : 'text-secondary'} />
-                  <span>{t('credit.assign_approver')}</span>
+                  <span>{t('credit.config.assign_approver')}</span>
                </button>
 
                {/* Tab 3: Academic Periods */}
@@ -836,7 +836,7 @@ export default function CreditConfiguration() {
                      }`}
                >
                   <CalendarDays size={15} className={activeTab === 'periods' ? 'text-primary' : 'text-secondary'} />
-                  <span>{t('credit.academic_periods')}</span>
+                  <span>{t('credit.config.academic_periods')}</span>
                </button>
             </div>
          </div>
@@ -851,7 +851,7 @@ export default function CreditConfiguration() {
                      className="flex items-center gap-2 bg-primary text-white hover:bg-selected px-5 py-3 rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition cursor-pointer"
                   >
                      <Plus size={18} />
-                     {t('credit.add_credit_rule')}
+                     {t('credit.config.add_credit_rule')}
                   </button>
                </div>
 
@@ -886,10 +886,10 @@ export default function CreditConfiguration() {
                            <thead className="bg-field">
                               <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
                                  <th className="px-6 py-3.5">{t('common.user_category')}</th>
-                                 <th className="px-6 py-3.5">{t('credit.max_credit_limit')}</th>
-                                 <th className="px-6 py-3.5">{t('credit.renewal_period')}</th>
-                                 <th className="px-6 py-3.5">{t('credit.applications_per_period')}</th>
-                                 <th className="px-6 py-3.5">{t('credit.total_application_limit')}</th>
+                                 <th className="px-6 py-3.5">{t('credit.common.max_credit_limit')}</th>
+                                 <th className="px-6 py-3.5">{t('credit.common.renewal_period')}</th>
+                                 <th className="px-6 py-3.5">{t('credit.config.applications_per_period')}</th>
+                                 <th className="px-6 py-3.5">{t('credit.config.total_application_limit')}</th>
                                  <th className="px-6 py-3.5 text-right">{t('common.actions')}</th>
                               </tr>
                            </thead>
@@ -901,17 +901,17 @@ export default function CreditConfiguration() {
                                     <td className="px-6 py-3.5 align-middle font-semibold text-xs text-primary whitespace-nowrap">{getRenewalPeriodLabel(rule.validity_type)}</td>
                                     <td className="px-6 py-3.5 align-middle">
                                        <span className="bg-light-indigo/20 text-indigo px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap">
-                                          {rule.max_application} {t('credit.applications')}
+                                          {rule.max_application} {t('credit.config.applications')}
                                        </span>
                                     </td>
                                     <td className="px-6 py-3.5 align-middle">
                                        {rule.max_lifetime_grants !== null ? (
                                           <span className="bg-light-indigo/20 text-indigo px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap">
-                                             {rule.max_lifetime_grants} {t('credit.applications')}
+                                             {rule.max_lifetime_grants} {t('credit.config.applications')}
                                           </span>
                                        ) : (
                                           <span className="bg-light-indigo/20 text-indigo px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap">
-                                             {rule.validity_type === 'STUDY_PERIOD' ? t('common.not_applicable') : t('credit.no_overall_limit')}
+                                             {rule.validity_type === 'STUDY_PERIOD' ? t('common.not_applicable') : t('credit.common.no_overall_limit')}
                                           </span>
                                        )}
                                     </td>
@@ -955,7 +955,7 @@ export default function CreditConfiguration() {
                      className="flex items-center gap-2 bg-primary text-white hover:bg-selected px-5 py-3 rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition cursor-pointer active:scale-95"
                   >
                      <Plus size={18} />
-                     {t('credit.assign_approver')}
+                     {t('credit.config.assign_approver')}
                   </button>
                </div>
 
@@ -967,7 +967,7 @@ export default function CreditConfiguration() {
                         type="text"
                         value={approverSearchQuery}
                         onChange={(e) => setApproverSearchQuery(e.target.value)}
-                        placeholder={t('credit.search_approver_placeholder',
+                        placeholder={t('credit.config.search_approver_placeholder',
                            'Search by approver name, email, position, or faculty...'
                         )}
                         className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
@@ -1006,7 +1006,7 @@ export default function CreditConfiguration() {
                         aria-label="Filter by workflow"
                         className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                      >
-                        <option value="ALL">{t('credit.all_workflows', 'All Workflows')}</option>
+                        <option value="ALL">{t('credit.config.all_workflows', 'All Workflows')}</option>
                         {workflows.length > 0 ? (
                            workflows.map((wf) => (
                               <option key={wf.workflow_code} value={wf.workflow_code}>
@@ -1016,7 +1016,7 @@ export default function CreditConfiguration() {
                         ) : (
                            <>
                               <option value="STUDENT_UG">{t('roles.ug_student', 'Undergraduate Student')}</option>
-                              <option value="STUDENT_PG">{t('credit.workflow_student_pg', 'Postgraduate Student')}</option>
+                              <option value="STUDENT_PG">{t('credit.config.workflow_student_pg', 'Postgraduate Student')}</option>
                               <option value="STAFF">{t('roles.staff', 'Staff')}</option>
                            </>
                         )}
@@ -1034,10 +1034,10 @@ export default function CreditConfiguration() {
                         aria-label="Filter by stage"
                         className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                      >
-                        <option value="ALL">{t('credit.all_stages', 'All Stages')}</option>
-                        <option value="1">{t('credit.stage_label', { stage: 1 })}</option>
-                        <option value="2">{t('credit.stage_label', { stage: 2 })}</option>
-                        <option value="3">{t('credit.stage_label', { stage: 3 })}</option>
+                        <option value="ALL">{t('credit.common.all_stages', 'All Stages')}</option>
+                        <option value="1">{t('credit.config.stage_label', { stage: 1 })}</option>
+                        <option value="2">{t('credit.config.stage_label', { stage: 2 })}</option>
+                        <option value="3">{t('credit.config.stage_label', { stage: 3 })}</option>
                      </select>
                      <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
                         <ChevronDown size={14} />
@@ -1076,15 +1076,15 @@ export default function CreditConfiguration() {
                ) : approverRows.length === 0 ? (
                   <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Inbox size={48} className="mb-2 opacity-40 text-primary" />
-                     <p className="text-lg font-bold text-secondary">{t('credit.no_approvers_configured')}</p>
+                     <p className="text-lg font-bold text-secondary">{t('credit.config.no_approvers_configured')}</p>
                      <p className="text-sm font-medium text-secondary mt-1">
-                        {t('credit.no_approvers_configured_desc')}
+                        {t('credit.config.no_approvers_configured_desc')}
                      </p>
                   </div>
                ) : filteredApproverRows.length === 0 ? (
                   <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Inbox size={48} className="mb-2 opacity-40 text-primary" />
-                     <p className="text-lg font-bold text-secondary">{t('credit.no_approvers_match_filter', 'No approvers match the filter criteria.')}</p>
+                     <p className="text-lg font-bold text-secondary">{t('credit.config.no_approvers_match_filter', 'No approvers match the filter criteria.')}</p>
                      <p className="text-sm font-medium text-secondary mt-1">
                         {t('common.try_clearing_filters', 'Try clearing filters or changing your search term.')}
                      </p>
@@ -1097,10 +1097,10 @@ export default function CreditConfiguration() {
                               <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
                                  <th className="px-6 py-3.5">{t('common.faculty')}</th>
                                  <th className="px-6 py-3.5">{t('common.department')}</th>
-                                 <th className="px-6 py-3.5">{t('credit.workflow')}</th>
-                                 <th className="px-6 py-3.5 whitespace-nowrap min-w-[110px]">{t('credit.stage')}</th>
-                                 <th className="px-6 py-3.5">{t('credit.position')}</th>
-                                 <th className="px-6 py-3.5">{t('credit.approver')}</th>
+                                 <th className="px-6 py-3.5">{t('credit.config.workflow')}</th>
+                                 <th className="px-6 py-3.5 whitespace-nowrap min-w-[110px]">{t('credit.common.stage')}</th>
+                                 <th className="px-6 py-3.5">{t('credit.common.position')}</th>
+                                 <th className="px-6 py-3.5">{t('credit.common.approver')}</th>
                                  <th className="px-6 py-3.5 text-right">{t('common.actions')}</th>
                               </tr>
                            </thead>
@@ -1115,7 +1115,7 @@ export default function CreditConfiguration() {
                                           row.department_name
                                        ) : (
                                           <span className="text-secondary italic text-xs">
-                                             {t('credit.all_departments', 'All Departments')}
+                                             {t('credit.config.all_departments', 'All Departments')}
                                           </span>
                                        )}
                                     </td>
@@ -1124,7 +1124,7 @@ export default function CreditConfiguration() {
                                     </td>
                                     <td className="px-6 py-3.5 align-middle">
                                        <span className="bg-light-indigo/20 text-indigo px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap">
-                                          {t('credit.stage_label', { stage: row.stage_order })}
+                                          {t('credit.config.stage_label', { stage: row.stage_order })}
                                        </span>
                                     </td>
                                     <td className="px-6 py-3.5 align-middle font-semibold text-xs text-primary">
@@ -1176,7 +1176,7 @@ export default function CreditConfiguration() {
                      className="flex items-center gap-2 bg-primary text-white hover:bg-selected px-5 py-3 rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition cursor-pointer"
                   >
                      <Plus size={18} />
-                     {t('credit.add_academic_period')}
+                     {t('credit.config.add_academic_period')}
                   </button>
                </div>
 
@@ -1210,10 +1210,10 @@ export default function CreditConfiguration() {
                         <table className="w-full text-left border-collapse">
                            <thead className="bg-field">
                               <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                                 <th className="px-6 py-3.5">{t('credit.period_name')}</th>
-                                 <th className="px-6 py-3.5">{t('credit.period_type')}</th>
-                                 <th className="px-6 py-3.5">{t('credit.start_date')}</th>
-                                 <th className="px-6 py-3.5">{t('credit.end_date')}</th>
+                                 <th className="px-6 py-3.5">{t('credit.config.period_name')}</th>
+                                 <th className="px-6 py-3.5">{t('credit.config.period_type')}</th>
+                                 <th className="px-6 py-3.5">{t('credit.config.start_date')}</th>
+                                 <th className="px-6 py-3.5">{t('credit.config.end_date')}</th>
                                  <th className="px-6 py-3.5">{t('common.status')}</th>
                                  <th className="px-6 py-3.5 text-right">{t('common.actions')}</th>
                               </tr>
@@ -1226,7 +1226,7 @@ export default function CreditConfiguration() {
                                        {period.period_type === 'ACADEMIC_YEAR'
                                           ? t('common.academic_year')
                                           : period.period_type === 'SEMESTER'
-                                             ? t('credit.semester')
+                                             ? t('credit.common.semester')
                                              : period.period_type}
                                     </td>
                                     <td className="px-6 py-3.5 align-middle font-semibold text-xs text-primary">{formatDate(period.start_date)}</td>
@@ -1238,11 +1238,11 @@ export default function CreditConfiguration() {
                                           </span>
                                        ) : period.status === 'PASSED' ? (
                                           <span className="inline-flex items-center justify-center font-bold text-red bg-light-red w-24 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap border-red/20">
-                                             <span>{t('credit.period_passed')}</span>
+                                             <span>{t('credit.config.period_passed')}</span>
                                           </span>
                                        ) : (
                                           <span className="inline-flex items-center justify-center font-bold text-yellow bg-light-yellow w-24 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap border-yellow/20">
-                                             <span>{t('credit.period_upcoming')}</span>
+                                             <span>{t('credit.config.period_upcoming')}</span>
                                           </span>
                                        )}
                                     </td>
@@ -1252,11 +1252,11 @@ export default function CreditConfiguration() {
                                              <button
                                                 type="button"
                                                 onClick={() => handleActivatePeriod(period)}
-                                                title={t('credit.activate')}
+                                                title={t('credit.config.activate')}
                                                 className="flex items-center gap-1.5 bg-light-green text-green hover:bg-green hover:text-white font-bold px-3 py-1.5 rounded-lg text-xs transition cursor-pointer border border-green shadow-xs"
                                              >
                                                 <CheckCircle size={14} />
-                                                {t('credit.activate')}
+                                                {t('credit.config.activate')}
                                              </button>
                                           )}
                                           <button
@@ -1300,7 +1300,7 @@ export default function CreditConfiguration() {
                   {/* Modal Header */}
                   <div className="p-5 border-b border-light-gray bg-field shrink-0">
                      <h3 className="text-2xl font-semibold text-primary">
-                        {editingRuleId ? t('credit.edit_credit_rule') : t('credit.add_credit_rule')}
+                        {editingRuleId ? t('credit.config.edit_credit_rule') : t('credit.config.add_credit_rule')}
                      </h3>
                   </div>
 
@@ -1330,7 +1330,7 @@ export default function CreditConfiguration() {
 
                         {/* Credit Limit */}
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('credit.max_credit_limit')} (RM) <span className="text-red">*</span></label>
+                           <label className="text-sm font-semibold text-secondary">{t('credit.common.max_credit_limit')} (RM) <span className="text-red">*</span></label>
                            <input
                               type="number"
                               step="0.01"
@@ -1344,7 +1344,7 @@ export default function CreditConfiguration() {
 
                         {/* Renewal Period */}
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('credit.renewal_period')} <span className="text-red">*</span></label>
+                           <label className="text-sm font-semibold text-secondary">{t('credit.common.renewal_period')} <span className="text-red">*</span></label>
                            <div className="relative">
                               <select
                                  value={ruleForm.validity_type}
@@ -1359,9 +1359,9 @@ export default function CreditConfiguration() {
                                  }}
                                  className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
                               >
-                                 <option value="SEMESTER">{t('credit.semester', 'Semester')}</option>
+                                 <option value="SEMESTER">{t('credit.common.semester', 'Semester')}</option>
                                  <option value="ACADEMIC_YEAR">{t('common.academic_year', 'Academic Year')}</option>
-                                 <option value="STUDY_PERIOD">{t('credit.study_period', 'Study Period')}</option>
+                                 <option value="STUDY_PERIOD">{t('credit.common.study_period', 'Study Period')}</option>
                               </select>
                               <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
                                  <ChevronDown size={16} />
@@ -1371,7 +1371,7 @@ export default function CreditConfiguration() {
 
                         {/* Applications per Period */}
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('credit.applications_per_period')} <span className="text-red">*</span></label>
+                           <label className="text-sm font-semibold text-secondary">{t('credit.config.applications_per_period')} <span className="text-red">*</span></label>
                            <input
                               type="number"
                               step="1"
@@ -1387,7 +1387,7 @@ export default function CreditConfiguration() {
                         <div className="flex flex-col gap-2">
                            <div className="flex justify-between items-center">
                               <label className="text-sm font-semibold text-secondary">
-                                 {t('credit.total_application_limit')} {!ruleForm.isLifetimeGrantsUnlimited && ruleForm.validity_type !== 'STUDY_PERIOD' && <span className="text-red">*</span>}
+                                 {t('credit.config.total_application_limit')} {!ruleForm.isLifetimeGrantsUnlimited && ruleForm.validity_type !== 'STUDY_PERIOD' && <span className="text-red">*</span>}
                               </label>
                               {ruleForm.validity_type !== 'STUDY_PERIOD' && (
                                  <label className="flex items-center gap-2 text-xs font-semibold text-secondary cursor-pointer select-none">
@@ -1403,7 +1403,7 @@ export default function CreditConfiguration() {
                                        }
                                        className="rounded border-light-gray text-primary focus:ring-primary"
                                     />
-                                    {t('credit.no_overall_limit')}
+                                    {t('credit.common.no_overall_limit')}
                                  </label>
                               )}
                            </div>
@@ -1433,7 +1433,7 @@ export default function CreditConfiguration() {
                            type="submit"
                            className="px-4 py-2 bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 shadow-xs"
                         >
-                           {editingRuleId ? t('common.save_changes') : t('credit.add_credit_rule')}
+                           {editingRuleId ? t('common.save_changes') : t('credit.config.add_credit_rule')}
                         </button>
                      </div>
                   </form>
@@ -1454,7 +1454,7 @@ export default function CreditConfiguration() {
                   {/* Modal Header */}
                   <div className="p-5 border-b border-light-gray bg-field shrink-0">
                      <h3 className="text-2xl font-semibold text-primary">
-                        {editingPeriodId ? t('credit.edit_academic_period') : t('credit.add_academic_period')}
+                        {editingPeriodId ? t('credit.config.edit_academic_period') : t('credit.config.add_academic_period')}
                      </h3>
                   </div>
 
@@ -1463,7 +1463,7 @@ export default function CreditConfiguration() {
                      <div className="p-6 space-y-4 overflow-y-auto flex-1">
                         {/* Period Name */}
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('credit.period_name')} <span className="text-red">*</span></label>
+                           <label className="text-sm font-semibold text-secondary">{t('credit.config.period_name')} <span className="text-red">*</span></label>
                            <input
                               type="text"
                               placeholder="e.g., Semester 1 2026/2027"
@@ -1476,7 +1476,7 @@ export default function CreditConfiguration() {
 
                         {/* Period Type */}
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('credit.period_type')} <span className="text-red">*</span></label>
+                           <label className="text-sm font-semibold text-secondary">{t('credit.config.period_type')} <span className="text-red">*</span></label>
                            <div className="relative">
                               <select
                                  value={periodForm.period_type}
@@ -1488,7 +1488,7 @@ export default function CreditConfiguration() {
                                  }
                                  className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
                               >
-                                 <option value="SEMESTER">{t('credit.semester')}</option>
+                                 <option value="SEMESTER">{t('credit.common.semester')}</option>
                                  <option value="ACADEMIC_YEAR">{t('common.academic_year')}</option>
                               </select>
                               <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
@@ -1499,7 +1499,7 @@ export default function CreditConfiguration() {
 
                         {/* Start Date */}
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('credit.start_date')} <span className="text-red">*</span></label>
+                           <label className="text-sm font-semibold text-secondary">{t('credit.config.start_date')} <span className="text-red">*</span></label>
                            <input
                               type="date"
                               required
@@ -1511,7 +1511,7 @@ export default function CreditConfiguration() {
 
                         {/* End Date */}
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('credit.end_date')} <span className="text-red">*</span></label>
+                           <label className="text-sm font-semibold text-secondary">{t('credit.config.end_date')} <span className="text-red">*</span></label>
                            <input
                               type="date"
                               required
@@ -1535,9 +1535,9 @@ export default function CreditConfiguration() {
                                  }
                                  className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
                               >
-                                 <option value="UPCOMING">{t('credit.period_upcoming')}</option>
+                                 <option value="UPCOMING">{t('credit.config.period_upcoming')}</option>
                                  <option value="ACTIVE">{t('common.active')}</option>
-                                 <option value="PASSED">{t('credit.period_passed')}</option>
+                                 <option value="PASSED">{t('credit.config.period_passed')}</option>
                               </select>
                               <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
                                  <ChevronDown size={16} />
@@ -1559,7 +1559,7 @@ export default function CreditConfiguration() {
                            type="submit"
                            className="px-4 py-2 bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 shadow-xs"
                         >
-                           {editingPeriodId ? t('common.save_changes') : t('credit.add_academic_period')}
+                           {editingPeriodId ? t('common.save_changes') : t('credit.config.add_academic_period')}
                         </button>
                      </div>
                   </form>
@@ -1580,7 +1580,7 @@ export default function CreditConfiguration() {
                   {/* Modal Header */}
                   <div className="p-5 border-b border-light-gray bg-field shrink-0">
                      <h3 className="text-2xl font-semibold text-primary">
-                        {editingApproverId ? t('credit.edit_approver', 'Edit Approver') : t('credit.assign_approver')}
+                        {editingApproverId ? t('credit.config.edit_approver', 'Edit Approver') : t('credit.config.assign_approver')}
                      </h3>
                   </div>
 
@@ -1591,18 +1591,18 @@ export default function CreditConfiguration() {
                         <div className="p-3 bg-primary/10 border border-primary/20 rounded-xl text-xs text-primary leading-relaxed font-medium">
                            <span className="font-bold block mb-0.5">
                               {selectedWorkflowCode === 'STUDENT_UG'
-                                 ? t('credit.workflow_student_ug_title')
+                                 ? t('credit.config.workflow_student_ug_title')
                                  : selectedWorkflowCode === 'STUDENT_PG'
-                                 ? t('credit.workflow_student_pg_title')
-                                 : t('credit.workflow_student_title')}
+                                 ? t('credit.config.workflow_student_pg_title')
+                                 : t('credit.config.workflow_student_title')}
                            </span>
-                           <span>{t('credit.workflow_student_desc')}</span>
+                           <span>{t('credit.config.workflow_student_desc')}</span>
                         </div>
                      )}
                      {selectedWorkflowCode === 'STAFF' && (
                         <div className="p-3 bg-primary/10 border border-primary/20 rounded-xl text-xs text-primary leading-relaxed font-medium">
-                           <span className="font-bold block mb-0.5">{t('credit.workflow_staff_title')}</span>
-                           <span>{t('credit.workflow_staff_desc')}</span>
+                           <span className="font-bold block mb-0.5">{t('credit.config.workflow_staff_title')}</span>
+                           <span>{t('credit.config.workflow_staff_desc')}</span>
                         </div>
                      )}
 
@@ -1610,7 +1610,7 @@ export default function CreditConfiguration() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                            {/* Select Workflow */}
                            <div className="flex flex-col gap-2">
-                              <label className="text-sm font-semibold text-secondary">{t('credit.workflow')} <span className="text-red">*</span></label>
+                              <label className="text-sm font-semibold text-secondary">{t('credit.config.workflow')} <span className="text-red">*</span></label>
                               <div className="relative">
                                  <select
                                     required
@@ -1636,7 +1636,7 @@ export default function CreditConfiguration() {
                                     }}
                                     className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
                                  >
-                                    <option value="">{t('credit.select_workflow')}</option>
+                                    <option value="">{t('credit.config.select_workflow')}</option>
                                     {workflows.map((wf) => (
                                        <option key={wf.workflow_id} value={wf.workflow_code}>
                                           {getWorkflowLabel(wf.workflow_code)}
@@ -1651,7 +1651,7 @@ export default function CreditConfiguration() {
 
                            {/* Select Stage */}
                            <div className="flex flex-col gap-2">
-                              <label className="text-sm font-semibold text-secondary">{t('credit.stage')} <span className="text-red">*</span></label>
+                              <label className="text-sm font-semibold text-secondary">{t('credit.common.stage')} <span className="text-red">*</span></label>
                               <div className="relative">
                                  <select
                                     required
@@ -1666,10 +1666,10 @@ export default function CreditConfiguration() {
                                     }}
                                     className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
                                  >
-                                    <option value="">{t('credit.select_stage')}</option>
+                                    <option value="">{t('credit.config.select_stage')}</option>
                                     {currentWorkflowStages.map((stage) => (
                                        <option key={stage.stage_id} value={stage.stage_id}>
-                                          {t('credit.stage_label', { stage: stage.stage_order })}
+                                          {t('credit.config.stage_label', { stage: stage.stage_order })}
                                        </option>
                                     ))}
                                  </select>
@@ -1712,7 +1712,7 @@ export default function CreditConfiguration() {
 
                            {/* Select Position */}
                            <div className="flex flex-col gap-2">
-                              <label className="text-sm font-semibold text-secondary">{t('credit.position')} <span className="text-red">*</span></label>
+                              <label className="text-sm font-semibold text-secondary">{t('credit.common.position')} <span className="text-red">*</span></label>
                               <div className="relative">
                                  <select
                                     required
@@ -1726,7 +1726,7 @@ export default function CreditConfiguration() {
                                     }}
                                     className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
                                  >
-                                    <option value="">{t('credit.select_position')}</option>
+                                    <option value="">{t('credit.config.select_position')}</option>
                                     {positions.map((pos) => (
                                        <option key={pos.code} value={pos.code}>
                                           {pos.title}
@@ -1781,12 +1781,12 @@ export default function CreditConfiguration() {
                                  {isSearchingStaff ? (
                                     <>
                                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                                       <span>{t('credit.searching_staff')}</span>
+                                       <span>{t('credit.config.searching_staff')}</span>
                                     </>
                                  ) : (
                                     <>
                                        <Search size={16} />
-                                       <span>{t('credit.search_staff')}</span>
+                                       <span>{t('credit.config.search_staff')}</span>
                                     </>
                                  )}
                               </button>
@@ -1797,11 +1797,11 @@ export default function CreditConfiguration() {
                      {/* Matching People (Search Results) */}
                      {hasSearched && (
                         <div className="space-y-3 pt-3 border-t border-light-gray animate-in fade-in duration-200">
-                           <h4 className="text-sm font-bold text-primary">{t('credit.matching_people')}</h4>
+                           <h4 className="text-sm font-bold text-primary">{t('credit.config.matching_people')}</h4>
 
                            {searchResults.length === 0 ? (
                               <div className="p-4 rounded-xl bg-field border border-light-gray text-center text-secondary text-sm">
-                                 <p className="font-semibold text-secondary">{t('credit.no_matching_staff_found')}</p>
+                                 <p className="font-semibold text-secondary">{t('credit.config.no_matching_staff_found')}</p>
                               </div>
                            ) : (
                               <div className="space-y-2.5 max-h-48 overflow-y-auto pr-1">
@@ -1839,7 +1839,7 @@ export default function CreditConfiguration() {
                                                 : 'bg-primary text-white hover:bg-selected shadow-xs'
                                                 }`}
                                           >
-                                             {isSelected ? t('credit.selected_staff') : t('common.select')}
+                                             {isSelected ? t('credit.config.selected_staff') : t('common.select')}
                                           </button>
                                        </div>
                                     );
@@ -1871,10 +1871,10 @@ export default function CreditConfiguration() {
                         {isSavingApprover ? (
                            <div className="flex items-center gap-2">
                               <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                              <span>{t('credit.saving_approver')}</span>
+                              <span>{t('credit.config.saving_approver')}</span>
                            </div>
                         ) : (
-                           <span>{editingApproverId ? t('common.save_changes', 'Save Changes') : t('credit.save_approver')}</span>
+                           <span>{editingApproverId ? t('common.save_changes', 'Save Changes') : t('credit.config.save_approver')}</span>
                         )}
                      </button>
                   </div>

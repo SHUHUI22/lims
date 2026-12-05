@@ -139,13 +139,13 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
       const headers = [
          t('booking.booking_id'),
          t('common.date'),
-         t('reports.time'),
+         t('reports.common.time'),
          t('common.laboratory'),
          t('equipment.equipment'),
          t('common.user'),
-         t('reports.user_email'),
+         t('reports.common.user_email'),
          t('common.hours'),
-         t('reports.cost_rm'),
+         t('reports.booking.cost_rm'),
          t('booking.payment_method'),
          t('common.status'),
       ];
@@ -165,7 +165,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
       ]);
 
       downloadXlsxWorkbook(
-         [{ name: t('reports.booking_report'), headers, rows }],
+         [{ name: t('reports.booking.booking_report'), headers, rows }],
          buildReportExportFilename('Booking', metadata.dateFrom, metadata.dateTo, 'xlsx')
       );
    };
@@ -217,13 +217,13 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
          doc.setFontSize(15);
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
-         doc.text(t('reports.booking_report'), margin + logoWidth + 9, 18.5);
+         doc.text(t('reports.booking.booking_report'), margin + logoWidth + 9, 18.5);
 
          // Top Right: Generated On (same row as logo)
          doc.setFontSize(8.5);
          doc.setTextColor(113, 128, 150);
          doc.setFont('helvetica', 'normal');
-         doc.text(t('reports.generated_on'), pageWidth - margin, 15, { align: 'right' });
+         doc.text(t('reports.common.generated_on'), pageWidth - margin, 15, { align: 'right' });
          doc.setFontSize(9.5);
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
@@ -243,7 +243,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
          const periodFormatted = `${formatDateFullMonth(metadata.dateFrom)} - ${formatDateFullMonth(metadata.dateTo)}`;
-         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('common.laboratory')}: ${resolvedNames.lab}   |   ${t('equipment.equipment')}: ${resolvedNames.equipment}   |   ${t('reports.period')}: ${periodFormatted}`;
+         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('common.laboratory')}: ${resolvedNames.lab}   |   ${t('equipment.equipment')}: ${resolvedNames.equipment}   |   ${t('reports.common.period')}: ${periodFormatted}`;
          doc.text(paramText, margin + 4, 33.5);
 
          // Wait brief moment to ensure all SVG charts and labels are settled
@@ -273,13 +273,13 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
             doc.setFontSize(13);
             doc.setFont('helvetica', 'bold');
             doc.setTextColor(0, 51, 102);
-            doc.text(t('reports.booking_records'), margin, 16);
+            doc.text(t('reports.booking.booking_records'), margin, 16);
 
             doc.setFontSize(8.5);
             doc.setFont('helvetica', 'normal');
             doc.setTextColor(113, 128, 150);
             doc.text(
-               t('reports.records_matching_filter', { count: filteredRecords.length }),
+               t('reports.common.records_matching_filter', { count: filteredRecords.length }),
                margin,
                21
             );
@@ -287,12 +287,12 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
             const tableHeaders = [
                t('booking.booking_id'),
                t('common.date'),
-               t('reports.time'),
+               t('reports.common.time'),
                t('common.laboratory'),
                t('equipment.equipment'),
                t('common.user'),
                t('common.hours'),
-               t('reports.cost_rm'),
+               t('reports.booking.cost_rm'),
                t('booking.method'),
                t('common.status'),
             ];
@@ -364,7 +364,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(8);
             doc.setTextColor(150);
-            doc.text(t('reports.page_x_of_y', { page: i, total: totalPages }), pageWidth - margin, pageHeight - 8, {
+            doc.text(t('reports.common.page_x_of_y', { page: i, total: totalPages }), pageWidth - margin, pageHeight - 8, {
                align: 'right',
             });
          }
@@ -382,7 +382,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
          {/* Report Banner & Export Controls */}
          <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-light-gray shadow-xs">
             <div>
-               <h2 className="text-base font-extrabold text-primary">{t('reports.booking_report')}</h2>
+               <h2 className="text-base font-extrabold text-primary">{t('reports.booking.booking_report')}</h2>
                <p className="text-xs text-secondary mt-0.5">
                   <span>{resolvedNames.faculty}</span>
                   {' • '}
@@ -401,19 +401,19 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                   onClick={handleExportExcel}
                   disabled={filteredRecords.length === 0}
                   className="inline-flex items-center rounded-xl bg-teal hover:bg-green px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-                  title={t('reports.download_excel_tooltip')}
+                  title={t('reports.common.download_excel_tooltip')}
                >
-                  <span>{t('reports.export_excel')}</span>
+                  <span>{t('reports.common.export_excel')}</span>
                </button>
                <button
                   type="button"
                   onClick={handleExportPdf}
                   disabled={exportingPdf}
                   className="inline-flex items-center rounded-xl bg-red hover:bg-red-max px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:opacity-50"
-                  title={t('reports.export_pdf')}
+                  title={t('reports.common.export_pdf')}
                >
                   {exportingPdf && <Loader2 size={13} className="animate-spin mr-1.5" />}
-                  <span>{exportingPdf ? t('reports.exporting_pdf') : t('reports.export_pdf')}</span>
+                  <span>{exportingPdf ? t('reports.common.exporting_pdf') : t('reports.common.export_pdf')}</span>
                </button>
             </div>
          </div>
@@ -424,11 +424,11 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                {/* Card 1: Total Bookings */}
                <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs">
-                  <p className="text-sm font-semibold text-secondary">{t('reports.total_bookings')}</p>
+                  <p className="text-sm font-semibold text-secondary">{t('reports.common.total_bookings')}</p>
                   <p className="mt-1 text-2xl font-black text-primary">
                      {data.summary.total_bookings}
                   </p>
-                  <p className="text-xs text-secondary mt-0.5">{t('reports.across_selected_timeframe')}</p>
+                  <p className="text-xs text-secondary mt-0.5">{t('reports.common.across_selected_timeframe')}</p>
                </div>
 
                {/* Card 2: Completed */}
@@ -438,18 +438,18 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                      {data.summary.completed}
                   </p>
                   <p className="text-xs text-secondary mt-0.5">
-                     {t('reports.completed_rate_suffix', { rate: data.summary.completed_rate })}
+                     {t('reports.booking.completed_rate_suffix', { rate: data.summary.completed_rate })}
                   </p>
                </div>
 
                {/* Card 3: No Show Rate */}
                <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs">
-                  <p className="text-sm font-semibold text-secondary">{t('reports.no_show_rate')}</p>
+                  <p className="text-sm font-semibold text-secondary">{t('reports.booking.no_show_rate')}</p>
                   <p className="mt-1 text-2xl font-black text-red">
                      {data.summary.no_show_rate}%
                   </p>
                   <p className="text-xs text-secondary mt-0.5">
-                     {t('reports.no_shows_count', { count: data.summary.no_show })}
+                     {t('reports.booking.no_shows_count', { count: data.summary.no_show })}
                   </p>
                </div>
             </div>
@@ -459,12 +459,12 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                {/* Grid 1: Bookings Per Month (Vertical Bar Chart) */}
                <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
                   <div className="mb-4">
-                     <h3 className="text-sm font-bold text-primary">{t('reports.bookings_per_month')}</h3>
+                     <h3 className="text-sm font-bold text-primary">{t('reports.booking.bookings_per_month')}</h3>
                   </div>
                   <div className="h-64 w-full">
                      {data.charts.bookings_per_month.length === 0 ? (
                         <div className="h-full flex items-center justify-center text-xs text-secondary">
-                           {t('reports.no_monthly_activity_data')}
+                           {t('reports.booking.no_monthly_activity_data')}
                         </div>
                      ) : (
                         <ResponsiveContainer width="100%" height="100%">
@@ -487,7 +487,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                               />
                               <Tooltip
                                  cursor={{ fill: 'rgba(0, 51, 102, 0.05)' }}
-                                 formatter={(value: any) => [t('reports.bookings_count', { count: value }), t('reports.bookings_label')]}
+                                 formatter={(value: any) => [t('reports.booking.bookings_count', { count: value }), t('reports.booking.bookings_label')]}
                                  contentStyle={{
                                     fontSize: '12px',
                                     borderRadius: '12px',
@@ -522,13 +522,13 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                {/* Grid 2: Booking Status Breakdown (Pie Chart) */}
                <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
                   <div className="mb-4">
-                     <h3 className="text-sm font-bold text-primary">{t('reports.booking_status_breakdown')}</h3>
+                     <h3 className="text-sm font-bold text-primary">{t('reports.booking.booking_status_breakdown')}</h3>
                   </div>
                   <div className="h-64 w-full">
                      {data.charts.booking_status.length === 0 || !data.charts.booking_status.some((s) => s.count > 0) ? (
                         <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                            <Inbox size={32} className="opacity-40 text-primary mb-1" />
-                           <p className="text-xs text-secondary">{t('reports.no_booking_status_data')}</p>
+                           <p className="text-xs text-secondary">{t('reports.booking.no_booking_status_data')}</p>
                         </div>
                      ) : (
                         <ResponsiveContainer width="100%" height="100%">
@@ -614,7 +614,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                      {data.charts.ranking.data.length === 0 ? (
                         <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                            <Inbox size={32} className="opacity-40 text-primary mb-1" />
-                           <p className="text-xs text-secondary">{t('reports.no_ranking_data')}</p>
+                           <p className="text-xs text-secondary">{t('reports.booking.no_ranking_data')}</p>
                         </div>
                      ) : (
                         <ResponsiveContainer width="100%" height="100%">
@@ -638,7 +638,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                               />
                               <Tooltip
                                  cursor={{ fill: 'rgba(13, 71, 161, 0.05)' }}
-                                 formatter={(value: any) => [t('reports.bookings_count', { count: value }), t('reports.bookings_label')]}
+                                 formatter={(value: any) => [t('reports.booking.bookings_count', { count: value }), t('reports.booking.bookings_label')]}
                                  contentStyle={{
                                     fontSize: '12px',
                                     borderRadius: '12px',
@@ -672,13 +672,13 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                {/* Grid 4: Monthly Revenue Trend (Line Chart) */}
                <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
                   <div className="mb-4">
-                     <h3 className="text-sm font-bold text-primary">{t('reports.monthly_revenue_trend')}</h3>
+                     <h3 className="text-sm font-bold text-primary">{t('reports.booking.monthly_revenue_trend')}</h3>
                   </div>
                   <div className="h-64 w-full">
                      {!data.charts.monthly_revenue || data.charts.monthly_revenue.length === 0 ? (
                         <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                            <Inbox size={32} className="opacity-40 text-primary mb-1" />
-                           <p className="text-xs text-secondary">{t('reports.no_monthly_revenue_data')}</p>
+                           <p className="text-xs text-secondary">{t('reports.booking.no_monthly_revenue_data')}</p>
                         </div>
                      ) : (
                         <ResponsiveContainer width="100%" height="100%">
@@ -724,7 +724,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                                              <span className="font-semibold text-primary">RM {paymentProof.toFixed(2)}</span>
                                           </div>
                                           <div className="flex items-center justify-between gap-4 font-bold text-primary border-t border-light-gray/60 pt-1.5">
-                                             <span>{t('reports.total_revenue')}</span>
+                                             <span>{t('reports.booking.total_revenue')}</span>
                                              <span>RM {total.toFixed(2)}</span>
                                           </div>
                                        </div>
@@ -767,7 +767,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
          <div className="rounded-2xl border border-light-gray bg-white shadow-sm overflow-hidden print-page-break print:border-none print:shadow-none">
             <div className="p-4 sm:p-5 border-b border-light-gray flex flex-wrap items-center justify-between gap-3">
                <div>
-                  <h3 className="text-base font-bold text-primary">{t('reports.booking_records')}</h3>
+                  <h3 className="text-base font-bold text-primary">{t('reports.booking.booking_records')}</h3>
                </div>
 
                {/* Inline Table Search (Hidden during print) */}
@@ -779,7 +779,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                         setTableSearch(e.target.value);
                         setPage(1);
                      }}
-                     placeholder={t('reports.search_booking_placeholder')}
+                     placeholder={t('reports.booking.search_booking_placeholder')}
                      className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
                   />
                   <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
@@ -789,7 +789,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
             {filteredRecords.length === 0 ? (
                <div className="p-8 text-center flex flex-col items-center justify-center text-secondary min-h-[160px]">
                   <Inbox size={32} className="opacity-40 text-primary mb-1" />
-                  <p className="text-xs text-secondary">{t('reports.no_booking_records')}</p>
+                  <p className="text-xs text-secondary">{t('reports.booking.no_booking_records')}</p>
                </div>
             ) : (
                <div className="overflow-x-auto">
@@ -798,12 +798,12 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
                            <th className="px-4 py-4">{t('booking.booking_id')}</th>
                            <th className="px-4 py-4">{t('common.date')}</th>
-                           <th className="px-4 py-4">{t('reports.time')}</th>
+                           <th className="px-4 py-4">{t('reports.common.time')}</th>
                            <th className="px-4 py-4">{t('common.laboratory')}</th>
                            <th className="px-4 py-4">{t('equipment.equipment')}</th>
                            <th className="px-4 py-4">{t('common.user')}</th>
                            <th className="px-4 py-4 text-center">{t('common.hours')}</th>
-                           <th className="px-4 py-4 text-right">{t('reports.cost_rm')}</th>
+                           <th className="px-4 py-4 text-right">{t('reports.booking.cost_rm')}</th>
                            <th className="px-4 py-4 text-center">{t('booking.method')}</th>
                            <th className="px-4 py-4 text-center">{t('common.status')}</th>
                         </tr>

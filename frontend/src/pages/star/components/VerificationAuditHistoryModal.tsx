@@ -578,7 +578,7 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                      <div className="flex flex-nowrap items-center h-9 gap-2 px-3 bg-field rounded-xl border border-light-gray/60 shrink-0">
                         {/* Total Items */}
                         <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
-                           <span className="text-secondary font-medium">{t('reports.total', 'Total')}:</span>
+                           <span className="text-secondary font-medium">{t('star.common.total', 'Total')}:</span>
                            <span className="font-bold text-primary">
                               {isVerificationIncomplete
                                  ? t('star.common.items_answered_count', { answered: snapAnswered, total: snapTotal })
@@ -591,14 +591,14 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                         {/* Yes Compliant */}
                         <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
                            <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
-                           <span className="font-medium text-secondary">{t('reports.yes', 'Yes')}:</span>
+                           <span className="font-medium text-secondary">{t('star.common.yes', 'Yes')}:</span>
                            <span>{snapYes}</span>
                         </div>
 
                         {/* No */}
                         <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-red text-red text-xs font-bold leading-none border border-red/20 whitespace-nowrap">
                            <span className="w-1.5 h-1.5 rounded-full bg-red shrink-0" />
-                           <span className="font-medium text-secondary">{t('reports.no', 'No')}:</span>
+                           <span className="font-medium text-secondary">{t('star.common.no', 'No')}:</span>
                            <span>{snapNo}</span>
                         </div>
 
@@ -710,8 +710,8 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                      >
                         <option value="ALL">{t('star.common.all_responses', 'All Responses')}</option>
                         <option value="DISCREPANCIES">{t('star.common.revised', 'Revised')} ({snapDiscrepancies})</option>
-                        <option value="NO">{t('reports.no', 'No')} ({snapNo})</option>
-                        <option value="YES">{t('reports.yes', 'Yes')} ({snapYes})</option>
+                        <option value="NO">{t('star.common.no', 'No')} ({snapNo})</option>
+                        <option value="YES">{t('star.common.yes', 'Yes')} ({snapYes})</option>
                         <option value="N/A">{t('common.not_applicable', 'N/A')} ({snapNa})</option>
                      </select>
                      <span className="absolute inset-y-0 right-3 flex items-center text-secondary pointer-events-none">

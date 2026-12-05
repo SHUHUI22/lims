@@ -204,7 +204,7 @@ export default function RtpManagement({
             <div className="flex flex-wrap items-center h-9 gap-2 px-3 bg-field rounded-xl border border-light-gray/60">
                {/* Total RTPs */}
                <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
-                  <span className="text-secondary font-medium">{t('reports.total', 'Total')}:</span>
+                  <span className="text-secondary font-medium">{t('star.common.total', 'Total')}:</span>
                   <span className="font-bold text-primary">{stats.total} {t('star.common.items', 'Items')}</span>
                </div>
 

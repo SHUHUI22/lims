@@ -175,12 +175,12 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                               <div className="mb-1.5 flex items-center gap-2">
                                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white">1</span>
                                  <span className="font-bold text-primary">
-                                    {t('reports.total_after_na', 'Total After N/A')}
+                                    {t('star.common.total_after_na', 'Total After N/A')}
                                  </span>
                               </div>
                               <div className="ml-7 font-mono text-[11px] text-secondary">
                                  <span className="text-primary">
-                                    {t('reports.total_original_list', 'Total Original List')}
+                                    {t('star.common.total_original_list', 'Total Original List')}
                                  </span>{' '}
                                  -{' '}
                                  <span className="text-primary">
@@ -202,7 +202,7 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                                  </span>{' '}
                                  /{' '}
                                  <span className="text-primary">
-                                    {t('reports.total_after_na', 'Total After N/A')}
+                                    {t('star.common.total_after_na', 'Total After N/A')}
                                  </span>
                                  ) x 100
                               </div>
@@ -241,12 +241,12 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                               <div className="mb-1.5 flex items-center gap-2">
                                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white">4</span>
                                  <span className="font-bold text-primary">
-                                    {t('reports.contribution_rating', 'Contribution Rating')}
+                                    {t('star.common.contribution_rating', 'Contribution Rating')}
                                  </span>
                               </div>
                               <div className="ml-7 font-mono text-[11px] text-secondary">
                                  <span className="text-primary">
-                                    {t('reports.rating', 'Rating')}
+                                    {t('star.common.rating', 'Rating')}
                                  </span>{' '}
                                  x{' '}
                                  <span className="text-primary">
@@ -258,7 +258,7 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                               <div className="mb-1.5 flex items-center gap-2">
                                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white">5</span>
                                  <span className="font-bold text-primary">
-                                    {t('reports.final_star_rating', 'Final Star Rating')}
+                                    {t('star.common.final_star_rating', 'Final Star Rating')}
                                  </span>
                               </div>
                               <div className="ml-7 font-mono text-[11px] text-secondary">
@@ -278,15 +278,15 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                   <table className="w-full min-w-[1100px] lg:min-w-0 text-left border-collapse text-xs">
                      <thead>
                         <tr className="border-b border-light-gray bg-field text-[11px] font-extrabold tracking-wider text-secondary">
-                           <th className="py-3 px-3.5">{t('reports.element', 'Element')}</th>
-                           <th className="py-3 px-2.5 text-center">{t('reports.weightage', 'Weightage')}</th>
-                           <th className="py-3 px-2.5 text-center">{t('reports.total_original_list', 'Total Original List')}</th>
+                           <th className="py-3 px-3.5">{t('star.common.element', 'Element')}</th>
+                           <th className="py-3 px-2.5 text-center">{t('star.common.weightage', 'Weightage')}</th>
+                           <th className="py-3 px-2.5 text-center">{t('star.common.total_original_list', 'Total Original List')}</th>
                            <th className="py-3 px-2.5 text-center">{t('common.not_applicable', 'N/A')}</th>
-                           <th className="py-3 px-2.5 text-center">{t('reports.total_after_na', 'Total After N/A')}</th>
-                           <th className="py-3 px-2.5 text-center">{t('reports.yes', 'Yes')}</th>
-                           <th className="py-3 px-2.5 text-center">{t('reports.pct_yes', '% Yes')}</th>
+                           <th className="py-3 px-2.5 text-center">{t('star.common.total_after_na', 'Total After N/A')}</th>
+                           <th className="py-3 px-2.5 text-center">{t('star.common.yes', 'Yes')}</th>
+                           <th className="py-3 px-2.5 text-center">{t('star.common.pct_yes', '% Yes')}</th>
                            <th className="py-3 px-2.5 text-center">{t('star.self_audit.formula_rating_1_to_6', 'Rating (1-6)')}</th>
-                           <th className="py-3 px-3.5 text-right">{t('reports.contribution_rating', 'Contribution Rating')}</th>
+                           <th className="py-3 px-3.5 text-right">{t('star.common.contribution_rating', 'Contribution Rating')}</th>
                         </tr>
                      </thead>
                      <tbody className="divide-y divide-light-gray/60">
@@ -350,7 +350,7 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                         {/* Section Totals Row with 100% consistent typography and color */}
                         <tr className="border-t-2 border-primary/20 bg-field/90 font-bold text-primary text-xs">
                            <td className="py-2.5 px-3.5 text-left font-extrabold text-primary uppercase">
-                              {t('reports.total', 'Total')}
+                              {t('star.common.total', 'Total')}
                            </td>
                            <td className="py-2.5 px-2.5 text-center font-bold text-primary tabular-nums">
                               {Math.round(totalWeightage * 100)}%
@@ -383,7 +383,7 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                            <td colSpan={7} className="py-3 px-3.5 text-primary font-extrabold text-xs uppercase tracking-wide">
                               <div className="flex items-center gap-2">
                                  <Award size={16} className="text-primary" />
-                                 <span>{t('reports.final_star_rating', 'Final Star Rating')}</span>
+                                 <span>{t('star.common.final_star_rating', 'Final Star Rating')}</span>
                               </div>
                            </td>
                            <td colSpan={2} className="py-3 px-3.5 text-right">

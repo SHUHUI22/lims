@@ -198,7 +198,7 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                     {labAnswer === 'YES' && (
                                        <div className="inline-flex items-center gap-1.5 flex-wrap">
                                           <span className="inline-flex items-center justify-center font-bold text-green bg-light-green px-2.5 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
-                                             <span>{t('reports.yes', 'Yes')}</span>
+                                             <span>{t('star.common.yes', 'Yes')}</span>
                                           </span>
                                           {selfResp?.rtp && (
                                              <button
@@ -216,7 +216,7 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                     {labAnswer === 'NO' && (
                                        <div className="inline-flex items-center gap-1.5 flex-wrap">
                                           <span className="inline-flex items-center justify-center font-bold text-red bg-light-red px-2.5 py-1.5 leading-none rounded-full text-xs border border-red/20 whitespace-nowrap">
-                                             <span>{t('reports.no', 'No')}</span>
+                                             <span>{t('star.common.no', 'No')}</span>
                                           </span>
                                           {selfResp?.rtp && (
                                              <button
@@ -290,12 +290,12 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                        </span>
                                        {auditorAnswer === 'YES' && (
                                           <span className="inline-flex items-center justify-center font-bold text-green bg-light-green px-2.5 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
-                                             <span>{t('reports.yes', 'Yes')}</span>
+                                             <span>{t('star.common.yes', 'Yes')}</span>
                                           </span>
                                        )}
                                        {auditorAnswer === 'NO' && (
                                           <span className="inline-flex items-center justify-center font-bold text-red bg-light-red px-2.5 py-1.5 leading-none rounded-full text-xs border border-red/20 whitespace-nowrap">
-                                             <span>{t('reports.no', 'No')}</span>
+                                             <span>{t('star.common.no', 'No')}</span>
                                           </span>
                                        )}
                                        {auditorAnswer === 'N/A' && (
@@ -360,7 +360,7 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                              title="Yes (Compliant)"
                                           >
                                              <CheckCircle2 size={13} />
-                                             <span>{t('reports.yes', 'Yes')}</span>
+                                             <span>{t('star.common.yes', 'Yes')}</span>
                                           </button>
 
                                           {/* NO */}
@@ -374,7 +374,7 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                              title="No (Non-Compliant)"
                                           >
                                              <XCircle size={13} />
-                                             <span>{t('reports.no', 'No')}</span>
+                                             <span>{t('star.common.no', 'No')}</span>
                                           </button>
 
                                           {/* N/A */}

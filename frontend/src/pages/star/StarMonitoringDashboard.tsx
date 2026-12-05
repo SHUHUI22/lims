@@ -400,8 +400,8 @@ export default function StarMonitoringDashboard() {
                               >
                                  {t(
                                     verifyRtpCount === 1
-                                       ? 'reports.laboratory_count'
-                                       : 'reports.laboratories_count',
+                                       ? 'star.common.laboratory_count'
+                                       : 'star.common.laboratories_count',
                                     verifyRtpCount === 1 ? '{{count}} laboratory' : '{{count}} laboratories',
                                     { count: verifyRtpCount }
                                  )}
@@ -444,8 +444,8 @@ export default function StarMonitoringDashboard() {
                               >
                                  {t(
                                     readyToAssignCount === 1
-                                       ? 'reports.laboratory_count'
-                                       : 'reports.laboratories_count',
+                                       ? 'star.common.laboratory_count'
+                                       : 'star.common.laboratories_count',
                                     readyToAssignCount === 1 ? '{{count}} laboratory' : '{{count}} laboratories',
                                     { count: readyToAssignCount }
                                  )}
@@ -488,8 +488,8 @@ export default function StarMonitoringDashboard() {
                               >
                                  {t(
                                     committeeDecisionCount === 1
-                                       ? 'reports.laboratory_count'
-                                       : 'reports.laboratories_count',
+                                       ? 'star.common.laboratory_count'
+                                       : 'star.common.laboratories_count',
                                     committeeDecisionCount === 1
                                        ? '{{count}} laboratory'
                                        : '{{count}} laboratories',
@@ -854,7 +854,7 @@ export default function StarMonitoringDashboard() {
                   aria-label={t('star.monitoring.filter_by_stage', 'Filter by stage')}
                   className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                >
-                  <option value="ALL">{t('credit.all_stages', 'All Stages')}</option>
+                  <option value="ALL">{t('credit.common.all_stages', 'All Stages')}</option>
                   <option value="NOT_STARTED">{t('common.not_started', 'Not Started')}</option>
                   <option value="SAFETY_COMPLIANCE">{t('star.stages.stage_1_safety_compliance', 'Stage 1: Safety Compliance')}</option>
                   <option value="SELF_AUDIT">{t('star.stages.stage_2_self_audit', 'Stage 2: 10-Element Audit')}</option>
@@ -896,9 +896,9 @@ export default function StarMonitoringDashboard() {
                   type="button"
                   onClick={resetFilters}
                   className="bg-primary text-white hover:bg-selected px-5 py-2.5 rounded-xl font-bold text-sm shadow-xs hover:shadow-md transition cursor-pointer shrink-0"
-                  title={t('reports.reset_filters', 'Reset all filters')}
+                  title={t('reports.common.reset_filters', 'Reset all filters')}
                >
-                  <span>{t('reports.reset_filters', 'Reset')}</span>
+                  <span>{t('reports.common.reset_filters', 'Reset')}</span>
                </button>
             )}
          </div>
@@ -951,7 +951,7 @@ export default function StarMonitoringDashboard() {
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
                            <th className="pl-6 pr-4 py-4 w-16 text-left">#</th>
                            <th className="px-4 py-4">{t('common.laboratory', 'Laboratory')}</th>
-                           <th className="px-4 py-4 text-center">{t('credit.stage', 'Stage')}</th>
+                           <th className="px-4 py-4 text-center">{t('credit.common.stage', 'Stage')}</th>
                            <th className="px-4 py-4 text-center">
                               {t('star.table.rating', 'Star Rating')}
                            </th>

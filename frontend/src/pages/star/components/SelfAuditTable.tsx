@@ -207,7 +207,7 @@ export const SelfAuditTable: React.FC<SelfAuditTableProps> = ({
                                           title="Yes (Compliant)"
                                        >
                                           <CheckCircle2 size={13} />
-                                          <span>{t('reports.yes', 'Yes')}</span>
+                                          <span>{t('star.common.yes', 'Yes')}</span>
                                        </button>
 
                                        {/* NO */}
@@ -222,7 +222,7 @@ export const SelfAuditTable: React.FC<SelfAuditTableProps> = ({
                                           title="No (Non-Compliant - Mandates RTP)"
                                        >
                                           <XCircle size={13} />
-                                          <span>{t('reports.no', 'No')}</span>
+                                          <span>{t('star.common.no', 'No')}</span>
                                        </button>
 
                                        {/* N/A */}

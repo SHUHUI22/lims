@@ -206,13 +206,13 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
          doc.setFontSize(15);
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
-         doc.text(t('reports.maintenance_history_report'), margin + logoWidth + 9, 18.5);
+         doc.text(t('reports.equipment.maintenance_history_report'), margin + logoWidth + 9, 18.5);
 
          // Top Right: Generated On (same row as logo)
          doc.setFontSize(8.5);
          doc.setTextColor(113, 128, 150);
          doc.setFont('helvetica', 'normal');
-         doc.text(t('reports.generated_on'), pageWidth - margin, 15, { align: 'right' });
+         doc.text(t('reports.common.generated_on'), pageWidth - margin, 15, { align: 'right' });
          doc.setFontSize(9.5);
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
@@ -233,7 +233,7 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
          doc.setFont('helvetica', 'bold');
          const periodFormatted = `${formatDateFullMonth(metadata.dateFrom)} - ${formatDateFullMonth(metadata.dateTo)}`;
          const equipText = resolvedNames.equipment ? `   |   ${t('equipment.equipment')}: ${resolvedNames.equipment}` : '';
-         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('common.laboratory')}: ${resolvedNames.lab}${equipText}   |   ${t('reports.period')}: ${periodFormatted}`;
+         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('common.laboratory')}: ${resolvedNames.lab}${equipText}   |   ${t('reports.common.period')}: ${periodFormatted}`;
          doc.text(paramText, margin + 4, 33.5);
 
          // Wait brief moment to ensure all SVG charts are settled
@@ -263,13 +263,13 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
             doc.setFontSize(13);
             doc.setFont('helvetica', 'bold');
             doc.setTextColor(0, 51, 102);
-            doc.text(t('reports.type_maintenance_history'), margin, 16);
+            doc.text(t('reports.common.type_maintenance_history'), margin, 16);
 
             doc.setFontSize(8.5);
             doc.setFont('helvetica', 'normal');
             doc.setTextColor(113, 128, 150);
             doc.text(
-               t('reports.equipment_maintenance_count', { count: filteredRecords.length }),
+               t('reports.equipment.equipment_maintenance_count', { count: filteredRecords.length }),
                margin,
                21
             );
@@ -343,7 +343,7 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(8);
             doc.setTextColor(150);
-            doc.text(t('reports.page_x_of_y', { page: i, total: totalDocPages }), pageWidth - margin, pageHeight - 8, {
+            doc.text(t('reports.common.page_x_of_y', { page: i, total: totalDocPages }), pageWidth - margin, pageHeight - 8, {
                align: 'right',
             });
          }
@@ -368,12 +368,12 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
    const renderActivitiesByMonthChart = (heightClass = 'h-64') => (
       <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
          <div className="mb-4">
-            <h3 className="text-sm font-bold text-primary">{t('reports.maintenance_activities_by_month')}</h3>
+            <h3 className="text-sm font-bold text-primary">{t('reports.equipment.maintenance_activities_by_month')}</h3>
          </div>
          <div className={`${heightClass} w-full`}>
             {data.charts.activities_by_month.length === 0 ? (
                <div className="h-full flex items-center justify-center text-xs text-secondary">
-                  {t('reports.no_maintenance_activities')}
+                  {t('reports.equipment.no_maintenance_activities')}
                </div>
             ) : (
                <ResponsiveContainer width="100%" height="100%">
@@ -396,7 +396,7 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
                      />
                      <Tooltip
                         cursor={{ fill: 'rgba(0, 51, 102, 0.05)' }}
-                        formatter={(value: any) => [t('reports.activities_count', { count: value }), t('reports.activities')]}
+                        formatter={(value: any) => [t('reports.equipment.activities_count', { count: value }), t('reports.equipment.activities')]}
                         contentStyle={{
                            fontSize: '12px',
                            borderRadius: '12px',
@@ -434,13 +434,13 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
       return (
          <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
             <div className="mb-4">
-               <h3 className="text-sm font-bold text-primary">{t('reports.maintenance_types_breakdown')}</h3>
+               <h3 className="text-sm font-bold text-primary">{t('reports.equipment.maintenance_types_breakdown')}</h3>
             </div>
             <div className={`${heightClass} w-full`}>
                {totalActivities === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                      <Inbox size={32} className="opacity-40 text-primary mb-1" />
-                     <p className="text-xs text-secondary">{t('reports.no_maintenance_type_data')}</p>
+                     <p className="text-xs text-secondary">{t('reports.equipment.no_maintenance_type_data')}</p>
                   </div>
                ) : (
                   <ResponsiveContainer width="100%" height="100%">
@@ -465,7 +465,7 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
                         </Pie>
                         <Tooltip
                            formatter={(val: any, _name: any, item: any) => [
-                              `${t('reports.activities_count', { count: val })} (${item.payload.percentage}%)`,
+                              `${t('reports.equipment.activities_count', { count: val })} (${item.payload.percentage}%)`,
                               formatTypeTitleCase(item.payload.type || item.payload.name, t),
                            ]}
                            contentStyle={{
@@ -520,13 +520,13 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
    const renderActivitiesByEquipmentChart = () => (
       <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
          <div className="mb-4">
-            <h3 className="text-sm font-bold text-primary">{t('reports.maintenance_activities_by_equipment')}</h3>
+            <h3 className="text-sm font-bold text-primary">{t('reports.equipment.maintenance_activities_by_equipment')}</h3>
          </div>
          <div className="h-64 w-full">
             {data.charts.activities_by_equipment.length === 0 ? (
                <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                   <Inbox size={32} className="opacity-40 text-primary mb-1" />
-                  <p className="text-xs text-secondary">{t('reports.no_equipment_maintenance_data')}</p>
+                  <p className="text-xs text-secondary">{t('reports.equipment.no_equipment_maintenance_data')}</p>
                </div>
             ) : (
                <ResponsiveContainer width="100%" height="100%">
@@ -550,7 +550,7 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
                      />
                      <Tooltip
                         cursor={{ fill: 'rgba(13, 71, 161, 0.05)' }}
-                        formatter={(value: any) => [t('reports.activities_count', { count: value }), t('reports.activities')]}
+                        formatter={(value: any) => [t('reports.equipment.activities_count', { count: value }), t('reports.equipment.activities')]}
                         contentStyle={{
                            fontSize: '12px',
                            borderRadius: '12px',
@@ -587,13 +587,13 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
          {/* Report Banner & Export Controls */}
          <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-light-gray shadow-xs">
             <div>
-               <h2 className="text-base font-extrabold text-primary">{t('reports.maintenance_history_report')}</h2>
+               <h2 className="text-base font-extrabold text-primary">{t('reports.equipment.maintenance_history_report')}</h2>
                <p className="text-xs text-secondary mt-0.5">
                   <span>{resolvedNames.faculty}</span>
                   {' • '}
                   <span>{resolvedNames.lab}</span>
                   {' • '}
-                  <span>{resolvedNames.equipment || t('reports.all_equipment')}</span>
+                  <span>{resolvedNames.equipment || t('reports.common.all_equipment')}</span>
                   {' • '}
                   <span>{formatDateFullMonth(metadata.dateFrom)} - {formatDateFullMonth(metadata.dateTo)}</span>
                </p>
@@ -606,19 +606,19 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
                   onClick={handleExportExcel}
                   disabled={!filteredRecords.length}
                   className="inline-flex items-center rounded-xl bg-teal hover:bg-green px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-                  title={t('reports.download_excel_tooltip')}
+                  title={t('reports.common.download_excel_tooltip')}
                >
-                  <span>{t('reports.export_excel')}</span>
+                  <span>{t('reports.common.export_excel')}</span>
                </button>
                <button
                   type="button"
                   onClick={handleExportPdf}
                   disabled={exportingPdf}
                   className="inline-flex items-center rounded-xl bg-red hover:bg-red-max px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:opacity-50"
-                  title={t('reports.export_pdf')}
+                  title={t('reports.common.export_pdf')}
                >
                   {exportingPdf && <Loader2 size={13} className="animate-spin mr-1.5" />}
-                  <span>{exportingPdf ? t('reports.exporting_pdf') : t('reports.export_pdf')}</span>
+                  <span>{exportingPdf ? t('reports.common.exporting_pdf') : t('reports.common.export_pdf')}</span>
                </button>
             </div>
          </div>
@@ -653,7 +653,7 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
          <div className="rounded-2xl border border-light-gray bg-white shadow-sm overflow-hidden print-page-break print:border-none print:shadow-none">
             <div className="p-4 sm:p-5 border-b border-light-gray flex flex-wrap items-center justify-between gap-3">
                <div>
-                  <h3 className="text-base font-bold text-primary">{t('reports.type_maintenance_history')}</h3>
+                  <h3 className="text-base font-bold text-primary">{t('reports.common.type_maintenance_history')}</h3>
                </div>
 
                {/* Inline Table Search (Hidden during print) */}
@@ -665,7 +665,7 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
                         setTableSearch(e.target.value);
                         setPage(1);
                      }}
-                     placeholder={t('reports.search_maintenance_placeholder')}
+                     placeholder={t('reports.equipment.search_maintenance_placeholder')}
                      className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
                   />
                   <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
@@ -675,7 +675,7 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
             {filteredRecords.length === 0 ? (
                <div className="p-8 text-center flex flex-col items-center justify-center text-secondary min-h-[160px]">
                   <Inbox size={32} className="opacity-40 text-primary mb-1" />
-                  <p className="text-xs text-secondary">{t('reports.no_maintenance_records')}</p>
+                  <p className="text-xs text-secondary">{t('reports.equipment.no_maintenance_records')}</p>
                </div>
             ) : (
                <div className="overflow-x-auto">

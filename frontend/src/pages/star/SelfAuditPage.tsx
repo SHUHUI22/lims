@@ -676,14 +676,14 @@ export default function SelfAuditPage() {
                      {/* Yes */}
                      <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
                         <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
-                        <span className="font-medium text-secondary">{t('reports.yes', 'Yes')}:</span>
+                        <span className="font-medium text-secondary">{t('star.common.yes', 'Yes')}:</span>
                         <span>{liveStats.yes}</span>
                      </div>
 
                      {/* No */}
                      <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-red text-red text-xs font-bold leading-none border border-red/20 whitespace-nowrap">
                         <span className="w-1.5 h-1.5 rounded-full bg-red shrink-0" />
-                        <span className="font-medium text-secondary">{t('reports.no', 'No')}:</span>
+                        <span className="font-medium text-secondary">{t('star.common.no', 'No')}:</span>
                         <span>{liveStats.no}</span>
                      </div>
 
@@ -956,10 +956,10 @@ export default function SelfAuditPage() {
                      </option>
                   )}
                   <option value="NO">
-                     {t('reports.no', 'No')} ({liveStats.no})
+                     {t('star.common.no', 'No')} ({liveStats.no})
                   </option>
                   <option value="YES">
-                     {t('reports.yes', 'Yes')} ({liveStats.yes})
+                     {t('star.common.yes', 'Yes')} ({liveStats.yes})
                   </option>
                   <option value="N/A">
                      {t('common.not_applicable', 'N/A')} ({liveStats.na})

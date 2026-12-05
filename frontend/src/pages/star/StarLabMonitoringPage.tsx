@@ -2399,7 +2399,7 @@ export default function StarLabMonitoringPage() {
                            <div className="flex flex-wrap items-center h-9 gap-2 px-3 bg-field rounded-xl border border-light-gray/60 leading-none">
                               {/* Total Answered */}
                               <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
-                                 <span className="text-secondary font-medium">{t('reports.total', 'Total')}:</span>
+                                 <span className="text-secondary font-medium">{t('star.common.total', 'Total')}:</span>
                                  <span className="font-bold text-primary">
                                     {isSaIncomplete
                                        ? t('star.common.items_answered_count', {
@@ -2415,7 +2415,7 @@ export default function StarLabMonitoringPage() {
                               {/* Yes Compliant */}
                               <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
                                  <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
-                                 <span className="font-medium text-secondary">{t('reports.yes', 'Yes')}:</span>
+                                 <span className="font-medium text-secondary">{t('star.common.yes', 'Yes')}:</span>
                                  <span>
                                     {activeSaSummary?.yes_count ??
                                        selfAuditData?.summary?.yes_count ??
@@ -2426,7 +2426,7 @@ export default function StarLabMonitoringPage() {
                               {/* No RTP Triggers */}
                               <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-red text-red text-xs font-bold leading-none border border-red/20 whitespace-nowrap">
                                  <span className="w-1.5 h-1.5 rounded-full bg-red shrink-0" />
-                                 <span className="font-medium text-secondary">{t('reports.no', 'No')}:</span>
+                                 <span className="font-medium text-secondary">{t('star.common.no', 'No')}:</span>
                                  <span>
                                     {activeSaSummary?.no_count ??
                                        selfAuditData?.summary?.no_count ??
@@ -2545,11 +2545,11 @@ export default function StarLabMonitoringPage() {
                         >
                            <option value="ALL">{t('star.common.all_responses', 'All Responses')}</option>
                            <option value="NO">
-                              {t('reports.no', 'No')} (
+                              {t('star.common.no', 'No')} (
                               {activeSaSummary?.no_count ?? selfAuditData?.summary?.no_count ?? 0})
                            </option>
                            <option value="YES">
-                              {t('reports.yes', 'Yes')} (
+                              {t('star.common.yes', 'Yes')} (
                               {activeSaSummary?.yes_count ?? selfAuditData?.summary?.yes_count ?? 0}
                               )
                            </option>
@@ -2747,11 +2747,11 @@ export default function StarLabMonitoringPage() {
                                           <td className="py-3.5 px-3 text-center align-top whitespace-nowrap w-24">
                                              {ans === 'YES' ? (
                                                 <span className="inline-flex items-center justify-center font-bold text-green bg-light-green px-2.5 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
-                                                   <span>{t('reports.yes', 'Yes')}</span>
+                                                   <span>{t('star.common.yes', 'Yes')}</span>
                                                 </span>
                                              ) : ans === 'NO' ? (
                                                 <span className="inline-flex items-center justify-center font-bold text-red bg-light-red px-2.5 py-1.5 leading-none rounded-full text-xs border border-red/20 whitespace-nowrap">
-                                                   <span>{t('reports.no', 'No')}</span>
+                                                   <span>{t('star.common.no', 'No')}</span>
                                                 </span>
                                              ) : ans === 'N/A' ? (
                                                 <span className="inline-flex items-center justify-center font-bold text-secondary bg-slate-100 px-2.5 py-1.5 leading-none rounded-full text-xs border border-slate-200 whitespace-nowrap">
@@ -3150,7 +3150,7 @@ export default function StarLabMonitoringPage() {
                                     {/* Total Items */}
                                     <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
                                        <span className="text-secondary font-medium">
-                                          {t('reports.total', 'Total')}:
+                                          {t('star.common.total', 'Total')}:
                                        </span>
                                        <span className="font-bold text-primary">
                                           {isVerificationIncomplete
@@ -3164,14 +3164,14 @@ export default function StarLabMonitoringPage() {
                                     {/* YES Compliant */}
                                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
                                        <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
-                                       <span className="font-medium text-secondary">{t('reports.yes', 'Yes')}:</span>
+                                       <span className="font-medium text-secondary">{t('star.common.yes', 'Yes')}:</span>
                                        <span>{snapYes}</span>
                                     </div>
 
                                     {/* NO */}
                                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-red text-red text-xs font-bold leading-none border border-red/20 whitespace-nowrap">
                                        <span className="w-1.5 h-1.5 rounded-full bg-red shrink-0" />
-                                       <span className="font-medium text-secondary">{t('reports.no', 'No')}:</span>
+                                       <span className="font-medium text-secondary">{t('star.common.no', 'No')}:</span>
                                        <span>{snapNo}</span>
                                     </div>
 
@@ -3295,8 +3295,8 @@ export default function StarLabMonitoringPage() {
                                     <option value="DISCREPANCIES">
                                        {t('star.common.revised', 'Revised')} ({snapDiscrepancies})
                                     </option>
-                                    <option value="NO">{t('reports.no', 'No')} ({snapNo})</option>
-                                    <option value="YES">{t('reports.yes', 'Yes')} ({snapYes})</option>
+                                    <option value="NO">{t('star.common.no', 'No')} ({snapNo})</option>
+                                    <option value="YES">{t('star.common.yes', 'Yes')} ({snapYes})</option>
                                     <option value="N/A">{t('common.not_applicable', 'N/A')} ({snapNa})</option>
                                  </select>
                                  <span className="absolute inset-y-0 right-3 flex items-center text-secondary pointer-events-none">
@@ -3547,7 +3547,7 @@ export default function StarLabMonitoringPage() {
                                     {/* Total Items */}
                                     <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
                                        <span className="text-secondary font-medium">
-                                          {t('reports.total', 'Total')}:
+                                          {t('star.common.total', 'Total')}:
                                        </span>
                                        <span className="font-bold text-primary">
                                           {verificationAuditData?.summary?.total_items || 158} Items
@@ -3559,14 +3559,14 @@ export default function StarLabMonitoringPage() {
                                     {/* YES Compliant */}
                                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
                                        <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
-                                       <span className="font-medium text-secondary">{t('reports.yes', 'Yes')}:</span>
+                                       <span className="font-medium text-secondary">{t('star.common.yes', 'Yes')}:</span>
                                        <span>{verificationAuditData?.summary?.yes_count ?? 0}</span>
                                     </div>
 
                                     {/* NO */}
                                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-red text-red text-xs font-bold leading-none border border-red/20 whitespace-nowrap">
                                        <span className="w-1.5 h-1.5 rounded-full bg-red shrink-0" />
-                                       <span className="font-medium text-secondary">{t('reports.no', 'No')}:</span>
+                                       <span className="font-medium text-secondary">{t('star.common.no', 'No')}:</span>
                                        <span>{verificationAuditData?.summary?.no_count ?? 0}</span>
                                     </div>
 
@@ -3772,10 +3772,10 @@ export default function StarLabMonitoringPage() {
                                              )
                                           </option>
                                           <option value="NO">
-                                             {t('reports.no', 'No')} ({verificationAuditData?.summary?.no_count ?? 0})
+                                             {t('star.common.no', 'No')} ({verificationAuditData?.summary?.no_count ?? 0})
                                           </option>
                                           <option value="YES">
-                                             {t('reports.yes', 'Yes')} ({verificationAuditData?.summary?.yes_count ?? 0})
+                                             {t('star.common.yes', 'Yes')} ({verificationAuditData?.summary?.yes_count ?? 0})
                                           </option>
                                           <option value="N/A">
                                              {t('common.not_applicable', 'N/A')} ({verificationAuditData?.summary?.na_count ?? 0})
@@ -3901,7 +3901,7 @@ export default function StarLabMonitoringPage() {
                   <div className="mt-5 flex flex-col gap-4 rounded-xl border border-primary/15 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
                      <div>
                         <p className="text-xs font-semibold text-secondary">
-                           {t('reports.final_awarded_rating', 'Final Awarded Rating')}
+                           {t('star.common.final_awarded_rating', 'Final Awarded Rating')}
                         </p>
                         <p className="mt-0.5 text-3xl font-extrabold leading-tight text-primary">
                            {Number(data.cycle.committee_decision.awarded_star).toFixed(2)}{' '}
@@ -3910,7 +3910,7 @@ export default function StarLabMonitoringPage() {
                      </div>
                      <div className="rounded-lg border border-light-gray bg-white px-4 py-3 sm:min-w-[290px]">
                         <p className="text-xs font-semibold text-secondary">
-                           {t('reports.validity_period', 'Award Validity')}
+                           {t('star.common.validity_period', 'Award Validity')}
                         </p>
                         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                            <span className="font-bold text-primary">
@@ -3918,7 +3918,7 @@ export default function StarLabMonitoringPage() {
                                  data.cycle.committee_decision.valid_from.slice(0, 10)
                               )}
                            </span>
-                           <span className="text-secondary">{t('reports.to_connector', 'to')}</span>
+                           <span className="text-secondary">{t('star.common.to_connector', 'to')}</span>
                            <span className="font-bold text-primary">
                               {formatCommitteeDate(
                                  data.cycle.committee_decision.valid_until.slice(0, 10)
@@ -3937,7 +3937,7 @@ export default function StarLabMonitoringPage() {
                         <div className="mt-3 space-y-2.5">
                            <div className="space-y-1">
                               <span className="block text-xs font-semibold text-secondary">
-                                 {t('reports.decision', 'Decision')}
+                                 {t('star.common.decision', 'Decision')}
                               </span>
                               <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border border-green/20 bg-light-green text-green whitespace-nowrap w-fit">
                                  {data.cycle.committee_decision.decision === 'AWARD_AS_PROPOSED'
@@ -3947,7 +3947,7 @@ export default function StarLabMonitoringPage() {
                            </div>
                            <div className="space-y-1">
                               <span className="text-xs font-semibold text-secondary">
-                                 {t('reports.proposed_star_rating', 'Proposed Star Rating')}
+                                 {t('star.common.proposed_star_rating', 'Proposed Star Rating')}
                               </span>
                               <span className="block text-sm font-bold text-primary">
                                  {Number(data.cycle.committee_decision.proposed_star).toFixed(2)} ★
@@ -3956,7 +3956,7 @@ export default function StarLabMonitoringPage() {
                            {data.cycle.committee_decision.decision === 'CHANGE_STAR_RATING' && (
                               <div className="space-y-1 border-t border-light-gray pt-2.5">
                                  <span className="text-xs font-semibold text-secondary">
-                                    {t('reports.final_awarded_rating', 'Final Awarded Rating')}
+                                    {t('star.common.final_awarded_rating', 'Final Awarded Rating')}
                                  </span>
                                  <span className="block text-sm font-bold text-primary">
                                     {Number(data.cycle.committee_decision.awarded_star).toFixed(2)}{' '}
@@ -3975,7 +3975,7 @@ export default function StarLabMonitoringPage() {
                         <div className="mt-3 space-y-2.5">
                            <div className="space-y-1">
                               <span className="text-xs font-semibold text-secondary">
-                                 {t('reports.meeting_date', 'Meeting Date')}
+                                 {t('star.common.meeting_date', 'Meeting Date')}
                               </span>
                               <span className="block text-sm font-bold text-primary">
                                  {formatCommitteeDate(
@@ -3985,7 +3985,7 @@ export default function StarLabMonitoringPage() {
                            </div>
                            <div className="space-y-1">
                               <span className="text-xs font-semibold text-secondary block">
-                                 {t('reports.meeting_minutes_notes', 'Meeting Minutes')}
+                                 {t('star.common.meeting_minutes_notes', 'Meeting Minutes')}
                               </span>
                               {(() => {
                                  const minutes = parseEvidenceFile(
@@ -4026,7 +4026,7 @@ export default function StarLabMonitoringPage() {
                            {data.cycle.committee_decision.remarks && (
                               <div className="pt-1">
                                  <p className="text-xs font-semibold text-secondary">
-                                    {t('reports.remark_label', 'Remark')}
+                                    {t('star.common.remark_label', 'Remark')}
                                  </p>
                                  <p className="mt-1 whitespace-pre-wrap text-sm font-medium leading-relaxed text-primary">
                                     {data.cycle.committee_decision.remarks}
@@ -4036,7 +4036,7 @@ export default function StarLabMonitoringPage() {
                            {!data.cycle.committee_decision.remarks && (
                               <div className="pt-1">
                                  <p className="text-xs font-semibold text-secondary">
-                                    {t('reports.remark_label', 'Remark')}
+                                    {t('star.common.remark_label', 'Remark')}
                                  </p>
                                  <p className="mt-1 text-xs font-medium text-secondary/40">
                                     —
@@ -4054,7 +4054,7 @@ export default function StarLabMonitoringPage() {
                         <div className="mt-3 grid gap-4 sm:grid-cols-2">
                            <div className="space-y-1">
                               <span className="text-xs font-semibold text-secondary">
-                                 {t('reports.recorded_by', 'Recorded By')}
+                                 {t('star.common.recorded_by', 'Recorded By')}
                               </span>
                               <span className="block text-sm font-bold text-primary">
                                  {data.cycle.committee_decision.recorder?.full_name || '—'}{' '}
@@ -4067,7 +4067,7 @@ export default function StarLabMonitoringPage() {
                            </div>
                            <div className="space-y-1">
                               <span className="text-xs font-semibold text-secondary">
-                                 {t('reports.recorded_at', 'Recorded At')}
+                                 {t('star.common.recorded_at', 'Recorded At')}
                               </span>
                               <span className="block text-sm font-bold text-primary">
                                  {formatLocalizedDate(new Date(data.cycle.committee_decision.recorded_at))}
@@ -4138,7 +4138,7 @@ export default function StarLabMonitoringPage() {
 
                   <div className="rounded-xl border border-primary/15 bg-slate-50 p-4">
                      <p className="text-xs font-semibold text-secondary">
-                        {t('reports.proposed_star_rating', 'Proposed Star Rating')}
+                        {t('star.common.proposed_star_rating', 'Proposed Star Rating')}
                      </p>
                      <p className="mt-0.5 text-3xl font-extrabold leading-tight text-primary">
                         {proposedCommitteeStar.toFixed(2)} <span className="text-3xl text-yellow">★</span>
@@ -4154,7 +4154,7 @@ export default function StarLabMonitoringPage() {
                   <div className="mt-5 space-y-2">
                      <label className="text-xs text-secondary font-semibold flex items-center gap-1">
                         <span>
-                           {t('reports.decision', 'Decision')} <span className="text-red">*</span>
+                           {t('star.common.decision', 'Decision')} <span className="text-red">*</span>
                         </span>
                      </label>
                      <div className="grid gap-3 md:grid-cols-2">
@@ -4219,7 +4219,7 @@ export default function StarLabMonitoringPage() {
                            className="text-xs text-secondary font-semibold flex items-center gap-1"
                         >
                            <span>
-                              {t('reports.final_awarded_rating', 'Final Awarded Rating')}{' '}
+                              {t('star.common.final_awarded_rating', 'Final Awarded Rating')}{' '}
                               <span className="text-red">*</span>
                            </span>
                         </label>
@@ -4272,7 +4272,7 @@ export default function StarLabMonitoringPage() {
 
                   <div className="mt-5 space-y-3">
                      <label className="text-xs text-secondary font-semibold flex items-center gap-1">
-                        <span>{t('reports.meeting_minutes_notes', 'Meeting Minutes')}</span>
+                        <span>{t('star.common.meeting_minutes_notes', 'Meeting Minutes')}</span>
                      </label>
                      <div className="flex w-full rounded-xl border border-light-gray bg-white p-1.5">
                         <button
@@ -4375,7 +4375,7 @@ export default function StarLabMonitoringPage() {
                         htmlFor="committee-remarks"
                         className="text-xs text-secondary font-semibold flex items-center gap-1"
                      >
-                        <span>{t('reports.remark_label', 'Remark')}</span>
+                        <span>{t('star.common.remark_label', 'Remark')}</span>
                      </label>
                      <textarea
                         id="committee-remarks"
@@ -4540,7 +4540,7 @@ export default function StarLabMonitoringPage() {
                   </p>
                   <div className="rounded-2xl border border-light-gray bg-field p-4 space-y-2 text-xs text-left">
                      <div className="flex justify-between gap-4 py-1 border-b border-light-gray">
-                        <span className="text-secondary">{t('reports.decision', 'Decision')}</span>
+                        <span className="text-secondary">{t('star.common.decision', 'Decision')}</span>
                         <span className="text-right font-bold text-primary">
                            {committeeDecision === 'AWARD_AS_PROPOSED'
                               ? t('star.committee.award_as_proposed', 'Award As Proposed')
@@ -4549,7 +4549,7 @@ export default function StarLabMonitoringPage() {
                      </div>
                      <div className="flex justify-between gap-4 py-1 border-b border-light-gray">
                         <span className="text-secondary">
-                           {t('reports.final_awarded_rating', 'Final Awarded Rating')}
+                           {t('star.common.final_awarded_rating', 'Final Awarded Rating')}
                         </span>
                         <span className="text-right font-bold text-primary">
                            {Number.isFinite(finalCommitteeStar)
@@ -4559,13 +4559,13 @@ export default function StarLabMonitoringPage() {
                         </span>
                      </div>
                      <div className="flex justify-between gap-4 py-1 border-b border-light-gray">
-                        <span className="text-secondary">{t('reports.valid_from', 'Valid From')}</span>
+                        <span className="text-secondary">{t('star.common.valid_from', 'Valid From')}</span>
                         <span className="text-right font-bold text-primary">
                            {formatCommitteeDate(committeeMeetingDate)}
                         </span>
                      </div>
                      <div className="flex justify-between gap-4 py-1">
-                        <span className="text-secondary">{t('reports.valid_until', 'Valid Until')}</span>
+                        <span className="text-secondary">{t('reports.common.valid_until', 'Valid Until')}</span>
                         <span className="text-right font-bold text-primary">
                            {formatCommitteeDate(committeeValidUntil)}
                         </span>

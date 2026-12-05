@@ -270,7 +270,7 @@ const parseEvidenceFiles = (raw: any, t: TranslateFn): Array<{ file_url: string;
          }
       }
       if (trimmed.startsWith('/') || trimmed.startsWith('http://') || trimmed.startsWith('https://') || /\.(png|jpe?g|gif|webp|pdf|docx?|xlsx?)$/i.test(trimmed)) {
-         const name = getEvidenceFilename(trimmed, t('reports.evidence_file'));
+         const name = getEvidenceFilename(trimmed, t('reports.star.evidence_file'));
          return [{ file_url: trimmed, original_name: name }];
       }
       return [];
@@ -287,7 +287,7 @@ const parseEvidenceFiles = (raw: any, t: TranslateFn): Array<{ file_url: string;
                      return parseEvidenceFiles(JSON.parse(clean), t);
                   } catch { }
                }
-               const name = getEvidenceFilename(clean, t('reports.evidence_n', { n: idx + 1 }));
+               const name = getEvidenceFilename(clean, t('reports.star.evidence_n', { n: idx + 1 }));
                return [{ file_url: clean, original_name: name }];
             }
             if (typeof item === 'object') {
@@ -297,7 +297,7 @@ const parseEvidenceFiles = (raw: any, t: TranslateFn): Array<{ file_url: string;
                   item.original_name ||
                   item.name ||
                   item.filename ||
-                  getEvidenceFilename(url, t('reports.evidence_n', { n: idx + 1 }));
+                  getEvidenceFilename(url, t('reports.star.evidence_n', { n: idx + 1 }));
                return [{ file_url: url, original_name: name }];
             }
             return [];
@@ -307,7 +307,7 @@ const parseEvidenceFiles = (raw: any, t: TranslateFn): Array<{ file_url: string;
    if (typeof raw === 'object') {
       const url = raw.file_url || raw.url || '';
       if (!url) return [];
-      const name = raw.original_name || raw.name || raw.filename || getEvidenceFilename(url, t('reports.evidence_file'));
+      const name = raw.original_name || raw.name || raw.filename || getEvidenceFilename(url, t('reports.star.evidence_file'));
       return [{ file_url: url, original_name: name }];
    }
    return [];
@@ -316,7 +316,7 @@ const parseEvidenceFiles = (raw: any, t: TranslateFn): Array<{ file_url: string;
 const formatEvidenceForExport = (raw: any, t: TranslateFn): { text: string; href?: string; files: Array<{ file_url: string; original_name: string }> } => {
    const files = parseEvidenceFiles(raw, t);
    if (files.length === 0) return { text: '-', files: [] };
-   const text = files.map((f, i) => f.original_name || t('reports.evidence_n', { n: i + 1 })).join('\n');
+   const text = files.map((f, i) => f.original_name || t('reports.star.evidence_n', { n: i + 1 })).join('\n');
    const href = resolveAssetUrl(files[0].file_url);
    return { text, href, files };
 };
@@ -324,8 +324,8 @@ const formatEvidenceForExport = (raw: any, t: TranslateFn): { text: string; href
 const formatResponseTitleCase = (val: string | null | undefined, t: TranslateFn, fallback: string = '—') => {
    if (!val || val === '-' || val === '—') return fallback;
    const upper = val.toUpperCase().trim();
-   if (upper === 'YES') return t('reports.yes');
-   if (upper === 'NO') return t('reports.no');
+   if (upper === 'YES') return t('star.common.yes');
+   if (upper === 'NO') return t('star.common.no');
    if (upper === 'N/A' || upper === 'NA') return t('common.not_applicable');
    return val.charAt(0).toUpperCase() + val.slice(1).toLowerCase();
 };
@@ -692,12 +692,12 @@ export default function StarReportView({
          const headers = [
             t('common.laboratory'),
             t('common.faculty'),
-            t('reports.cycle_year'),
-            t('reports.current_stage_status'),
-            t('reports.proposed_rating'),
-            t('reports.final_awarded_rating'),
-            t('reports.award_date'),
-            t('reports.valid_until'),
+            t('reports.star.cycle_year'),
+            t('reports.star.current_stage_status'),
+            t('reports.star.proposed_rating'),
+            t('star.common.final_awarded_rating'),
+            t('reports.star.award_date'),
+            t('reports.common.valid_until'),
          ];
 
          const rows = filteredAllLabsRecords.map((r) => [
@@ -712,7 +712,7 @@ export default function StarReportView({
          ]);
 
          downloadXlsxWorkbook(
-            [{ name: t('reports.sheet_star_records'), headers, rows }],
+            [{ name: t('reports.star.sheet_star_records'), headers, rows }],
             buildStarReportExportFilename(resolvedNames.cycleYear, 'xlsx')
          );
          return;
@@ -746,18 +746,18 @@ export default function StarReportView({
                   ]),
                },
                {
-                  name: t('reports.checklist_audit_responses'),
+                  name: t('reports.star.checklist_audit_responses'),
                   headers: [
-                     t('reports.element'),
-                     t('reports.item_no'),
+                     t('star.common.element'),
+                     t('reports.star.item_no'),
                      t('star.table.sub_element'),
                      t('star.table.checklist_item'),
                      t('star.common.lab_self_audit'),
-                     t('reports.self_audit_remark'),
-                     t('reports.self_audit_evidence'),
+                     t('reports.star.self_audit_remark'),
+                     t('reports.star.self_audit_evidence'),
                      t('star.common.auditor_assessment'),
-                     t('reports.auditor_remark'),
-                     t('reports.auditor_evidence'),
+                     t('reports.star.auditor_remark'),
+                     t('reports.star.auditor_evidence'),
                   ],
                   rows: singleLabData.checklist_audit.items.map((it, idx, arr) => {
                      const isElementStart = idx === 0 || arr[idx - 1].element_code !== it.element_code;
@@ -814,29 +814,29 @@ export default function StarReportView({
                   }),
                },
                {
-                  name: t('reports.audit_summary_sheet'),
+                  name: t('reports.star.audit_summary_sheet'),
                   headerRows: [
                      [
-                        { text: t('reports.element'), mergeDown: 1 },
-                        { text: t('reports.weightage'), mergeDown: 1 },
+                        { text: t('star.common.element'), mergeDown: 1 },
+                        { text: t('star.common.weightage'), mergeDown: 1 },
                         { text: t('star.stages.stage_2_name'), mergeAcross: 6 },
-                        { text: t('reports.audit_verification'), mergeAcross: 6 },
+                        { text: t('reports.star.audit_verification'), mergeAcross: 6 },
                      ],
                      [
-                        { text: t('reports.total_original_list'), index: 3 },
+                        { text: t('star.common.total_original_list'), index: 3 },
                         { text: t('common.not_applicable') },
-                        { text: t('reports.total_after_na') },
-                        { text: t('reports.yes') },
-                        { text: t('reports.pct_yes') },
-                        { text: t('reports.rating') },
-                        { text: t('reports.contribution_rating') },
-                        { text: t('reports.total_original_list') },
+                        { text: t('star.common.total_after_na') },
+                        { text: t('star.common.yes') },
+                        { text: t('star.common.pct_yes') },
+                        { text: t('star.common.rating') },
+                        { text: t('star.common.contribution_rating') },
+                        { text: t('star.common.total_original_list') },
                         { text: t('common.not_applicable') },
-                        { text: t('reports.total_after_na') },
-                        { text: t('reports.yes') },
-                        { text: t('reports.pct_yes') },
-                        { text: t('reports.rating') },
-                        { text: t('reports.contribution_rating') },
+                        { text: t('star.common.total_after_na') },
+                        { text: t('star.common.yes') },
+                        { text: t('star.common.pct_yes') },
+                        { text: t('star.common.rating') },
+                        { text: t('star.common.contribution_rating') },
                      ],
                   ],
                   rows: [
@@ -859,7 +859,7 @@ export default function StarReportView({
                         el.audit_verification.contribution_rating,
                      ]),
                      [
-                        t('reports.total'),
+                        t('star.common.total'),
                         '100%',
                         auditSummaryTotals.selfTotalOriginal,
                         auditSummaryTotals.selfNa,
@@ -877,7 +877,7 @@ export default function StarReportView({
                         singleLabData.audit_summary.final_verified_star_rating,
                      ],
                      [
-                        { text: t('reports.final_star_rating'), mergeAcross: 1 },
+                        { text: t('star.common.final_star_rating'), mergeAcross: 1 },
                         {
                            text: singleLabData.audit_summary.final_self_star_rating !== '-'
                               ? `${singleLabData.audit_summary.final_self_star_rating} ★`
@@ -900,9 +900,9 @@ export default function StarReportView({
                      t('equipment.issue_description'),
                      t('star.rtp.corrective_action'),
                      t('equipment.assigned_pic'),
-                     t('reports.target_date'),
-                     t('reports.completed_date'),
-                     t('reports.fix_evidence'),
+                     t('reports.star.target_date'),
+                     t('reports.star.completed_date'),
+                     t('reports.star.fix_evidence'),
                      t('results.remark'),
                      t('common.status'),
                   ],
@@ -920,23 +920,23 @@ export default function StarReportView({
                },
                {
                   name: t('star.stages.stage_4_name'),
-                  headers: [t('reports.field'), t('reports.value')],
+                  headers: [t('reports.star.field'), t('reports.star.value')],
                   rows: [
                      [t('common.laboratory'), singleLabData.lab_profile.lab_name],
                      [t('common.faculty'), singleLabData.lab_profile.faculty_name],
                      [t('common.department'), singleLabData.lab_profile.department_name],
                      [t('common.location'), singleLabData.lab_profile.location],
-                     [t('reports.audit_cycle_year'), singleLabData.lab_profile.cycle_year],
-                     [t('reports.current_status'), singleLabData.lab_profile.current_status_badge],
-                     [t('reports.decision'), singleLabData.committee_decision.decision_label || '-'],
-                     [t('reports.proposed_star_rating'), singleLabData.committee_decision.proposed_star_rating ? `${singleLabData.committee_decision.proposed_star_rating} ★` : '-'],
-                     [t('reports.final_awarded_rating'), singleLabData.committee_decision.final_awarded_rating ? `${singleLabData.committee_decision.final_awarded_rating} ★` : '-'],
-                     [t('reports.valid_from'), singleLabData.committee_decision.valid_from ? formatDateFullMonth(singleLabData.committee_decision.valid_from) : '-'],
-                     [t('reports.valid_until'), singleLabData.committee_decision.valid_until ? formatDateFullMonth(singleLabData.committee_decision.valid_until) : '-'],
-                     [t('reports.meeting_date'), singleLabData.committee_decision.meeting_date ? formatDateFullMonth(singleLabData.committee_decision.meeting_date) : '-'],
-                     [t('reports.meeting_minutes_notes'), parseEvidenceFiles(singleLabData.committee_decision.meeting_minutes, t).length > 0 ? formatEvidenceForExport(singleLabData.committee_decision.meeting_minutes, t) : (singleLabData.committee_decision.meeting_minutes || '-')],
-                     [t('reports.recorded_by'), singleLabData.committee_decision.recorded_by_name || '-'],
-                     [t('reports.recorded_at'), singleLabData.committee_decision.recorded_at ? formatDateTime(singleLabData.committee_decision.recorded_at) : '-'],
+                     [t('reports.common.audit_cycle_year'), singleLabData.lab_profile.cycle_year],
+                     [t('reports.star.current_status'), singleLabData.lab_profile.current_status_badge],
+                     [t('star.common.decision'), singleLabData.committee_decision.decision_label || '-'],
+                     [t('star.common.proposed_star_rating'), singleLabData.committee_decision.proposed_star_rating ? `${singleLabData.committee_decision.proposed_star_rating} ★` : '-'],
+                     [t('star.common.final_awarded_rating'), singleLabData.committee_decision.final_awarded_rating ? `${singleLabData.committee_decision.final_awarded_rating} ★` : '-'],
+                     [t('star.common.valid_from'), singleLabData.committee_decision.valid_from ? formatDateFullMonth(singleLabData.committee_decision.valid_from) : '-'],
+                     [t('reports.common.valid_until'), singleLabData.committee_decision.valid_until ? formatDateFullMonth(singleLabData.committee_decision.valid_until) : '-'],
+                     [t('star.common.meeting_date'), singleLabData.committee_decision.meeting_date ? formatDateFullMonth(singleLabData.committee_decision.meeting_date) : '-'],
+                     [t('star.common.meeting_minutes_notes'), parseEvidenceFiles(singleLabData.committee_decision.meeting_minutes, t).length > 0 ? formatEvidenceForExport(singleLabData.committee_decision.meeting_minutes, t) : (singleLabData.committee_decision.meeting_minutes || '-')],
+                     [t('star.common.recorded_by'), singleLabData.committee_decision.recorded_by_name || '-'],
+                     [t('star.common.recorded_at'), singleLabData.committee_decision.recorded_at ? formatDateTime(singleLabData.committee_decision.recorded_at) : '-'],
                   ],
                },
             ];
@@ -991,7 +991,7 @@ export default function StarReportView({
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
          doc.text(
-            data.view_mode === 'ALL_LABS' ? t('reports.star_monitoring_report') : t('reports.star_audit_report'),
+            data.view_mode === 'ALL_LABS' ? t('reports.star.star_monitoring_report') : t('reports.star.star_audit_report'),
             margin + logoWidth + 9,
             18.5
          );
@@ -1000,7 +1000,7 @@ export default function StarReportView({
          doc.setFontSize(8.5);
          doc.setTextColor(113, 128, 150);
          doc.setFont('helvetica', 'normal');
-         doc.text(t('reports.generated_on'), pageWidth - margin, 15, { align: 'right' });
+         doc.text(t('reports.common.generated_on'), pageWidth - margin, 15, { align: 'right' });
          doc.setFontSize(9.5);
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
@@ -1019,7 +1019,7 @@ export default function StarReportView({
          doc.setFontSize(7.5);
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
-         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('common.laboratory')}: ${resolvedNames.lab}   |   ${t('reports.audit_cycle_year')}: ${resolvedNames.cycleYear}`;
+         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('common.laboratory')}: ${resolvedNames.lab}   |   ${t('reports.common.audit_cycle_year')}: ${resolvedNames.cycleYear}`;
          doc.text(paramText, margin + 4, 33.5);
 
          await new Promise((resolve) => setTimeout(resolve, 100));
@@ -1111,7 +1111,7 @@ export default function StarReportView({
                         const dpr = 2;
                         const ctx = cvs.getContext('2d');
                         if (ctx) {
-                           const infoText = t('reports.activate_all_filters_note');
+                           const infoText = t('reports.star.activate_all_filters_note');
                            const font = 'normal 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
                            ctx.font = font;
                            const textMetrics = ctx.measureText(infoText);
@@ -1197,22 +1197,22 @@ export default function StarReportView({
             doc.setFontSize(13);
             doc.setFont('helvetica', 'bold');
             doc.setTextColor(0, 51, 102);
-            doc.text(t('reports.laboratory_star_records'), margin, 16);
+            doc.text(t('reports.star.laboratory_star_records'), margin, 16);
 
             doc.setFontSize(8.5);
             doc.setFont('helvetica', 'normal');
             doc.setTextColor(113, 128, 150);
-            doc.text(t('reports.records_matching_filter', { count: allLabsData.records.length }), margin, 21);
+            doc.text(t('reports.common.records_matching_filter', { count: allLabsData.records.length }), margin, 21);
 
             const tableHeaders = [
                t('common.laboratory'),
                t('common.faculty'),
-               t('reports.cycle_year'),
-               t('reports.current_stage_status'),
-               t('reports.proposed_rating'),
-               t('reports.final_awarded_rating'),
-               t('reports.award_date'),
-               t('reports.valid_until'),
+               t('reports.star.cycle_year'),
+               t('reports.star.current_stage_status'),
+               t('reports.star.proposed_rating'),
+               t('star.common.final_awarded_rating'),
+               t('reports.star.award_date'),
+               t('reports.common.valid_until'),
             ];
 
             const tableData = allLabsData.records.map((r) => [
@@ -1308,14 +1308,14 @@ export default function StarReportView({
                doc.text(
                   singleLabData.safety_compliance.submitted_at
                      ? t('results.submitted_on', { date: formatDateTime(singleLabData.safety_compliance.submitted_at) })
-                     : t('reports.mandatory_safety_items'),
+                     : t('reports.star.mandatory_safety_items'),
                   margin,
                   21
                );
 
                const scHeaders = [
                   t('star.table.no'),
-                  t('reports.safety_compliance_item_req'),
+                  t('reports.star.safety_compliance_item_req'),
                   t('star.table.evaluation'),
                   t('star.common.evidence'),
                   t('results.remark'),
@@ -1324,7 +1324,7 @@ export default function StarReportView({
                   const files = parseEvidenceFiles(it.evidence_url, t);
                   const evidenceCell: any = files.length > 0
                      ? {
-                        content: files.map((f, i) => f.original_name || t('reports.evidence_n', { n: i + 1 })).join('\n'),
+                        content: files.map((f, i) => f.original_name || t('reports.star.evidence_n', { n: i + 1 })).join('\n'),
                         files: files.map((f) => ({ ...f, fullUrl: resolveAssetUrl(f.file_url) })),
                         link: resolveAssetUrl(files[0].file_url),
                         styles: { textColor: [5, 99, 193] as [number, number, number], fontStyle: 'bold' },
@@ -1397,13 +1397,13 @@ export default function StarReportView({
                doc.setFontSize(13);
                doc.setFont('helvetica', 'bold');
                doc.setTextColor(0, 51, 102);
-               doc.text(t('reports.checklist_audit_responses'), margin, 16);
+               doc.text(t('reports.star.checklist_audit_responses'), margin, 16);
 
                const clSub1 = singleLabData.checklist_audit.self_audit_submitted_at
-                  ? t('reports.self_audit_submitted_on', { date: formatDateTime(singleLabData.checklist_audit.self_audit_submitted_at) })
-                  : t('reports.self_audit_in_progress');
+                  ? t('reports.star.self_audit_submitted_on', { date: formatDateTime(singleLabData.checklist_audit.self_audit_submitted_at) })
+                  : t('reports.star.self_audit_in_progress');
                const clSub2 = singleLabData.checklist_audit.verification_submitted_at
-                  ? `${t('reports.audit_verification_submitted_on', { date: formatDateTime(singleLabData.checklist_audit.verification_submitted_at) })}${singleLabData.checklist_audit.auditor_name ? ` ${t('reports.assigned_auditor_prefix', { name: `${singleLabData.checklist_audit.auditor_name}${singleLabData.checklist_audit.auditor_email ? ` (${singleLabData.checklist_audit.auditor_email})` : ''}` })}` : ''}`
+                  ? `${t('reports.star.audit_verification_submitted_on', { date: formatDateTime(singleLabData.checklist_audit.verification_submitted_at) })}${singleLabData.checklist_audit.auditor_name ? ` ${t('reports.star.assigned_auditor_prefix', { name: `${singleLabData.checklist_audit.auditor_name}${singleLabData.checklist_audit.auditor_email ? ` (${singleLabData.checklist_audit.auditor_email})` : ''}` })}` : ''}`
                   : '';
 
                doc.setFontSize(8);
@@ -1417,18 +1417,18 @@ export default function StarReportView({
                }
 
                const clHeaderRow1: any[] = [
-                  { content: t('reports.element'), rowSpan: 2, styles: { valign: 'middle' } },
-                  { content: t('reports.item_no'), rowSpan: 2, styles: { valign: 'middle', halign: 'center' } },
+                  { content: t('star.common.element'), rowSpan: 2, styles: { valign: 'middle' } },
+                  { content: t('reports.star.item_no'), rowSpan: 2, styles: { valign: 'middle', halign: 'center' } },
                   { content: t('star.table.sub_element'), rowSpan: 2, styles: { valign: 'middle' } },
-                  { content: t('reports.checklist_item_requirement'), rowSpan: 2, styles: { valign: 'middle' } },
+                  { content: t('reports.star.checklist_item_requirement'), rowSpan: 2, styles: { valign: 'middle' } },
                   { content: t('star.common.lab_self_audit'), colSpan: 3, styles: { halign: 'center' } },
                   { content: t('star.common.auditor_assessment'), colSpan: 3, styles: { halign: 'center' } },
                ];
                const clHeaderRow2 = [
-                  t('reports.response'),
+                  t('reports.star.response'),
                   t('results.remark'),
                   t('star.common.evidence'),
-                  t('reports.response'),
+                  t('reports.star.response'),
                   t('results.remark'),
                   t('star.common.evidence'),
                ];
@@ -1449,7 +1449,7 @@ export default function StarReportView({
                   const sFiles = parseEvidenceFiles(it.self_audit_evidence, t);
                   const sEvidenceCell: any = sFiles.length > 0
                      ? {
-                        content: sFiles.map((f, i) => f.original_name || t('reports.evidence_n', { n: i + 1 })).join('\n'),
+                        content: sFiles.map((f, i) => f.original_name || t('reports.star.evidence_n', { n: i + 1 })).join('\n'),
                         files: sFiles.map((f) => ({ ...f, fullUrl: resolveAssetUrl(f.file_url) })),
                         link: resolveAssetUrl(sFiles[0].file_url),
                         styles: { textColor: [5, 99, 193] as [number, number, number], fontStyle: 'bold' },
@@ -1459,7 +1459,7 @@ export default function StarReportView({
                   const aFiles = parseEvidenceFiles(it.auditor_evidence, t);
                   const aEvidenceCell: any = aFiles.length > 0
                      ? {
-                        content: aFiles.map((f, i) => f.original_name || t('reports.evidence_n', { n: i + 1 })).join('\n'),
+                        content: aFiles.map((f, i) => f.original_name || t('reports.star.evidence_n', { n: i + 1 })).join('\n'),
                         files: aFiles.map((f) => ({ ...f, fullUrl: resolveAssetUrl(f.file_url) })),
                         link: resolveAssetUrl(aFiles[0].file_url),
                         styles: { textColor: [5, 99, 193] as [number, number, number], fontStyle: 'bold' },
@@ -1578,16 +1578,16 @@ export default function StarReportView({
                doc.setFontSize(8.5);
                doc.setFont('helvetica', 'normal');
                doc.setTextColor(113, 128, 150);
-               doc.text(t('reports.corrective_action_plans_subtitle'), margin, 21);
+               doc.text(t('reports.star.corrective_action_plans_subtitle'), margin, 21);
 
                const rtpHeaders = [
                   t('star.table.code_source'),
                   t('equipment.issue_description'),
                   t('star.rtp.corrective_action'),
                   t('equipment.assigned_pic'),
-                  t('reports.target_date'),
-                  t('reports.completed_date'),
-                  t('reports.fix_evidence'),
+                  t('reports.star.target_date'),
+                  t('reports.star.completed_date'),
+                  t('reports.star.fix_evidence'),
                   t('results.remark'),
                   t('common.status'),
                ];
@@ -1595,7 +1595,7 @@ export default function StarReportView({
                   const files = parseEvidenceFiles(r.fix_evidence, t);
                   const evidenceCell: any = files.length > 0
                      ? {
-                        content: files.map((f, i) => f.original_name || t('reports.evidence_n', { n: i + 1 })).join('\n'),
+                        content: files.map((f, i) => f.original_name || t('reports.star.evidence_n', { n: i + 1 })).join('\n'),
                         files: files.map((f) => ({ ...f, fullUrl: resolveAssetUrl(f.file_url) })),
                         link: resolveAssetUrl(files[0].file_url),
                         styles: { textColor: [5, 99, 193] as [number, number, number], fontStyle: 'bold' },
@@ -1676,22 +1676,22 @@ export default function StarReportView({
                doc.setFontSize(13);
                doc.setFont('helvetica', 'bold');
                doc.setTextColor(0, 51, 102);
-               doc.text(t('reports.audit_summary_sheet'), margin, 16);
+               doc.text(t('reports.star.audit_summary_sheet'), margin, 16);
 
                doc.setFontSize(8.5);
                doc.setFont('helvetica', 'normal');
                doc.setTextColor(113, 128, 150);
-               doc.text(t('reports.audit_summary_subtitle'), margin, 21);
+               doc.text(t('reports.star.audit_summary_subtitle'), margin, 21);
 
                const summaryRow1: any[] = [
-                  { content: t('reports.element'), rowSpan: 2, styles: { valign: 'middle', fontStyle: 'bold' } },
-                  { content: t('reports.weightage'), rowSpan: 2, styles: { valign: 'middle', halign: 'center', fontStyle: 'bold' } },
+                  { content: t('star.common.element'), rowSpan: 2, styles: { valign: 'middle', fontStyle: 'bold' } },
+                  { content: t('star.common.weightage'), rowSpan: 2, styles: { valign: 'middle', halign: 'center', fontStyle: 'bold' } },
                   { content: t('star.stages.stage_2_name'), colSpan: 7, styles: { halign: 'center', fontStyle: 'bold' } },
-                  { content: t('reports.audit_verification'), colSpan: 7, styles: { halign: 'center', fontStyle: 'bold' } },
+                  { content: t('reports.star.audit_verification'), colSpan: 7, styles: { halign: 'center', fontStyle: 'bold' } },
                ];
                const summaryRow2 = [
-                  t('reports.total_original_list'), t('common.not_applicable'), t('reports.total_after_na'), t('reports.yes'), t('reports.pct_yes'), t('reports.rating'), t('reports.contribution_rating'),
-                  t('reports.total_original_list'), t('common.not_applicable'), t('reports.total_after_na'), t('reports.yes'), t('reports.pct_yes'), t('reports.rating'), t('reports.contribution_rating'),
+                  t('star.common.total_original_list'), t('common.not_applicable'), t('star.common.total_after_na'), t('star.common.yes'), t('star.common.pct_yes'), t('star.common.rating'), t('star.common.contribution_rating'),
+                  t('star.common.total_original_list'), t('common.not_applicable'), t('star.common.total_after_na'), t('star.common.yes'), t('star.common.pct_yes'), t('star.common.rating'), t('star.common.contribution_rating'),
                ];
 
                const summaryData: any[][] = singleLabData.audit_summary.elements.map((el) => [
@@ -1714,7 +1714,7 @@ export default function StarReportView({
                ]);
 
                summaryData.push([
-                  t('reports.total'),
+                  t('star.common.total'),
                   '100%',
                   String(auditSummaryTotals.selfTotalOriginal),
                   String(auditSummaryTotals.selfNa),
@@ -1734,7 +1734,7 @@ export default function StarReportView({
 
                summaryData.push([
                   {
-                     content: t('reports.final_star_rating'),
+                     content: t('star.common.final_star_rating'),
                      colSpan: 2,
                      styles: { fontStyle: 'bold', halign: 'left', fillColor: [241, 245, 249] },
                   },
@@ -1826,12 +1826,12 @@ export default function StarReportView({
                doc.setFontSize(8.5);
                doc.setFont('helvetica', 'normal');
                doc.setTextColor(113, 128, 150);
-               doc.text(t('reports.committee_decision_subtitle'), margin, 21);
+               doc.text(t('reports.star.committee_decision_subtitle'), margin, 21);
 
                const minutesFiles = parseEvidenceFiles(singleLabData.committee_decision.meeting_minutes, t);
                const minutesCell: any = minutesFiles.length > 0
                   ? {
-                     content: minutesFiles.map((f, i) => f.original_name || t('reports.evidence_n', { n: i + 1 })).join('\n'),
+                     content: minutesFiles.map((f, i) => f.original_name || t('reports.star.evidence_n', { n: i + 1 })).join('\n'),
                      files: minutesFiles.map((f) => ({ ...f, fullUrl: resolveAssetUrl(f.file_url) })),
                      link: resolveAssetUrl(minutesFiles[0].file_url),
                      styles: { textColor: [5, 99, 193] as [number, number, number], fontStyle: 'bold' },
@@ -1839,18 +1839,18 @@ export default function StarReportView({
                   : (singleLabData.committee_decision.meeting_minutes || '—');
 
                const cdRows = [
-                  [t('reports.decision'), singleLabData.committee_decision.decision_label || '—'],
-                  [t('reports.proposed_star_rating'), singleLabData.committee_decision.proposed_star_rating ? `${singleLabData.committee_decision.proposed_star_rating}   ` : '—'],
-                  [t('reports.final_awarded_rating'), singleLabData.committee_decision.final_awarded_rating ? `${singleLabData.committee_decision.final_awarded_rating}   ` : '—'],
-                  [t('reports.validity_period'), singleLabData.committee_decision.valid_from && singleLabData.committee_decision.valid_until ? `${formatDateFullMonth(singleLabData.committee_decision.valid_from)} — ${formatDateFullMonth(singleLabData.committee_decision.valid_until)}` : '—'],
-                  [t('reports.meeting_date'), singleLabData.committee_decision.meeting_date ? formatDateFullMonth(singleLabData.committee_decision.meeting_date) : '—'],
-                  [t('reports.meeting_minutes_notes'), minutesCell],
-                  [t('reports.recorded_by'), singleLabData.committee_decision.recorded_by_name || '—'],
-                  [t('reports.recorded_at'), singleLabData.committee_decision.recorded_at ? formatDateTime(singleLabData.committee_decision.recorded_at) : '—'],
+                  [t('star.common.decision'), singleLabData.committee_decision.decision_label || '—'],
+                  [t('star.common.proposed_star_rating'), singleLabData.committee_decision.proposed_star_rating ? `${singleLabData.committee_decision.proposed_star_rating}   ` : '—'],
+                  [t('star.common.final_awarded_rating'), singleLabData.committee_decision.final_awarded_rating ? `${singleLabData.committee_decision.final_awarded_rating}   ` : '—'],
+                  [t('star.common.validity_period'), singleLabData.committee_decision.valid_from && singleLabData.committee_decision.valid_until ? `${formatDateFullMonth(singleLabData.committee_decision.valid_from)} — ${formatDateFullMonth(singleLabData.committee_decision.valid_until)}` : '—'],
+                  [t('star.common.meeting_date'), singleLabData.committee_decision.meeting_date ? formatDateFullMonth(singleLabData.committee_decision.meeting_date) : '—'],
+                  [t('star.common.meeting_minutes_notes'), minutesCell],
+                  [t('star.common.recorded_by'), singleLabData.committee_decision.recorded_by_name || '—'],
+                  [t('star.common.recorded_at'), singleLabData.committee_decision.recorded_at ? formatDateTime(singleLabData.committee_decision.recorded_at) : '—'],
                ];
 
                autoTable(doc, {
-                  head: [[t('reports.item_parameter'), t('reports.details')]],
+                  head: [[t('reports.star.item_parameter'), t('reports.star.details')]],
                   body: cdRows,
                   startY: 25,
                   theme: 'grid',
@@ -1919,7 +1919,7 @@ export default function StarReportView({
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(8);
             doc.setTextColor(150);
-            doc.text(t('reports.page_x_of_y', { page: i, total: totalPages }), pageWidth - margin, pageHeight - 8, {
+            doc.text(t('reports.common.page_x_of_y', { page: i, total: totalPages }), pageWidth - margin, pageHeight - 8, {
                align: 'right',
             });
          }
@@ -1945,14 +1945,14 @@ export default function StarReportView({
       if (upper === 'YES') {
          return (
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-light-green text-green border border-green/20">
-               {t('reports.yes')}
+               {t('star.common.yes')}
             </span>
          );
       }
       if (upper === 'NO') {
          return (
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-light-red text-red border border-red/20">
-               {t('reports.no')}
+               {t('star.common.no')}
             </span>
          );
       }
@@ -2002,7 +2002,7 @@ export default function StarReportView({
    const renderEmptyState = () => (
       <div className="p-8 text-center flex flex-col items-center justify-center text-secondary min-h-[160px]">
          <Inbox size={32} className="opacity-40 text-primary mb-1" />
-         <p className="text-xs text-secondary">{t('reports.no_audit_data')}</p>
+         <p className="text-xs text-secondary">{t('reports.star.no_audit_data')}</p>
       </div>
    );
 
@@ -2012,7 +2012,7 @@ export default function StarReportView({
          <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-light-gray shadow-xs">
             <div>
                <h2 className="text-base font-extrabold text-primary">
-                  {data.view_mode === 'ALL_LABS' ? t('reports.star_monitoring_report') : t('reports.star_audit_report')}
+                  {data.view_mode === 'ALL_LABS' ? t('reports.star.star_monitoring_report') : t('reports.star.star_audit_report')}
                </h2>
                <p className="text-xs text-secondary mt-0.5">
                   <span>{resolvedNames.faculty}</span>
@@ -2030,20 +2030,20 @@ export default function StarReportView({
                   onClick={handleExportSpreadsheet}
                   disabled={exportingSpreadsheet || !hasSpreadsheetData}
                   className="inline-flex items-center rounded-xl bg-teal hover:bg-green px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-                  title={t('reports.download_excel_tooltip')}
+                  title={t('reports.common.download_excel_tooltip')}
                >
                   {exportingSpreadsheet && <Loader2 size={13} className="animate-spin mr-1.5" />}
-                  <span>{exportingSpreadsheet ? t('reports.exporting_excel') : t('reports.export_excel')}</span>
+                  <span>{exportingSpreadsheet ? t('reports.star.exporting_excel') : t('reports.common.export_excel')}</span>
                </button>
                <button
                   type="button"
                   onClick={handleExportPdf}
                   disabled={exportingPdf}
                   className="inline-flex items-center rounded-xl bg-red hover:bg-red-max px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:opacity-50"
-                  title={t('reports.export_pdf')}
+                  title={t('reports.common.export_pdf')}
                >
                   {exportingPdf && <Loader2 size={13} className="animate-spin mr-1.5" />}
-                  <span>{exportingPdf ? t('reports.exporting_pdf') : t('reports.export_pdf')}</span>
+                  <span>{exportingPdf ? t('reports.common.exporting_pdf') : t('reports.common.export_pdf')}</span>
                </button>
             </div>
          </div>
@@ -2062,7 +2062,7 @@ export default function StarReportView({
                      <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
                         <div>
                            <div className="flex items-center justify-between">
-                              <h3 className="text-sm font-bold text-primary">{t('reports.laboratory_star_rating_dist')}</h3>
+                              <h3 className="text-sm font-bold text-primary">{t('reports.star.laboratory_star_rating_dist')}</h3>
                            </div>
                         </div>
                         <div className="h-64 w-full mt-3">
@@ -2082,9 +2082,9 @@ export default function StarReportView({
                                     cursor={{ fill: 'rgba(0, 51, 102, 0.04)' }}
                                     formatter={(value: any, _: any, props: any) => [
                                        Number(value) !== 1
-                                          ? t('reports.laboratories_count', { count: Number(value) })
-                                          : t('reports.laboratory_count', { count: Number(value) }),
-                                       props.payload.label || t('reports.rating_range'),
+                                          ? t('star.common.laboratories_count', { count: Number(value) })
+                                          : t('star.common.laboratory_count', { count: Number(value) }),
+                                       props.payload.label || t('reports.star.rating_range'),
                                     ]}
                                     contentStyle={{
                                        fontSize: '12px',
@@ -2142,7 +2142,7 @@ export default function StarReportView({
                      <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
                         <div>
                            <div className="flex items-center justify-between">
-                              <h3 className="text-sm font-bold text-primary">{t('reports.star_status_breakdown')}</h3>
+                              <h3 className="text-sm font-bold text-primary">{t('reports.star.star_status_breakdown')}</h3>
                            </div>
                            <div className="mt-1">
                               <div
@@ -2150,7 +2150,7 @@ export default function StarReportView({
                                  className="flex items-center gap-1.5 text-[10px] text-secondary mt-1"
                               >
                                  <Info size={11} className="shrink-0" />
-                                 <span>{t('reports.activate_all_filters_note')}</span>
+                                 <span>{t('reports.star.activate_all_filters_note')}</span>
                               </div>
                            </div>
                         </div>
@@ -2160,7 +2160,7 @@ export default function StarReportView({
                            !allLabsData.charts.star_status_breakdown.some((s) => s.count > 0) ? (
                               <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                                  <Inbox size={32} className="opacity-40 text-primary mb-1" />
-                                 <p className="text-xs text-secondary">{t('reports.no_star_status_data')}</p>
+                                 <p className="text-xs text-secondary">{t('reports.star.no_star_status_data')}</p>
                               </div>
                            ) : (
                               <ResponsiveContainer width="100%" height="100%">
@@ -2247,7 +2247,7 @@ export default function StarReportView({
                <div className="rounded-2xl border border-light-gray bg-white shadow-sm overflow-hidden print-page-break print:border-none print:shadow-none">
                   <div className="p-4 sm:p-5 border-b border-light-gray flex flex-wrap items-center justify-between gap-3">
                      <div>
-                        <h3 className="text-base font-bold text-primary">{t('reports.laboratory_star_records')}</h3>
+                        <h3 className="text-base font-bold text-primary">{t('reports.star.laboratory_star_records')}</h3>
                      </div>
 
                      {/* Inline Table Search (Hidden during print) */}
@@ -2259,7 +2259,7 @@ export default function StarReportView({
                               setAllLabsSearch(e.target.value);
                               setAllLabsPage(1);
                            }}
-                           placeholder={t('reports.search_star_placeholder')}
+                           placeholder={t('reports.star.search_star_placeholder')}
                            className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
                         />
                         <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
@@ -2269,7 +2269,7 @@ export default function StarReportView({
                   {filteredAllLabsRecords.length === 0 ? (
                      <div className="p-8 text-center flex flex-col items-center justify-center text-secondary min-h-[160px]">
                         <Inbox size={32} className="opacity-40 text-primary mb-1" />
-                        <p className="text-xs text-secondary">{t('reports.no_lab_star_records')}</p>
+                        <p className="text-xs text-secondary">{t('reports.star.no_lab_star_records')}</p>
                      </div>
                   ) : (
                      <div className="overflow-x-auto">
@@ -2278,12 +2278,12 @@ export default function StarReportView({
                               <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
                                  <th className="px-4 py-4">{t('common.laboratory')}</th>
                                  <th className="px-4 py-4">{t('common.faculty')}</th>
-                                 <th className="px-4 py-4 text-center">{t('reports.cycle_year')}</th>
-                                 <th className="px-4 py-4 text-center">{t('reports.current_stage_status')}</th>
-                                 <th className="px-4 py-4 text-center">{t('reports.proposed_rating')}</th>
-                                 <th className="px-4 py-4 text-center">{t('reports.final_awarded_rating')}</th>
-                                 <th className="px-4 py-4">{t('reports.award_date')}</th>
-                                 <th className="px-4 py-4">{t('reports.valid_until')}</th>
+                                 <th className="px-4 py-4 text-center">{t('reports.star.cycle_year')}</th>
+                                 <th className="px-4 py-4 text-center">{t('reports.star.current_stage_status')}</th>
+                                 <th className="px-4 py-4 text-center">{t('reports.star.proposed_rating')}</th>
+                                 <th className="px-4 py-4 text-center">{t('star.common.final_awarded_rating')}</th>
+                                 <th className="px-4 py-4">{t('reports.star.award_date')}</th>
+                                 <th className="px-4 py-4">{t('reports.common.valid_until')}</th>
                               </tr>
                            </thead>
                            {/* On screen view (paginated) */}
@@ -2409,15 +2409,15 @@ export default function StarReportView({
                            <>
                               {/* Card 1: Audit Not Initiated */}
                               <div className="rounded-xl border border-light-gray bg-slate-50 p-3.5">
-                                 <p className="text-xs font-semibold text-secondary">{t('reports.audit_not_initiated')}</p>
+                                 <p className="text-xs font-semibold text-secondary">{t('reports.star.audit_not_initiated')}</p>
                                  <p className="text-xs font-bold text-primary mt-1.5 leading-snug">
-                                    {t('reports.no_audit_started', { year: singleLabData.lab_profile.cycle_year })}
+                                    {t('reports.star.no_audit_started', { year: singleLabData.lab_profile.cycle_year })}
                                  </p>
                               </div>
 
                               {/* Card 2: Previous Awarded Rating */}
                               <div className="rounded-xl border border-light-gray bg-slate-50 p-3.5">
-                                 <p className="text-xs font-semibold text-secondary">{t('reports.previous_awarded_rating')}</p>
+                                 <p className="text-xs font-semibold text-secondary">{t('reports.star.previous_awarded_rating')}</p>
                                  <div className="mt-1.5 flex items-center gap-1.5 leading-none">
                                     <span className="text-base font-bold text-primary leading-none">
                                        {Number(singleLabData.lab_profile.previous_accreditation.awarded_rating).toFixed(2)}
@@ -2428,10 +2428,10 @@ export default function StarReportView({
 
                               {/* Card 3: Previous Validity Period */}
                               <div className="rounded-xl border border-light-gray bg-slate-50 p-3.5">
-                                 <p className="text-xs font-semibold text-secondary">{t('reports.previous_validity_period')}</p>
+                                 <p className="text-xs font-semibold text-secondary">{t('reports.star.previous_validity_period')}</p>
                                  <p className="text-xs font-bold text-primary mt-1.5 leading-snug">
                                     {singleLabData.lab_profile.previous_accreditation.valid_from && singleLabData.lab_profile.previous_accreditation.valid_until
-                                       ? `${formatDateFullMonth(singleLabData.lab_profile.previous_accreditation.valid_from)} ${t('reports.to_connector')} ${formatDateFullMonth(singleLabData.lab_profile.previous_accreditation.valid_until)}`
+                                       ? `${formatDateFullMonth(singleLabData.lab_profile.previous_accreditation.valid_from)} ${t('star.common.to_connector')} ${formatDateFullMonth(singleLabData.lab_profile.previous_accreditation.valid_until)}`
                                        : <span className="text-secondary font-medium">—</span>}
                                  </p>
                               </div>
@@ -2440,7 +2440,7 @@ export default function StarReportView({
                            <>
                               {/* Card 1: Proposed Star Rating */}
                               <div className="rounded-xl border border-light-gray bg-slate-50 p-3.5">
-                                 <p className="text-xs font-semibold text-secondary">{t('reports.proposed_star_rating')}</p>
+                                 <p className="text-xs font-semibold text-secondary">{t('star.common.proposed_star_rating')}</p>
                                  <div className="mt-1.5">
                                     {singleLabData.lab_profile.proposed_star_rating && singleLabData.lab_profile.proposed_star_rating !== '-' ? (
                                        <div className="flex items-center gap-1.5 leading-none">
@@ -2457,7 +2457,7 @@ export default function StarReportView({
 
                               {/* Card 2: Final Awarded Rating */}
                               <div className="rounded-xl border border-light-gray bg-slate-50 p-3.5">
-                                 <p className="text-xs font-semibold text-secondary">{t('reports.final_awarded_rating')}</p>
+                                 <p className="text-xs font-semibold text-secondary">{t('star.common.final_awarded_rating')}</p>
                                  <div className="mt-1.5">
                                     {singleLabData.lab_profile.final_awarded_rating && singleLabData.lab_profile.final_awarded_rating !== '-' ? (
                                        <div className="flex items-center gap-1.5 leading-none">
@@ -2474,10 +2474,10 @@ export default function StarReportView({
 
                               {/* Card 3: Validity Period */}
                               <div className="rounded-xl border border-light-gray bg-slate-50 p-3.5">
-                                 <p className="text-xs font-semibold text-secondary">{t('reports.validity_period')}</p>
+                                 <p className="text-xs font-semibold text-secondary">{t('star.common.validity_period')}</p>
                                  <p className="text-xs font-bold text-primary mt-1.5 leading-snug">
                                     {singleLabData.lab_profile.valid_from && singleLabData.lab_profile.valid_until
-                                       ? `${formatDateFullMonth(singleLabData.lab_profile.valid_from)} ${t('reports.to_connector')} ${formatDateFullMonth(singleLabData.lab_profile.valid_until)}`
+                                       ? `${formatDateFullMonth(singleLabData.lab_profile.valid_from)} ${t('star.common.to_connector')} ${formatDateFullMonth(singleLabData.lab_profile.valid_until)}`
                                        : <span className="text-secondary font-medium">—</span>}
                                  </p>
                               </div>
@@ -2490,14 +2490,14 @@ export default function StarReportView({
                   <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs">
                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                         <div>
-                           <h3 className="text-sm font-bold text-primary">{t('reports.star_rating_history')}</h3>
+                           <h3 className="text-sm font-bold text-primary">{t('reports.star.star_rating_history')}</h3>
                         </div>
                         <div
                            data-star-pdf-info
                            className="flex items-center gap-1.5 text-[10px] text-secondary self-start sm:self-center"
                         >
                            <Info size={11} className="shrink-0" />
-                           <span>{t('reports.activate_all_filters_note')}</span>
+                           <span>{t('reports.star.activate_all_filters_note')}</span>
                         </div>
                      </div>
 
@@ -2505,7 +2505,7 @@ export default function StarReportView({
                         {singleLabRatingHistory.length === 0 ? (
                            <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                               <Inbox size={32} className="opacity-40 text-primary mb-1" />
-                              <p className="text-xs text-secondary">{t('reports.no_historical_ratings')}</p>
+                              <p className="text-xs text-secondary">{t('reports.star.no_historical_ratings')}</p>
                            </div>
                         ) : (
                            <ResponsiveContainer width="100%" height="100%">
@@ -2517,7 +2517,7 @@ export default function StarReportView({
                                  <XAxis dataKey="cycle_year" tick={{ fontSize: 11, fill: '#003366', fontWeight: 600 }} />
                                  <YAxis domain={[0, 6]} ticks={[1, 2, 3, 4, 5, 6]} tick={{ fontSize: 10, fill: '#718096' }} />
                                  <Tooltip
-                                    formatter={(value: any) => [`${Number(value).toFixed(2)} ★`, t('reports.awarded_rating')]}
+                                    formatter={(value: any) => [`${Number(value).toFixed(2)} ★`, t('reports.star.awarded_rating')]}
                                     contentStyle={{
                                        fontSize: '12px',
                                        borderRadius: '12px',
@@ -2557,7 +2557,7 @@ export default function StarReportView({
                            <p className="text-xs text-secondary mt-0.5">
                               {singleLabData.safety_compliance.submitted_at
                                  ? t('results.submitted_on', { date: formatDateTime(singleLabData.safety_compliance.submitted_at) })
-                                 : t('reports.mandatory_safety_items')}
+                                 : t('reports.star.mandatory_safety_items')}
                            </p>
                         )}
                      </div>
@@ -2629,19 +2629,19 @@ export default function StarReportView({
                <div className="rounded-2xl border border-light-gray bg-white shadow-sm overflow-hidden print-page-break print:border-none print:shadow-none">
                   <div className="p-4 sm:p-5 border-b border-light-gray flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                      <div>
-                        <h3 className="text-base font-bold text-primary">{t('reports.checklist_audit_responses')}</h3>
+                        <h3 className="text-base font-bold text-primary">{t('reports.star.checklist_audit_responses')}</h3>
                         {singleLabData.checklist_audit.is_reached && singleLabData.checklist_audit.items.length > 0 && (
                            <div className="text-xs text-secondary mt-1 space-y-0.5">
                               <p>
                                  {singleLabData.checklist_audit.self_audit_submitted_at
-                                    ? t('reports.self_audit_submitted_on', { date: formatDateTime(singleLabData.checklist_audit.self_audit_submitted_at) })
-                                    : t('reports.self_audit_in_progress')}
+                                    ? t('reports.star.self_audit_submitted_on', { date: formatDateTime(singleLabData.checklist_audit.self_audit_submitted_at) })
+                                    : t('reports.star.self_audit_in_progress')}
                               </p>
                               {singleLabData.checklist_audit.verification_submitted_at && (
                                  <p>
-                                    {t('reports.audit_verification_submitted_on', { date: formatDateTime(singleLabData.checklist_audit.verification_submitted_at) })}
+                                    {t('reports.star.audit_verification_submitted_on', { date: formatDateTime(singleLabData.checklist_audit.verification_submitted_at) })}
                                     {singleLabData.checklist_audit.auditor_name
-                                       ? ` ${t('reports.assigned_auditor_prefix', { name: `${singleLabData.checklist_audit.auditor_name}${singleLabData.checklist_audit.auditor_email ? ` (${singleLabData.checklist_audit.auditor_email})` : ''}` })}`
+                                       ? ` ${t('reports.star.assigned_auditor_prefix', { name: `${singleLabData.checklist_audit.auditor_name}${singleLabData.checklist_audit.auditor_email ? ` (${singleLabData.checklist_audit.auditor_email})` : ''}` })}`
                                        : ''}
                                  </p>
                               )}
@@ -2661,7 +2661,7 @@ export default function StarReportView({
                                  }}
                                  className="w-full sm:w-auto appearance-none rounded-xl border border-light-gray bg-white px-3 py-2 text-xs font-semibold text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer pr-8"
                               >
-                                 <option value="ALL">{t('reports.all_elements')}</option>
+                                 <option value="ALL">{t('reports.star.all_elements')}</option>
                                  <option value="A">Element A: Management & Organization</option>
                                  <option value="B">Element B: Personnel</option>
                                  <option value="C">Element C: Laboratory Services</option>
@@ -2727,8 +2727,8 @@ export default function StarReportView({
                            <table className="w-full text-left border-collapse">
                               <thead>
                                  <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                                    <th className="px-4 py-4 w-44 border-r border-light-gray">{t('reports.element')}</th>
-                                    <th className="px-4 py-4 text-center w-24 border-r border-light-gray">{t('reports.item_no')}</th>
+                                    <th className="px-4 py-4 w-44 border-r border-light-gray">{t('star.common.element')}</th>
+                                    <th className="px-4 py-4 text-center w-24 border-r border-light-gray">{t('reports.star.item_no')}</th>
                                     <th className="px-4 py-4 w-40 border-r border-light-gray">{t('star.table.sub_element')}</th>
                                     <th className="px-4 py-4 border-r border-light-gray">{t('star.table.checklist_item')}</th>
                                     <th className="px-4 py-4 text-center whitespace-nowrap border-r border-light-gray">{t('star.common.lab_self_audit')}</th>
@@ -2766,7 +2766,7 @@ export default function StarReportView({
                                                          toggleChecklistExpand(it.item_no);
                                                       }}
                                                       className="inline-flex items-center justify-center p-0.5 rounded text-secondary hover:text-primary hover:bg-slate-200/60 transition cursor-pointer"
-                                                      title={it.isExpanded ? t('reports.collapse_remarks_evidence') : t('reports.expand_remarks_evidence')}
+                                                      title={it.isExpanded ? t('reports.star.collapse_remarks_evidence') : t('reports.star.expand_remarks_evidence')}
                                                    >
                                                       <ChevronRight
                                                          size={13}
@@ -2807,7 +2807,7 @@ export default function StarReportView({
                                                       <div className="flex items-center justify-between pb-2 border-b border-light-gray/60">
                                                          <div className="flex items-center gap-1.5">
                                                             <span className="text-xs font-bold text-primary">{t('star.common.lab_self_audit')}</span>
-                                                            <span className="text-[10px] text-secondary font-medium">{t('reports.item_number_label', { no: it.item_no })}</span>
+                                                            <span className="text-[10px] text-secondary font-medium">{t('reports.star.item_number_label', { no: it.item_no })}</span>
                                                          </div>
                                                          {renderResponseBadge(it.lab_self_audit)}
                                                       </div>
@@ -2816,7 +2816,7 @@ export default function StarReportView({
                                                       {it.selfEvidenceList.length > 0 && (
                                                          <div className="space-y-1">
                                                             <span className="text-[10.5px] font-semibold text-secondary block">
-                                                               {t('reports.attached_evidence')}
+                                                               {t('reports.star.attached_evidence')}
                                                             </span>
                                                             <div className="flex flex-wrap gap-1.5">
                                                                {it.selfEvidenceList.map((file, fIdx) => (
@@ -2830,7 +2830,7 @@ export default function StarReportView({
                                                                      title={file.original_name}
                                                                   >
                                                                      <Paperclip size={11} className="text-secondary group-hover:text-primary shrink-0 transition" />
-                                                                     <span className="truncate group-hover:underline">{file.original_name || t('reports.evidence_n', { n: fIdx + 1 })}</span>
+                                                                     <span className="truncate group-hover:underline">{file.original_name || t('reports.star.evidence_n', { n: fIdx + 1 })}</span>
                                                                      <ExternalLink size={11} className="text-secondary/70 group-hover:text-primary shrink-0 transition" />
                                                                   </a>
                                                                ))}
@@ -2843,13 +2843,13 @@ export default function StarReportView({
                                                          <div className="text-[11px] text-secondary leading-snug break-words bg-slate-50/80 border border-slate-200/80 border-l-2 border-l-slate-400 p-2 rounded-r-lg shadow-2xs">
                                                             <div className="flex items-center gap-1 font-semibold text-slate-700 mb-0.5">
                                                                <MessageSquare size={11} className="text-slate-600" />
-                                                               <span>{t('reports.remark_label')}</span>
+                                                               <span>{t('star.common.remark_label')}</span>
                                                             </div>
                                                             <p className="text-secondary pl-3">{it.self_audit_remark}</p>
                                                          </div>
                                                       ) : (
                                                          it.selfEvidenceList.length === 0 && (
-                                                            <p className="text-[11px] text-secondary/60 italic py-1">{t('reports.no_remarks_self_audit')}</p>
+                                                            <p className="text-[11px] text-secondary/60 italic py-1">{t('reports.star.no_remarks_self_audit')}</p>
                                                          )
                                                       )}
                                                    </div>
@@ -2859,7 +2859,7 @@ export default function StarReportView({
                                                       <div className="flex items-center justify-between pb-2 border-b border-light-gray/60">
                                                          <div className="flex items-center gap-1.5">
                                                             <span className="text-xs font-bold text-primary">{t('star.common.auditor_assessment')}</span>
-                                                            <span className="text-[10px] text-secondary font-medium">{t('reports.item_number_label', { no: it.item_no })}</span>
+                                                            <span className="text-[10px] text-secondary font-medium">{t('reports.star.item_number_label', { no: it.item_no })}</span>
                                                          </div>
                                                          {renderResponseBadge(it.auditor_assessment)}
                                                       </div>
@@ -2868,7 +2868,7 @@ export default function StarReportView({
                                                       {it.auditorEvidenceList.length > 0 && (
                                                          <div className="space-y-1">
                                                             <span className="text-[10.5px] font-semibold text-secondary block">
-                                                               {t('reports.attached_evidence')}
+                                                               {t('reports.star.attached_evidence')}
                                                             </span>
                                                             <div className="flex flex-wrap gap-1.5">
                                                                {it.auditorEvidenceList.map((file, fIdx) => (
@@ -2882,7 +2882,7 @@ export default function StarReportView({
                                                                      title={file.original_name}
                                                                   >
                                                                      <Paperclip size={11} className="text-secondary group-hover:text-primary shrink-0 transition" />
-                                                                     <span className="truncate group-hover:underline">{file.original_name || t('reports.evidence_n', { n: fIdx + 1 })}</span>
+                                                                     <span className="truncate group-hover:underline">{file.original_name || t('reports.star.evidence_n', { n: fIdx + 1 })}</span>
                                                                      <ExternalLink size={11} className="text-secondary/70 group-hover:text-primary shrink-0 transition" />
                                                                   </a>
                                                                ))}
@@ -2895,13 +2895,13 @@ export default function StarReportView({
                                                          <div className="text-[11px] text-secondary leading-snug break-words bg-slate-50/80 border border-slate-200/80 border-l-2 border-l-slate-400 p-2 rounded-r-lg shadow-2xs">
                                                             <div className="flex items-center gap-1 font-semibold text-slate-700 mb-0.5">
                                                                <MessageSquare size={11} className="text-slate-600" />
-                                                               <span>{t('reports.remark_label')}</span>
+                                                               <span>{t('star.common.remark_label')}</span>
                                                             </div>
                                                             <p className="text-secondary pl-3">{it.auditor_remark}</p>
                                                          </div>
                                                       ) : (
                                                          it.auditorEvidenceList.length === 0 && (
-                                                            <p className="text-[11px] text-secondary/60 italic py-1">{t('reports.no_remarks_auditor')}</p>
+                                                            <p className="text-[11px] text-secondary/60 italic py-1">{t('reports.star.no_remarks_auditor')}</p>
                                                          )
                                                       )}
                                                    </div>
@@ -2937,7 +2937,7 @@ export default function StarReportView({
                      <h3 className="text-base font-bold text-primary">{t('star.rtp.banner_title')}</h3>
                      {singleLabData.rtps.is_reached && singleLabData.rtps.items.length > 0 && (
                         <p className="text-xs text-secondary mt-0.5">
-                           {t('reports.corrective_action_plans_subtitle')}
+                           {t('reports.star.corrective_action_plans_subtitle')}
                         </p>
                      )}
                   </div>
@@ -2954,9 +2954,9 @@ export default function StarReportView({
                                     <th className="px-4 py-4 min-w-[160px] border-r border-light-gray">{t('equipment.issue')}</th>
                                     <th className="px-4 py-4 min-w-[160px] border-r border-light-gray">{t('star.rtp.corrective_action')}</th>
                                     <th className="px-4 py-4 whitespace-nowrap border-r border-light-gray">{t('equipment.assigned_pic')}</th>
-                                    <th className="px-4 py-4 whitespace-nowrap border-r border-light-gray">{t('reports.target_date')}</th>
-                                    <th className="px-4 py-4 whitespace-nowrap border-r border-light-gray">{t('reports.completed_date')}</th>
-                                    <th className="px-4 py-4 whitespace-nowrap border-r border-light-gray">{t('reports.fix_evidence')}</th>
+                                    <th className="px-4 py-4 whitespace-nowrap border-r border-light-gray">{t('reports.star.target_date')}</th>
+                                    <th className="px-4 py-4 whitespace-nowrap border-r border-light-gray">{t('reports.star.completed_date')}</th>
+                                    <th className="px-4 py-4 whitespace-nowrap border-r border-light-gray">{t('reports.star.fix_evidence')}</th>
                                     <th className="px-4 py-4 border-r border-light-gray">{t('results.remark')}</th>
                                     <th className="px-4 py-4 text-center whitespace-nowrap">{t('common.status')}</th>
                                  </tr>
@@ -3016,10 +3016,10 @@ export default function StarReportView({
                {/* Table 4: Audit summary - Self-Audit vs Audit-Verification */}
                <div className="rounded-2xl border border-light-gray bg-white shadow-sm overflow-hidden print-page-break print:border-none print:shadow-none">
                   <div className="p-4 sm:p-5 border-b border-light-gray">
-                     <h3 className="text-base font-bold text-primary">{t('reports.audit_summary')}</h3>
+                     <h3 className="text-base font-bold text-primary">{t('reports.star.audit_summary')}</h3>
                      {singleLabData.audit_summary.is_reached && singleLabData.audit_summary.elements.length > 0 && (
                         <p className="text-xs text-secondary mt-0.5">
-                           {t('reports.audit_summary_subtitle')}
+                           {t('reports.star.audit_summary_subtitle')}
                         </p>
                      )}
                   </div>
@@ -3032,33 +3032,33 @@ export default function StarReportView({
                            <thead>
                               <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
                                  <th rowSpan={2} className="px-4 py-4 align-middle border-r border-light-gray">
-                                    {t('reports.element')}
+                                    {t('star.common.element')}
                                  </th>
                                  <th rowSpan={2} className="px-4 py-4 text-center align-middle border-r border-light-gray">
-                                    {t('reports.weightage')}
+                                    {t('star.common.weightage')}
                                  </th>
                                  <th colSpan={7} className="px-4 py-2 text-center bg-purple/10 text-purple border-r border-light-gray border-b border-light-gray">
                                     {t('star.stages.stage_2_name')}
                                  </th>
                                  <th colSpan={7} className="px-4 py-2 text-center bg-teal/10 text-teal border-b border-light-gray">
-                                    {t('reports.audit_verification')}
+                                    {t('reports.star.audit_verification')}
                                  </th>
                               </tr>
                               <tr className="bg-field text-secondary text-[10px] border-b border-light-gray">
-                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('reports.total_original_list')}</th>
+                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('star.common.total_original_list')}</th>
                                  <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('common.not_applicable')}</th>
-                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('reports.total_after_na')}</th>
-                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('reports.yes')}</th>
-                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('reports.pct_yes')}</th>
-                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('reports.rating')}</th>
-                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('reports.contribution_rating')}</th>
-                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('reports.total_original_list')}</th>
+                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('star.common.total_after_na')}</th>
+                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('star.common.yes')}</th>
+                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('star.common.pct_yes')}</th>
+                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('star.common.rating')}</th>
+                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('star.common.contribution_rating')}</th>
+                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('star.common.total_original_list')}</th>
                                  <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('common.not_applicable')}</th>
-                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('reports.total_after_na')}</th>
-                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('reports.yes')}</th>
-                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('reports.pct_yes')}</th>
-                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('reports.rating')}</th>
-                                 <th className="px-2.5 py-3 text-center font-semibold">{t('reports.contribution_rating')}</th>
+                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('star.common.total_after_na')}</th>
+                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('star.common.yes')}</th>
+                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('star.common.pct_yes')}</th>
+                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('star.common.rating')}</th>
+                                 <th className="px-2.5 py-3 text-center font-semibold">{t('star.common.contribution_rating')}</th>
                               </tr>
                            </thead>
                            <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
@@ -3119,7 +3119,7 @@ export default function StarReportView({
                               {/* Total row before Final Star Rating */}
                               <tr className="bg-field/90 font-bold text-primary border-t-2 border-primary/20 text-xs">
                                  <td className="px-4 py-3 font-extrabold text-primary align-middle border-r border-light-gray">
-                                    {t('reports.total')}
+                                    {t('star.common.total')}
                                  </td>
                                  <td className="px-4 py-3 text-center align-middle font-bold text-primary leading-snug border-r border-light-gray">
                                     100%
@@ -3173,7 +3173,7 @@ export default function StarReportView({
                               {/* Final Star Rating Row */}
                               <tr className="bg-primary/5 font-black text-primary border-t border-light-gray text-xs">
                                  <td colSpan={2} className="px-4 py-4 text-left font-extrabold text-primary align-middle border-r border-light-gray">
-                                    {t('reports.final_star_rating')}
+                                    {t('star.common.final_star_rating')}
                                  </td>
                                  <td colSpan={7} className="px-2.5 py-4 text-center text-sm font-black text-purple align-middle border-r border-light-gray">
                                     {singleLabData.audit_summary.final_self_star_rating !== '-'
@@ -3199,7 +3199,7 @@ export default function StarReportView({
                         <h3 className="text-base font-bold text-primary">{t('star.stages.stage_4_name')}</h3>
                         {singleLabData.committee_decision.is_reached && (
                            <p className="text-xs text-secondary mt-0.5">
-                              {t('reports.committee_decision_subtitle')}
+                              {t('reports.star.committee_decision_subtitle')}
                            </p>
                         )}
                      </div>
@@ -3211,13 +3211,13 @@ export default function StarReportView({
                      <div className="p-5">
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
                            <div className="rounded-xl border border-light-gray p-3 bg-slate-50">
-                              <p className="font-semibold text-secondary">{t('reports.decision')}</p>
+                              <p className="font-semibold text-secondary">{t('star.common.decision')}</p>
                               <p className="font-bold text-primary mt-1 text-sm">
                                  {singleLabData.committee_decision.decision_label || <span className="text-secondary font-medium">—</span>}
                               </p>
                            </div>
                            <div className="rounded-xl border border-light-gray p-3 bg-slate-50">
-                              <p className="font-semibold text-secondary">{t('reports.proposed_star_rating')}</p>
+                              <p className="font-semibold text-secondary">{t('star.common.proposed_star_rating')}</p>
                               <p className="font-black text-primary mt-1 text-sm">
                                  {singleLabData.committee_decision.proposed_star_rating && singleLabData.committee_decision.proposed_star_rating !== '-'
                                     ? `${singleLabData.committee_decision.proposed_star_rating} ★`
@@ -3225,7 +3225,7 @@ export default function StarReportView({
                               </p>
                            </div>
                            <div className="rounded-xl border border-amber-200/60 p-3 bg-amber-50/50">
-                              <p className="font-semibold text-amber-800">{t('reports.final_awarded_rating')}</p>
+                              <p className="font-semibold text-amber-800">{t('star.common.final_awarded_rating')}</p>
                               <p className="font-black text-[#d97706] mt-1 text-base">
                                  {singleLabData.committee_decision.final_awarded_rating && singleLabData.committee_decision.final_awarded_rating !== '-'
                                     ? `${singleLabData.committee_decision.final_awarded_rating} ★`
@@ -3233,7 +3233,7 @@ export default function StarReportView({
                               </p>
                            </div>
                            <div className="rounded-xl border border-light-gray p-3 bg-slate-50">
-                              <p className="font-semibold text-secondary">{t('reports.meeting_date')}</p>
+                              <p className="font-semibold text-secondary">{t('star.common.meeting_date')}</p>
                               <p className="font-bold text-primary mt-1">
                                  {singleLabData.committee_decision.meeting_date
                                     ? formatDateFullMonth(singleLabData.committee_decision.meeting_date)
@@ -3241,7 +3241,7 @@ export default function StarReportView({
                               </p>
                            </div>
                            <div className="rounded-xl border border-light-gray p-3 bg-slate-50">
-                              <p className="font-semibold text-secondary">{t('reports.valid_from')}</p>
+                              <p className="font-semibold text-secondary">{t('star.common.valid_from')}</p>
                               <p className="font-bold text-primary mt-1">
                                  {singleLabData.committee_decision.valid_from
                                     ? formatDateFullMonth(singleLabData.committee_decision.valid_from)
@@ -3249,7 +3249,7 @@ export default function StarReportView({
                               </p>
                            </div>
                            <div className="rounded-xl border border-light-gray p-3 bg-slate-50">
-                              <p className="font-semibold text-secondary">{t('reports.valid_until')}</p>
+                              <p className="font-semibold text-secondary">{t('reports.common.valid_until')}</p>
                               <p className="font-bold text-primary mt-1">
                                  {singleLabData.committee_decision.valid_until
                                     ? formatDateFullMonth(singleLabData.committee_decision.valid_until)
@@ -3257,7 +3257,7 @@ export default function StarReportView({
                               </p>
                            </div>
                            <div className="rounded-xl border border-light-gray p-3 bg-slate-50">
-                              <p className="font-semibold text-secondary">{t('reports.meeting_minutes_notes')}</p>
+                              <p className="font-semibold text-secondary">{t('star.common.meeting_minutes_notes')}</p>
                               {parseEvidenceFiles(singleLabData.committee_decision.meeting_minutes, t).length > 0 ? (
                                  <div className="mt-1">
                                     {renderEvidenceCell(singleLabData.committee_decision.meeting_minutes, t)}
@@ -3269,7 +3269,7 @@ export default function StarReportView({
                               )}
                            </div>
                            <div className="rounded-xl border border-light-gray p-3 bg-slate-50">
-                              <p className="font-semibold text-secondary">{t('reports.recorded_by')}</p>
+                              <p className="font-semibold text-secondary">{t('star.common.recorded_by')}</p>
                               <p className="font-bold text-primary mt-1">
                                  {singleLabData.committee_decision.recorded_by_name ? (
                                     <>

@@ -44,7 +44,7 @@ export const CopyableId: React.FC<CopyableIdProps> = ({
       >
          <span
             className="cursor-pointer hover:text-indigo transition-colors"
-            title={t('reports.click_to_copy', { id })}
+            title={t('reports.common.click_to_copy', { id })}
             onClick={handleCopy}
          >
             {displayText}
@@ -54,8 +54,8 @@ export const CopyableId: React.FC<CopyableIdProps> = ({
                type="button"
                onClick={handleCopy}
                className="opacity-0 group-hover:opacity-100 p-0.5 hover:bg-slate-100 rounded text-secondary hover:text-primary transition-all cursor-pointer"
-               title={t('reports.copy_full_id')}
-               aria-label={t('reports.copy_full_id')}
+               title={t('reports.common.copy_full_id')}
+               aria-label={t('reports.common.copy_full_id')}
             >
                {copied ? (
                   <Check size={12} className="text-teal" />

@@ -1435,7 +1435,7 @@ export default function StarHub() {
                               </h3>
                               <div className="mt-3 space-y-3">
                                  <div className="space-y-1">
-                                    <span className="block text-xs font-semibold text-secondary">{t('reports.decision')}</span>
+                                    <span className="block text-xs font-semibold text-secondary">{t('star.common.decision')}</span>
                                     <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border border-green/20 bg-light-green text-green whitespace-nowrap w-fit">
                                        {decisionToShow.decision === 'AWARD_AS_PROPOSED'
                                           ? 'Award As Proposed'

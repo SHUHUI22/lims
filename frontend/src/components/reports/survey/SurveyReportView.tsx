@@ -153,7 +153,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
       ];
       if (serviceQuestions.length > 0) {
          categoryHeaders.push({
-            text: t('reports.service'),
+            text: t('reports.survey.service'),
             mergeAcross: serviceQuestions.length - 1,
          });
       }
@@ -165,24 +165,24 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
       }
       if (generalQuestions.length > 0) {
          categoryHeaders.push({
-            text: t('reports.general'),
+            text: t('reports.survey.general'),
             mergeAcross: generalQuestions.length - 1,
          });
       }
       if (overallQuestions.length > 0) {
          categoryHeaders.push({
-            text: t('reports.overall'),
+            text: t('reports.survey.overall'),
             mergeAcross: overallQuestions.length - 1,
          });
       }
       if (otherQuestions.length > 0) {
          categoryHeaders.push({
-            text: t('reports.other'),
+            text: t('reports.survey.other'),
             mergeAcross: otherQuestions.length - 1,
          });
       }
       categoryHeaders.push({
-         text: t('reports.average_rating'),
+         text: t('reports.survey.average_rating'),
          mergeDown: 1,
       });
 
@@ -206,7 +206,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
       });
 
       downloadXlsxWorkbook(
-         [{ name: t('reports.sheet_survey_report'), headerRows: [categoryHeaders, criteriaHeaders], rows }],
+         [{ name: t('reports.survey.sheet_survey_report'), headerRows: [categoryHeaders, criteriaHeaders], rows }],
          buildReportExportFilename('Survey', metadata.dateFrom, metadata.dateTo, 'xlsx')
       );
    };
@@ -250,13 +250,13 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
          doc.setFontSize(15);
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
-         doc.text(t('reports.customer_survey_report'), margin + logoWidth + 9, 18.5);
+         doc.text(t('reports.survey.customer_survey_report'), margin + logoWidth + 9, 18.5);
 
          // Top Right: Generated On
          doc.setFontSize(8.5);
          doc.setTextColor(113, 128, 150);
          doc.setFont('helvetica', 'normal');
-         doc.text(t('reports.generated_on'), pageWidth - margin, 15, { align: 'right' });
+         doc.text(t('reports.common.generated_on'), pageWidth - margin, 15, { align: 'right' });
          doc.setFontSize(9.5);
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
@@ -276,7 +276,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
          const periodFormatted = `${formatDateFullMonth(metadata.dateFrom)} - ${formatDateFullMonth(metadata.dateTo)}`;
-         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('common.laboratory')}: ${resolvedNames.lab}   |   ${t('reports.period')}: ${periodFormatted}`;
+         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('common.laboratory')}: ${resolvedNames.lab}   |   ${t('reports.common.period')}: ${periodFormatted}`;
          doc.text(paramText, margin + 4, 33.5);
 
          // Brief delay to ensure chart elements settle
@@ -306,13 +306,13 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
             doc.setFontSize(13);
             doc.setFont('helvetica', 'bold');
             doc.setTextColor(0, 51, 102);
-            doc.text(t('reports.customer_survey_responses'), margin, 16);
+            doc.text(t('reports.survey.customer_survey_responses'), margin, 16);
 
             doc.setFontSize(8.5);
             doc.setFont('helvetica', 'normal');
             doc.setTextColor(113, 128, 150);
             doc.text(
-               t('reports.records_matching_filter', { count: filteredRecords.length }),
+               t('reports.common.records_matching_filter', { count: filteredRecords.length }),
                margin,
                21
             );
@@ -324,7 +324,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
             ];
             if (serviceQuestions.length > 0) {
                headerRow1.push({
-                  content: t('reports.service'),
+                  content: t('reports.survey.service'),
                   colSpan: serviceQuestions.length,
                   styles: { halign: 'center', fontStyle: 'bold', fillColor: [0, 51, 102], textColor: 255 },
                });
@@ -338,27 +338,27 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
             }
             if (generalQuestions.length > 0) {
                headerRow1.push({
-                  content: t('reports.general'),
+                  content: t('reports.survey.general'),
                   colSpan: generalQuestions.length,
                   styles: { halign: 'center', fontStyle: 'bold', fillColor: [0, 51, 102], textColor: 255 },
                });
             }
             if (overallQuestions.length > 0) {
                headerRow1.push({
-                  content: t('reports.overall'),
+                  content: t('reports.survey.overall'),
                   colSpan: overallQuestions.length,
                   styles: { halign: 'center', fontStyle: 'bold', fillColor: [0, 51, 102], textColor: 255 },
                });
             }
             if (otherQuestions.length > 0) {
                headerRow1.push({
-                  content: t('reports.other'),
+                  content: t('reports.survey.other'),
                   colSpan: otherQuestions.length,
                   styles: { halign: 'center', fontStyle: 'bold', fillColor: [0, 51, 102], textColor: 255 },
                });
             }
             headerRow1.push({
-               content: t('reports.average_rating'),
+               content: t('reports.survey.average_rating'),
                rowSpan: 2,
                styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [0, 51, 102], textColor: 255 },
             });
@@ -447,7 +447,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(8);
             doc.setTextColor(150);
-            doc.text(t('reports.page_x_of_y', { page: i, total: totalPages }), pageWidth - margin, pageHeight - 8, {
+            doc.text(t('reports.common.page_x_of_y', { page: i, total: totalPages }), pageWidth - margin, pageHeight - 8, {
                align: 'right',
             });
          }
@@ -484,7 +484,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
          {/* Report Banner & Export Controls */}
          <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-light-gray shadow-xs">
             <div>
-               <h2 className="text-base font-extrabold text-primary">{t('reports.customer_survey_report')}</h2>
+               <h2 className="text-base font-extrabold text-primary">{t('reports.survey.customer_survey_report')}</h2>
                <p className="text-xs text-secondary mt-0.5">
                   <span>{resolvedNames.faculty}</span>
                   {' • '}
@@ -501,19 +501,19 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                   onClick={handleExportExcel}
                   disabled={!filteredRecords.length}
                   className="inline-flex items-center rounded-xl bg-teal hover:bg-green px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-                  title={t('reports.download_excel_tooltip')}
+                  title={t('reports.common.download_excel_tooltip')}
                >
-                  <span>{t('reports.export_excel')}</span>
+                  <span>{t('reports.common.export_excel')}</span>
                </button>
                <button
                   type="button"
                   onClick={handleExportPdf}
                   disabled={exportingPdf}
                   className="inline-flex items-center rounded-xl bg-red hover:bg-red-max px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:opacity-50"
-                  title={t('reports.export_pdf')}
+                  title={t('reports.common.export_pdf')}
                >
                   {exportingPdf && <Loader2 size={13} className="animate-spin mr-1.5" />}
-                  <span>{exportingPdf ? t('reports.exporting_pdf') : t('reports.export_pdf')}</span>
+                  <span>{exportingPdf ? t('reports.common.exporting_pdf') : t('reports.common.export_pdf')}</span>
                </button>
             </div>
          </div>
@@ -524,31 +524,31 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                {/* Card 1: Total Responses */}
                <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs">
-                  <p className="text-sm font-semibold text-secondary">{t('reports.total_responses')}</p>
+                  <p className="text-sm font-semibold text-secondary">{t('reports.survey.total_responses')}</p>
                   <div className="min-h-[3.25rem] flex items-center mt-1">
                      <p className="text-2xl font-black text-primary">
                         {data.cards.total_responses}
                      </p>
                   </div>
-                  <p className="text-xs text-secondary mt-0.5">{t('reports.across_selected_timeframe')}</p>
+                  <p className="text-xs text-secondary mt-0.5">{t('reports.common.across_selected_timeframe')}</p>
                </div>
 
                {/* Card 2: Survey Response Rate */}
                <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs">
-                  <p className="text-sm font-semibold text-secondary">{t('reports.survey_response_rate')}</p>
+                  <p className="text-sm font-semibold text-secondary">{t('reports.survey.survey_response_rate')}</p>
                   <div className="min-h-[3.25rem] flex items-center mt-1">
                      <p className="text-2xl font-black text-teal">
                         {data.cards.survey_response_rate}%
                      </p>
                   </div>
                   <p className="text-xs text-secondary mt-0.5">
-                     {t('reports.responses_submitted', { submitted: data.cards.total_responses, total: data.cards.total_completed_bookings })}
+                     {t('reports.survey.responses_submitted', { submitted: data.cards.total_responses, total: data.cards.total_completed_bookings })}
                   </p>
                </div>
 
                {/* Card 3: Highest Rated Category */}
                <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs">
-                  <p className="text-sm font-semibold text-secondary">{t('reports.highest_rated_category')}</p>
+                  <p className="text-sm font-semibold text-secondary">{t('reports.survey.highest_rated_category')}</p>
                   <div className="min-h-[3.25rem] flex items-center mt-1">
                      <p
                         className={`font-black text-[#d97706] leading-tight break-words ${(data.cards.highest_rated_category.name || '').length > 16
@@ -561,7 +561,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                      </p>
                   </div>
                   <p className="text-xs text-secondary mt-0.5">
-                     {t('reports.average_rating_label')}{' '}
+                     {t('reports.survey.average_rating_label')}{' '}
                      <span className="font-bold text-primary">
                         {data.cards.highest_rated_category.average_rating > 0
                            ? data.cards.highest_rated_category.average_rating.toFixed(2)
@@ -573,7 +573,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
 
                {/* Card 4: Lowest Rated Category */}
                <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs">
-                  <p className="text-sm font-semibold text-secondary">{t('reports.lowest_rated_category')}</p>
+                  <p className="text-sm font-semibold text-secondary">{t('reports.survey.lowest_rated_category')}</p>
                   <div className="min-h-[3.25rem] flex items-center mt-1">
                      <p
                         className={`font-black text-red leading-tight break-words ${(data.cards.lowest_rated_category.name || '').length > 16
@@ -586,7 +586,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                      </p>
                   </div>
                   <p className="text-xs text-secondary mt-0.5">
-                     {t('reports.average_rating_label')}{' '}
+                     {t('reports.survey.average_rating_label')}{' '}
                      <span className="font-bold text-primary">
                         {data.cards.lowest_rated_category.average_rating > 0
                            ? data.cards.lowest_rated_category.average_rating.toFixed(2)
@@ -602,12 +602,12 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                {/* 1st Row Left: Satisfaction Rating Distribution (Stacked Bar Chart) */}
                <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
                   <div className="mb-2">
-                     <h3 className="text-sm font-bold text-primary">{t('reports.satisfaction_rating_distribution')}</h3>
+                     <h3 className="text-sm font-bold text-primary">{t('reports.survey.satisfaction_rating_distribution')}</h3>
                   </div>
                   <div className="h-72 w-full mt-2">
                      {data.charts.satisfaction_rating_distribution.length === 0 ? (
                         <div className="h-full flex items-center justify-center text-xs text-secondary">
-                           {t('reports.no_survey_responses_chart')}
+                           {t('reports.survey.no_survey_responses_chart')}
                         </div>
                      ) : (
                         <ResponsiveContainer width="100%" height="100%">
@@ -629,8 +629,8 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                                  cursor={{ fill: 'rgba(0, 51, 102, 0.04)' }}
                                  formatter={(value: any, name: any) => [
                                     Number(value) === 1
-                                       ? t('reports.rating_singular', { count: value })
-                                       : t('reports.rating_plural', { count: value }),
+                                       ? t('reports.survey.rating_singular', { count: value })
+                                       : t('reports.survey.rating_plural', { count: value }),
                                     name,
                                  ]}
                                  itemSorter={(item: any) => {
@@ -655,11 +655,11 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                                  content={() => (
                                     <div className="flex flex-wrap items-center justify-center gap-4 pt-3.5 text-xs font-medium text-primary">
                                        {[
-                                          { key: 'excellent', label: t('reports.excellent_5'), color: RATING_COLORS.excellent },
-                                          { key: 'good', label: t('reports.good_4'), color: RATING_COLORS.good },
-                                          { key: 'satisfied', label: t('reports.satisfied_3'), color: RATING_COLORS.satisfied },
-                                          { key: 'poor', label: t('reports.poor_2'), color: RATING_COLORS.poor },
-                                          { key: 'very_poor', label: t('reports.very_poor_1'), color: RATING_COLORS.very_poor },
+                                          { key: 'excellent', label: t('reports.survey.excellent_5'), color: RATING_COLORS.excellent },
+                                          { key: 'good', label: t('reports.survey.good_4'), color: RATING_COLORS.good },
+                                          { key: 'satisfied', label: t('reports.survey.satisfied_3'), color: RATING_COLORS.satisfied },
+                                          { key: 'poor', label: t('reports.survey.poor_2'), color: RATING_COLORS.poor },
+                                          { key: 'very_poor', label: t('reports.survey.very_poor_1'), color: RATING_COLORS.very_poor },
                                        ].map((item) => (
                                           <div key={item.key} className="inline-flex items-center gap-1.5">
                                              <span
@@ -674,35 +674,35 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                               />
                               <Bar
                                  dataKey="excellent"
-                                 name={t('reports.excellent_5')}
+                                 name={t('reports.survey.excellent_5')}
                                  stackId="ratingStack"
                                  fill={RATING_COLORS.excellent}
                                  isAnimationActive={false}
                               />
                               <Bar
                                  dataKey="good"
-                                 name={t('reports.good_4')}
+                                 name={t('reports.survey.good_4')}
                                  stackId="ratingStack"
                                  fill={RATING_COLORS.good}
                                  isAnimationActive={false}
                               />
                               <Bar
                                  dataKey="satisfied"
-                                 name={t('reports.satisfied_3')}
+                                 name={t('reports.survey.satisfied_3')}
                                  stackId="ratingStack"
                                  fill={RATING_COLORS.satisfied}
                                  isAnimationActive={false}
                               />
                               <Bar
                                  dataKey="poor"
-                                 name={t('reports.poor_2')}
+                                 name={t('reports.survey.poor_2')}
                                  stackId="ratingStack"
                                  fill={RATING_COLORS.poor}
                                  isAnimationActive={false}
                               />
                               <Bar
                                  dataKey="very_poor"
-                                 name={t('reports.very_poor_1')}
+                                 name={t('reports.survey.very_poor_1')}
                                  stackId="ratingStack"
                                  fill={RATING_COLORS.very_poor}
                                  radius={[4, 4, 0, 0]}
@@ -717,12 +717,12 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                {/* 1st Row Right: Average Rating By Category (Horizontal Bar Chart) */}
                <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
                   <div className="mb-2">
-                     <h3 className="text-sm font-bold text-primary">{t('reports.average_rating_by_category')}</h3>
+                     <h3 className="text-sm font-bold text-primary">{t('reports.survey.average_rating_by_category')}</h3>
                   </div>
                   <div className="h-72 w-full mt-2">
                      {data.charts.average_rating_by_category.length === 0 ? (
                         <div className="h-full flex items-center justify-center text-xs text-secondary">
-                           {t('reports.no_category_averages')}
+                           {t('reports.survey.no_category_averages')}
                         </div>
                      ) : (
                         <ResponsiveContainer width="100%" height="100%">
@@ -746,7 +746,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                               />
                               <Tooltip
                                  cursor={{ fill: 'rgba(0, 51, 102, 0.04)' }}
-                                 formatter={(val: any) => [`${Number(val).toFixed(2)} / 5.00`, t('reports.average_rating')]}
+                                 formatter={(val: any) => [`${Number(val).toFixed(2)} / 5.00`, t('reports.survey.average_rating')]}
                                  contentStyle={{
                                     fontSize: '12px',
                                     borderRadius: '12px',
@@ -782,12 +782,12 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
             {/* 2nd Row: Monthly Overall Service Satisfactory Trend (Line Chart - Full Width) */}
             <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
                <div className="mb-2">
-                  <h3 className="text-sm font-bold text-primary">{t('reports.monthly_overall_trend')}</h3>
+                  <h3 className="text-sm font-bold text-primary">{t('reports.survey.monthly_overall_trend')}</h3>
                </div>
                <div className="h-64 w-full mt-2">
                   {data.charts.monthly_satisfaction_trend.length === 0 ? (
                      <div className="h-full flex items-center justify-center text-xs text-secondary">
-                        {t('reports.no_monthly_trend_data')}
+                        {t('reports.survey.no_monthly_trend_data')}
                      </div>
                   ) : (
                      <ResponsiveContainer width="100%" height="100%">
@@ -807,8 +807,8 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                            />
                            <Tooltip
                               formatter={(val: any, _name: any, item: any) => [
-                                 `${Number(val).toFixed(2)} / 5.00 (${t('reports.responses_count', { count: item.payload.total_responses })})`,
-                                 t('reports.overall_service_satisfactory'),
+                                 `${Number(val).toFixed(2)} / 5.00 (${t('reports.survey.responses_count', { count: item.payload.total_responses })})`,
+                                 t('reports.survey.overall_service_satisfactory'),
                               ]}
                               contentStyle={{
                                  fontSize: '12px',
@@ -820,7 +820,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                            <Line
                               type="monotone"
                               dataKey="average_rating"
-                              name={t('reports.overall_service_satisfactory')}
+                              name={t('reports.survey.overall_service_satisfactory')}
                               stroke="#003366"
                               strokeWidth={2.5}
                               dot={{ r: 4, fill: '#003366', strokeWidth: 0 }}
@@ -849,7 +849,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
          <div className="rounded-2xl border border-light-gray bg-white shadow-sm overflow-hidden print-page-break print:border-none print:shadow-none">
             <div className="p-4 sm:p-5 border-b border-light-gray flex flex-wrap items-center justify-between gap-3">
                <div>
-                  <h3 className="text-base font-bold text-primary">{t('reports.customer_survey_responses')}</h3>
+                  <h3 className="text-base font-bold text-primary">{t('reports.survey.customer_survey_responses')}</h3>
                </div>
 
                {/* Inline Table Search (Hidden during print) */}
@@ -861,7 +861,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                         setTableSearch(e.target.value);
                         setPage(1);
                      }}
-                     placeholder={t('reports.search_booking_lab_placeholder')}
+                     placeholder={t('reports.survey.search_booking_lab_placeholder')}
                      className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
                   />
                   <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
@@ -871,7 +871,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
             {filteredRecords.length === 0 ? (
                <div className="p-8 text-center flex flex-col items-center justify-center text-secondary min-h-[160px]">
                   <Inbox size={32} className="opacity-40 text-primary mb-1" />
-                  <p className="text-xs text-secondary">{t('reports.no_survey_responses')}</p>
+                  <p className="text-xs text-secondary">{t('reports.survey.no_survey_responses')}</p>
                </div>
             ) : (
                <div className="overflow-x-auto">
@@ -896,7 +896,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                                  colSpan={serviceQuestions.length}
                                  className="px-3 py-2.5 text-center border-r border-b border-light-gray bg-primary/5 text-primary text-xs font-bold"
                               >
-                                 {t('reports.service')}
+                                 {t('reports.survey.service')}
                               </th>
                            )}
                            {staffQuestions.length > 0 && (
@@ -912,7 +912,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                                  colSpan={generalQuestions.length}
                                  className="px-3 py-2.5 text-center border-r border-b border-light-gray bg-primary/5 text-primary text-xs font-bold"
                               >
-                                 {t('reports.general')}
+                                 {t('reports.survey.general')}
                               </th>
                            )}
                            {overallQuestions.length > 0 && (
@@ -920,7 +920,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                                  colSpan={overallQuestions.length}
                                  className="px-3 py-2.5 text-center border-r border-b border-light-gray bg-primary/5 text-primary text-xs font-bold"
                               >
-                                 {t('reports.overall')}
+                                 {t('reports.survey.overall')}
                               </th>
                            )}
                            {otherQuestions.length > 0 && (
@@ -928,14 +928,14 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                                  colSpan={otherQuestions.length}
                                  className="px-3 py-2.5 text-center border-r border-b border-light-gray bg-primary/5 text-primary text-xs font-bold"
                               >
-                                 {t('reports.other')}
+                                 {t('reports.survey.other')}
                               </th>
                            )}
                            <th
                               rowSpan={2}
                               className="px-4 py-3.5 text-center whitespace-nowrap border-b border-light-gray min-w-[110px] align-middle text-xs font-bold text-secondary bg-field"
                            >
-                              {t('reports.average_rating')}
+                              {t('reports.survey.average_rating')}
                            </th>
                         </tr>
 

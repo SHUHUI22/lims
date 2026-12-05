@@ -693,7 +693,7 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
                         <div className="flex flex-nowrap items-center h-9 gap-2 px-3 bg-field rounded-xl border border-light-gray/60 shrink-0">
                            {/* Total Items */}
                            <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
-                              <span className="text-secondary font-medium">{t('reports.total', 'Total')}:</span>
+                              <span className="text-secondary font-medium">{t('star.common.total', 'Total')}:</span>
                               <span className="font-bold text-primary">
                                  {!isSnapshotSaSubmitted
                                     ? t('star.common.items_answered_count', { answered: labStats.answered, total: labStats.total })
@@ -706,14 +706,14 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
                            {/* Yes */}
                            <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
                               <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
-                              <span className="font-medium text-secondary">{t('reports.yes', 'Yes')}:</span>
+                              <span className="font-medium text-secondary">{t('star.common.yes', 'Yes')}:</span>
                               <span>{labStats.yes}</span>
                            </div>
 
                            {/* No */}
                            <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-red text-red text-xs font-bold leading-none border border-red/20 whitespace-nowrap">
                               <span className="w-1.5 h-1.5 rounded-full bg-red shrink-0" />
-                              <span className="font-medium text-secondary">{t('reports.no', 'No')}:</span>
+                              <span className="font-medium text-secondary">{t('star.common.no', 'No')}:</span>
                               <span>{labStats.no}</span>
                            </div>
 

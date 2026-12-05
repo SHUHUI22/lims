@@ -7,9 +7,9 @@ export const ReportEmptyState: React.FC = () => {
    return (
       <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
          <FileBarChart size={48} className="mb-2 opacity-40 text-primary" />
-         <p className="text-lg font-bold text-secondary">{t('reports.empty_state_title')}</p>
+         <p className="text-lg font-bold text-secondary">{t('reports.common.empty_state_title')}</p>
          <p className="text-sm font-medium text-secondary mt-1">
-            {t('reports.empty_state_desc')}
+            {t('reports.common.empty_state_desc')}
          </p>
       </div>
    );
