@@ -246,7 +246,7 @@ export class StarController {
    @UseInterceptors(FileInterceptor('file', uploadEvidenceOptions))
    async uploadEvidence(@UploadedFile() file?: any, @Query('type') type?: string) {
       if (!file) {
-         throw new BadRequestException('No file uploaded');
+         throw new BadRequestException({ code: 'file_required' });
       }
       let subfolder = 'star/evidence';
       if (type === 'self-audit') {
@@ -267,10 +267,10 @@ export class StarController {
    @Delete('evidence')
    async deleteEvidence(@Query('fileUrl') fileUrl: string) {
       if (!fileUrl) {
-         throw new BadRequestException('fileUrl query parameter is required');
+         throw new BadRequestException({ code: 'required_field_missing' });
       }
       if (!fileUrl.includes('uploads/star/')) {
-         throw new BadRequestException('Invalid evidence file path');
+         throw new BadRequestException({ code: 'invalid_file_path' });
       }
       this.storageService.deleteFile(fileUrl);
       return { success: true };

@@ -38,7 +38,7 @@ import { SelfAuditScoreModal } from './components/SelfAuditScoreModal';
 import { SelfAuditHistoryModal } from './components/SelfAuditHistoryModal';
 import ConfirmModal from '../../components/ConfirmModal';
 import { formatDate as formatLocalizedDate, formatDatetime } from '../../utils/dateUtils';
-import { apiErrorMessage, getApiErrorMessage } from '../../utils/apiMessage';
+import { apiErrorMessage, getApiCode, getApiErrorMessage } from '../../utils/apiMessage';
 
 const formatAuditTimestamp = (dateStr?: string | null) => {
    if (!dateStr) return '';
@@ -65,6 +65,7 @@ export default function SelfAuditPage() {
    const [submitting, setSubmitting] = useState(false);
    const [successMsg, setSuccessMsg] = useState('');
    const [errorMsg, setErrorMsg] = useState('');
+   const [loadErrorCode, setLoadErrorCode] = useState<string | undefined>();
    const [uploadingItemId, setUploadingItemId] = useState<string | null>(null);
 
    // Filter and search state
@@ -99,6 +100,7 @@ export default function SelfAuditPage() {
       try {
          setLoading(true);
          setErrorMsg('');
+         setLoadErrorCode(undefined);
          const [res, historyRes] = await Promise.all([
             getSelfAuditOverview(labId, targetYear),
             getAuditHistory(labId, targetYear).catch(() => ({ data: { snapshots: [] as StarAuditHistoryItem[] } })),
@@ -109,6 +111,7 @@ export default function SelfAuditPage() {
       } catch (err: any) {
          console.error('Failed to load Self-Audit overview:', err);
          setErrorMsg(apiErrorMessage(err, 'star.self_audit.load_failed'));
+         setLoadErrorCode(getApiCode(err));
       } finally {
          setLoading(false);
       }
@@ -549,11 +552,7 @@ export default function SelfAuditPage() {
    }
 
    if (!data) {
-      const isStageLocked =
-         errorMsg.toLowerCase().includes('stage 01') ||
-         errorMsg.toLowerCase().includes('safety compliance') ||
-         errorMsg.toLowerCase().includes('locked') ||
-         errorMsg.toLowerCase().includes('completed and passed');
+      const isStageLocked = loadErrorCode === 'star_sc_not_passed';
 
       return (
          <div className="flex flex-col gap-5 pb-4 w-full max-w-2xl mx-auto my-12">

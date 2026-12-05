@@ -223,9 +223,9 @@ describe('StarService - Module 8: STAR Audit Module', () => {
     };
 
     await expect(service.submitSafetyCompliance(mockLabAdmin, dto)).rejects.toThrow(BadRequestException);
-    await expect(service.submitSafetyCompliance(mockLabAdmin, dto)).rejects.toThrow(
-      'All 15 items must be evaluated before submitting Safety Compliance.',
-    );
+    await expect(service.submitSafetyCompliance(mockLabAdmin, dto)).rejects.toMatchObject({
+      response: { code: 'star_sc_incomplete', params: { count: 15 } },
+    });
   });
 
   // =========================================================================
@@ -390,9 +390,9 @@ describe('StarService - Module 8: STAR Audit Module', () => {
     };
 
     await expect(service.submitSelfAudit(mockLabAdmin, dto)).rejects.toThrow(BadRequestException);
-    await expect(service.submitSelfAudit(mockLabAdmin, dto)).rejects.toThrow(
-      'All 158 checklist items must be answered before submitting',
-    );
+    await expect(service.submitSelfAudit(mockLabAdmin, dto)).rejects.toMatchObject({
+      response: { code: 'star_self_audit_incomplete' },
+    });
   });
 
   // =========================================================================
@@ -749,9 +749,9 @@ describe('StarService - Module 8: STAR Audit Module', () => {
     };
 
     await expect(service.submitVerificationAudit(mockAuditor, dto)).rejects.toThrow(BadRequestException);
-    await expect(service.submitVerificationAudit(mockAuditor, dto)).rejects.toThrow(
-      'All 158 checklist items must be verified before submitting',
-    );
+    await expect(service.submitVerificationAudit(mockAuditor, dto)).rejects.toMatchObject({
+      response: { code: 'star_verification_incomplete' },
+    });
   });
 
   // =========================================================================

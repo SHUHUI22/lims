@@ -20,9 +20,16 @@ export function getApiCode(errOrRes: unknown): string | undefined {
    return typeof code === 'string' ? code : undefined;
 }
 
+/** Reads the backend `params` (values for the code's message, e.g. `{ count: 3 }`). */
+export function getApiParams(errOrRes: unknown): Record<string, unknown> {
+   const anyErr = errOrRes as { response?: { data?: { params?: unknown } }; data?: { params?: unknown } };
+   const params = anyErr?.response?.data?.params ?? anyErr?.data?.params;
+   return params && typeof params === 'object' ? (params as Record<string, unknown>) : {};
+}
+
 /**
- * Translated message for a failed request: the backend code's `api.*` text,
- * or `fallbackKey` when the code is missing/unknown.
+ * Translated message for a failed request: the backend code's `api.*` text
+ * (filled with the backend `params`), or `fallbackKey` when the code is missing/unknown.
  */
 export function getApiErrorMessage(
    t: TFunction,
@@ -31,7 +38,7 @@ export function getApiErrorMessage(
    params?: Record<string, unknown>
 ): string {
    const key = apiCodeKey(getApiCode(err));
-   return key ? t(key, params) : t(fallbackKey, params);
+   return key ? t(key, { ...getApiParams(err), ...params }) : t(fallbackKey, params);
 }
 
 /**

@@ -242,9 +242,7 @@ export class StarService {
                select: { faculty_id: true },
             });
             if (lab && lab.faculty_id !== internalUser.faculty_id) {
-               throw new ForbiddenException(
-                  'Access denied: You can only manage STAR for laboratories in your PTJ/Faculty.'
-               );
+               throw new ForbiddenException({ code: 'star_lab_not_in_ptj' });
             }
          }
          return true;
@@ -291,9 +289,7 @@ export class StarService {
          return true;
       }
 
-      throw new ForbiddenException(
-         'Access denied: You can only manage or audit STAR for your assigned laboratory.'
-      );
+      throw new ForbiddenException({ code: 'star_lab_not_assigned' });
    }
 
    /**
@@ -511,7 +507,7 @@ export class StarService {
     */
    async getMonitoringOverview(user: any, year?: number) {
       if (user.role !== 'SUPER_ADMIN' && user.role !== 'PTJ_ADMIN') {
-         throw new ForbiddenException('Monitoring view is restricted to Super Admin and PTJ Admin.');
+         throw new ForbiddenException({ code: 'star_monitoring_restricted' });
       }
 
       const cycleYear = year || new Date().getFullYear();
@@ -990,7 +986,7 @@ export class StarService {
       });
 
       if (!lab) {
-         throw new NotFoundException(`Laboratory ${labId} not found`);
+         throw new NotFoundException({ code: 'lab_not_found' });
       }
 
       const masterItems = await this.prisma.starSafetyComplianceItem.findMany({
@@ -1288,13 +1284,13 @@ export class StarService {
 
    async recordCommitteeDecision(user: any, body: RecordCommitteeDecisionDto) {
       if (user.role !== 'SUPER_ADMIN') {
-         throw new ForbiddenException('Only Super Admin can record a committee decision.');
+         throw new ForbiddenException({ code: 'super_admin_required' });
       }
 
       const targetYear = body.cycle_year || new Date().getFullYear();
       const meetingDate = new Date(`${body.meeting_date}T00:00:00.000Z`);
       if (Number.isNaN(meetingDate.getTime())) {
-         throw new BadRequestException('A valid committee meeting date is required.');
+         throw new BadRequestException({ code: 'star_meeting_date_required' });
       }
 
       const validUntil = new Date(meetingDate);
@@ -1322,25 +1318,25 @@ export class StarService {
          });
 
          if (!cycle) {
-            throw new NotFoundException('No audit cycle found for this laboratory and year.');
+            throw new NotFoundException({ code: 'star_cycle_not_found' });
          }
          if (cycle.completed_at || cycle.committee_decision) {
-            throw new BadRequestException('A committee decision has already been recorded for this audit cycle.');
+            throw new BadRequestException({ code: 'star_decision_already_recorded' });
          }
          if (cycle.current_stage !== AuditStage.COMMITTEE_DECISION) {
-            throw new BadRequestException('Audit Verification must be completed before recording the committee decision.');
+            throw new BadRequestException({ code: 'star_verification_not_completed' });
          }
 
          const verificationAudit = cycle.audits[0];
          if (!verificationAudit || verificationAudit.status !== StarAuditStatus.SUBMITTED) {
-            throw new BadRequestException('Audit Verification must be submitted before recording the committee decision.');
+            throw new BadRequestException({ code: 'star_verification_not_submitted' });
          }
 
          const proposedStar = Number(
             verificationAudit.element_scores.reduce((sum, score) => sum + Number(score.contribution_rating), 0).toFixed(2)
          );
          if (!Number.isFinite(proposedStar) || proposedStar < 1 || proposedStar > 6) {
-            throw new BadRequestException('The auditor proposed star rating is invalid.');
+            throw new BadRequestException({ code: 'star_invalid_proposed_rating' });
          }
 
          const awardedStar = body.decision === CommitteeDecisionOutcome.AWARD_AS_PROPOSED
@@ -1352,7 +1348,7 @@ export class StarService {
             awardedStar > 6 ||
             Math.round(awardedStar * 100) !== awardedStar * 100
          ) {
-            throw new BadRequestException('A final awarded star rating from 1.00 to 6.00 with up to two decimal places is required.');
+            throw new BadRequestException({ code: 'star_invalid_awarded_rating' });
          }
 
          const decision = await tx.starCommitteeDecision.create({
@@ -1617,9 +1613,7 @@ export class StarService {
 
       const totalMasterCount = await this.prisma.starSafetyComplianceItem.count();
       if (dto.responses.length < totalMasterCount) {
-         throw new BadRequestException(
-            `All ${totalMasterCount} items must be evaluated before submitting Safety Compliance.`
-         );
+         throw new BadRequestException({ code: 'star_sc_incomplete', params: { count: totalMasterCount } });
       }
 
       // Save all responses
@@ -1707,7 +1701,7 @@ export class StarService {
       });
 
       if (!lab) {
-         throw new NotFoundException(`Lab ${labId} not found`);
+         throw new NotFoundException({ code: 'lab_not_found' });
       }
 
       const staffMap = new Map<string, { user_id: string; full_name: string; email: string; staff_id?: string; role?: string }>();
@@ -1835,7 +1829,7 @@ export class StarService {
       });
 
       if (!rtp) {
-         throw new NotFoundException(`RTP ${rtpId} not found`);
+         throw new NotFoundException({ code: 'star_rtp_not_found' });
       }
 
       await this.validateUserLabAccess(user, rtp.audit_cycle.lab_id);
@@ -1885,7 +1879,7 @@ export class StarService {
       });
 
       if (!rtp) {
-         throw new NotFoundException(`RTP ${rtpId} not found`);
+         throw new NotFoundException({ code: 'star_rtp_not_found' });
       }
 
       await this.validateUserLabAccess(user, rtp.audit_cycle.lab_id);
@@ -1896,15 +1890,11 @@ export class StarService {
          !rtp.responsible_user_id ||
          !rtp.target_date
       ) {
-         throw new BadRequestException(
-            'Please complete and save Section 1 (Corrective Action Plan) before submitting fix execution.'
-         );
+         throw new BadRequestException({ code: 'star_rtp_plan_required' });
       }
 
       if (!dto.fix_evidence_url) {
-         throw new BadRequestException(
-            'Proof of fix document is required before submitting corrective action.'
-         );
+         throw new BadRequestException({ code: 'star_rtp_proof_required' });
       }
 
       if (
@@ -1962,15 +1952,12 @@ export class StarService {
       });
 
       if (!rtp) {
-         throw new NotFoundException(`RTP ${rtpId} not found`);
+         throw new NotFoundException({ code: 'star_rtp_not_found' });
       }
 
       // Verification strictly requires Super Admin / RFaC Auditor authorization
       if (user.role !== 'SUPER_ADMIN' && user.role !== 'PTJ_ADMIN') {
-         throw new ForbiddenException({
-            code: 'rfac_auditor_required',
-            message: 'Only Super Admin / RFaC Auditor can verify and endorse Corrective Action Plans.',
-         });
+         throw new ForbiddenException({ code: 'rfac_auditor_required' });
       }
 
       const updated = await this.prisma.starRtp.update({
@@ -2134,14 +2121,11 @@ export class StarService {
       });
 
       if (!rtp) {
-         throw new NotFoundException(`RTP ${rtpId} not found`);
+         throw new NotFoundException({ code: 'star_rtp_not_found' });
       }
 
       if (user.role !== 'SUPER_ADMIN' && user.role !== 'PTJ_ADMIN') {
-         throw new ForbiddenException({
-            code: 'rfac_auditor_required',
-            message: 'Only Super Admin / RFaC Auditor can request revision on Corrective Action Plans.',
-         });
+         throw new ForbiddenException({ code: 'rfac_auditor_required' });
       }
 
       const updated = await this.prisma.starRtp.update({
@@ -2361,7 +2345,7 @@ export class StarService {
       });
 
       if (!lab) {
-         throw new NotFoundException('Laboratory not found');
+         throw new NotFoundException({ code: 'lab_not_found' });
       }
 
       // Check active audit cycle
@@ -2508,9 +2492,7 @@ export class StarService {
       });
 
       if (!isScPassed && !isSuperOrPtjAdmin && !isAppointedAuditor) {
-         throw new ForbiddenException(
-            'Stage 01: Safety Compliance must be completed and passed before accessing Stage 02: 10-Element Self-Audit evaluation.'
-         );
+         throw new ForbiddenException({ code: 'star_sc_not_passed' });
       }
 
       // Ensure StarAudit with stage SELF_AUDIT exists
@@ -2816,9 +2798,7 @@ export class StarService {
          cycle.current_stage !== AuditStage.SAFETY_COMPLIANCE
       );
       if (!isScPassed) {
-         throw new ForbiddenException(
-            'Stage 01: Safety Compliance must be completed and passed before saving Self-Audit evaluation.'
-         );
+         throw new ForbiddenException({ code: 'star_sc_not_passed' });
       }
 
       let audit = await this.prisma.starAudit.findUnique({
@@ -2916,9 +2896,7 @@ export class StarService {
       const overview = await this.getSelfAuditOverview(user, body.lab_id, targetYear);
 
       if (!overview.summary.is_all_answered) {
-         throw new BadRequestException(
-            `All 158 checklist items must be answered before submitting. Currently ${overview.summary.unanswered_count} items remain unanswered.`
-         );
+         throw new BadRequestException({ code: 'star_self_audit_incomplete', params: { count: overview.summary.unanswered_count } });
       }
 
       // Submission Guardrail: Submitting Self-Audit requires Stage 01 (Safety Compliance) to have 0 open violations
@@ -2938,14 +2916,12 @@ export class StarService {
             },
          });
          if (openScRtps > 0 || openScViolationsWithoutRtp > 0) {
-            throw new BadRequestException(
-               'Cannot submit Self-Audit: Stage 01 (Safety Compliance) has unresolved open violations. Please ensure all Safety Compliance items are compliant or have completed Corrective Action Plans (RTP).'
-            );
+            throw new BadRequestException({ code: 'star_sc_open_violations' });
          }
       }
 
       if (!overview.audit?.audit_id) {
-         throw new BadRequestException('Cannot submit Self-Audit: cycle has not been initiated.');
+         throw new BadRequestException({ code: 'star_cycle_not_initiated' });
       }
       const auditId = overview.audit.audit_id;
 
@@ -3025,7 +3001,7 @@ export class StarService {
       });
 
       if (!lab) {
-         throw new NotFoundException('Laboratory not found');
+         throw new NotFoundException({ code: 'lab_not_found' });
       }
 
       // Check active audit cycle
@@ -3562,7 +3538,7 @@ export class StarService {
       });
 
       if (selfAudit?.status !== StarAuditStatus.SUBMITTED) {
-         throw new BadRequestException('Cannot perform verification audit: Laboratory self-audit has not been submitted.');
+         throw new BadRequestException({ code: 'star_self_audit_not_submitted' });
       }
 
       const unverifiedCount = await this.prisma.starRtp.count({
@@ -3573,9 +3549,7 @@ export class StarService {
       });
 
       if (unverifiedCount > 0) {
-         throw new BadRequestException(
-            `Cannot save verification audit draft: There are ${unverifiedCount} Corrective Action Plan(s) (RTP) pending verification by RFaC.`
-         );
+         throw new BadRequestException({ code: 'star_rtp_pending_verification', params: { count: unverifiedCount } });
       }
 
       let audit = await this.prisma.starAudit.findUnique({
@@ -3661,13 +3635,11 @@ export class StarService {
       const overview = await this.getVerificationAuditOverview(user, body.lab_id, targetYear);
 
       if (!overview.summary.is_all_answered) {
-         throw new BadRequestException(
-            `All 158 checklist items must be verified before submitting. Currently ${overview.summary.unanswered_count} items remain unverified.`
-         );
+         throw new BadRequestException({ code: 'star_verification_incomplete', params: { count: overview.summary.unanswered_count } });
       }
 
       if (!overview.verification_audit?.audit_id || !overview.cycle?.audit_cycle_id) {
-         throw new BadRequestException('Verification audit cannot be submitted for uninitiated cycle.');
+         throw new BadRequestException({ code: 'star_cycle_not_initiated' });
       }
       const auditId = overview.verification_audit.audit_id;
       const cycleId = overview.cycle.audit_cycle_id;
@@ -3707,15 +3679,15 @@ export class StarService {
     */
    async requestReaudit(user: any, body: RequestReauditDto) {
       if (user.role !== 'SUPER_ADMIN') {
-         throw new ForbiddenException('Only Super Admin can request a re-audit.');
+         throw new ForbiddenException({ code: 'super_admin_required' });
       }
 
       if (!body.lab_id) {
-         throw new BadRequestException('Laboratory ID is required.');
+         throw new BadRequestException({ code: 'required_field_missing' });
       }
 
       if (!body.reaudit_reason || !body.reaudit_reason.trim()) {
-         throw new BadRequestException('A reason for re-audit is required.');
+         throw new BadRequestException({ code: 'star_reaudit_reason_required' });
       }
 
       const targetYear = body.cycle_year || new Date().getFullYear();
@@ -3745,11 +3717,11 @@ export class StarService {
       });
 
       if (!cycle) {
-         throw new NotFoundException(`No audit cycle found for laboratory ${body.lab_id} in year ${targetYear}.`);
+         throw new NotFoundException({ code: 'star_cycle_not_found' });
       }
 
       if (cycle.completed_at) {
-         throw new BadRequestException('Cannot request re-audit on a completed audit cycle.');
+         throw new BadRequestException({ code: 'star_cycle_completed' });
       }
 
       const cycleId = cycle.audit_cycle_id;
@@ -4028,7 +4000,7 @@ export class StarService {
          user.role === 'RFAC_REVIEWER';
 
       if (!isRfacOrAdmin) {
-         throw new ForbiddenException('Only RFaC administrators can view eligible auditors.');
+         throw new ForbiddenException({ code: 'star_rfac_admin_required' });
       }
 
       const lab = await this.prisma.laboratory.findUnique({
@@ -4037,7 +4009,7 @@ export class StarService {
       });
 
       if (!lab) {
-         throw new NotFoundException(`Laboratory ${labId} not found`);
+         throw new NotFoundException({ code: 'lab_not_found' });
       }
 
       // Find all active internal users who are designated lab admins
@@ -4173,7 +4145,7 @@ export class StarService {
          user.role === 'RFAC_REVIEWER';
 
       if (!isRfacOrAdmin) {
-         throw new ForbiddenException('Only RFaC administrators can assign verification auditors.');
+         throw new ForbiddenException({ code: 'star_rfac_admin_required' });
       }
 
       const lab = await this.prisma.laboratory.findUnique({
@@ -4182,7 +4154,7 @@ export class StarService {
       });
 
       if (!lab) {
-         throw new NotFoundException(`Laboratory ${labId} not found`);
+         throw new NotFoundException({ code: 'lab_not_found' });
       }
 
       const currentYear = new Date().getFullYear();
@@ -4199,7 +4171,7 @@ export class StarService {
       });
 
       if (!selfAudit || selfAudit.status !== StarAuditStatus.SUBMITTED) {
-         throw new BadRequestException('Self-audit must be submitted before assigning a verification auditor.');
+         throw new BadRequestException({ code: 'star_self_audit_not_submitted' });
       }
 
       const allRtps = await this.prisma.starRtp.findMany({
@@ -4208,9 +4180,7 @@ export class StarService {
 
       const unverifiedRtps = allRtps.filter((r) => r.status !== StarRtpStatus.VERIFIED);
       if (unverifiedRtps.length > 0) {
-         throw new BadRequestException(
-            `All RTPs must be verified before assigning an auditor (${unverifiedRtps.length} unverified RTPs remaining).`
-         );
+         throw new BadRequestException({ code: 'star_rtp_pending_verification', params: { count: unverifiedRtps.length } });
       }
 
       // Fetch existing verification audit if any
@@ -4228,7 +4198,7 @@ export class StarService {
 
       // Guard: Cannot re-assign or unassign if verification has already been submitted to the Committee
       if (existingAudit?.status === StarAuditStatus.SUBMITTED) {
-         throw new BadRequestException('Cannot re-assign auditor: Verification has already been submitted to the Committee.');
+         throw new BadRequestException({ code: 'star_verification_already_submitted' });
       }
 
       // If auditor_user_id is null/empty, unassign the auditor and reset any draft responses
@@ -4293,19 +4263,19 @@ export class StarService {
       });
 
       if (!auditorUser || !auditorUser.internal_user) {
-         throw new NotFoundException('Selected auditor user was not found.');
+         throw new NotFoundException({ code: 'star_auditor_not_found' });
       }
 
       const isLabAdmin =
          auditorUser.role?.role_name === 'LAB_ADMIN' ||
          Boolean(auditorUser.internal_user.lab_admins && auditorUser.internal_user.lab_admins.length > 0);
       if (!isLabAdmin) {
-         throw new BadRequestException('Selected auditor must be a designated laboratory administrator (Lab Admin).');
+         throw new BadRequestException({ code: 'star_auditor_not_lab_admin' });
       }
 
       const isTargetLabAdmin = auditorUser.internal_user.lab_admins?.some((la) => la.lab_id === labId);
       if (isTargetLabAdmin) {
-         throw new BadRequestException('Conflict of Interest: Auditor is a designated administrator for this laboratory.');
+         throw new BadRequestException({ code: 'star_auditor_conflict_of_interest' });
       }
 
       const managedOutsideLab = auditorUser.internal_user.lab_admins?.find(
@@ -4316,9 +4286,7 @@ export class StarService {
          auditorUser.internal_user.faculty_id !== lab.faculty_id;
 
       if (!managedOutsideLab && !isInternalFacultyOutside) {
-         throw new BadRequestException(
-            `Cross-Faculty Violation: Auditor must come from a different Faculty than the laboratory under audit (${lab.faculty?.faculty_name || 'Current Faculty'}).`
-         );
+         throw new BadRequestException({ code: 'star_auditor_same_faculty' });
       }
 
       // If auditor is being changed to a new user and there are existing draft responses, reset them
