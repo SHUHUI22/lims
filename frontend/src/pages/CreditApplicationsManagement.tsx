@@ -827,7 +827,7 @@ export default function CreditApplicationsManagement() {
                            />
                         </div>
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('credit.contact_number', 'Contact Number')}</label>
+                           <label className="text-sm font-semibold text-secondary">{t('common.contact_number', 'Contact Number')}</label>
                            <input
                               type="text"
                               disabled
@@ -866,7 +866,7 @@ export default function CreditApplicationsManagement() {
                         </div>
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('common.supervisor_name_req', 'Supervisor / Principal Investigator (PI) Full Name')}
+                              {t('common.supervisor_pi', 'Supervisor / Principal Investigator (PI) Full Name')}
                            </label>
                            <input
                               type="text"

@@ -259,7 +259,7 @@ export default function StarMonitoringDashboard() {
       if (isExpired) {
          return (
             <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border border-red/20 bg-light-red text-red whitespace-nowrap">
-               {t('common.expired', 'Expired')}
+               {t('common.status_expired', 'Expired')}
             </span>
          );
       }
@@ -861,7 +861,7 @@ export default function StarMonitoringDashboard() {
                   <option value="VERIFICATION_AUDIT">{t('star.stage_3_audit_verification', 'Stage 3: Audit Verification')}</option>
                   <option value="COMMITTEE_DECISION">{t('star.stage_4_committee_decision', 'Stage 4: Committee Decision')}</option>
                   <option value="COMPLETED">{t('common.status_completed', 'Completed')}</option>
-                  <option value="EXPIRED">{t('common.expired', 'Expired')}</option>
+                  <option value="EXPIRED">{t('common.status_expired', 'Expired')}</option>
                </select>
                <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
                   <ChevronDown size={14} />

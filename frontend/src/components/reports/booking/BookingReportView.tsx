@@ -98,7 +98,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
          case 'REJECTED':
             return t('common.status_rejected');
          case 'EXPIRED':
-            return t('common.expired');
+            return t('common.status_expired');
          case 'NO_SHOW':
             return t('common.status_no_show');
          default:

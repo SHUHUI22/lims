@@ -123,7 +123,7 @@ export const SubmitVerificationModal: React.FC<SubmitVerificationModalProps> = (
                         {/* Auditor-Verified Rating */}
                         <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-400/30 flex flex-col justify-between">
                            <span className="text-[11px] font-bold text-amber-900">
-                              {t('star.proposed_star', 'Auditor-Verified Rating')}
+                              {t('star.auditor_verified_rating', 'Auditor-Verified Rating')}
                            </span>
                            <div className="flex items-center gap-1.5 mt-1.5">
                               <Star size={16} className="text-yellow fill-yellow shrink-0" />

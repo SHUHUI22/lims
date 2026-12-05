@@ -1126,7 +1126,7 @@ export default function Result() {
                         type="button"
                         onClick={resetFilters}
                         className="bg-primary text-white hover:bg-selected px-5 py-2.5 rounded-xl font-bold text-xs shadow-xs hover:shadow-md transition cursor-pointer shrink-0 active:scale-95"
-                        title={t('lab.reset_all_filters')}
+                        title={t('common.reset_all_filters')}
                      >
                         <span>{t('common.reset')}</span>
                      </button>

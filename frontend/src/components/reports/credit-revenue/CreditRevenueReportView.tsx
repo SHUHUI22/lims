@@ -103,7 +103,7 @@ export const CreditRevenueReportView: React.FC<CreditRevenueReportViewProps> = (
          return r.valid_until ? formatDateFullMonth(r.valid_until) : t('common.active');
       }
       if (r.status === 'EXHAUSTED') return t('reports.exhausted');
-      if (r.status === 'EXPIRED') return t('common.expired');
+      if (r.status === 'EXPIRED') return t('common.status_expired');
       return t('reports.no_allocation');
    };
 
@@ -113,7 +113,7 @@ export const CreditRevenueReportView: React.FC<CreditRevenueReportViewProps> = (
          return formatDateCsv(r.valid_until);
       }
       if (r.status === 'EXHAUSTED') return t('reports.exhausted');
-      if (r.status === 'EXPIRED') return t('common.expired');
+      if (r.status === 'EXPIRED') return t('common.status_expired');
       return t('reports.no_allocation');
    };
 
@@ -371,7 +371,7 @@ export const CreditRevenueReportView: React.FC<CreditRevenueReportViewProps> = (
       if (r.status === 'EXPIRED') {
          return (
             <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-light-red text-red border border-red/20 whitespace-nowrap shadow-2xs">
-               {t('common.expired')}
+               {t('common.status_expired')}
             </span>
          );
       }

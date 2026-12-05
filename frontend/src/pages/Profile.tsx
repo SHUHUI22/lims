@@ -153,7 +153,7 @@ const Profile = () => {
                {/* Contact number (ONLY CHANGE HERE) */}
                <div className="flex flex-col gap-2">
                   <label className="text-sm font-semibold text-secondary">
-                     {t('profile.contact_number')}
+                     {t('common.contact_number')}
                   </label>
                   <input
                      value={contactNumber}

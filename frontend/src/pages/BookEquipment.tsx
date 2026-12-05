@@ -1190,7 +1190,7 @@ export default function BookEquipment() {
                                  </div>
                               </div>
                               <div className="bg-field p-2.5 rounded-lg text-center flex flex-col justify-between">
-                                 <div className="text-xs text-secondary font-semibold">{t('booking.avg_duration')}</div>
+                                 <div className="text-xs text-secondary font-semibold">{t('equipment.avg_duration_per_sample')}</div>
                                  <div className="font-bold text-primary text-sm mt-1.5 h-7 flex items-center justify-center">
                                     {selectedEquipment.avg_duration_per_sample ? `${selectedEquipment.avg_duration_per_sample}h` : '-'}
                                  </div>
@@ -1723,7 +1723,7 @@ export default function BookEquipment() {
                      {isInternal && (
                         <div className="space-y-2">
                            <label className="block text-xs text-secondary font-semibold">
-                              {t('common.supervisor_name_req', 'Supervisor / Principal Investigator (PI)')} <span className="text-red">*</span>
+                              {t('common.supervisor_pi', 'Supervisor / Principal Investigator (PI)')} <span className="text-red">*</span>
                            </label>
 
                            {selectedSupervisor ? (
@@ -2123,7 +2123,7 @@ export default function BookEquipment() {
                               className="mt-0.5 h-4 w-4 rounded border-light-gray text-primary focus:ring-primary cursor-pointer"
                            />
                            <span className="text-xs text-secondary font-medium leading-relaxed">
-                              {t('booking.certify_terms', 'I hereby confirm that all information provided is true and correct.')} <span className="text-red font-bold">*</span>
+                              {t('common.declaration_confirm_text', 'I hereby confirm that all information provided is true and correct.')} <span className="text-red font-bold">*</span>
                            </span>
                         </label>
                      </div>

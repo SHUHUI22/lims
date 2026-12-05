@@ -1164,7 +1164,7 @@ export default function CreditOverview() {
                            />
                         </div>
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('credit.contact_number', 'Contact Number')}</label>
+                           <label className="text-sm font-semibold text-secondary">{t('common.contact_number', 'Contact Number')}</label>
                            <input
                               type="text"
                               disabled
@@ -1405,7 +1405,7 @@ export default function CreditOverview() {
                            className="mt-0.5 h-4 w-4 rounded border-light-gray text-primary focus:ring-primary cursor-pointer"
                         />
                         <span className="text-xs text-secondary font-medium leading-relaxed">
-                           {t('credit.declaration_confirm_text', 'I hereby confirm that all information provided is true and correct.')} <span className="text-red font-bold">*</span>
+                           {t('common.declaration_confirm_text', 'I hereby confirm that all information provided is true and correct.')} <span className="text-red font-bold">*</span>
                         </span>
                      </label>
                   </div>
@@ -1548,7 +1548,7 @@ export default function CreditOverview() {
                   <span className="text-[10px] sm:text-xs text-slate-400 leading-tight flex items-center justify-center gap-1 flex-wrap">
                      <span>{t('booking.expired_at', 'Expired At')}: {latestExpiryDate ? formatDate(latestExpiryDate) : '-'}</span>
                      {isCreditPeriodExpired && latestExpiryDate && (
-                        <span className="text-red font-bold">({t('common.expired', 'Expired')})</span>
+                        <span className="text-red font-bold">({t('common.status_expired', 'Expired')})</span>
                      )}
                   </span>
                </div>
@@ -1678,7 +1678,7 @@ export default function CreditOverview() {
                               type="button"
                               onClick={resetAppFilters}
                               className="bg-primary text-white hover:bg-selected px-5 py-2.5 rounded-xl font-bold text-xs shadow-xs hover:shadow-md transition cursor-pointer shrink-0 active:scale-95"
-                              title={t('credit.reset_all_filters', 'Reset all filters')}
+                              title={t('common.reset_all_filters', 'Reset all filters')}
                            >
                               <span>{t('common.reset', 'Reset')}</span>
                            </button>
@@ -1786,7 +1786,7 @@ export default function CreditOverview() {
                                                             </div>
 
                                                             <div className="text-xs leading-relaxed">
-                                                               <span className="font-bold text-primary mr-1.5">{t('credit.supervisor_pi', 'Supervisor / Principal Investigator (PI)')}:</span>
+                                                               <span className="font-bold text-primary mr-1.5">{t('common.supervisor_pi', 'Supervisor / Principal Investigator (PI)')}:</span>
                                                                <span className="text-secondary font-medium">
                                                                   {(app.supervisorName || app.supervisor) ? (
                                                                      <>
@@ -1949,7 +1949,7 @@ export default function CreditOverview() {
                               <option value="ALL">{t('credit.all_types', 'All Types')}</option>
                               <option value="TOP_UP">{t('credit.top_up', 'Top Up')}</option>
                               <option value="DEDUCTION">{t('credit.deduction', 'Deduction')}</option>
-                              <option value="EXPIRED">{t('common.expired', 'Expired')}</option>
+                              <option value="EXPIRED">{t('common.status_expired', 'Expired')}</option>
                            </select>
                            <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
                               <ChevronDown size={14} />
@@ -1991,7 +1991,7 @@ export default function CreditOverview() {
                               type="button"
                               onClick={resetTxFilters}
                               className="bg-primary text-white hover:bg-selected px-5 py-2.5 rounded-xl font-bold text-xs shadow-xs hover:shadow-md transition cursor-pointer shrink-0 active:scale-95"
-                              title={t('credit.reset_all_filters', 'Reset all filters')}
+                              title={t('common.reset_all_filters', 'Reset all filters')}
                            >
                               <span>{t('common.reset', 'Reset')}</span>
                            </button>
@@ -2032,7 +2032,7 @@ export default function CreditOverview() {
                                                       : 'bg-light-red text-red'
                                                    }`}
                                              >
-                                                {tx.type === 'TOP_UP' ? t('credit.top_up', 'Top Up') : tx.type === 'EXPIRED' ? t('common.expired', 'Expired') : tx.type === 'DEDUCTION' ? t('credit.deduction', 'Deduction') : tx.type}
+                                                {tx.type === 'TOP_UP' ? t('credit.top_up', 'Top Up') : tx.type === 'EXPIRED' ? t('common.status_expired', 'Expired') : tx.type === 'DEDUCTION' ? t('credit.deduction', 'Deduction') : tx.type}
                                              </span>
                                           </td>
 

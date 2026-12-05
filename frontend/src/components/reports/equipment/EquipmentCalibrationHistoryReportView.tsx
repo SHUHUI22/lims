@@ -69,7 +69,7 @@ const formatCalibrationStatusLabel = (
       case 'DUE_SOON':
          return t('reports.due_soon');
       case 'EXPIRED':
-         return t('common.expired');
+         return t('common.status_expired');
       default:
          return statusLabel || (status ? status.charAt(0).toUpperCase() + status.slice(1).toLowerCase() : '—');
    }

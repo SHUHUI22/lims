@@ -242,7 +242,7 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
                                  <span
                                     className={`inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${record.status === 'RESOLVED' ? 'bg-light-green border-green/20 text-green' : 'bg-light-red border-red/20 text-red'}`}
                                  >
-                                    {record.status === 'RESOLVED' ? t('equipment.resolved', 'Resolved') : t('common.pending', 'Pending')}
+                                    {record.status === 'RESOLVED' ? t('equipment.resolved', 'Resolved') : t('common.status_pending', 'Pending')}
                                  </span>
                               </td>
                               <td className="px-6 py-3.5 align-middle text-right whitespace-nowrap">
@@ -329,7 +329,7 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
                                  onChange={(e) => setFormStatus(e.target.value as any)}
                                  className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
                               >
-                                 <option value="PENDING">{t('common.pending', 'Pending')}</option>
+                                 <option value="PENDING">{t('common.status_pending', 'Pending')}</option>
                                  <option value="RESOLVED">{t('equipment.resolved', 'Resolved')}</option>
                               </select>
                               <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">

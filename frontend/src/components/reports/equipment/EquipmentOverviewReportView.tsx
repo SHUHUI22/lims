@@ -131,7 +131,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
          t('reports.tag_no'),
          t('common.laboratory'),
          t('common.status'),
-         t('reports.charging_type'),
+         t('equipment.charging_type'),
          t('reports.rate_internal'),
          t('reports.rate_external'),
          t('reports.total_bookings'),
@@ -275,7 +275,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
                t('reports.tag_no'),
                t('common.laboratory'),
                t('common.status'),
-               t('reports.charging_type'),
+               t('equipment.charging_type'),
                t('reports.rate_internal'),
                t('reports.rate_external'),
                t('reports.total_bookings'),
@@ -675,7 +675,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
                            <th className="px-4 py-4">{t('reports.tag_no')}</th>
                            <th className="px-4 py-4">{t('common.laboratory')}</th>
                            <th className="px-4 py-4 text-center">{t('common.status')}</th>
-                           <th className="px-4 py-4 text-center">{t('reports.charging_type')}</th>
+                           <th className="px-4 py-4 text-center">{t('equipment.charging_type')}</th>
                            <th className="px-4 py-4 text-right">{t('reports.rate_internal')}</th>
                            <th className="px-4 py-4 text-right">{t('reports.rate_external')}</th>
                            <th className="px-4 py-4 text-center">{t('reports.total_bookings')}</th>

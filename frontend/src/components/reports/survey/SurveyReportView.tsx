@@ -159,7 +159,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
       }
       if (staffQuestions.length > 0) {
          categoryHeaders.push({
-            text: t('reports.staff'),
+            text: t('roles.staff'),
             mergeAcross: staffQuestions.length - 1,
          });
       }
@@ -331,7 +331,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
             }
             if (staffQuestions.length > 0) {
                headerRow1.push({
-                  content: t('reports.staff'),
+                  content: t('roles.staff'),
                   colSpan: staffQuestions.length,
                   styles: { halign: 'center', fontStyle: 'bold', fillColor: [0, 51, 102], textColor: 255 },
                });
@@ -904,7 +904,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                                  colSpan={staffQuestions.length}
                                  className="px-3 py-2.5 text-center border-r border-b border-light-gray bg-primary/5 text-primary text-xs font-bold"
                               >
-                                 {t('reports.staff')}
+                                 {t('roles.staff')}
                               </th>
                            )}
                            {generalQuestions.length > 0 && (

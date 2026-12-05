@@ -941,7 +941,7 @@ export default function RtpModal({
                      </div>
                      <div className="flex flex-col gap-2">
                         <label className="text-sm font-semibold text-secondary flex items-center gap-1">
-                           <span>{t('star.rtp_verification_remark_label', 'Remarks')}</span>
+                           <span>{t('common.remark', 'Remarks')}</span>
                            <span className="text-red">*</span>
                         </label>
                         <textarea

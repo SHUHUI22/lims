@@ -240,7 +240,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
                                  <span
                                     className={`inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${record.status === 'VALID' ? 'bg-light-green border-green/20 text-green' : 'bg-light-red border-red/20 text-red'}`}
                                  >
-                                    {record.status === 'VALID' ? t('equipment.valid', 'Valid') : t('common.expired', 'Expired')}
+                                    {record.status === 'VALID' ? t('equipment.valid', 'Valid') : t('common.status_expired', 'Expired')}
                                  </span>
                               </td>
                               <td className="px-6 py-3.5 align-middle text-right whitespace-nowrap">

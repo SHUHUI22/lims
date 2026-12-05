@@ -65,7 +65,7 @@ const formatStatusTitleCase = (
          return t('equipment.resolved');
       case 'ONGOING':
       case 'PENDING':
-         return t('reports.ongoing');
+         return t('common.ongoing');
       default:
          return statusLabel || (status ? status.charAt(0).toUpperCase() + status.slice(1).toLowerCase() : '—');
    }

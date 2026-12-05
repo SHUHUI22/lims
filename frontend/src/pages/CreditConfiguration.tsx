@@ -204,10 +204,10 @@ export default function CreditConfiguration() {
    };
 
    const getWorkflowLabel = (code: string): string => {
-      if (code === 'STUDENT_UG') return t('credit.workflow_student_ug', 'Undergraduate Student');
+      if (code === 'STUDENT_UG') return t('roles.ug_student', 'Undergraduate Student');
       if (code === 'STUDENT_PG') return t('credit.workflow_student_pg', 'Postgraduate Student');
       if (code === 'STUDENT') return t('credit.workflow_student', 'Student');
-      return t('credit.workflow_staff', 'Staff');
+      return t('roles.staff', 'Staff');
    };
 
    const getRenewalPeriodLabel = (type: string): string => {
@@ -1015,9 +1015,9 @@ export default function CreditConfiguration() {
                            ))
                         ) : (
                            <>
-                              <option value="STUDENT_UG">{t('credit.workflow_student_ug', 'Undergraduate Student')}</option>
+                              <option value="STUDENT_UG">{t('roles.ug_student', 'Undergraduate Student')}</option>
                               <option value="STUDENT_PG">{t('credit.workflow_student_pg', 'Postgraduate Student')}</option>
-                              <option value="STAFF">{t('credit.workflow_staff', 'Staff')}</option>
+                              <option value="STAFF">{t('roles.staff', 'Staff')}</option>
                            </>
                         )}
                      </select>

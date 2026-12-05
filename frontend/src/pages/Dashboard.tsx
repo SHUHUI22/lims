@@ -159,7 +159,7 @@ const Dashboard = () => {
       if (endDateStr) {
          const endDate = new Date(endDateStr);
          if (now >= targetDate && now <= endDate) {
-            return t('dashboard.ongoing');
+            return t('common.ongoing');
          }
       }
 
@@ -311,7 +311,7 @@ const Dashboard = () => {
          },
          {
             type: 'staff',
-            name: t('dashboard.staff'),
+            name: t('roles.staff'),
             count: userDistributionData.breakdown?.staff ?? 0,
             percentage:
                userDistributionData.total > 0

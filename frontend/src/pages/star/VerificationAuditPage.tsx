@@ -1378,7 +1378,7 @@ export default function VerificationAuditPage() {
                         <span className="font-bold text-primary">{lab?.lab_name}</span>
                      </div>
                      <div className="flex justify-between py-1 border-b border-light-gray">
-                        <span className="text-secondary">{t('star.proposed_star', 'Auditor-Verified Rating')}:</span>
+                        <span className="text-secondary">{t('star.auditor_verified_rating', 'Auditor-Verified Rating')}:</span>
                         <span className="font-bold text-primary flex items-center gap-1">
                            <Star size={13} className="text-yellow fill-yellow" />
                            <span>{(verification_audit.star_rating || liveVerificationScoreCalc.star_rating).toFixed(2)}</span>
