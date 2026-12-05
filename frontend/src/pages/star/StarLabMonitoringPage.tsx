@@ -61,6 +61,7 @@ import ConfirmModal from '../../components/ConfirmModal';
 import { getUser } from '../../services/auth.storage';
 import RequestReauditModal from './components/RequestReauditModal';
 import { formatDate as formatLocalizedDate, formatDatetime } from '../../utils/dateUtils';
+import { apiErrorMessage, getApiErrorMessage } from '../../utils/apiMessage';
 
 type ActiveTab = 'SAFETY_COMPLIANCE' | 'SELF_AUDIT' | 'VERIFICATION_AUDIT' | 'COMMITTEE_DECISION' | 'RTP';
 
@@ -170,7 +171,7 @@ export default function StarLabMonitoringPage() {
             setHistorySnapshots(historyRes.data?.snapshots || []);
          } catch (err: any) {
             console.error('Failed to load lab monitoring dossier:', err);
-            setErrorMsg(err.response?.data?.message || 'Failed to load laboratory monitoring data.');
+            setErrorMsg(apiErrorMessage(err, 'star.monitoring.load_lab_failed'));
          } finally {
             setLoading(false);
          }
@@ -336,8 +337,7 @@ export default function StarLabMonitoringPage() {
          await reloadData();
       } catch (err: any) {
          setErrorMsg(
-            err.response?.data?.message ||
-               t('star.committee.decision_failed', 'Failed to record committee decision.')
+            getApiErrorMessage(t, err, 'star.committee.decision_failed')
          );
       } finally {
          setCommitteeSubmitting(false);
@@ -1195,7 +1195,7 @@ export default function StarLabMonitoringPage() {
          await reloadData();
       } catch (err: any) {
          console.error('Failed to flag item as violation:', err);
-         alert(err.response?.data?.message || 'Failed to flag item.');
+         alert(getApiErrorMessage(t, err, 'star.monitoring.flag_failed'));
       } finally {
          setFlaggingId(null);
       }
@@ -1225,7 +1225,7 @@ export default function StarLabMonitoringPage() {
          await reloadData();
       } catch (err: any) {
          console.error('Failed to clear violation flag:', err);
-         alert(err.response?.data?.message || 'Failed to clear flag.');
+         alert(getApiErrorMessage(t, err, 'star.monitoring.clear_flag_failed'));
       } finally {
          setFlaggingId(null);
       }
@@ -1244,7 +1244,7 @@ export default function StarLabMonitoringPage() {
          await reloadData();
       } catch (err: any) {
          console.error('Failed to request re-audit:', err);
-         alert(err.response?.data?.message || 'Failed to request re-audit.');
+         alert(getApiErrorMessage(t, err, 'star.monitoring.request_reaudit_failed'));
       } finally {
          setIsReauditSubmitting(false);
       }

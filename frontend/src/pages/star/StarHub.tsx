@@ -39,6 +39,7 @@ import {
 import { getUser } from '../../services/auth.storage';
 import StarMonitoringDashboard from './StarMonitoringDashboard';
 import { formatDate as formatLocalizedDate } from '../../utils/dateUtils';
+import { apiErrorMessage } from '../../utils/apiMessage';
 
 const CURRENT_TIMESTAMP = Date.now();
 
@@ -141,11 +142,7 @@ export default function StarHub() {
          .catch((err: unknown) => {
             if (!isMounted) return;
             console.error('Failed to load STAR labs:', err);
-            const message =
-               err && typeof err === 'object' && 'response' in err
-                  ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
-                  : undefined;
-            setError(message || 'Failed to load laboratories for UM Lab STAR.');
+            setError(apiErrorMessage(err, 'star.hub.load_labs_failed'));
          })
          .finally(() => {
             if (isMounted) setLoading(false);

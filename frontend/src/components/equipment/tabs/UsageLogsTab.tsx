@@ -8,6 +8,7 @@ import TabLoadingSpinner from './shared/TabLoadingSpinner';
 import TabError from './shared/TabError';
 import DateRangeFilter from './shared/DateRangeFilter';
 import TablePagination from './shared/TablePagination';
+import { getApiErrorMessage } from '../../../utils/apiMessage';
 
 export type UsageLogsTabProps = {
    equipmentId: string;
@@ -63,7 +64,7 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
          const res = await getBookingDetails(bookingId);
          setModalBooking(res.data);
       } catch (err: any) {
-         setModalError(err.response?.data?.message || 'Failed to load booking details.');
+         setModalError(getApiErrorMessage(t, err, 'booking.common.failed_load_booking_details'));
       } finally {
          setModalLoading(false);
       }

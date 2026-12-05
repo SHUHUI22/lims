@@ -36,6 +36,7 @@ import StatusModal from '../components/StatusModal';
 import BookingDetailsModal from '../components/BookingDetailsModal';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
 import { formatDate, formatDatetime } from '../utils/dateUtils';
+import { getApiErrorMessage } from '../utils/apiMessage';
 
 const PAGE_SIZE = 10;
 
@@ -188,7 +189,7 @@ export default function Result() {
                setActiveResultDetails(res.data.result);
             }
          } catch (err: any) {
-            setDetailsError(err.response?.data?.message || t('results.result.failed_load_result_details'));
+            setDetailsError(getApiErrorMessage(t, err, 'results.result.failed_load_result_details'));
          } finally {
             setDetailsLoading(false);
          }
@@ -212,7 +213,7 @@ export default function Result() {
             open: true,
             type: 'error',
             title: t('results.result.access_blocked'),
-            message: err.response?.data?.message || t('results.result.unable_access_result'),
+            message: getApiErrorMessage(t, err, 'results.result.unable_access_result'),
          });
       }
    };
@@ -270,7 +271,7 @@ export default function Result() {
          setSearchParams({}); // Return to list view and clear param
          void loadBookings();
       } catch (err: any) {
-         setSurveyError(err.response?.data?.message || t('results.result.failed_submit_survey'));
+         setSurveyError(getApiErrorMessage(t, err, 'results.result.failed_submit_survey'));
       } finally {
          setSurveySubmitting(false);
       }

@@ -76,7 +76,7 @@ export default function CreditOverview() {
          const res = await getBookingDetails(bookingId);
          setSelectedBooking(res.data);
       } catch (err: any) {
-         setBookingDetailsError(err.response?.data?.message || t('booking.common.unable_to_load_bookings', 'Failed to load booking details'));
+         setBookingDetailsError(getApiErrorMessage(t, err, 'booking.common.failed_load_booking_details'));
       } finally {
          setLoadingBookingDetails(false);
       }

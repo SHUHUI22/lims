@@ -25,6 +25,7 @@ import {
 } from '../services/surveys';
 import StatusModal from '../components/StatusModal';
 import SurveyPreviewModal from '../components/SurveyPreviewModal';
+import { getApiErrorMessage } from '../utils/apiMessage';
 
 export default function SurveyQuestionsManagement() {
    const { t } = useTranslation();
@@ -87,7 +88,7 @@ export default function SurveyQuestionsManagement() {
             open: true,
             type: 'error',
             title: t('results.survey_questions.action_failed'),
-            message: err.response?.data?.message || t('results.survey_questions.failed_toggle_question_status'),
+            message: getApiErrorMessage(t, err, 'results.survey_questions.failed_toggle_question_status'),
          });
       }
    };
@@ -125,7 +126,7 @@ export default function SurveyQuestionsManagement() {
             open: true,
             type: 'error',
             title: t('results.survey_questions.failed_swap_order'),
-            message: err.response?.data?.message || t('results.survey_questions.failed_update_question_order'),
+            message: getApiErrorMessage(t, err, 'results.survey_questions.failed_update_question_order'),
          });
       }
    };
@@ -163,7 +164,7 @@ export default function SurveyQuestionsManagement() {
          });
          void loadQuestions();
       } catch (err: any) {
-         setFormError(err.response?.data?.message || t('results.survey_questions.failed_create_question'));
+         setFormError(getApiErrorMessage(t, err, 'results.survey_questions.failed_create_question'));
       } finally {
          setFormLoading(false);
       }
@@ -195,7 +196,7 @@ export default function SurveyQuestionsManagement() {
          });
          void loadQuestions();
       } catch (err: any) {
-         setFormError(err.response?.data?.message || t('results.survey_questions.failed_update_question'));
+         setFormError(getApiErrorMessage(t, err, 'results.survey_questions.failed_update_question'));
       } finally {
          setFormLoading(false);
       }

@@ -40,6 +40,7 @@ import {
 import ScAuditHistoryModal from './components/ScAuditHistoryModal';
 import RtpModal from './components/RtpModal';
 import { formatDate as formatLocalizedDate, formatDatetime } from '../../utils/dateUtils';
+import { apiErrorMessage, getApiErrorMessage } from '../../utils/apiMessage';
 
 const cleanRemark = (str?: string | null) => {
    if (!str) return '';
@@ -186,11 +187,7 @@ export default function SafetyComplianceReview() {
          } catch (err: unknown) {
             console.error('Failed to save draft:', err);
             if (!silent) {
-               const message =
-                  err && typeof err === 'object' && 'response' in err
-                     ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
-                     : undefined;
-               setErrorMsg(message || 'Failed to save draft.');
+               setErrorMsg(getApiErrorMessage(t, err, 'star.common.save_draft_failed'));
             }
          } finally {
             if (!silent) setSavingDraft(false);
@@ -304,11 +301,7 @@ export default function SafetyComplianceReview() {
          setAnswers(initialAnswers);
       } catch (err: unknown) {
          console.error('Failed to load Safety Compliance:', err);
-         const message =
-            err && typeof err === 'object' && 'response' in err
-               ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
-               : undefined;
-         setErrorMsg(message || 'Failed to load safety compliance data.');
+         setErrorMsg(apiErrorMessage(err, 'star.sc.load_failed'));
       } finally {
          if (!silent) setLoading(false);
       }
@@ -488,11 +481,7 @@ export default function SafetyComplianceReview() {
          });
       } catch (err: unknown) {
          console.error('File upload failed:', err);
-         const message =
-            err && typeof err === 'object' && 'response' in err
-               ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
-               : undefined;
-         setErrorMsg(message || 'Failed to upload file.');
+         setErrorMsg(getApiErrorMessage(t, err, 'star.common.upload_file_failed'));
       } finally {
          setUploadingItemCode(null);
       }
@@ -575,14 +564,7 @@ export default function SafetyComplianceReview() {
          setShowSuccessModal(true);
       } catch (err: unknown) {
          console.error('Submission rejected:', err);
-         const message =
-            err && typeof err === 'object' && 'response' in err
-               ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
-               : undefined;
-         setErrorMsg(
-            message ||
-            'Submission rejected. Ensure all 15 items have zero violations.'
-         );
+         setErrorMsg(getApiErrorMessage(t, err, 'star.sc.submit_rejected'));
       } finally {
          setSubmitting(false);
       }

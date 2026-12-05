@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { apiErrorMessage, getApiErrorMessage } from '../../../utils/apiMessage';
 import {
    Building2,
    Search,
@@ -82,7 +83,7 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
          } catch (err: any) {
             console.error('Failed to load eligible cross-PTj auditors:', err);
             setErrorMsg(
-               err.response?.data?.message || 'Failed to load eligible cross-PTj auditors.'
+               apiErrorMessage(err, 'star.verification.load_eligible_auditors_failed')
             );
          } finally {
             setLoading(false);
@@ -185,7 +186,7 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
       } catch (err: any) {
          console.error('Failed to assign auditor:', err);
          setErrorMsg(
-            err.response?.data?.message || 'Failed to assign cross-PTj auditor. Please try again.'
+            getApiErrorMessage(t, err, 'star.verification.assign_auditor_failed')
          );
       } finally {
          setSubmitting(false);

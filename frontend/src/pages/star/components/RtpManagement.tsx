@@ -18,6 +18,7 @@ import { getUser } from '../../../services/auth.storage';
 import RtpModal from './RtpModal';
 import TablePagination from '../../../components/equipment/tabs/shared/TablePagination';
 import { formatDate } from '../../../utils/dateUtils';
+import { getApiErrorMessage } from '../../../utils/apiMessage';
 
 interface RtpManagementProps {
    labId: string;
@@ -69,7 +70,7 @@ export default function RtpManagement({
          setData(res.data);
       } catch (err: any) {
          console.error('Failed to load cycle RTPs:', err);
-         setErrorMsg(err.response?.data?.message || 'Failed to load RTPs.');
+         setErrorMsg(getApiErrorMessage(t, err, 'star.rtp.load_failed'));
       } finally {
          setLoading(false);
       }

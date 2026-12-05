@@ -33,3 +33,11 @@ export function getApiErrorMessage(
    const key = apiCodeKey(getApiCode(err));
    return key ? t(key, params) : t(fallbackKey, params);
 }
+
+/**
+ * Same as getApiErrorMessage, using the shared i18n instance instead of a `t`
+ * from useTranslation: for data-loading hooks, so `t` need not be a dependency.
+ */
+export function apiErrorMessage(err: unknown, fallbackKey: string, params?: Record<string, unknown>): string {
+   return getApiErrorMessage(i18n.t, err, fallbackKey, params);
+}

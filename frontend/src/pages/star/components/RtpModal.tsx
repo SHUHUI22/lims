@@ -26,6 +26,7 @@ import {
    parseEvidenceFile,
 } from '../../../services/star';
 import { formatDate as formatLocalizedDate } from '../../../utils/dateUtils';
+import { getApiErrorMessage } from '../../../utils/apiMessage';
 
 interface RtpModalProps {
    isOpen: boolean;
@@ -222,7 +223,7 @@ export default function RtpModal({
          setTimeout(() => setSuccessMsg(''), 3000);
       } catch (err: any) {
          console.error('Failed to save RTP plan:', err);
-         setErrorMsg(err.response?.data?.message || 'Failed to save corrective action plan.');
+         setErrorMsg(getApiErrorMessage(t, err, 'star.rtp.save_plan_failed'));
       } finally {
          setSavingPlan(false);
       }
@@ -238,7 +239,7 @@ export default function RtpModal({
          setFixEvidenceName(res.original_name);
       } catch (err: any) {
          console.error('Failed to upload fix evidence:', err);
-         setErrorMsg(err.response?.data?.message || 'Failed to upload fix evidence file.');
+         setErrorMsg(getApiErrorMessage(t, err, 'star.rtp.upload_evidence_failed'));
       } finally {
          setUploadingFix(false);
       }
@@ -277,7 +278,7 @@ export default function RtpModal({
          setTimeout(() => setSuccessMsg(''), 4000);
       } catch (err: any) {
          console.error('Failed to submit RTP completion:', err);
-         setErrorMsg(err.response?.data?.message || 'Failed to complete corrective action.');
+         setErrorMsg(getApiErrorMessage(t, err, 'star.rtp.complete_failed'));
       } finally {
          setSubmittingFix(false);
       }
@@ -297,7 +298,7 @@ export default function RtpModal({
          setTimeout(() => setSuccessMsg(''), 4000);
       } catch (err: any) {
          console.error('Failed to verify RTP:', err);
-         setErrorMsg(err.response?.data?.message || 'Failed to verify RTP.');
+         setErrorMsg(getApiErrorMessage(t, err, 'star.rtp.verify_failed'));
       } finally {
          setVerifying(false);
       }
@@ -322,7 +323,7 @@ export default function RtpModal({
          setTimeout(() => setSuccessMsg(''), 4000);
       } catch (err: any) {
          console.error('Failed to request revision:', err);
-         setErrorMsg(err.response?.data?.message || 'Failed to request revision.');
+         setErrorMsg(getApiErrorMessage(t, err, 'star.rtp.request_revision_failed'));
       } finally {
          setRequestingRevision(false);
       }

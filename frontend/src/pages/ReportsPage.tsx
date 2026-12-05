@@ -46,6 +46,7 @@ import EquipmentBreakdownHistoryReportView from '../components/reports/equipment
 import CreditRevenueReportView from '../components/reports/credit-revenue/CreditRevenueReportView';
 import SurveyReportView from '../components/reports/survey/SurveyReportView';
 import StarReportView from '../components/reports/star/StarReportView';
+import { getApiErrorMessage } from '../utils/apiMessage';
 
 // Helper: Format Date to YYYY-MM-DD
 const formatDateInput = (d: Date) => {
@@ -394,7 +395,7 @@ export default function ReportsPage() {
          });
       } catch (err: any) {
          console.error('Failed to generate report:', err);
-         setReportError(err.response?.data?.message || t('reports.common.failed_generate_report'));
+         setReportError(getApiErrorMessage(t, err, 'reports.common.failed_generate_report'));
       } finally {
          setReportLoading(false);
       }

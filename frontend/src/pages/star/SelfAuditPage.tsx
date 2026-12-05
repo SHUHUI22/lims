@@ -38,6 +38,7 @@ import { SelfAuditScoreModal } from './components/SelfAuditScoreModal';
 import { SelfAuditHistoryModal } from './components/SelfAuditHistoryModal';
 import ConfirmModal from '../../components/ConfirmModal';
 import { formatDate as formatLocalizedDate, formatDatetime } from '../../utils/dateUtils';
+import { apiErrorMessage, getApiErrorMessage } from '../../utils/apiMessage';
 
 const formatAuditTimestamp = (dateStr?: string | null) => {
    if (!dateStr) return '';
@@ -107,7 +108,7 @@ export default function SelfAuditPage() {
          setLocalResponses(res.data.responses || {});
       } catch (err: any) {
          console.error('Failed to load Self-Audit overview:', err);
-         setErrorMsg(err.response?.data?.message || 'Failed to load self-audit.');
+         setErrorMsg(apiErrorMessage(err, 'star.self_audit.load_failed'));
       } finally {
          setLoading(false);
       }
@@ -162,7 +163,7 @@ export default function SelfAuditPage() {
       } catch (err: any) {
          console.error('Failed to save draft:', err);
          if (!silent) {
-            setErrorMsg(err.response?.data?.message || 'Failed to save draft.');
+            setErrorMsg(getApiErrorMessage(t, err, 'star.common.save_draft_failed'));
          }
       } finally {
          if (!silent) setSavingDraft(false);
@@ -293,7 +294,7 @@ export default function SelfAuditPage() {
          });
       } catch (err: any) {
          console.error('File upload failed:', err);
-         setErrorMsg(err.response?.data?.message || 'Failed to upload evidence file.');
+         setErrorMsg(getApiErrorMessage(t, err, 'star.common.upload_evidence_failed'));
       } finally {
          setUploadingItemId(null);
       }
@@ -372,7 +373,7 @@ export default function SelfAuditPage() {
          setIsSuccessModalOpen(true);
       } catch (err: any) {
          console.error('Submission failed:', err);
-         setErrorMsg(err.response?.data?.message || 'Submission failed. Ensure all items are answered.');
+         setErrorMsg(getApiErrorMessage(t, err, 'star.self_audit.submit_failed'));
       } finally {
          setSubmitting(false);
       }

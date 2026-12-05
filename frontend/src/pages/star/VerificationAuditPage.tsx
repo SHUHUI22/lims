@@ -40,6 +40,7 @@ import { VerificationAuditHistoryModal } from './components/VerificationAuditHis
 import RtpModal from './components/RtpModal';
 import { getUser } from '../../services/auth.storage';
 import { formatDate as formatLocalizedDate } from '../../utils/dateUtils';
+import { getApiErrorMessage } from '../../utils/apiMessage';
 
 const formatAuditTimestamp = (dateStr?: string | null) => {
    if (!dateStr) return '';
@@ -175,11 +176,7 @@ export default function VerificationAuditPage() {
             responsesRef.current = {};
             isDirtyRef.current = false;
          } else {
-            const message =
-               err && typeof err === 'object' && 'response' in err
-                  ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
-                  : undefined;
-            setErrorMsg(message || 'Failed to load verification audit overview.');
+            setErrorMsg(getApiErrorMessage(t, err, 'star.verification.load_failed'));
          }
       } finally {
          setLoading(false);
@@ -367,11 +364,7 @@ export default function VerificationAuditPage() {
       } catch (err: unknown) {
          console.error('Failed to save draft:', err);
          if (!silent) {
-            const message =
-               err && typeof err === 'object' && 'response' in err
-                  ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
-                  : undefined;
-            setErrorMsg(message || 'Failed to save draft responses.');
+            setErrorMsg(getApiErrorMessage(t, err, 'star.common.save_draft_failed'));
          }
       } finally {
          if (!silent) setSavingDraft(false);
@@ -493,11 +486,7 @@ export default function VerificationAuditPage() {
          });
       } catch (err: unknown) {
          console.error('Failed to upload proof file:', err);
-         const message =
-            err && typeof err === 'object' && 'response' in err
-               ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
-               : undefined;
-         setErrorMsg(message || 'Failed to upload file.');
+         setErrorMsg(getApiErrorMessage(t, err, 'star.common.upload_file_failed'));
       } finally {
          setUploadingItemId(null);
       }
@@ -556,11 +545,7 @@ export default function VerificationAuditPage() {
          setIsSuccessModalOpen(true);
       } catch (err: unknown) {
          console.error('Failed to submit verification audit:', err);
-         const message =
-            err && typeof err === 'object' && 'response' in err
-               ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
-               : undefined;
-         setErrorMsg(message || 'Failed to submit verification audit.');
+         setErrorMsg(getApiErrorMessage(t, err, 'star.verification.submit_failed'));
       } finally {
          setSubmitting(false);
       }

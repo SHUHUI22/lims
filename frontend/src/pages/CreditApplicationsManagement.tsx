@@ -31,6 +31,7 @@ import {
 } from '../services/credit-application.api';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
 import StatusModal from '../components/StatusModal';
+import { getApiErrorMessage } from '../utils/apiMessage';
 
 const PAGE_SIZE = 10;
 
@@ -322,7 +323,7 @@ export default function CreditApplicationsManagement() {
          await loadData();
       } catch (err: any) {
          setReviewError(
-            err.response?.data?.message || t('credit.applications.review_failed', 'Failed to submit review. Please try again.')
+            getApiErrorMessage(t, err, 'credit.applications.review_failed')
          );
       } finally {
          setSubmittingReview(false);

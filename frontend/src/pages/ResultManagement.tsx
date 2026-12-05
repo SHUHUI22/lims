@@ -47,6 +47,7 @@ import BookingDetailsModal from '../components/BookingDetailsModal';
 import ImagePreviewModal from '../components/ImagePreviewModal';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
 import { formatDate, formatDatetime } from '../utils/dateUtils';
+import { getApiErrorMessage } from '../utils/apiMessage';
 
 const PAGE_SIZE = 10;
 
@@ -199,7 +200,7 @@ export default function ResultManagement() {
             open: true,
             type: 'error',
             title: t('common.delete_failed'),
-            message: err.response?.data?.message || t('results.management.failed_delete_result'),
+            message: getApiErrorMessage(t, err, 'results.management.failed_delete_result'),
          });
       } finally {
          setActionLoading(false);
@@ -247,7 +248,7 @@ export default function ResultManagement() {
          });
          void loadData();
       } catch (err: any) {
-         setUploadError(err.response?.data?.message || t('results.management.failed_upload_result'));
+         setUploadError(getApiErrorMessage(t, err, 'results.management.failed_upload_result'));
       } finally {
          setUploadLoading(false);
       }

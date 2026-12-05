@@ -12,6 +12,7 @@ import {
 import { getMyAssignedAudits, type AssignedAuditItem } from '../../services/star';
 import TablePagination from '../../components/equipment/tabs/shared/TablePagination';
 import { formatDate as formatLocalizedDate } from '../../utils/dateUtils';
+import { apiErrorMessage } from '../../utils/apiMessage';
 
 export const AssignedAuditsPage: React.FC = () => {
    const { t } = useTranslation();
@@ -40,11 +41,7 @@ export const AssignedAuditsPage: React.FC = () => {
          .catch((err: unknown) => {
             if (!isMounted) return;
             console.error('Failed to load assigned audits:', err);
-            const message =
-               err && typeof err === 'object' && 'response' in err
-                  ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
-                  : undefined;
-            setError(message || 'Failed to load assigned audit verifications.');
+            setError(apiErrorMessage(err, 'star.auditor.load_assigned_failed'));
          })
          .finally(() => {
             if (isMounted) setLoading(false);

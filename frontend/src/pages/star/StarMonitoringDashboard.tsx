@@ -19,6 +19,7 @@ import {
    type AuditStage,
 } from '../../services/star';
 import TablePagination from '../../components/equipment/tabs/shared/TablePagination';
+import { apiErrorMessage } from '../../utils/apiMessage';
 
 export default function StarMonitoringDashboard() {
    const { t } = useTranslation();
@@ -49,7 +50,7 @@ export default function StarMonitoringDashboard() {
          setData((res as any)?.data || res);
       } catch (err: any) {
          console.error('Failed to load STAR monitoring overview:', err);
-         setError(err?.response?.data?.message || err?.message || 'Failed to load monitoring overview');
+         setError(apiErrorMessage(err, 'star.monitoring.load_overview_failed'));
       } finally {
          setLoading(false);
       }

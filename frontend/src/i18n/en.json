@@ -583,7 +583,8 @@
          "payment_proof": "Payment Proof",
          "book_now": "Book Now",
          "book_again": "Book Again",
-         "filter_by_booking_status": "Filter by booking status"
+         "filter_by_booking_status": "Filter by booking status",
+         "failed_load_booking_details": "Failed to load booking details."
       },
       "book": {
          "add_more_files": "Add more documents",
@@ -1221,7 +1222,10 @@
          "lab_not_found": "Laboratory not found.",
          "select_audit_cycle": "Select Audit Cycle",
          "award_validity": "Award Validity",
-         "meeting_minutes": "Meeting Minutes"
+         "meeting_minutes": "Meeting Minutes",
+         "save_draft_failed": "Failed to save draft.",
+         "upload_file_failed": "Failed to upload file.",
+         "upload_evidence_failed": "Failed to upload evidence file."
       },
       "stages": {
          "stage_1_badge": "Action Required",
@@ -1308,7 +1312,8 @@
          "view_past_committee_decision": "View Past Committee Decision",
          "view_sc": "View Safety Compliance",
          "view_self_audit": "View Self-Audit",
-         "auditor_mode": "Auditor Mode"
+         "auditor_mode": "Auditor Mode",
+         "load_labs_failed": "Failed to load laboratories for UM Lab STAR."
       },
       "sc": {
          "confirm_clear_flag_btn": "Yes, Remove Flag",
@@ -1336,7 +1341,9 @@
          "submitted_with_violations_desc": "Your Safety Compliance check has been submitted. To proceed to Self-Audit , please complete and submit the Corrective Action Plan (RTP). Stage 02 (Self-Audit) will be unlocked once all RTPs have been verified.",
          "submit_sc": "Submit Safety Compliance",
          "submit_sc_disabled_tip": "Answer all 15 questions to submit",
-         "violation_observed": "Violation Observed"
+         "violation_observed": "Violation Observed",
+         "load_failed": "Failed to load safety compliance data.",
+         "submit_rejected": "Submission rejected. Ensure all 15 items have zero violations."
       },
       "self_audit": {
          "audit_submitted_no_no_desc": "Your laboratory's self-evaluation has been submitted and recorded. Self-Audit is now complete and ready for Audit Verification.",
@@ -1377,7 +1384,9 @@
          "submit_sa_disabled_tip": "Answer all 158 questions across all 10 elements to submit",
          "unanswered": "Unanswered",
          "answer_no_tooltip": "No (Non-Compliant - Mandates RTP)",
-         "answer_na_tooltip": "N/A (Not Applicable - Deducted from item count)"
+         "answer_na_tooltip": "N/A (Not Applicable - Deducted from item count)",
+         "load_failed": "Failed to load self-audit.",
+         "submit_failed": "Submission failed. Ensure all items are answered."
       },
       "verification": {
          "audit_summary": "Audit Summary",
@@ -1411,7 +1420,11 @@
          "submitted_title": "Audit Verification Submitted Successfully",
          "view_rtp_tooltip": "Click to view Lab Corrective Action Plan (RTP)",
          "answer_no_tooltip": "No (Non-Compliant)",
-         "answer_na_tooltip": "N/A (Not Applicable)"
+         "answer_na_tooltip": "N/A (Not Applicable)",
+         "load_failed": "Failed to load verification audit overview.",
+         "submit_failed": "Failed to submit verification audit.",
+         "load_eligible_auditors_failed": "Failed to load eligible cross-PTj auditors.",
+         "assign_auditor_failed": "Failed to assign cross-PTj auditor. Please try again."
       },
       "committee": {
          "archived_none_desc": "This past audit cycle concluded without a final Committee Decision endorsement.",
@@ -1512,7 +1525,13 @@
          "verified_success": "RTP verified successfully.",
          "verifier_remarks": "Remarks",
          "verify_btn": "Verify Corrective Action",
-         "view_proof": "Proof File"
+         "view_proof": "Proof File",
+         "load_failed": "Failed to load RTPs.",
+         "save_plan_failed": "Failed to save corrective action plan.",
+         "upload_evidence_failed": "Failed to upload fix evidence file.",
+         "complete_failed": "Failed to complete corrective action.",
+         "verify_failed": "Failed to verify RTP.",
+         "request_revision_failed": "Failed to request revision."
       },
       "auditor": {
          "already_submitted_no_reassign": "Verification has already been submitted to the Committee and cannot be re-assigned or unassigned.",
@@ -1538,7 +1557,8 @@
          "unassign_auditor": "Unassign Auditor",
          "unassign_reset_warning": "The current auditor has already started verification ({{count}} of 158 items answered). Unassigning will reset all in-progress draft responses.",
          "unassigning": "Unassigning...",
-         "update_auditor": "Update Auditor"
+         "update_auditor": "Update Auditor",
+         "load_assigned_failed": "Failed to load assigned audit verifications."
       },
       "reaudit": {
          "request_reaudit_btn": "Request Re-Audit",
@@ -1585,7 +1605,12 @@
          "remove_flag_tooltip": "Remove violation flag and restore compliance",
          "flag_violation_tooltip": "Flag this item as a violation and enforce a Corrective Action Plan (RTP)",
          "flag_as_violation": "Flag as Violation",
-         "confirm_flag_desc": "This will mark the <b>{{code}}</b> as <b>Violation Observed</b> and mandate a Corrective Action Plan (RTP)."
+         "confirm_flag_desc": "This will mark the <b>{{code}}</b> as <b>Violation Observed</b> and mandate a Corrective Action Plan (RTP).",
+         "load_lab_failed": "Failed to load laboratory monitoring data.",
+         "load_overview_failed": "Failed to load monitoring overview.",
+         "flag_failed": "Failed to flag item.",
+         "clear_flag_failed": "Failed to clear flag.",
+         "request_reaudit_failed": "Failed to request re-audit."
       }
    },
    "nav": {
