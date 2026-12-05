@@ -325,7 +325,11 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
          for (const adminUserId of recipientUserIds) {
             await this.notificationService.createResultNotification(
                adminUserId,
-               inAppMessage,
+               {
+                  text: inAppMessage,
+                  code: 'booking_pending_result_upload',
+                  params: { equipment: equipmentName, bookingId: shortBookingId },
+               },
                emailHeaderTitle,
                emailContent,
                emailSubject,
@@ -715,7 +719,15 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       for (const admin of labAdmins) {
          await this.notificationService.createBookingNotification(
             admin.user_id,
-            picInAppMessage,
+            {
+               text: picInAppMessage,
+               code: 'booking_awaiting_review',
+               params: {
+                  equipment: equipment.equipment_name,
+                  bookingId: shortBookingId,
+                  lab: equipment.lab.lab_name,
+               },
+            },
             'LIMS Notification: Booking Application Awaiting Your Review',
             'Booking Application Awaiting Review',
             picEmailContent,
@@ -1002,7 +1014,15 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
          for (const admin of labAdmins) {
             await this.notificationService.createBookingNotification(
                admin.user_id,
-               picInAppMessage,
+               {
+                  text: picInAppMessage,
+                  code: 'booking_awaiting_review',
+                  params: {
+                     equipment: targetEquipment.equipment_name,
+                     bookingId: shortBookingId,
+                     lab: targetEquipment.lab.lab_name,
+                  },
+               },
                'LIMS Notification: Booking Application Awaiting Your Review',
                'Booking Application Awaiting Review',
                picEmailContent,
@@ -1129,7 +1149,15 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
          for (const admin of labAdmins) {
             await this.notificationService.createNotification(
                admin.user_id,
-               `${userName} has cancelled their booking for ${bookingWithDetails.equipment.equipment_name} in ${bookingWithDetails.equipment.lab.lab_name}`,
+               {
+                  text: `${userName} has cancelled their booking for ${bookingWithDetails.equipment.equipment_name} in ${bookingWithDetails.equipment.lab.lab_name}`,
+                  code: 'booking_cancelled_by_user',
+                  params: {
+                     user: userName,
+                     equipment: bookingWithDetails.equipment.equipment_name,
+                     lab: bookingWithDetails.equipment.lab.lab_name,
+                  },
+               },
                'BOOKING'
             );
          }
@@ -1331,7 +1359,11 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
 
          await this.notificationService.createBookingNotification(
             booking.user_id,
-            applicantMessage,
+            {
+               text: applicantMessage,
+               code: 'booking_rejected',
+               params: { equipment: booking.equipment.equipment_name, bookingId: shortBookingId },
+            },
             'LIMS Notification: Your Booking Application Is Rejected',
             'Your Booking Application Is Rejected',
             applicantMessage,
@@ -1400,7 +1432,11 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
 
          await this.notificationService.createBookingNotification(
             booking.user_id,
-            applicantMessage,
+            {
+               text: applicantMessage,
+               code: 'booking_approved',
+               params: { equipment: booking.equipment.equipment_name, bookingId: shortBookingId },
+            },
             'LIMS Notification: Your Booking Application Is Approved',
             'Your Booking Application Is Approved',
             applicantMessage,

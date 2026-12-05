@@ -271,7 +271,16 @@ export class SurveysService {
                try {
                   await this.notificationService.createResultNotification(
                      adminUserId,
-                     inAppMessage,
+                     {
+                        text: inAppMessage,
+                        code: 'survey_completed_confidential',
+                        params: {
+                           bookingId: booking.booking_id.substring(0, 8).toUpperCase(),
+                           classification: classificationLabel.toLowerCase(),
+                           customer: customerName,
+                           email: customerEmail,
+                        },
+                     },
                      emailTitle,
                      emailContent,
                      emailSubject,

@@ -1844,5 +1844,24 @@
       "no_popular_equipment": "Tiada peralatan popular untuk dipaparkan.",
       "view_all_bookings": "Lihat Semua Tempahan",
       "usage_label": "Penggunaan"
+   },
+   "notification": {
+      "booking_pending_result_upload": "Sesi tempahan untuk {{equipment}} (ID Tempahan: {{bookingId}}…) telah selesai dan sedang menunggu muat naik keputusan makmal.",
+      "booking_awaiting_review": "Permohonan tempahan untuk {{equipment}} (ID Tempahan: {{bookingId}}…) di {{lab}} sedang menunggu semakan anda.",
+      "booking_cancelled_by_user": "{{user}} telah membatalkan tempahan untuk {{equipment}} di {{lab}}.",
+      "booking_approved": "Permohonan tempahan anda untuk {{equipment}} (ID Tempahan: {{bookingId}}…) telah diluluskan.",
+      "booking_rejected": "Permohonan tempahan anda untuk {{equipment}} (ID Tempahan: {{bookingId}}…) telah ditolak.",
+      "result_ready": "Keputusan makmal anda untuk ID Tempahan: {{bookingId}}… kini tersedia. Lengkapkan tinjauan untuk mengakses keputusan anda.",
+      "result_ready_confidential": "Keputusan makmal anda untuk ID Tempahan: {{bookingId}}… sedia untuk dikeluarkan. Sila lengkapkan tinjauan yang diperlukan di portal LIMS. Setelah dihantar, keputusan makmal ({{classification}}) akan dihantar kepada anda melalui emel kerana ia sulit.",
+      "result_updated": "Keputusan makmal yang dikemas kini untuk ID Tempahan: {{bookingId}}… kini tersedia.",
+      "result_updated_confidential": "Keputusan makmal yang dikemas kini untuk ID Tempahan: {{bookingId}}… telah tersedia. Keputusan sulit ({{classification}}) yang dikemas kini akan dihantar terus ke alamat emel berdaftar anda.",
+      "survey_completed_confidential": "Tinjauan pelanggan untuk ID Tempahan: {{bookingId}}… telah dilengkapkan. Sila emelkan keputusan makmal sulit ({{classification}}) kepada {{customer}} ({{email}}).",
+      "credit_awaiting_review": "Permohonan kredit (ID: {{appId}}) oleh {{applicant}} kini menunggu semakan anda di Peringkat {{stage}}.",
+      "credit_awaiting_final_review": "Permohonan kredit (ID: {{appId}}) oleh {{applicant}} kini menunggu semakan akhir anda di Peringkat 3.",
+      "credit_rejected": "Permohonan kredit anda (ID: {{appId}}) telah ditolak di Peringkat {{stage}} oleh {{approver}}.",
+      "credit_stage_approved": "Permohonan kredit anda (ID: {{appId}}) telah diluluskan di Peringkat {{stage}} oleh {{approver}} dan dimajukan ke Peringkat {{nextStage}}.",
+      "credit_fully_approved": "Tahniah! Permohonan kredit anda (ID: {{appId}}) telah diluluskan sepenuhnya sebanyak RM {{amount}}. Baki akaun anda telah ditambah nilai.",
+      "credit_missing_approver_pending": "{{faculty}} tidak mempunyai pelulus yang diperlukan dalam {{workflow}} untuk meneruskan permohonan kredit yang belum selesai.",
+      "credit_missing_approver_blocked": "{{faculty}} tidak mempunyai pelulus yang diperlukan dalam {{workflow}}. Satu cubaan penghantaran telah disekat."
    }
 }

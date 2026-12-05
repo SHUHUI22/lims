@@ -1844,5 +1844,24 @@
       "no_popular_equipment": "No popular equipment to display.",
       "view_all_bookings": "View All Bookings",
       "usage_label": "Usage"
+   },
+   "notification": {
+      "booking_pending_result_upload": "The booking session for {{equipment}} (Booking ID: {{bookingId}}…) has been completed and is pending laboratory results upload.",
+      "booking_awaiting_review": "Booking application for {{equipment}} (Booking ID: {{bookingId}}…) in {{lab}} is awaiting your review.",
+      "booking_cancelled_by_user": "{{user}} has cancelled their booking for {{equipment}} in {{lab}}.",
+      "booking_approved": "Your booking application for {{equipment}} (Booking ID: {{bookingId}}…) has been approved.",
+      "booking_rejected": "Your booking application for {{equipment}} (Booking ID: {{bookingId}}…) has been rejected.",
+      "result_ready": "Your laboratory result for Booking ID: {{bookingId}}… is now available. Complete the survey to access your result.",
+      "result_ready_confidential": "Your laboratory result for Booking ID: {{bookingId}}… is ready for release. Please complete the required survey in the LIMS portal. Once submitted, the laboratory result ({{classification}}) will be sent to you by email because it is confidential.",
+      "result_updated": "An updated laboratory result for Booking ID: {{bookingId}}… is now available.",
+      "result_updated_confidential": "An updated laboratory result for Booking ID: {{bookingId}}… is available. The updated confidential result ({{classification}}) will be sent directly to your registered email address.",
+      "survey_completed_confidential": "The customer survey for Booking ID: {{bookingId}}… has been completed. Please email the confidential laboratory result ({{classification}}) to {{customer}} ({{email}}).",
+      "credit_awaiting_review": "Credit application (ID: {{appId}}) by {{applicant}} is now awaiting your review at Stage {{stage}}.",
+      "credit_awaiting_final_review": "Credit application (ID: {{appId}}) by {{applicant}} is now awaiting your final review at Stage 3.",
+      "credit_rejected": "Your credit application (ID: {{appId}}) was rejected at Stage {{stage}} by {{approver}}.",
+      "credit_stage_approved": "Your credit application (ID: {{appId}}) has been approved at Stage {{stage}} by {{approver}} and advanced to Stage {{nextStage}}.",
+      "credit_fully_approved": "Congratulations! Your credit application (ID: {{appId}}) has been fully approved for RM {{amount}}. Your account balance has been topped up.",
+      "credit_missing_approver_pending": "{{faculty}} is missing a required approver for the {{workflow}} to proceed with pending credit applications.",
+      "credit_missing_approver_blocked": "{{faculty}} is missing a required approver for the {{workflow}}. A submission attempt was blocked."
    }
 }

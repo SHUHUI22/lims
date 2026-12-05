@@ -4,6 +4,8 @@ export type NotificationRow = {
    notification_id: string;
    user_id: string;
    message: string;
+   message_code?: string | null;
+   message_params?: Record<string, unknown> | null;
    type: string;
    is_read: boolean;
    created_at: string;

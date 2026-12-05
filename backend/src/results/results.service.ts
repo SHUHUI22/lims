@@ -180,21 +180,29 @@ export class ResultsService {
       const isUpdate = !!existingResult || !!existingResultNotification || !!existingSurvey;
       const isConfidential = classification !== ResultClassification.NON_ISO;
       const classificationLabel = classification === ResultClassification.ISO ? 'ISO' : 'Industrial';
+      const inAppParams = {
+         bookingId: bookingRef,
+         classification: classificationLabel.toLowerCase(),
+      };
 
       if (isUpdate) {
          // Updated result notification
          let inAppMessage: string;
+         let inAppCode: string;
          let emailContent: string;
 
          if (isConfidential) {
             if (!existingSurvey) {
+               inAppCode = 'result_ready_confidential';
                inAppMessage = `Your laboratory result for Booking ID: ${bookingRef}... is ready for release. Please complete the required survey via LIMS portal. Once submitted, the laboratory result (${classificationLabel}) will be sent to you via email due to confidentiality.`;
                emailContent = `Your laboratory result for Booking ID: ${bookingRef}... is ready for release. Please complete the required survey via LIMS portal. Once submitted, the laboratory result (${classificationLabel}) will be sent to you via email due to confidentiality.`;
             } else {
+               inAppCode = 'result_updated_confidential';
                inAppMessage = `An updated laboratory result for Booking ID: ${bookingRef}... is available. The updated confidential result (${classificationLabel}) will be sent directly to your registered email address.`;
                emailContent = `An updated laboratory result for Booking ID: ${bookingRef}... is available. The updated confidential result (${classificationLabel}) will be sent directly to your registered email address.`;
             }
          } else {
+            inAppCode = 'result_updated';
             inAppMessage = `An updated laboratory result for Booking ID: ${bookingRef}… is now available.`;
             emailContent = `An updated laboratory result for Booking ID: ${bookingRef}… is now available in the LIMS portal.`;
          }
@@ -204,7 +212,7 @@ export class ResultsService {
 
          await this.notificationService.createResultNotification(
             booking.user_id,
-            inAppMessage,
+            { text: inAppMessage, code: inAppCode, params: inAppParams },
             emailTitle,
             emailContent,
             emailSubject
@@ -222,7 +230,11 @@ export class ResultsService {
 
          await this.notificationService.createResultNotification(
             booking.user_id,
-            inAppMessage,
+            {
+               text: inAppMessage,
+               code: isConfidential ? 'result_ready_confidential' : 'result_ready',
+               params: inAppParams,
+            },
             emailTitle,
             emailContent,
             emailSubject

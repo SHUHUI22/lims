@@ -292,7 +292,11 @@ export class CreditApplicationService {
             this.notificationService
                .createCreditNotification(
                   admin.user_id,
-                  inAppMessage,
+                  {
+                     text: inAppMessage,
+                     code: 'credit_missing_approver_blocked',
+                     params: { faculty: facultyDisplay, workflow: workflowCode.toLowerCase() },
+                  },
                   emailSubject,
                   emailContent,
                   footerText
@@ -560,7 +564,11 @@ export class CreditApplicationService {
             for (const approverUserId of recipientUserIds) {
                await this.notificationService.createCreditNotification(
                   approverUserId,
-                  `Credit application (ID: ${shortAppId}) by ${applicantName} is now awaiting your review at Stage 1.`,
+                  {
+                     text: `Credit application (ID: ${shortAppId}) by ${applicantName} is now awaiting your review at Stage 1.`,
+                     code: 'credit_awaiting_review',
+                     params: { appId: shortAppId, applicant: applicantName, stage: 1 },
+                  },
                   `LIMS Notification: Credit Application Awaiting Your Review`,
                   `A credit application (ID: ${shortAppId}) submitted by ${applicantName} is now awaiting your review at Stage 1.`
                );
@@ -1245,7 +1253,15 @@ export class CreditApplicationService {
             // ❌ Rejected
             await this.notificationService.createCreditNotification(
                applicantUserId,
-               `Your credit application (ID: ${shortAppId}) was rejected at Stage ${currentReview.stage_order} by ${approverName}.`,
+               {
+                  text: `Your credit application (ID: ${shortAppId}) was rejected at Stage ${currentReview.stage_order} by ${approverName}.`,
+                  code: 'credit_rejected',
+                  params: {
+                     appId: shortAppId,
+                     stage: currentReview.stage_order,
+                     approver: approverName,
+                  },
+               },
                `LIMS Notification: Credit Application Rejected`,
                `Your credit application (ID: ${shortAppId}) has been rejected at Stage ${currentReview.stage_order} by ${approverName}.`
             );
@@ -1257,7 +1273,16 @@ export class CreditApplicationService {
                // Intermediate Stage Approved - Notify applicant of stage advancement
                await this.notificationService.createCreditNotification(
                   applicantUserId,
-                  `Your credit application (ID: ${shortAppId}) has been approved at Stage ${currentReview.stage_order} by ${approverName} and advanced to Stage ${activeOrder}.`,
+                  {
+                     text: `Your credit application (ID: ${shortAppId}) has been approved at Stage ${currentReview.stage_order} by ${approverName} and advanced to Stage ${activeOrder}.`,
+                     code: 'credit_stage_approved',
+                     params: {
+                        appId: shortAppId,
+                        stage: currentReview.stage_order,
+                        approver: approverName,
+                        nextStage: activeOrder,
+                     },
+                  },
                   `LIMS Notification: Credit Application Approved for Next Review Stage`,
                   `Your credit application (ID: ${shortAppId}) has been approved at Stage ${currentReview.stage_order} by ${approverName} and has been forwarded to Stage ${activeOrder} for further review.`
                );
@@ -1266,7 +1291,11 @@ export class CreditApplicationService {
                if (newlyActivatedReview.assigned_approver_id) {
                   await this.notificationService.createCreditNotification(
                      newlyActivatedReview.assigned_approver_id,
-                     `Credit application (ID: ${shortAppId}) by ${applicantName} is now awaiting your review at Stage ${activeOrder}.`,
+                     {
+                        text: `Credit application (ID: ${shortAppId}) by ${applicantName} is now awaiting your review at Stage ${activeOrder}.`,
+                        code: 'credit_awaiting_review',
+                        params: { appId: shortAppId, applicant: applicantName, stage: activeOrder },
+                     },
                      `LIMS Notification: Credit Application Awaiting Your Review`,
                      `A credit application (ID: ${shortAppId}) submitted by ${applicantName} is now awaiting your review at Stage ${activeOrder}.`
                   );
@@ -1283,7 +1312,11 @@ export class CreditApplicationService {
                   for (const sa of superAdmins) {
                      await this.notificationService.createCreditNotification(
                         sa.user_id,
-                        `Credit application (ID: ${shortAppId}) by ${applicantName} is now awaiting your final review at Stage 3.`,
+                        {
+                           text: `Credit application (ID: ${shortAppId}) by ${applicantName} is now awaiting your final review at Stage 3.`,
+                           code: 'credit_awaiting_final_review',
+                           params: { appId: shortAppId, applicant: applicantName },
+                        },
                         `LIMS Notification: Credit Application Awaiting Your Review`,
                         `A credit application (ID: ${shortAppId}) submitted by ${applicantName} is now awaiting your final review at Stage 3.`
                      );
@@ -1309,6 +1342,13 @@ export class CreditApplicationService {
                      : isStudent
                      ? 'Student'
                      : 'Staff';
+                  const workflowKey = isUg
+                     ? 'student_ug'
+                     : isPg
+                       ? 'student_pg'
+                       : isStudent
+                         ? 'student'
+                         : 'staff';
                   const facultyDisplay = newlyActivatedReview.facultyDisplay || 'The faculty';
 
                   const inAppMessage = `${facultyDisplay} is missing a required approver for the ${workflowLabel} workflow to proceed with pending credit applications.`;
@@ -1319,7 +1359,11 @@ export class CreditApplicationService {
                   for (const sa of superAdmins) {
                      await this.notificationService.createCreditNotification(
                         sa.user_id,
-                        inAppMessage,
+                        {
+                           text: inAppMessage,
+                           code: 'credit_missing_approver_pending',
+                           params: { faculty: facultyDisplay, workflow: workflowKey },
+                        },
                         emailSubject,
                         emailContent,
                         footerText
@@ -1334,7 +1378,11 @@ export class CreditApplicationService {
 
                await this.notificationService.createCreditNotification(
                   applicantUserId,
-                  `Congratulations! Your credit application (ID: ${shortAppId}) has been fully approved for RM ${Number(finalAmount).toFixed(2)}. Your account balance has been topped up.`,
+                  {
+                     text: `Congratulations! Your credit application (ID: ${shortAppId}) has been fully approved for RM ${Number(finalAmount).toFixed(2)}. Your account balance has been topped up.`,
+                     code: 'credit_fully_approved',
+                     params: { appId: shortAppId, amount: Number(finalAmount).toFixed(2) },
+                  },
                   `LIMS Notification: Credit Application Fully Approved`,
                   `Congratulations! Your credit application (ID: ${shortAppId}) has been fully approved. An amount of RM ${Number(finalAmount).toFixed(2)} has been credited to your account balance.`
                );

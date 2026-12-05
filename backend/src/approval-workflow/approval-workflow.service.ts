@@ -362,7 +362,15 @@ export class ApprovalWorkflowService {
                await this.notificationService
                   .createCreditNotification(
                      user.user_id,
-                     `Credit application (ID: ${shortAppId}) by ${applicantName} is now awaiting your review at Stage ${stage.stage_order}.`,
+                     {
+                        text: `Credit application (ID: ${shortAppId}) by ${applicantName} is now awaiting your review at Stage ${stage.stage_order}.`,
+                        code: 'credit_awaiting_review',
+                        params: {
+                           appId: shortAppId,
+                           applicant: applicantName,
+                           stage: stage.stage_order,
+                        },
+                     },
                      `LIMS Notification: Credit Application Awaiting Your Review`,
                      `A credit application (ID: ${shortAppId}) submitted by ${applicantName} has been assigned to you and is now awaiting your review at Stage ${stage.stage_order}.`,
                      `You can log in to the LIMS portal to review and take action on this application.`
@@ -468,6 +476,13 @@ export class ApprovalWorkflowService {
                      : isStudent
                      ? 'Student'
                      : 'Staff';
+                  const workflowKey = isUg
+                     ? 'student_ug'
+                     : isPg
+                       ? 'student_pg'
+                       : isStudent
+                         ? 'student'
+                         : 'staff';
 
                   const facultyNameFound =
                      review.credit_application.user?.internal_user?.faculty?.faculty_name ||
@@ -492,7 +507,11 @@ export class ApprovalWorkflowService {
                   for (const sa of superAdmins) {
                      await this.notificationService.createCreditNotification(
                         sa.user_id,
-                        inAppMessage,
+                        {
+                           text: inAppMessage,
+                           code: 'credit_missing_approver_pending',
+                           params: { faculty: facultyDisplay, workflow: workflowKey },
+                        },
                         emailSubject,
                         emailContent,
                         footerText

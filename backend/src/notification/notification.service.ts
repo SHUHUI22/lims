@@ -2,6 +2,18 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { MailerService } from '@nestjs-modules/mailer';
 
+/**
+ * In-app notification text. `code` and `params` let the frontend show it in the
+ * user's language (`notification.<code>` in en.json / bm.json); `text` is the
+ * English version, stored as `message` and used when the code has no translation.
+ */
+export type InAppMessage = { text: string; code: string; params?: Record<string, string | number> };
+
+const messageColumns = (m: string | InAppMessage) =>
+   typeof m === 'string'
+      ? { message: m }
+      : { message: m.text, message_code: m.code, message_params: m.params ?? {} };
+
 @Injectable()
 export class NotificationService {
    constructor(
@@ -9,11 +21,12 @@ export class NotificationService {
       private mailerService: MailerService
    ) {}
 
-   async createNotification(userId: string, message: string, type = 'BOOKING') {
+   async createNotification(userId: string, inAppMessage: string | InAppMessage, type = 'BOOKING') {
+      const message = typeof inAppMessage === 'string' ? inAppMessage : inAppMessage.text;
       const dbNotification = await this.prisma.notification.create({
          data: {
             user_id: userId,
-            message,
+            ...messageColumns(inAppMessage),
             type,
             is_read: false,
          },
@@ -29,7 +42,7 @@ export class NotificationService {
    // Create result notification with custom email title and content
    async createResultNotification(
       userId: string,
-      inAppMessage: string,
+      inAppMessage: string | InAppMessage,
       emailTitle: string,
       emailContent: string,
       emailSubject?: string,
@@ -38,7 +51,7 @@ export class NotificationService {
       const dbNotification = await this.prisma.notification.create({
          data: {
             user_id: userId,
-            message: inAppMessage,
+            ...messageColumns(inAppMessage),
             type: 'RESULT',
             is_read: false,
          },
@@ -54,7 +67,7 @@ export class NotificationService {
    // Create credit notification with custom email title and content
    async createCreditNotification(
       userId: string,
-      inAppMessage: string,
+      inAppMessage: string | InAppMessage,
       emailSubject: string,
       emailContent: string,
       footerText?: string
@@ -62,7 +75,7 @@ export class NotificationService {
       const dbNotification = await this.prisma.notification.create({
          data: {
             user_id: userId,
-            message: inAppMessage,
+            ...messageColumns(inAppMessage),
             type: 'CREDIT',
             is_read: false,
          },
@@ -78,7 +91,7 @@ export class NotificationService {
    // Create booking notification with custom email title, content, and footer
    async createBookingNotification(
       userId: string,
-      inAppMessage: string,
+      inAppMessage: string | InAppMessage,
       emailSubject: string,
       emailHeaderTitle: string,
       emailContent: string,
@@ -87,7 +100,7 @@ export class NotificationService {
       const dbNotification = await this.prisma.notification.create({
          data: {
             user_id: userId,
-            message: inAppMessage,
+            ...messageColumns(inAppMessage),
             type: 'BOOKING',
             is_read: false,
          },

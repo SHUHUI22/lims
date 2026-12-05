@@ -14,65 +14,12 @@ import {
 } from '../services/notification';
 import type { NotificationRow } from '../services/notification';
 import { formatDate } from '../utils/dateUtils';
-
-function translateNotificationMessage(message: string, currentLang: string): string {
-   const isBm = currentLang === 'bm' || currentLang === 'ms' || currentLang?.startsWith('ms');
-   if (!isBm) return message;
-
-   // 1. Booking application for [Equipment] in [Lab] is awaiting your review.
-   const pattern1 = /^Booking application for (.*?) in (.*?) is awaiting your review\.$/;
-   if (pattern1.test(message)) {
-      return message.replace(pattern1, 'Permohonan tempahan untuk $1 di $2 sedang menunggu semakan anda.');
-   }
-   const pattern1Old = /^Incoming booking application for (.*?) in (.*?) by (.*)$/;
-   if (pattern1Old.test(message)) {
-      return message.replace(pattern1Old, 'Permohonan tempahan masuk untuk $1 di $2 oleh $3');
-   }
-
-   // 2. Your booking application for [Equipment] has been approved / APPROVED
-   const pattern2 = /^Your booking application for (.*?) has been (?:approved|APPROVED)\.?$/;
-   if (pattern2.test(message)) {
-      return message.replace(pattern2, 'Permohonan tempahan anda untuk $1 telah diluluskan.');
-   }
-
-   // 3. Your booking application for [Equipment] has been rejected / REJECTED
-   const pattern3 = /^Your booking application for (.*?) has been (?:rejected|REJECTED)\.?$/;
-   if (pattern3.test(message)) {
-      return message.replace(pattern3, 'Permohonan tempahan anda untuk $1 telah ditolak.');
-   }
-
-   // 4. [User] has cancelled their booking for [Equipment] in [Lab]
-   const pattern4 = /^(.*?) has cancelled their booking for (.*?) in (.*)$/;
-   if (pattern4.test(message)) {
-      return message.replace(pattern4, '$1 telah membatalkan tempahan mereka untuk $2 di $3');
-   }
-
-   // 5. Result ready notification
-   const pattern5 = /^Your laboratory result for Booking (?:Ref|ID): (.*?)… is now available\. Complete the survey to access your result\.$/;
-   if (pattern5.test(message)) {
-      return message.replace(pattern5, 'Keputusan makmal anda untuk ID Tempahan: $1… kini sedia. Lengkapkan tinjauan untuk mengakses keputusan anda.');
-   }
-
-   // 6. Result updated notification
-   const pattern6 = /^An updated laboratory result for Booking (?:Ref|ID): (.*?)… is now available\.$/;
-   if (pattern6.test(message)) {
-      return message.replace(pattern6, 'Keputusan makmal yang dikemas kini untuk ID Tempahan: $1… kini sedia.');
-   }
-
-   // 7. Result pending upload notification for PIC / Lab Admin
-   const pattern7 = /^The booking session for (.*?) \(Booking ID: (.*?)…\) has been completed and is pending laboratory results upload\.$/;
-   if (pattern7.test(message)) {
-      return message.replace(pattern7, 'Sesi tempahan untuk $1 (ID Tempahan: $2…) telah selesai dan sedang menunggu muat naik keputusan makmal.');
-   }
-
-   return message;
-}
+import { notificationMessage } from '../utils/notificationMessage';
 
 export default function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => void }) {
    const navigate = useNavigate();
    const location = useLocation();
-   const { t, i18n } = useTranslation();
-   const currentLang = i18n.language;
+   const { t } = useTranslation();
 
    const [isOpen, setIsOpen] = useState(false);
    const [notifications, setNotifications] = useState<NotificationRow[]>([]);
@@ -300,7 +247,7 @@ export default function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => vo
 
                                  <div className="flex-1 min-w-0">
                                     <p className={`text-sm text-left leading-relaxed ${item.is_read ? 'text-secondary font-normal' : 'text-primary font-medium'}`}>
-                                       {translateNotificationMessage(item.message, currentLang)}
+                                       {notificationMessage(t, item)}
                                     </p>
                                     <span className="text-[11px] text-secondary mt-1.5 block text-left">
                                        {formatNotificationTime(item.created_at)}

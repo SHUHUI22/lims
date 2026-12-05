@@ -289,6 +289,8 @@ model Notification {
   notification_id String   @id @default(uuid())
   user_id         String
   message         String
+  message_code    String?
+  message_params  Json?
   type            String   @default("BOOKING")
   is_read         Boolean  @default(false)
   created_at      DateTime @default(now())

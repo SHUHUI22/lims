@@ -117,7 +117,10 @@ describe('ResultsService - Module 7: Result Management Module', () => {
     );
     expect(mockNotification.createResultNotification).toHaveBeenCalledWith(
       'student-ali',
-      expect.stringContaining('available'),
+      expect.objectContaining({
+        code: 'result_ready',
+        text: expect.stringContaining('available'),
+      }),
       expect.any(String),
       expect.any(String),
       expect.any(String),

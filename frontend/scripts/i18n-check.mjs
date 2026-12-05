@@ -34,6 +34,7 @@ const NAMESPACES = new Set([
    'results',
    'reports',
    'star',
+   'notification',
 ]);
 
 /**
