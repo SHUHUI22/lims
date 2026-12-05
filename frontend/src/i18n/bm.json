@@ -60,7 +60,8 @@
       "start_date": "Tarikh mula",
       "end_date": "Tarikh tamat",
       "download": "Muat Turun",
-      "reason": "Sebab"
+      "reason": "Sebab",
+      "not_provided": "Tidak disediakan"
    },
    "auth": {
       "login": "Log Masuk",
@@ -478,7 +479,8 @@
       "view_calendar_block": "Lihat Kalendar & Blok",
       "view_equipment_title": "Butiran Peralatan",
       "blocked_schedule_create_failed": "Gagal mencipta jadual sekatan. Sila cuba lagi.",
-      "blocked_schedule_update_failed": "Gagal mengemas kini jadual sekatan. Sila cuba lagi."
+      "blocked_schedule_update_failed": "Gagal mengemas kini jadual sekatan. Sila cuba lagi.",
+      "qr_preview": "Pratonton QR"
    },
    "booking": {
       "activity_timeline": "Aktiviti & Garis Masa",

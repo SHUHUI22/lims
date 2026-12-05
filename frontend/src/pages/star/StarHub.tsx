@@ -230,12 +230,12 @@ export default function StarHub() {
    };
 
    const formatCommitteeDate = (dateStr?: string | null) => {
-      if (!dateStr) return 'Not provided';
+      if (!dateStr) return t('common.not_provided');
       return formatLocalizedDate(dateStr);
    };
 
    const formatCommitteeTimestamp = (dateStr?: string | null) => {
-      if (!dateStr) return 'Not provided';
+      if (!dateStr) return t('common.not_provided');
       const date = new Date(dateStr);
       return `${formatLocalizedDate(date)}, ${date.toLocaleTimeString('en-US', {
          hour: 'numeric',
@@ -1435,7 +1435,7 @@ export default function StarHub() {
                               </h3>
                               <div className="mt-3 space-y-3">
                                  <div className="space-y-1">
-                                    <span className="block text-xs font-semibold text-secondary">Decision</span>
+                                    <span className="block text-xs font-semibold text-secondary">{t('reports.decision')}</span>
                                     <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border border-green/20 bg-light-green text-green whitespace-nowrap w-fit">
                                        {decisionToShow.decision === 'AWARD_AS_PROPOSED'
                                           ? 'Award As Proposed'
@@ -1516,7 +1516,7 @@ export default function StarHub() {
                                  <div className="space-y-1">
                                     <span className="block text-xs font-semibold text-secondary">Recorded By</span>
                                     <span className="block text-sm font-bold text-primary">
-                                       {decisionToShow.recorder?.full_name || 'Not provided'}{' '}
+                                       {decisionToShow.recorder?.full_name || t('common.not_provided')}{' '}
                                        {decisionToShow.recorder?.email && (
                                           <span className="text-xs font-normal text-secondary">
                                              ({decisionToShow.recorder.email})

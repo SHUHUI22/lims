@@ -60,7 +60,8 @@
       "start_date": "Start date",
       "end_date": "End date",
       "download": "Download",
-      "reason": "Reason"
+      "reason": "Reason",
+      "not_provided": "Not provided"
    },
    "auth": {
       "login": "Login",
@@ -478,7 +479,8 @@
       "view_calendar_block": "View Calendar & Block",
       "view_equipment_title": "Equipment Details",
       "blocked_schedule_create_failed": "Failed to create blocked schedule. Please try again.",
-      "blocked_schedule_update_failed": "Failed to update blocked schedule. Please try again."
+      "blocked_schedule_update_failed": "Failed to update blocked schedule. Please try again.",
+      "qr_preview": "QR Preview"
    },
    "booking": {
       "activity_timeline": "Activity & Timeline",

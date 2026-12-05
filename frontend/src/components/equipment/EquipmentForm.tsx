@@ -849,7 +849,7 @@ export default function EquipmentForm({
                                     {qrPreview ? (
                                        <img
                                           src={qrPreview}
-                                          alt="QR preview"
+                                          alt={t('equipment.qr_preview')}
                                           className="h-full w-full object-fill"
                                        />
                                     ) : (
@@ -889,8 +889,8 @@ export default function EquipmentForm({
                <ImagePreviewModal
                   open={showQrPreview}
                   src={qrPreview}
-                  alt="QR preview"
-                  title={t('equipment.qr_information') || 'QR preview'}
+                  alt={t('equipment.qr_preview')}
+                  title={t('equipment.qr_information')}
                   onClose={() => setShowQrPreview(false)}
                />
 

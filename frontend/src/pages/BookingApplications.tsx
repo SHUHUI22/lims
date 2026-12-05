@@ -478,7 +478,7 @@ export default function BookingApplications() {
                         className="bg-primary text-white hover:bg-selected px-5 py-2.5 rounded-xl font-bold text-xs shadow-xs hover:shadow-md transition cursor-pointer shrink-0 active:scale-95"
                         title="Reset all filters"
                      >
-                        <span>Reset</span>
+                        <span>{t('common.reset')}</span>
                      </button>
                   )}
                </div>

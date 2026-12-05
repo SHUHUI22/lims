@@ -1183,7 +1183,7 @@ export default function CreditApplicationsManagement() {
                                  {submittingReview ? (
                                     <>
                                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                                       <span>Submitting...</span>
+                                       <span>{t('common.submitting')}</span>
                                     </>
                                  ) : (
                                     decision === 'APPROVED'
