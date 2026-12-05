@@ -609,7 +609,7 @@ export default function SafetyComplianceReview() {
                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white cursor-pointer"
             >
                <ChevronLeft size={18} />
-               <span>Back to STAR Hub</span>
+               <span>{t('star.common.back_to_star_hub')}</span>
             </button>
          </div>
       );
@@ -624,7 +624,7 @@ export default function SafetyComplianceReview() {
                   type="button"
                   onClick={handleBack}
                   className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center shrink-0"
-                  title="Back to STAR Hub"
+                  title={t('star.common.back_to_star_hub')}
                >
                   <ChevronLeft size={20} />
                </button>
@@ -983,7 +983,7 @@ export default function SafetyComplianceReview() {
                                                             target="_blank"
                                                             rel="noreferrer"
                                                             className="text-secondary/50 hover:text-primary transition p-0.5 rounded hover:bg-light-gray/60 cursor-pointer shrink-0"
-                                                            title="Open file in new tab"
+                                                            title={t('common.open_file_new_tab')}
                                                          >
                                                             <ExternalLink size={12} />
                                                          </a>
@@ -1178,7 +1178,7 @@ export default function SafetyComplianceReview() {
 
                      <div className="rounded-2xl border border-light-gray bg-field p-4 space-y-2 text-xs text-left">
                         <div className="flex justify-between py-1 border-b border-light-gray">
-                           <span className="text-secondary">Laboratory:</span>
+                           <span className="text-secondary">{t('common.laboratory')}:</span>
                            <span className="font-bold text-primary">{data.lab.lab_name}</span>
                         </div>
                         <div className="flex justify-between py-1">

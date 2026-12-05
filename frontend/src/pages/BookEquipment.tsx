@@ -1859,7 +1859,7 @@ export default function BookEquipment() {
                                              type="button"
                                              onClick={() => handleOpenInNewTab(doc)}
                                              className="text-secondary/70 hover:text-primary transition p-1 rounded hover:bg-light-gray/60 cursor-pointer"
-                                             title={t('booking.common.open_file_new_tab', 'Open file in new tab')}
+                                             title={t('common.open_file_new_tab', 'Open file in new tab')}
                                           >
                                              <ExternalLink size={13} />
                                           </button>
@@ -2076,7 +2076,7 @@ export default function BookEquipment() {
                                        type="button"
                                        onClick={() => handleOpenInNewTab(paymentProof)}
                                        className="text-secondary/70 hover:text-primary transition p-1 rounded hover:bg-light-gray/60 cursor-pointer"
-                                       title={t('booking.common.open_file_new_tab', 'Open file in new tab')}
+                                       title={t('common.open_file_new_tab', 'Open file in new tab')}
                                     >
                                        <ExternalLink size={13} />
                                     </button>

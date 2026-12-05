@@ -920,7 +920,7 @@ export default function StarMonitoringDashboard() {
                   onClick={fetchOverview}
                   className="mt-4 bg-primary text-white font-semibold px-4 py-2 rounded-lg hover:bg-selected cursor-pointer text-sm"
                >
-                  Try Again
+                  {t('common.try_again')}
                </button>
             </div>
          ) : filteredLabs.length === 0 ? (

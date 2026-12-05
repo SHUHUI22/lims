@@ -244,7 +244,7 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
                   <div className="flex flex-wrap items-center h-9 gap-2 px-3 bg-field rounded-xl border border-light-gray/60">
                      {/* Total Items */}
                      <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
-                        <span className="text-secondary font-medium">Total:</span>
+                        <span className="text-secondary font-medium">{t('star.common.total')}:</span>
                         <span className="font-bold text-primary">
                            {!isSnapshotScSubmitted
                               ? t('star.common.items_answered_count', { answered: metrics.answered, total: metrics.total })
@@ -305,7 +305,7 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
                            {snapshotItems.length === 0 ? (
                               <tr>
                                  <td colSpan={5} className="py-8 text-center text-secondary font-medium">
-                                    No evaluation snapshot found for this attempt.
+                                    {t('star.common.no_evaluation_snapshot')}
                                  </td>
                               </tr>
                            ) : (
@@ -408,7 +408,7 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
                                                                target="_blank"
                                                                rel="noreferrer"
                                                                className="text-secondary/50 hover:text-primary transition p-0.5 rounded hover:bg-light-gray/60 cursor-pointer shrink-0"
-                                                               title="Open file in new tab"
+                                                               title={t('common.open_file_new_tab')}
                                                             >
                                                                <ExternalLink size={12} />
                                                             </a>

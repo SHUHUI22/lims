@@ -175,7 +175,7 @@ export const AssignedAuditsPage: React.FC = () => {
                      setStatusFilter(e.target.value as 'ALL' | 'PENDING' | 'VERIFIED' | 'RE_AUDIT');
                      setPage(1);
                   }}
-                  aria-label="Filter by status"
+                  aria-label={t('common.filter_by_status')}
                   className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                >
                   <option value="ALL">{t('common.all_statuses', 'All Statuses')}</option>
@@ -194,7 +194,7 @@ export const AssignedAuditsPage: React.FC = () => {
                   type="button"
                   onClick={resetFilters}
                   className="bg-primary text-white hover:bg-selected px-5 py-2.5 rounded-xl font-bold text-sm shadow-xs hover:shadow-md transition cursor-pointer shrink-0"
-                  title="Reset all filters"
+                  title={t('common.reset_all_filters')}
                >
                   <span>{t('common.reset', 'Reset')}</span>
                </button>

@@ -648,7 +648,7 @@ export default function ResultManagement() {
                                                       type="button"
                                                       onClick={() => handleOpenInNewTab(uploadFile)}
                                                       className="text-secondary/70 hover:text-primary transition p-1 rounded hover:bg-light-gray/60 cursor-pointer"
-                                                      title={t('booking.common.open_file_new_tab')}
+                                                      title={t('common.open_file_new_tab')}
                                                    >
                                                       <ExternalLink size={13} />
                                                    </button>
@@ -833,7 +833,7 @@ export default function ResultManagement() {
                                                          target="_blank"
                                                          rel="noreferrer"
                                                          className="flex h-7 w-7 items-center justify-center rounded-lg border border-primary/25 bg-white text-primary shadow-2xs hover:bg-primary hover:text-white hover:border-primary active:scale-95 transition cursor-pointer shrink-0"
-                                                         title={t('booking.common.open_file_new_tab')}
+                                                         title={t('common.open_file_new_tab')}
                                                       >
                                                          <ExternalLink size={13} />
                                                       </a>

@@ -666,7 +666,7 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                      </span>
                      <input
                         type="text"
-                        placeholder="Search checklist items, clauses, findings..."
+                        placeholder={t('star.monitoring.search_verification_findings_placeholder')}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="w-full rounded-xl border border-light-gray bg-white pl-9 pr-4 py-2 text-primary text-xs focus:border-primary focus:outline-none transition"

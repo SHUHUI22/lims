@@ -109,7 +109,8 @@
       "contact_number": "Nombor Telefon",
       "declaration_confirm_text": "Saya dengan ini mengesahkan bahawa semua maklumat yang diberikan adalah benar dan tepat.",
       "reset_all_filters": "Tetapkan semula semua penapis",
-      "ongoing": "Sedang Berlangsung"
+      "ongoing": "Sedang Berlangsung",
+      "open_file_new_tab": "Buka fail dalam tab baharu"
    },
    "auth": {
       "login": "Log Masuk",
@@ -565,7 +566,6 @@
          "lab_and_location": "Makmal & Lokasi",
          "method": "Kaedah",
          "num_samples": "Bilangan Sampel",
-         "open_file_new_tab": "Buka fail dalam tab baharu",
          "payment_method": "Kaedah Pembayaran",
          "remove_file": "Alih keluar fail",
          "sample": "Sampel",
@@ -1214,7 +1214,13 @@
          "valid_from": "Sah Dari",
          "validity_period": "Tempoh Sah",
          "weightage": "Pemberat",
-         "yes": "Ya"
+         "yes": "Ya",
+         "no_evaluation_snapshot": "Tiada rekod penilaian ditemui untuk percubaan ini.",
+         "answer_yes_tooltip": "Ya (Patuh)",
+         "lab_not_found": "Makmal tidak dijumpai.",
+         "select_audit_cycle": "Pilih Kitaran Audit",
+         "award_validity": "Tempoh Sah Anugerah",
+         "meeting_minutes": "Minit Mesyuarat"
       },
       "stages": {
          "stage_1_badge": "Tindakan Diperlukan",
@@ -1300,7 +1306,8 @@
          "view_committee_decision": "Lihat Keputusan Jawatankuasa",
          "view_past_committee_decision": "Lihat Keputusan Jawatankuasa Lepas",
          "view_sc": "Lihat Pematuhan Keselamatan",
-         "view_self_audit": "Lihat Audit Kendiri"
+         "view_self_audit": "Lihat Audit Kendiri",
+         "auditor_mode": "Mod Auditor"
       },
       "sc": {
          "confirm_clear_flag_btn": "Ya, Padam Tandaan",
@@ -1367,7 +1374,9 @@
          "score_modal_title": "Kalkulator Penarafan Bintang Langsung",
          "submit_audit": "Hantar Audit Kendiri",
          "submit_sa_disabled_tip": "Jawab semua 158 item soalan merentasi kesemua 10 elemen untuk menghantar",
-         "unanswered": "Belum Dijawab"
+         "unanswered": "Belum Dijawab",
+         "answer_no_tooltip": "Tidak (Tidak Patuh - Memerlukan RTP)",
+         "answer_na_tooltip": "N/A (Tidak Berkenaan - Ditolak daripada jumlah item)"
       },
       "verification": {
          "audit_summary": "Ringkasan Audit",
@@ -1399,7 +1408,9 @@
          "pending": "Pengesahan Belum Selesai",
          "submitted_desc": "Dapatan audit verifikasi dan penarafan cadangan anda telah dihantar.",
          "submitted_title": "Audit Verifikasi Berjaya Dihantar",
-         "view_rtp_tooltip": "Klik untuk melihat Rancangan Tindakan Pembetulan (RTP) Makmal"
+         "view_rtp_tooltip": "Klik untuk melihat Rancangan Tindakan Pembetulan (RTP) Makmal",
+         "answer_no_tooltip": "Tidak (Tidak Patuh)",
+         "answer_na_tooltip": "N/A (Tidak Berkenaan)"
       },
       "committee": {
          "archived_none_desc": "Kitaran audit lepas ini berakhir tanpa pengesahan Keputusan Jawatankuasa muktamad.",
@@ -1569,7 +1580,12 @@
          "review_open_rtps": "Semak & Sahkan RTP Terbuka",
          "search_placeholder": "Cari mengikut nama makmal, fakulti, jabatan...",
          "search_verification_findings_placeholder": "Cari item senarai semak, klausa, penemuan...",
-         "view_active_attempt": "Lihat Percubaan Aktif"
+         "view_active_attempt": "Lihat Percubaan Aktif",
+         "request_reaudit_tooltip": "Mohon audit semula untuk makmal ini",
+         "remove_flag_tooltip": "Padam tandaan pelanggaran dan pulihkan pematuhan",
+         "flag_violation_tooltip": "Tanda item ini sebagai pelanggaran dan kuat kuasakan Pelan Tindakan Pembetulan (RTP)",
+         "flag_as_violation": "Tanda sebagai Pelanggaran",
+         "confirm_flag_desc": "Ini akan menanda <b>{{code}}</b> sebagai <b>Ada Pelanggaran</b> dan mewajibkan Pelan Tindakan Pembetulan (RTP)."
       }
    },
    "nav": {

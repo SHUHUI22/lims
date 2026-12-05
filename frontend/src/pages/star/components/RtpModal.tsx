@@ -785,7 +785,7 @@ export default function RtpModal({
                                     target="_blank"
                                     rel="noreferrer"
                                     className="text-secondary/60 hover:text-primary transition p-1 rounded hover:bg-slate-200/60 cursor-pointer shrink-0"
-                                    title="Open in new tab"
+                                    title={t('common.open_file_new_tab')}
                                  >
                                     <ExternalLink size={14} />
                                  </a>

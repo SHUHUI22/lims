@@ -38,13 +38,13 @@ export default function RtpReviewPage() {
       return (
          <div className="w-full rounded-2xl bg-white p-8 text-center shadow-sm border border-light-gray">
             <ShieldAlert className="mx-auto mb-3 text-red" size={48} />
-            <h2 className="text-lg font-bold text-primary">Laboratory not found.</h2>
+            <h2 className="text-lg font-bold text-primary">{t('star.common.lab_not_found')}</h2>
             <button
                onClick={returnToStarHub}
                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white cursor-pointer"
             >
                <ChevronLeft size={18} />
-               <span>Back to STAR Hub</span>
+               <span>{t('star.common.back_to_star_hub')}</span>
             </button>
          </div>
       );
@@ -59,7 +59,7 @@ export default function RtpReviewPage() {
                   type="button"
                   onClick={returnToStarHub}
                   className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center shrink-0"
-                  title="Back to STAR Hub"
+                  title={t('star.common.back_to_star_hub')}
                >
                   <ChevronLeft size={20} />
                </button>

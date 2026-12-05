@@ -616,7 +616,7 @@ export default function SelfAuditPage() {
                   type="button"
                   onClick={handleBack}
                   className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center shrink-0"
-                  title="Back to STAR Hub"
+                  title={t('star.common.back_to_star_hub')}
                >
                   <ChevronLeft size={20} />
                </button>
@@ -667,7 +667,7 @@ export default function SelfAuditPage() {
                   <div className="flex flex-wrap items-center h-9 gap-2 px-3 bg-field rounded-xl border border-light-gray/60">
                      {/* Total Items */}
                      <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
-                        <span className="text-secondary font-medium">Total:</span>
+                        <span className="text-secondary font-medium">{t('star.common.total')}:</span>
                         <span className="font-bold text-primary">{liveStats.total} Items</span>
                      </div>
 

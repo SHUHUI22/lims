@@ -357,7 +357,7 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                                 ? 'bg-green text-white shadow-xs'
                                                 : 'text-secondary hover:text-green hover:bg-light-green/50'
                                                 }`}
-                                             title="Yes (Compliant)"
+                                             title={t('star.common.answer_yes_tooltip')}
                                           >
                                              <CheckCircle2 size={13} />
                                              <span>{t('star.common.yes', 'Yes')}</span>
@@ -371,7 +371,7 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                                 ? 'bg-red text-white shadow-xs'
                                                 : 'text-secondary hover:text-red hover:bg-light-red/50'
                                                 }`}
-                                             title="No (Non-Compliant)"
+                                             title={t('star.verification.answer_no_tooltip')}
                                           >
                                              <XCircle size={13} />
                                              <span>{t('star.common.no', 'No')}</span>
@@ -385,7 +385,7 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                                 ? 'bg-secondary text-white shadow-xs'
                                                 : 'text-secondary hover:text-primary hover:bg-slate-200/60'
                                                 }`}
-                                             title="N/A (Not Applicable)"
+                                             title={t('star.verification.answer_na_tooltip')}
                                           >
                                              <MinusCircle size={13} />
                                              <span>{t('common.not_applicable', 'N/A')}</span>

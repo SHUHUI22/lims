@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import {
    Award,
    Building2,
@@ -1272,7 +1272,7 @@ export default function StarLabMonitoringPage() {
                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white cursor-pointer"
             >
                <ChevronLeft size={18} />
-               <span>Back to Monitoring Dashboard</span>
+               <span>{t('star.hub.back_to_monitoring')}</span>
             </button>
          </div>
       );
@@ -1296,7 +1296,7 @@ export default function StarLabMonitoringPage() {
                   type="button"
                   onClick={() => navigate('/star')}
                   className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center shrink-0"
-                  title="Back to Monitoring Dashboard"
+                  title={t('star.hub.back_to_monitoring')}
                >
                   <ChevronLeft size={20} />
                </button>
@@ -1315,7 +1315,7 @@ export default function StarLabMonitoringPage() {
                      type="button"
                      onClick={() => setIsReauditModalOpen(true)}
                      className="inline-flex items-center gap-1.5 h-9 rounded-xl border border-red/30 bg-light-red hover:bg-red hover:text-white text-red px-3.5 text-xs font-bold transition active:scale-95 cursor-pointer shadow-2xs"
-                     title="Request a re-audit for this laboratory"
+                     title={t('star.monitoring.request_reaudit_tooltip')}
                   >
                      <RotateCcw size={13} />
                      <span>{t('star.reaudit.request_reaudit_btn', 'Request Re-Audit')}</span>
@@ -1949,7 +1949,7 @@ export default function StarLabMonitoringPage() {
                         <div className="flex flex-wrap items-center h-9 gap-2 px-3 bg-field rounded-xl border border-light-gray/60 leading-none">
                            {/* Total Items */}
                            <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
-                              <span className="text-secondary font-medium">Total:</span>
+                              <span className="text-secondary font-medium">{t('star.common.total')}:</span>
                               <span className="font-bold text-primary">
                                  {activeSnapshot && !isSnapshotScSubmitted
                                     ? t('star.common.items_answered_count', { answered: scStats.answered, total: scStats.total })
@@ -2115,7 +2115,7 @@ export default function StarLabMonitoringPage() {
                                                                target="_blank"
                                                                rel="noreferrer"
                                                                className="text-secondary/50 hover:text-primary transition p-0.5 rounded hover:bg-light-gray/60 cursor-pointer shrink-0"
-                                                               title="Open file in new tab"
+                                                               title={t('common.open_file_new_tab')}
                                                             >
                                                                <ExternalLink size={12} />
                                                             </a>
@@ -2211,7 +2211,7 @@ export default function StarLabMonitoringPage() {
                                                       onClick={() => handleClearFlag(item)}
                                                       disabled={flaggingId === item.sc_id}
                                                       className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-secondary hover:text-red hover:bg-light-red/40 border border-light-gray transition active:scale-95 cursor-pointer disabled:opacity-50 whitespace-nowrap shadow-2xs"
-                                                      title="Remove violation flag and restore compliance"
+                                                      title={t('star.monitoring.remove_flag_tooltip')}
                                                    >
                                                       <RotateCcw size={11} />
                                                       <span>
@@ -2224,7 +2224,7 @@ export default function StarLabMonitoringPage() {
                                                       onClick={() => handleFlagNonCompliant(item)}
                                                       disabled={flaggingId === item.sc_id}
                                                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-red/40 bg-white text-red hover:bg-red hover:text-white transition active:scale-95 cursor-pointer shadow-2xs disabled:opacity-50 whitespace-nowrap"
-                                                      title="Flag this item as a violation and enforce a Corrective Action Plan (RTP)"
+                                                      title={t('star.monitoring.flag_violation_tooltip')}
                                                    >
                                                       {flaggingId === item.sc_id ? (
                                                          <Loader2
@@ -2234,7 +2234,7 @@ export default function StarLabMonitoringPage() {
                                                       ) : (
                                                          <ShieldAlert size={12} />
                                                       )}
-                                                      <span>Flag as Violation</span>
+                                                      <span>{t('star.monitoring.flag_as_violation')}</span>
                                                    </button>
                                                 ) : (
                                                    <span className="text-xs text-secondary/40 font-medium">
@@ -2489,7 +2489,7 @@ export default function StarLabMonitoringPage() {
                                     className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-primary hover:bg-selected text-white text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
                                  >
                                     <Calculator size={13} />
-                                    <span>Rating Breakdown</span>
+                                    <span>{t('star.common.rating_breakdown')}</span>
                                  </button>
                               )}
                            </div>
@@ -2796,7 +2796,7 @@ export default function StarLabMonitoringPage() {
                                                                   target="_blank"
                                                                   rel="noreferrer"
                                                                   className="text-secondary/50 hover:text-primary transition p-0.5 rounded hover:bg-light-gray/60 cursor-pointer"
-                                                                  title="Open file in new tab"
+                                                                  title={t('common.open_file_new_tab')}
                                                                >
                                                                   <ExternalLink size={12} />
                                                                </a>
@@ -3236,7 +3236,7 @@ export default function StarLabMonitoringPage() {
                                           className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-primary hover:bg-selected text-white text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
                                        >
                                           <Calculator size={13} />
-                                          <span>Rating Breakdown</span>
+                                          <span>{t('star.common.rating_breakdown')}</span>
                                        </button>
                                     )}
                                  </div>
@@ -4314,7 +4314,7 @@ export default function StarLabMonitoringPage() {
                                           openCommitteeMinutesFile(committeeMinutesFile)
                                        }
                                        className="cursor-pointer rounded p-1 text-secondary/70 transition hover:bg-light-gray/60 hover:text-primary"
-                                       title={t('booking.common.open_file_new_tab', 'Open file in new tab')}
+                                       title={t('common.open_file_new_tab', 'Open file in new tab')}
                                     >
                                        <ExternalLink size={13} />
                                     </button>
@@ -4588,10 +4588,11 @@ export default function StarLabMonitoringPage() {
             message={
                itemToFlag ? (
                   <p className="text-sm text-secondary leading-relaxed px-1">
-                     This will mark the{' '}
-                     <span className="font-bold text-primary">{itemToFlag.sc_code}</span> as{' '}
-                     <span className="font-bold text-primary">Violation Observed</span> and mandate
-                     a Corrective Action Plan (RTP).
+                     <Trans
+                        i18nKey="star.monitoring.confirm_flag_desc"
+                        values={{ code: itemToFlag.sc_code }}
+                        components={{ b: <span className="font-bold text-primary" /> }}
+                     />
                   </p>
                ) : null
             }

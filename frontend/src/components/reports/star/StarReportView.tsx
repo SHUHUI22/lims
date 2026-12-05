@@ -2662,16 +2662,16 @@ export default function StarReportView({
                                  className="w-full sm:w-auto appearance-none rounded-xl border border-light-gray bg-white px-3 py-2 text-xs font-semibold text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer pr-8"
                               >
                                  <option value="ALL">{t('reports.star.all_elements')}</option>
-                                 <option value="A">Element A: Management & Organization</option>
-                                 <option value="B">Element B: Personnel</option>
-                                 <option value="C">Element C: Laboratory Services</option>
-                                 <option value="D">Element D: Financial Management</option>
-                                 <option value="E">Element E: Consumable Items & Stock</option>
-                                 <option value="F">Element F: Equipment Management</option>
-                                 <option value="G">Element G: Facility & Infrastructure</option>
-                                 <option value="H">Element H: Laboratory Safety</option>
-                                 <option value="I">Element I: Information Management</option>
-                                 <option value="J">Element J: Laboratory Quality</option>
+                                 <option value="A">{t('star.common.element')} A: {t('star.elements.a_name')}</option>
+                                 <option value="B">{t('star.common.element')} B: {t('star.elements.b_name')}</option>
+                                 <option value="C">{t('star.common.element')} C: {t('star.elements.c_name')}</option>
+                                 <option value="D">{t('star.common.element')} D: {t('star.elements.d_name')}</option>
+                                 <option value="E">{t('star.common.element')} E: {t('star.elements.e_name')}</option>
+                                 <option value="F">{t('star.common.element')} F: {t('star.elements.f_name')}</option>
+                                 <option value="G">{t('star.common.element')} G: {t('star.elements.g_name')}</option>
+                                 <option value="H">{t('star.common.element')} H: {t('star.elements.h_name')}</option>
+                                 <option value="I">{t('star.common.element')} I: {t('star.elements.i_name')}</option>
+                                 <option value="J">{t('star.common.element')} J: {t('star.elements.j_name')}</option>
                               </select>
                               <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
                            </div>

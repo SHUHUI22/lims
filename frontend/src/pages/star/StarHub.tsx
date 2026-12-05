@@ -564,7 +564,7 @@ export default function StarHub() {
                </button>
 
                <div className="flex items-center gap-2 text-xs text-secondary font-medium">
-                  <span className="hidden sm:inline">Auditor Mode:</span>
+                  <span className="hidden sm:inline">{t('star.hub.auditor_mode')}:</span>
                   <span className="font-bold text-primary">{selectedLab?.lab_name}</span>
                </div>
             </div>
@@ -800,7 +800,7 @@ export default function StarHub() {
                               }}
                               className={`bg-transparent text-xs font-bold outline-none cursor-pointer appearance-none pl-3.5 pr-8 py-1.5 ${isPastCycleSelected ? 'text-amber-950' : 'text-emerald-950'
                                  }`}
-                              title="Select Audit Cycle"
+                              title={t('star.common.select_audit_cycle')}
                            >
                               {availableYears.map((yr) => {
                                  const c = cycleMap.get(yr);
@@ -1390,7 +1390,7 @@ export default function StarHub() {
                               <CheckCircle2 size={15} />
                            </div>
                            <div className="flex items-center gap-2.5">
-                              <h2 className="text-xl font-bold text-primary">Committee Decision</h2>
+                              <h2 className="text-xl font-bold text-primary">{t('star.stages.stage_4_name')}</h2>
                               {isDecisionExpired ? (
                                  <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border border-red/20 bg-light-red text-red whitespace-nowrap">
                                     Expired
@@ -1407,14 +1407,14 @@ export default function StarHub() {
                      <div className="thin-scrollbar flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
                         <div className="flex flex-col gap-4 rounded-xl border border-primary/15 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
                            <div>
-                              <p className="text-xs font-semibold text-secondary">Final Awarded Rating</p>
+                              <p className="text-xs font-semibold text-secondary">{t('star.common.final_awarded_rating')}</p>
                               <p className="mt-0.5 text-3xl font-extrabold leading-tight text-primary">
                                  {Number(decisionToShow.awarded_star).toFixed(2)}{' '}
                                  <span className="text-3xl text-yellow">★</span>
                               </p>
                            </div>
                            <div className="rounded-lg border border-light-gray bg-white px-4 py-3 sm:min-w-[290px]">
-                              <p className="text-xs font-semibold text-secondary">Award Validity</p>
+                              <p className="text-xs font-semibold text-secondary">{t('star.common.award_validity')}</p>
                               <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                                  <span className="font-bold text-primary">
                                     {formatCommitteeDate(decisionToShow.valid_from)}
@@ -1431,7 +1431,7 @@ export default function StarHub() {
                            <div className="rounded-xl border border-light-gray bg-slate-50 p-4">
                               <h3 className="flex items-center gap-2 border-b border-light-gray pb-2.5 text-base font-bold text-primary">
                                  <ClipboardCheck size={17} className="text-primary" />
-                                 Decision Summary
+                                 {t('star.committee.decision_summary')}
                               </h3>
                               <div className="mt-3 space-y-3">
                                  <div className="space-y-1">
@@ -1443,14 +1443,14 @@ export default function StarHub() {
                                     </span>
                                  </div>
                                  <div className="space-y-1">
-                                    <span className="block text-xs font-semibold text-secondary">Proposed Star Rating</span>
+                                    <span className="block text-xs font-semibold text-secondary">{t('star.common.proposed_star_rating')}</span>
                                     <span className="block text-sm font-bold text-primary">
                                        {decisionToShow.proposed_star ? `${Number(decisionToShow.proposed_star).toFixed(2)} ★` : '—'}
                                     </span>
                                  </div>
                                  {decisionToShow.decision === 'CHANGE_STAR_RATING' && (
                                     <div className="space-y-1 border-t border-light-gray pt-3">
-                                       <span className="block text-xs font-semibold text-secondary">Final Awarded Rating</span>
+                                       <span className="block text-xs font-semibold text-secondary">{t('star.common.final_awarded_rating')}</span>
                                        <span className="block text-sm font-bold text-primary">
                                           {Number(decisionToShow.awarded_star).toFixed(2)} ★
                                        </span>
@@ -1462,17 +1462,17 @@ export default function StarHub() {
                            <div className="rounded-xl border border-light-gray bg-slate-50 p-4">
                               <h3 className="flex items-center gap-2 border-b border-light-gray pb-2.5 text-base font-bold text-primary">
                                  <CalendarDays size={17} className="text-primary" />
-                                 Committee Meeting Details
+                                 {t('star.committee.meeting_details')}
                               </h3>
                               <div className="mt-3 space-y-3">
                                  <div className="space-y-1">
-                                    <span className="block text-xs font-semibold text-secondary">Meeting Date</span>
+                                    <span className="block text-xs font-semibold text-secondary">{t('star.common.meeting_date')}</span>
                                     <span className="block text-sm font-bold text-primary">
                                        {formatCommitteeDate(decisionToShow.meeting_date)}
                                     </span>
                                  </div>
                                  <div className="space-y-1">
-                                    <span className="block text-xs font-semibold text-secondary">Meeting Minutes</span>
+                                    <span className="block text-xs font-semibold text-secondary">{t('star.common.meeting_minutes')}</span>
                                     {(() => {
                                        const minutes = parseEvidenceFile(decisionToShow.meeting_minutes);
                                        if (!minutes?.url) {
@@ -1510,11 +1510,11 @@ export default function StarHub() {
                            <div className="rounded-xl border border-light-gray bg-slate-50 p-4 md:col-span-2">
                               <h3 className="flex items-center gap-2 border-b border-light-gray pb-2.5 text-base font-bold text-primary">
                                  <Clock size={17} className="text-primary" />
-                                 Audit Trail
+                                 {t('star.committee.audit_trail')}
                               </h3>
                               <div className="mt-3 grid gap-4 sm:grid-cols-2">
                                  <div className="space-y-1">
-                                    <span className="block text-xs font-semibold text-secondary">Recorded By</span>
+                                    <span className="block text-xs font-semibold text-secondary">{t('star.common.recorded_by')}</span>
                                     <span className="block text-sm font-bold text-primary">
                                        {decisionToShow.recorder?.full_name || t('common.not_provided')}{' '}
                                        {decisionToShow.recorder?.email && (
@@ -1525,7 +1525,7 @@ export default function StarHub() {
                                     </span>
                                  </div>
                                  <div className="space-y-1">
-                                    <span className="block text-xs font-semibold text-secondary">Recorded At</span>
+                                    <span className="block text-xs font-semibold text-secondary">{t('star.common.recorded_at')}</span>
                                     <span className="block text-sm font-bold text-primary">
                                        {formatCommitteeTimestamp(decisionToShow.recorded_at)}
                                     </span>

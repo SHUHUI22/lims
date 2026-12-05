@@ -283,7 +283,7 @@ export default function VerificationAuditPage() {
                }}
                className={`bg-transparent text-xs font-bold outline-none cursor-pointer appearance-none pl-3.5 pr-8 py-1.5 ${isPastCycleSelected ? 'text-amber-950' : 'text-emerald-950'
                   }`}
-               title="Select Audit Cycle"
+               title={t('star.common.select_audit_cycle')}
             >
                {availableYears.map((yr) => {
                   const c = cycleMap.get(yr);
@@ -1202,7 +1202,7 @@ export default function VerificationAuditPage() {
                </span>
                <input
                   type="text"
-                  placeholder="Search checklist items, clauses..."
+                  placeholder={t('star.common.search_checklist_placeholder')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full rounded-xl border border-light-gray bg-white pl-9 pr-4 py-2 text-primary text-xs focus:border-primary focus:outline-none transition"

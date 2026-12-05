@@ -109,7 +109,8 @@
       "contact_number": "Contact Number",
       "declaration_confirm_text": "I hereby confirm that all information provided is true and correct.",
       "reset_all_filters": "Reset all filters",
-      "ongoing": "Ongoing"
+      "ongoing": "Ongoing",
+      "open_file_new_tab": "Open file in new tab"
    },
    "auth": {
       "login": "Login",
@@ -565,7 +566,6 @@
          "lab_and_location": "Lab & Location",
          "method": "Method",
          "num_samples": "Number of Samples",
-         "open_file_new_tab": "Open file in new tab",
          "payment_method": "Payment Method",
          "remove_file": "Remove file",
          "sample": "Sample",
@@ -1214,7 +1214,13 @@
          "valid_from": "Valid From",
          "validity_period": "Validity Period",
          "weightage": "Weightage",
-         "yes": "Yes"
+         "yes": "Yes",
+         "no_evaluation_snapshot": "No evaluation snapshot found for this attempt.",
+         "answer_yes_tooltip": "Yes (Compliant)",
+         "lab_not_found": "Laboratory not found.",
+         "select_audit_cycle": "Select Audit Cycle",
+         "award_validity": "Award Validity",
+         "meeting_minutes": "Meeting Minutes"
       },
       "stages": {
          "stage_1_badge": "Action Required",
@@ -1300,7 +1306,8 @@
          "view_committee_decision": "View Committee Decision",
          "view_past_committee_decision": "View Past Committee Decision",
          "view_sc": "View Safety Compliance",
-         "view_self_audit": "View Self-Audit"
+         "view_self_audit": "View Self-Audit",
+         "auditor_mode": "Auditor Mode"
       },
       "sc": {
          "confirm_clear_flag_btn": "Yes, Remove Flag",
@@ -1367,7 +1374,9 @@
          "score_modal_title": "Live Star Rating Calculator",
          "submit_audit": "Submit Self-Audit",
          "submit_sa_disabled_tip": "Answer all 158 questions across all 10 elements to submit",
-         "unanswered": "Unanswered"
+         "unanswered": "Unanswered",
+         "answer_no_tooltip": "No (Non-Compliant - Mandates RTP)",
+         "answer_na_tooltip": "N/A (Not Applicable - Deducted from item count)"
       },
       "verification": {
          "audit_summary": "Audit Summary",
@@ -1399,7 +1408,9 @@
          "pending": "Verification Pending",
          "submitted_desc": "Your verification audit findings and proposed rating have been submitted.",
          "submitted_title": "Audit Verification Submitted Successfully",
-         "view_rtp_tooltip": "Click to view Lab Corrective Action Plan (RTP)"
+         "view_rtp_tooltip": "Click to view Lab Corrective Action Plan (RTP)",
+         "answer_no_tooltip": "No (Non-Compliant)",
+         "answer_na_tooltip": "N/A (Not Applicable)"
       },
       "committee": {
          "archived_none_desc": "This past audit cycle concluded without a final Committee Decision endorsement.",
@@ -1569,7 +1580,12 @@
          "review_open_rtps": "Review & Verify Open RTPs",
          "search_placeholder": "Search by laboratory name, faculty, department...",
          "search_verification_findings_placeholder": "Search checklist items, clauses, findings...",
-         "view_active_attempt": "View Active Attempt"
+         "view_active_attempt": "View Active Attempt",
+         "request_reaudit_tooltip": "Request a re-audit for this laboratory",
+         "remove_flag_tooltip": "Remove violation flag and restore compliance",
+         "flag_violation_tooltip": "Flag this item as a violation and enforce a Corrective Action Plan (RTP)",
+         "flag_as_violation": "Flag as Violation",
+         "confirm_flag_desc": "This will mark the <b>{{code}}</b> as <b>Violation Observed</b> and mandate a Corrective Action Plan (RTP)."
       }
    },
    "nav": {
