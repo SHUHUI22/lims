@@ -259,7 +259,7 @@ export default function StarMonitoringDashboard() {
       if (isExpired) {
          return (
             <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border border-red/20 bg-light-red text-red whitespace-nowrap">
-               Expired
+               {t('common.expired', 'Expired')}
             </span>
          );
       }
@@ -275,7 +275,7 @@ export default function StarMonitoringDashboard() {
       if (isCompleted) {
          return (
             <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border border-primary/20 bg-blue/80 text-primary whitespace-nowrap">
-               Completed
+               {t('booking.status_completed', 'Completed')}
             </span>
          );
       }
@@ -284,25 +284,25 @@ export default function StarMonitoringDashboard() {
          case 'SAFETY_COMPLIANCE':
             return (
                <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border border-orange/20 bg-light-orange text-orange whitespace-nowrap">
-                  Stage 1: Safety Compliance
+                  {t('star.stage_1_safety_compliance', 'Stage 1: Safety Compliance')}
                </span>
             );
          case 'SELF_AUDIT':
             return (
                <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border border-purple/20 bg-light-purple text-purple whitespace-nowrap">
-                  Stage 2: 10-Element Audit
+                  {t('star.stage_2_self_audit', 'Stage 2: 10-Element Audit')}
                </span>
             );
          case 'VERIFICATION_AUDIT':
             return (
                <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border border-teal/20 bg-light-teal text-teal whitespace-nowrap">
-                  Stage 3: Audit Verification
+                  {t('star.stage_3_audit_verification', 'Stage 3: Audit Verification')}
                </span>
             );
          case 'COMMITTEE_DECISION':
             return (
                <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border border-green/20 bg-light-green text-green whitespace-nowrap">
-                  Stage 4: Committee Decision
+                  {t('star.stage_4_committee_decision', 'Stage 4: Committee Decision')}
                </span>
             );
          default:
@@ -321,11 +321,11 @@ export default function StarMonitoringDashboard() {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 relative z-10">
                <div className="space-y-0.5 flex-1 min-w-0">
                   <h1 className="text-2xl md:text-3xl font-extrabold text-yellow tracking-tight leading-tight">
-                     {t('star_module_title', 'UM Lab STAR')}
+                     {t('star.module_title', 'UM Lab STAR')}
                   </h1>
                   <p className="text-white/85 font-medium text-xs leading-normal max-w-2xl">
                      {t(
-                        'star_module_subtitle',
+                        'star.module_subtitle',
                         'Driving safety compliance, operational governance, and performance starring across laboratories'
                      )}
                   </p>
@@ -334,7 +334,9 @@ export default function StarMonitoringDashboard() {
                {/* Total Laboratories Frosted Glassmorphic Badge */}
                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 text-white shrink-0 self-start md:self-center shadow-xs">
                   <Building2 size={15} className="text-yellow shrink-0" />
-                  <span className="text-xs font-medium text-white/85">Total Laboratories:</span>
+                  <span className="text-xs font-medium text-white/85">
+                     {t('star.monitoring_total_laboratories', 'Total Laboratories:')}
+                  </span>
                   <span className="text-xs font-extrabold text-white">
                      {loading ? '...' : `${summary.total_labs}`}
                   </span>
@@ -355,8 +357,15 @@ export default function StarMonitoringDashboard() {
                            <Megaphone size={12} />
                         </div>
                         <h2 className="text-xs font-extrabold text-white leading-tight">
-                           {totalActionRequired}{' '}
-                           {totalActionRequired === 1 ? 'lab requires' : 'labs require'} RFaC action
+                           {t(
+                              totalActionRequired === 1
+                                 ? 'star.monitoring_rfac_action_required_single'
+                                 : 'star.monitoring_rfac_action_required_plural',
+                              totalActionRequired === 1
+                                 ? '{{count}} lab requires RFaC action'
+                                 : '{{count}} labs require RFaC action',
+                              { count: totalActionRequired }
+                           )}
                         </h2>
                      </div>
                   </div>
@@ -389,15 +398,21 @@ export default function StarMonitoringDashboard() {
                                        : 'bg-white/15 text-white/80 border border-white/15'
                                     }`}
                               >
-                                 {verifyRtpCount} {verifyRtpCount === 1 ? 'Lab' : 'Labs'}
+                                 {t(
+                                    verifyRtpCount === 1
+                                       ? 'reports.laboratory_count'
+                                       : 'reports.laboratories_count',
+                                    verifyRtpCount === 1 ? '{{count}} laboratory' : '{{count}} laboratories',
+                                    { count: verifyRtpCount }
+                                 )}
                               </span>
                            </div>
                            <div>
                               <h4 className="text-xs font-bold text-white truncate leading-tight">
-                                 01. Verify RTP
+                                 {t('star.monitoring_action_verify_rtp', '01. Verify RTP')}
                               </h4>
                               <p className="text-[10px] text-white/70 truncate leading-tight mt-0.5">
-                                 Corrective action review
+                                 {t('star.monitoring_action_verify_rtp_desc', 'Corrective action review')}
                               </p>
                            </div>
                         </div>
@@ -427,15 +442,21 @@ export default function StarMonitoringDashboard() {
                                        : 'bg-white/15 text-white/80 border border-white/15'
                                     }`}
                               >
-                                 {readyToAssignCount} {readyToAssignCount === 1 ? 'Lab' : 'Labs'}
+                                 {t(
+                                    readyToAssignCount === 1
+                                       ? 'reports.laboratory_count'
+                                       : 'reports.laboratories_count',
+                                    readyToAssignCount === 1 ? '{{count}} laboratory' : '{{count}} laboratories',
+                                    { count: readyToAssignCount }
+                                 )}
                               </span>
                            </div>
                            <div>
                               <h4 className="text-xs font-bold text-white truncate leading-tight">
-                                 02. Assign Auditor
+                                 02. {t('star.assign_auditor', 'Assign Auditor')}
                               </h4>
                               <p className="text-[10px] text-white/70 truncate leading-tight mt-0.5">
-                                 Ready for verification
+                                 {t('star.monitoring_action_ready_for_verification', 'Ready for verification')}
                               </p>
                            </div>
                         </div>
@@ -465,16 +486,26 @@ export default function StarMonitoringDashboard() {
                                        : 'bg-white/15 text-white/80 border border-white/15'
                                     }`}
                               >
-                                 {committeeDecisionCount}{' '}
-                                 {committeeDecisionCount === 1 ? 'Lab' : 'Labs'}
+                                 {t(
+                                    committeeDecisionCount === 1
+                                       ? 'reports.laboratory_count'
+                                       : 'reports.laboratories_count',
+                                    committeeDecisionCount === 1
+                                       ? '{{count}} laboratory'
+                                       : '{{count}} laboratories',
+                                    { count: committeeDecisionCount }
+                                 )}
                               </span>
                            </div>
                            <div>
                               <h4 className="text-xs font-bold text-white truncate leading-tight">
-                                 03. Committee Decision
+                                 03. {t('star.tab_committee', 'Committee Decision')}
                               </h4>
                               <p className="text-[10px] text-white/70 truncate leading-tight mt-0.5">
-                                 Ready for decision entry
+                                 {t(
+                                    'star.monitoring_action_ready_for_committee_decision',
+                                    'Ready for decision entry'
+                                 )}
                               </p>
                            </div>
                         </div>
@@ -491,7 +522,7 @@ export default function StarMonitoringDashboard() {
                            <Star size={12} className="fill-yellow" />
                         </div>
                         <h2 className="text-xs font-extrabold text-white leading-tight">
-                           Star Rating Distribution
+                           {t('star.monitoring_rating_distribution_title', 'Star Rating Distribution')}
                         </h2>
                      </div>
                   </div>
@@ -499,7 +530,10 @@ export default function StarMonitoringDashboard() {
                   {/* 5 Rating Buckets Cards */}
                   <div className="p-3 flex-1 flex flex-col justify-between">
                      <span className="mb-2 text-[9px] leading-relaxed text-white/70">
-                        For display purposes only, ratings are grouped by whole-number ranges. E.g., a final rating of 4.86 is counted under the 4★ category.
+                        {t(
+                           'star.monitoring_rating_distribution_note',
+                           'For display purposes only, ratings are grouped by whole-number ranges. E.g., a final rating of 4.86 is counted under the 4★ category.'
+                        )}
                      </span>
                      {/* Multi-Segment Color Spectrum Bar */}
                      <div
@@ -638,7 +672,16 @@ export default function StarMonitoringDashboard() {
                               <span>{hoveredRating.rating}</span>
                               <Star size={12} className="fill-yellow text-yellow" />
                               <span>:</span>
-                              <span>{hoveredRating.count} Labs ({hoveredRating.percentage}%)</span>
+                              <span>
+                                 {t(
+                                    'star.monitoring_rating_distribution_count',
+                                    '{{count}} Labs ({{percentage}}%)',
+                                    {
+                                       count: hoveredRating.count,
+                                       percentage: hoveredRating.percentage,
+                                    }
+                                 )}
+                              </span>
                            </div>
                         )}
                      </div>
@@ -772,7 +815,7 @@ export default function StarMonitoringDashboard() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={t(
-                     'star_search_placeholder',
+                     'star.search_placeholder',
                      'Search by laboratory name, faculty, department...'
                   )}
                   className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
@@ -788,10 +831,10 @@ export default function StarMonitoringDashboard() {
                <select
                   value={selectedFaculty}
                   onChange={(e) => setSelectedFaculty(e.target.value)}
-                  aria-label="Filter by faculty"
+                  aria-label={t('lab.filter_by_faculty', 'Filter by faculty')}
                   className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                >
-                  <option value="ALL">{t('star_filter_all_faculties', 'All Faculties')}</option>
+                  <option value="ALL">{t('common.all_faculties', 'All Faculties')}</option>
                   {faculties.map((f) => (
                      <option key={f.id} value={f.id}>
                         {f.name}
@@ -808,17 +851,17 @@ export default function StarMonitoringDashboard() {
                <select
                   value={selectedStage}
                   onChange={(e) => setSelectedStage(e.target.value as any)}
-                  aria-label="Filter by stage"
+                  aria-label={t('star.filter_by_stage', 'Filter by stage')}
                   className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                >
-                  <option value="ALL">{t('star_filter_all_stages', 'All Stages')}</option>
-                  <option value="NOT_STARTED">Not Started</option>
-                  <option value="SAFETY_COMPLIANCE">Stage 1: Safety Compliance</option>
-                  <option value="SELF_AUDIT">Stage 2: 10-Element Audit</option>
-                  <option value="VERIFICATION_AUDIT">Stage 3: Audit Verification</option>
-                  <option value="COMMITTEE_DECISION">Stage 4: Committee Decision</option>
-                  <option value="COMPLETED">Completed</option>
-                  <option value="EXPIRED">Expired</option>
+                  <option value="ALL">{t('credit.all_stages', 'All Stages')}</option>
+                  <option value="NOT_STARTED">{t('not_started', 'Not Started')}</option>
+                  <option value="SAFETY_COMPLIANCE">{t('star.stage_1_safety_compliance', 'Stage 1: Safety Compliance')}</option>
+                  <option value="SELF_AUDIT">{t('star.stage_2_self_audit', 'Stage 2: 10-Element Audit')}</option>
+                  <option value="VERIFICATION_AUDIT">{t('star.stage_3_audit_verification', 'Stage 3: Audit Verification')}</option>
+                  <option value="COMMITTEE_DECISION">{t('star.stage_4_committee_decision', 'Stage 4: Committee Decision')}</option>
+                  <option value="COMPLETED">{t('booking.status_completed', 'Completed')}</option>
+                  <option value="EXPIRED">{t('common.expired', 'Expired')}</option>
                </select>
                <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
                   <ChevronDown size={14} />
@@ -830,17 +873,17 @@ export default function StarMonitoringDashboard() {
                <select
                   value={selectedStarFilter}
                   onChange={(e) => setSelectedStarFilter(e.target.value as any)}
-                  aria-label="Filter by star rating"
+                  aria-label={t('star.filter_by_star_rating', 'Filter by star rating')}
                   className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                >
-                  <option value="ALL">All Star Ratings</option>
+                  <option value="ALL">{t('star.filter_all_star_ratings', 'All Star Ratings')}</option>
                   <option value="6">6.00 ★</option>
                   <option value="5">5.00-5.99 ★</option>
                   <option value="4">4.00-4.99 ★</option>
                   <option value="3">3.00-3.99 ★</option>
                   <option value="2">2.00-2.99 ★</option>
                   <option value="1">1.00-1.99 ★</option>
-                  <option value="IN_PROGRESS">In progress / Unrated</option>
+                  <option value="IN_PROGRESS">{t('star.filter_in_progress_unrated', 'In progress / Unrated')}</option>
                </select>
                <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
                   <ChevronDown size={14} />
@@ -853,9 +896,9 @@ export default function StarMonitoringDashboard() {
                   type="button"
                   onClick={resetFilters}
                   className="bg-primary text-white hover:bg-selected px-5 py-2.5 rounded-xl font-bold text-sm shadow-xs hover:shadow-md transition cursor-pointer shrink-0"
-                  title="Reset all filters"
+                  title={t('reports.reset_filters', 'Reset all filters')}
                >
-                  <span>Reset</span>
+                  <span>{t('reports.reset_filters', 'Reset')}</span>
                </button>
             )}
          </div>
@@ -885,17 +928,17 @@ export default function StarMonitoringDashboard() {
                <Building2 size={48} className="mb-2 opacity-40 text-primary" />
                <p className="text-lg font-bold text-secondary">
                   {hasActiveFilters
-                     ? t('star_no_labs_match_filter', 'No laboratories match the filter criteria.')
-                     : t('star_no_labs_found', 'No laboratories found')}
+                     ? t('lab.no_labs_match_filter', 'No laboratories match the filter criteria.')
+                     : t('star.no_labs_found', 'No laboratories found')}
                </p>
                <p className="text-sm font-medium text-secondary mt-1">
                   {hasActiveFilters
                      ? t(
-                        'try_clearing_filters',
+                        'common.try_clearing_filters',
                         'Try clearing filters or changing your search term.'
                      )
                      : t(
-                        'star_no_labs_desc',
+                        'star.no_labs_desc',
                         'There are currently no laboratories enrolled in this cycle.'
                      )}
                </p>
@@ -907,12 +950,12 @@ export default function StarMonitoringDashboard() {
                      <thead>
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
                            <th className="pl-6 pr-4 py-4 w-16 text-left">#</th>
-                           <th className="px-4 py-4">{t('star_th_lab_info', 'Laboratory')}</th>
-                           <th className="px-4 py-4 text-center">{t('star_th_stage', 'Stage')}</th>
+                           <th className="px-4 py-4">{t('star.th_lab_info', 'Laboratory')}</th>
+                           <th className="px-4 py-4 text-center">{t('credit.stage', 'Stage')}</th>
                            <th className="px-4 py-4 text-center">
-                              {t('star_th_rating', 'Star Rating')}
+                              {t('star.th_rating', 'Star Rating')}
                            </th>
-                           <th className="px-4 py-4 text-center">{t('actions', 'Actions')}</th>
+                           <th className="px-4 py-4 text-center">{t('common.actions', 'Actions')}</th>
                         </tr>
                      </thead>
 
@@ -1016,7 +1059,7 @@ export default function StarMonitoringDashboard() {
                                           type="button"
                                           onClick={() => navigate(`/star/monitor/${lab.lab_id}`)}
                                           className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center"
-                                          title={t('star_action_view_details', 'View Details')}
+                                          title={t('common.view_details', 'View Details')}
                                        >
                                           <Eye size={18} />
                                        </button>

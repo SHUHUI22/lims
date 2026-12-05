@@ -60,6 +60,7 @@ import { VerificationAuditHistoryModal } from './components/VerificationAuditHis
 import ConfirmModal from '../../components/ConfirmModal';
 import { getUser } from '../../services/auth.storage';
 import RequestReauditModal from './components/RequestReauditModal';
+import { formatDate as formatLocalizedDate, formatDatetime } from '../../utils/dateUtils';
 
 type ActiveTab = 'SAFETY_COMPLIANCE' | 'SELF_AUDIT' | 'VERIFICATION_AUDIT' | 'COMMITTEE_DECISION' | 'RTP';
 
@@ -111,11 +112,7 @@ export default function StarLabMonitoringPage() {
    const formatReauditDate = (dateStr?: string | null) => {
       if (!dateStr) return '';
       const d = new Date(dateStr);
-      const datePart = d.toLocaleDateString('en-GB', {
-         day: 'numeric',
-         month: 'long',
-         year: 'numeric',
-      });
+      const datePart = formatLocalizedDate(d);
       const timePart = d.toLocaleTimeString('en-US', {
          hour: 'numeric',
          minute: '2-digit',
@@ -273,11 +270,7 @@ export default function StarLabMonitoringPage() {
    const formatCommitteeDate = (date: string) => {
       if (!date) return '—';
       const parsed = new Date(`${date}T00:00:00`);
-      return Number.isNaN(parsed.getTime()) ? '—' : parsed.toLocaleDateString('en-GB', {
-         day: 'numeric',
-         month: 'long',
-         year: 'numeric',
-      });
+      return Number.isNaN(parsed.getTime()) ? '—' : formatLocalizedDate(parsed);
    };
 
    const currentYear = new Date().getFullYear();
@@ -342,7 +335,10 @@ export default function StarLabMonitoringPage() {
          setIsCommitteeConfirmOpen(false);
          await reloadData();
       } catch (err: any) {
-         setErrorMsg(err.response?.data?.message || 'Failed to record committee decision.');
+         setErrorMsg(
+            err.response?.data?.message ||
+               t('star.committee_decision_failed', 'Failed to record committee decision.')
+         );
       } finally {
          setCommitteeSubmitting(false);
       }
@@ -1322,7 +1318,7 @@ export default function StarLabMonitoringPage() {
                      title="Request a re-audit for this laboratory"
                   >
                      <RotateCcw size={13} />
-                     <span>{t('star_request_reaudit_btn', 'Request Re-Audit')}</span>
+                     <span>{t('star.request_reaudit_btn', 'Request Re-Audit')}</span>
                   </button>
                )}
 
@@ -1381,18 +1377,18 @@ export default function StarLabMonitoringPage() {
                                  }
                                  const starVal = Number(c.committee_decision!.awarded_star).toFixed(2);
                                  if (!isExpired) {
-                                    label = `Current Rating: ${starVal} ★ (${c.cycle_year})`;
+                                    label = t('star.cycle_current_rating', { rating: starVal, year: c.cycle_year });
                                  } else {
-                                    label = `Past Rating: ${starVal} ★ (${c.cycle_year})`;
+                                    label = t('star.cycle_past_rating', { rating: starVal, year: c.cycle_year });
                                  }
                               } else {
                                  if (c.cycle_year >= currentYear || !c.completed_at) {
                                     const isNotStarted = (c.current_stage as string) === 'NOT_STARTED';
                                     label = isNotStarted
-                                       ? `Audit: Not Started (${c.cycle_year})`
-                                       : `Audit: In Progress (${c.cycle_year})`;
+                                       ? t('star.cycle_audit_not_started', { year: c.cycle_year })
+                                       : t('star.cycle_audit_in_progress', { year: c.cycle_year });
                                  } else {
-                                    label = `Past Audit: Incomplete (${c.cycle_year})`;
+                                    label = t('star.cycle_past_audit_incomplete', { year: c.cycle_year });
                                  }
                               }
 
@@ -1490,28 +1486,28 @@ export default function StarLabMonitoringPage() {
                {
                   id: 'sc',
                   stepNum: 1,
-                  label: t('star_tab_sc', 'Safety Compliance'),
+                  label: t('star.tab_sc', 'Safety Compliance'),
                   status: scStatus,
                   tabKey: 'SAFETY_COMPLIANCE' as const,
                },
                {
                   id: 'sa',
                   stepNum: 2,
-                  label: t('star_tab_self_audit', 'Self-Audit'),
+                  label: t('star.tab_self_audit', 'Self-Audit'),
                   status: saStatus,
                   tabKey: 'SELF_AUDIT' as const,
                },
                {
                   id: 'av',
                   stepNum: 3,
-                  label: t('star_tab_verification_audit', 'Audit Verification'),
+                  label: t('star.tab_verification_audit', 'Audit Verification'),
                   status: avStatus,
                   tabKey: 'VERIFICATION_AUDIT' as const,
                },
                {
                   id: 'cd',
                   stepNum: 4,
-                  label: t('star_tab_committee', 'Committee Decision'),
+                  label: t('star.tab_committee', 'Committee Decision'),
                   status: cdStatus,
                   tabKey: 'COMMITTEE_DECISION' as const,
                },
@@ -1529,17 +1525,17 @@ export default function StarLabMonitoringPage() {
                                  <RotateCcw size={11} className="stroke-[2.5]" />
                               </span>
                               <span className="font-bold text-primary whitespace-nowrap">
-                                 {t('star_re_audit', 'Re-Audit')} #
+                                 {t('star.re_audit', 'Re-Audit')} #
                                  {(cycle.current_attempt || 2) - 1}:
                               </span>
                               <span className="font-semibold text-primary break-words">
                                  &ldquo;{cycle.reaudit_reason}&rdquo;
                               </span>
                               <span className="text-secondary font-normal whitespace-normal sm:whitespace-nowrap">
-                                 &mdash; {t('star_requested_by_prefix', 'requested by')}{' '}
+                                 &mdash; {t('star.requested_by_prefix', 'requested by')}{' '}
                                  <strong className="text-primary font-semibold">
                                     {cycle.reaudit_requester_name ||
-                                       t('super_admin', 'Super Admin')}
+                                       t('star.super_admin', 'Super Admin')}
                                  </strong>
                                  {cycle.reaudit_requested_at && (
                                     <>
@@ -1561,8 +1557,8 @@ export default function StarLabMonitoringPage() {
                               >
                                  <span>
                                     {showRoadmapReauditHistory
-                                       ? t('star_hide_history', 'Hide History')
-                                       : t('star_view_history', 'View History')}{' '}
+                                       ? t('star.hide_history', 'Hide History')
+                                       : t('star.view_history', 'View History')}{' '}
                                     ({pastReaudits.length})
                                  </span>
                                  {showRoadmapReauditHistory ? (
@@ -1584,16 +1580,16 @@ export default function StarLabMonitoringPage() {
                                  >
                                     <span className="text-secondary font-bold">&bull;</span>
                                     <span className="font-bold text-primary">
-                                       {t('star_re_audit', 'Re-Audit')} #{snap.attempt}:
+                                       {t('star.re_audit', 'Re-Audit')} #{snap.attempt}:
                                     </span>
                                     <span className="font-medium text-primary">
                                        &ldquo;{snap.reaudit_reason}&rdquo;
                                     </span>
                                     <span className="font-normal text-secondary">
-                                       &mdash; {t('star_requested_by_prefix', 'requested by')}{' '}
+                                       &mdash; {t('star.requested_by_prefix', 'requested by')}{' '}
                                        <strong className="text-primary font-medium">
                                           {snap.submitter?.full_name ||
-                                             t('super_admin', 'Super Admin')}
+                                             t('star.super_admin', 'Super Admin')}
                                        </strong>
                                        {(snap.reaudit_requested_at || snap.submitted_at) && (
                                           <>
@@ -1692,7 +1688,7 @@ export default function StarLabMonitoringPage() {
                         activeTab === 'SAFETY_COMPLIANCE' ? 'text-primary' : 'text-secondary'
                      }
                   />
-                  <span>Safety Compliance</span>
+                  <span>{t('star.tab_sc', 'Safety Compliance')}</span>
                </button>
 
                {/* Tab 2: Self-Audit */}
@@ -1708,7 +1704,7 @@ export default function StarLabMonitoringPage() {
                      size={15}
                      className={activeTab === 'SELF_AUDIT' ? 'text-primary' : 'text-secondary'}
                   />
-                  <span>Self-Audit</span>
+                  <span>{t('star.tab_self_audit', 'Self-Audit')}</span>
                </button>
 
                {/* Tab 3: Corrective Action Plan (RTP) */}
@@ -1724,7 +1720,7 @@ export default function StarLabMonitoringPage() {
                      size={15}
                      className={activeTab === 'RTP' ? 'text-primary' : 'text-secondary'}
                   />
-                  <span>Corrective Action Plan (RTP)</span>
+                  <span>{t('star.tab_rtp', 'Corrective Action Plan (RTP)')}</span>
                </button>
 
                {/* Tab 4: Audit Verification */}
@@ -1742,7 +1738,7 @@ export default function StarLabMonitoringPage() {
                         activeTab === 'VERIFICATION_AUDIT' ? 'text-primary' : 'text-secondary'
                      }
                   />
-                  <span>Audit Verification</span>
+                  <span>{t('star.tab_verification_audit', 'Audit Verification')}</span>
                </button>
 
                {/* Tab 5: Committee Decision */}
@@ -1760,7 +1756,7 @@ export default function StarLabMonitoringPage() {
                         activeTab === 'COMMITTEE_DECISION' ? 'text-primary' : 'text-secondary'
                      }
                   />
-                  <span>Committee Decision</span>
+                  <span>{t('star.tab_committee', 'Committee Decision')}</span>
                </button>
             </div>
 
@@ -1783,13 +1779,13 @@ export default function StarLabMonitoringPage() {
                         }`}
                   >
                      <option value="CURRENT" className="bg-white text-primary">
-                        {t('star_current_attempt_label', 'Attempt {{attempt}} (Active)', {
+                        {t('star.current_attempt_label', 'Attempt {{attempt}} (Active)', {
                            attempt: cycle.current_attempt || 1,
                         })}
                      </option>
                      {historySnapshots.map((snap) => (
                         <option key={snap.attempt} value={snap.attempt} className="bg-white text-primary">
-                           {t('star_archived_attempt_label', 'Attempt {{attempt}} (Archived)', {
+                           {t('star.archived_attempt_label', 'Attempt {{attempt}} (Archived)', {
                               attempt: snap.attempt,
                            })}
                         </option>
@@ -1814,13 +1810,13 @@ export default function StarLabMonitoringPage() {
                   </div>
                   <div className="min-w-0 space-y-0.5">
                      <p className="font-bold text-primary text-xs">
-                        {t('star_history_banner_title', 'Viewing Attempt {{attempt}} (Archived)', {
+                        {t('star.history_banner_title', 'Viewing Attempt {{attempt}} (Archived)', {
                            attempt: selectedAttempt,
                         })}
                      </p>
                      <p className="text-[11.5px] text-secondary font-medium leading-relaxed">
                         {t(
-                           'star_history_failed_desc',
+                           'star.history_failed_desc',
                            'This attempt was archived after a re-audit was requested.'
                         )}
                      </p>
@@ -1832,7 +1828,7 @@ export default function StarLabMonitoringPage() {
                   onClick={() => setSelectedAttempt('CURRENT')}
                   className="inline-flex items-center justify-center gap-1.5 px-3.5 h-8 rounded-xl bg-primary hover:bg-primary/90 text-white text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer shrink-0 ml-auto leading-none"
                >
-                  <span className="leading-none">{t('star_view_active_attempt', 'View Active Attempt')}</span>
+                  <span className="leading-none">{t('star.view_active_attempt', 'View Active Attempt')}</span>
                   <ArrowRight size={13} className="text-white shrink-0" />
                </button>
             </div>
@@ -1845,11 +1841,11 @@ export default function StarLabMonitoringPage() {
                   <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Clock size={48} className="mb-2 opacity-40 text-primary" />
                      <p className="text-lg font-bold text-secondary">
-                        {t('star_reaudit_in_progress_title', 'Re-Audit in progress')}
+                        {t('star.reaudit_in_progress_title', 'Re-Audit in progress')}
                      </p>
                      <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
                         {t(
-                           'star_reaudit_sc_desc',
+                           'star.reaudit_sc_desc',
                            'The laboratory is currently re-audit across Safety Compliance and Self-Audit.'
                         )}
                      </p>
@@ -1858,11 +1854,11 @@ export default function StarLabMonitoringPage() {
                            type="button"
                            onClick={() => setSelectedAttempt(historySnapshots[0].attempt)}
                            className="mt-5 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary hover:bg-selected text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer"
-                           title={t('star_view_archived_attempt', 'View Archived Attempt')}
+                           title={t('star.view_archived_attempt', 'View Archived Attempt')}
                         >
                            <FileClock size={15} />
                            <span className="leading-none">
-                              {t('star_view_archived_attempt', 'View Archived Attempt')}
+                              {t('star.view_archived_attempt', 'View Archived Attempt')}
                            </span>
                         </button>
                      )}
@@ -1871,11 +1867,11 @@ export default function StarLabMonitoringPage() {
                   <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Clock size={48} className="mb-2 opacity-40 text-primary" />
                      <p className="text-lg font-bold text-secondary">
-                        {t('star_sc_empty_title', 'Awaiting submission')}
+                        {t('star.sc_empty_title', 'Awaiting submission')}
                      </p>
                      <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
                         {t(
-                           'star_sc_empty_desc',
+                           'star.sc_empty_desc',
                            'Lab has not submitted the Safety Compliance self‑evaluation yet.'
                         )}
                      </p>
@@ -1929,18 +1925,18 @@ export default function StarLabMonitoringPage() {
                                           <span className="text-xs font-bold text-primary">
                                              {isScIncomplete
                                                 ? t(
-                                                   'star_sc_incomplete_title',
+                                                   'star.sc_incomplete_title',
                                                    'Safety Compliance Incomplete'
                                                 )
                                                 : t(
-                                                   'star_sc_submitted_title',
+                                                   'star.sc_submitted_title',
                                                    'Safety Compliance Submitted'
                                                 )}
                                           </span>
                                        </div>
                                        <p className="text-xs text-secondary mt-0.5">
                                           {passedDateStr
-                                             ? `${isScIncomplete ? `${t('star_archived_on', 'Archived on')}: ` : ''}${new Date(passedDateStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}, ${new Date(passedDateStr).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`
+                                             ? `${isScIncomplete ? `${t('star.archived_on', 'Archived on')}: ` : ''}${formatDatetime(passedDateStr)}`
                                              : '15 Safety Compliance Items Compliant'}
                                        </p>
                                     </div>
@@ -1956,8 +1952,8 @@ export default function StarLabMonitoringPage() {
                               <span className="text-secondary font-medium">Total:</span>
                               <span className="font-bold text-primary">
                                  {activeSnapshot && !isSnapshotScSubmitted
-                                    ? `${scStats.answered} / ${scStats.total} Items Answered`
-                                    : `${scStats.total} Items`}
+                                    ? t('star.items_answered_count', { answered: scStats.answered, total: scStats.total })
+                                    : `${scStats.total} ${t('star.items', 'Items')}`}
                               </span>
                            </div>
 
@@ -1966,21 +1962,21 @@ export default function StarLabMonitoringPage() {
                            {/* Compliant */}
                            <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
                               <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
-                              <span className="font-medium text-secondary">Compliant:</span>
+                              <span className="font-medium text-secondary">{t('star.compliant_label', 'Compliant')}:</span>
                               <span>{scStats.compliant}</span>
                            </div>
 
                            {/* Violations */}
                            <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-red text-red text-xs font-bold leading-none border border-red/20 whitespace-nowrap">
                               <span className="w-1.5 h-1.5 rounded-full bg-red shrink-0" />
-                              <span className="font-medium text-secondary">Violations:</span>
+                              <span className="font-medium text-secondary">{t('star.violations_label', 'Violations')}:</span>
                               <span>{scStats.violations}</span>
                            </div>
 
                            {/* Open RTP */}
                            <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-orange text-orange text-xs font-bold leading-none border border-orange/20 whitespace-nowrap">
                               <span className="w-1.5 h-1.5 rounded-full bg-orange shrink-0" />
-                              <span className="font-medium text-secondary">Open RTP:</span>
+                              <span className="font-medium text-secondary">{t('star.open_rtp_label', 'Open RTP')}:</span>
                               <span>{scStats.openRtps}</span>
                            </div>
                         </div>
@@ -1995,23 +1991,23 @@ export default function StarLabMonitoringPage() {
                            <thead>
                               <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
                                  <th className="py-3.5 px-3 w-12 text-center">
-                                    {t('star_th_no', 'No.')}
+                                    {t('star.th_no', 'No.')}
                                  </th>
                                  <th className="py-3.5 px-4 border-l border-light-gray/50">
-                                    {t('star_th_sc_item', 'Safety Compliance Item')}
+                                    {t('star.th_sc_item', 'Safety Compliance Item')}
                                  </th>
                                  <th className="py-3.5 px-3 w-[150px] min-w-[140px] text-center border-l border-light-gray/50">
-                                    {t('star_th_evaluation', 'Evaluation')}
+                                    {t('star.th_evaluation', 'Evaluation')}
                                  </th>
                                  <th className="py-3.5 px-3.5 w-[260px] min-w-[240px] border-l border-light-gray/50">
-                                    {t('star_th_evidence_remark', 'Evidence & Remark')}
+                                    {t('star.th_evidence_remark', 'Evidence & Remark')}
                                  </th>
                                  <th className="py-3.5 px-2 w-[115px] min-w-[105px] text-center border-l border-light-gray/50">
-                                    {t('star_th_rtp', 'RTP')}
+                                    {t('star.th_rtp', 'RTP')}
                                  </th>
                                  {!activeSnapshot && !isArchivedCycle && (
                                     <th className="py-3.5 px-3 w-[170px] min-w-[160px] text-center border-l border-light-gray/50">
-                                       {t('star_th_action', 'Action')}
+                                       {t('star.th_action', 'Action')}
                                     </th>
                                  )}
                               </tr>
@@ -2055,12 +2051,12 @@ export default function StarLabMonitoringPage() {
                                           <div className="flex items-center justify-center">
                                              {hasViolation ? (
                                                 <span className="inline-flex items-center justify-center font-bold text-red bg-light-red w-[120px] py-1.5 leading-none rounded-full text-xs border border-red/20 whitespace-nowrap">
-                                                   <span>{t('star_violation', 'Violation')}</span>
+                                                   <span>{t('star.violation', 'Violation')}</span>
                                                 </span>
                                              ) : isNoViolation ? (
                                                 <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-[120px] py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
                                                    <span>
-                                                      {t('star_no_violation', 'No Violation')}
+                                                      {t('star.no_violation', 'No Violation')}
                                                    </span>
                                                 </span>
                                              ) : (
@@ -2138,7 +2134,7 @@ export default function StarLabMonitoringPage() {
                                                                className="text-slate-600 shrink-0"
                                                             />
                                                             <span>
-                                                               {t('star_th_remark', 'Remark')}:
+                                                               {t('results.remark', 'Remark')}:
                                                             </span>
                                                          </div>
                                                          <p className="text-secondary pl-3">
@@ -2179,11 +2175,11 @@ export default function StarLabMonitoringPage() {
                                                 title={
                                                    rtp.status === 'OPEN'
                                                       ? t(
-                                                         'star_rtp_open_cannot_verify_tip',
+                                                         'star.rtp_open_cannot_verify_tip',
                                                          'Awaiting laboratory submission before verification'
                                                       )
                                                       : t(
-                                                         'star_click_view_rtp',
+                                                         'star.click_view_rtp',
                                                          'Click to view & manage Corrective Action Plan'
                                                       )
                                                 }
@@ -2191,10 +2187,10 @@ export default function StarLabMonitoringPage() {
                                                 <Eye size={12} className="shrink-0" />
                                                 <span>
                                                    {rtp.status === 'COMPLETED'
-                                                      ? t('star_rtp_status_submitted', 'Submitted')
+                                                      ? t('results.submitted', 'Submitted')
                                                       : rtp.status === 'VERIFIED'
-                                                         ? t('star_rtp_status_verified', 'Verified')
-                                                         : t('star_rtp_status_open', 'Open')}
+                                                         ? t('star.rtp_status_verified', 'Verified')
+                                                         : t('star.rtp_status_open', 'Open')}
                                                 </span>
                                              </button>
                                           ) : (
@@ -2219,7 +2215,7 @@ export default function StarLabMonitoringPage() {
                                                    >
                                                       <RotateCcw size={11} />
                                                       <span>
-                                                         {t('star_remove_flag_btn', 'Remove Flag')}
+                                                         {t('star.remove_flag_btn', 'Remove Flag')}
                                                       </span>
                                                    </button>
                                                 ) : !hasViolation ? (
@@ -2271,11 +2267,11 @@ export default function StarLabMonitoringPage() {
                <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                   <Lock size={48} className="mb-2 opacity-40 text-primary" />
                   <p className="text-lg font-bold text-secondary">
-                     {t('star_sa_not_started_title', 'Self-Audit not started')}
+                     {t('star.sa_not_started_title', 'Self-Audit not started')}
                   </p>
                   <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
                      {t(
-                        'star_sa_not_started_desc',
+                        'star.sa_not_started_desc',
                         'This attempt was archived before reaching the Self-Audit stage.'
                      )}
                   </p>
@@ -2288,11 +2284,11 @@ export default function StarLabMonitoringPage() {
                   <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Clock size={48} className="mb-2 opacity-40 text-primary" />
                      <p className="text-lg font-bold text-secondary">
-                        {t('star_reaudit_in_progress_title', 'Re-Audit in progress')}
+                        {t('star.reaudit_in_progress_title', 'Re-Audit in progress')}
                      </p>
                      <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
                         {t(
-                           'star_reaudit_sa_desc',
+                           'star.reaudit_sa_desc',
                            'The laboratory is currently re-audit across Safety Compliance and Self-Audit.'
                         )}
                      </p>
@@ -2301,11 +2297,11 @@ export default function StarLabMonitoringPage() {
                            type="button"
                            onClick={() => setSelectedAttempt(historySnapshots[0].attempt)}
                            className="mt-5 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary hover:bg-selected text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer"
-                           title={t('star_view_archived_attempt', 'View Archived Attempt')}
+                           title={t('star.view_archived_attempt', 'View Archived Attempt')}
                         >
                            <FileClock size={15} />
                            <span className="leading-none">
-                              {t('star_view_archived_attempt', 'View Archived Attempt')}
+                              {t('star.view_archived_attempt', 'View Archived Attempt')}
                            </span>
                         </button>
                      )}
@@ -2314,10 +2310,10 @@ export default function StarLabMonitoringPage() {
                   <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Clock size={48} className="mb-2 opacity-40 text-primary" />
                      <p className="text-lg font-bold text-secondary">
-                        {t('star_sa_empty_title', 'Awaiting submission')}
+                        {t('star.sa_empty_title', 'Awaiting submission')}
                      </p>
                      <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
-                        {t('star_sa_empty_desc', 'Awaiting Self-Audit start by laboratory')}
+                        {t('star.sa_empty_desc', 'Awaiting Self-Audit start by laboratory')}
                      </p>
                   </div>
                )
@@ -2346,8 +2342,8 @@ export default function StarLabMonitoringPage() {
                                  <div className="flex items-center gap-1.5">
                                     <span className="text-xs font-bold text-primary">
                                        {isSaIncomplete
-                                          ? t('star_sa_incomplete_title', 'Self-Audit Incomplete')
-                                          : t('star_sa_submitted_title', 'Self-Audit Submitted')}
+                                          ? t('star.sa_incomplete_title', 'Self-Audit Incomplete')
+                                          : t('star.sa_submitted_title', 'Self-Audit Submitted')}
                                     </span>
                                  </div>
                                  <p className="text-xs text-secondary mt-0.5">
@@ -2392,7 +2388,7 @@ export default function StarLabMonitoringPage() {
                                           data?.cycle?.started_at;
 
                                        return saDateStr
-                                          ? `${isSaIncomplete ? `${t('star_archived_on', 'Archived on')}: ` : ''}${new Date(saDateStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}, ${new Date(saDateStr).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`
+                                          ? `${isSaIncomplete ? `${t('star.archived_on', 'Archived on')}: ` : ''}${formatDatetime(saDateStr)}`
                                           : '—';
                                     })()}
                                  </p>
@@ -2403,11 +2399,14 @@ export default function StarLabMonitoringPage() {
                            <div className="flex flex-wrap items-center h-9 gap-2 px-3 bg-field rounded-xl border border-light-gray/60 leading-none">
                               {/* Total Answered */}
                               <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
-                                 <span className="text-secondary font-medium">Total:</span>
+                                 <span className="text-secondary font-medium">{t('reports.total', 'Total')}:</span>
                                  <span className="font-bold text-primary">
                                     {isSaIncomplete
-                                       ? `${activeSaSummary?.answered_count ?? 0} / ${activeSaSummary?.total_items ?? 158} Items Answered`
-                                       : `${activeSaSummary?.total_items ?? selfAuditData?.summary?.total_items ?? 158} Items`}
+                                       ? t('star.items_answered_count', {
+                                            answered: activeSaSummary?.answered_count ?? 0,
+                                            total: activeSaSummary?.total_items ?? 158,
+                                         })
+                                       : `${activeSaSummary?.total_items ?? selfAuditData?.summary?.total_items ?? 158} ${t('star.items', 'Items')}`}
                                  </span>
                               </div>
 
@@ -2416,7 +2415,7 @@ export default function StarLabMonitoringPage() {
                               {/* Yes Compliant */}
                               <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
                                  <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
-                                 <span className="font-medium text-secondary">Yes:</span>
+                                 <span className="font-medium text-secondary">{t('reports.yes', 'Yes')}:</span>
                                  <span>
                                     {activeSaSummary?.yes_count ??
                                        selfAuditData?.summary?.yes_count ??
@@ -2427,7 +2426,7 @@ export default function StarLabMonitoringPage() {
                               {/* No RTP Triggers */}
                               <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-red text-red text-xs font-bold leading-none border border-red/20 whitespace-nowrap">
                                  <span className="w-1.5 h-1.5 rounded-full bg-red shrink-0" />
-                                 <span className="font-medium text-secondary">No:</span>
+                                 <span className="font-medium text-secondary">{t('reports.no', 'No')}:</span>
                                  <span>
                                     {activeSaSummary?.no_count ??
                                        selfAuditData?.summary?.no_count ??
@@ -2438,7 +2437,7 @@ export default function StarLabMonitoringPage() {
                               {/* N/A */}
                               <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-white text-secondary text-xs font-bold leading-none border border-light-gray whitespace-nowrap">
                                  <span className="w-1.5 h-1.5 rounded-full bg-secondary/60 shrink-0" />
-                                 <span className="font-medium text-secondary">N/A:</span>
+                                 <span className="font-medium text-secondary">{t('reports.na', 'N/A')}:</span>
                                  <span className="text-primary">
                                     {activeSaSummary?.na_count ??
                                        selfAuditData?.summary?.na_count ??
@@ -2449,7 +2448,7 @@ export default function StarLabMonitoringPage() {
                               {/* Open RTP */}
                               <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-orange text-orange text-xs font-bold leading-none border border-orange/20 whitespace-nowrap">
                                  <span className="w-1.5 h-1.5 rounded-full bg-orange shrink-0" />
-                                 <span className="font-medium text-secondary">Open RTP:</span>
+                                 <span className="font-medium text-secondary">{t('star.open_rtp_label', 'Open RTP')}:</span>
                                  <span>{selfAuditRtpStats.open}</span>
                               </div>
                            </div>
@@ -2458,7 +2457,7 @@ export default function StarLabMonitoringPage() {
                            <div className="flex items-center gap-2 shrink-0">
                               <div className="flex items-center gap-1.5 h-9 px-3 rounded-xl bg-gradient-to-r from-amber-50 to-yellow/10 border border-yellow/40 text-xs font-bold leading-none shrink-0">
                                  <span className="text-secondary font-medium text-[11px]">
-                                    {t('star_self_audit_rating', 'Self-Audit Rating')}:
+                                    {t('star.self_audit_rating', 'Self-Audit Rating')}:
                                  </span>
                                  {isSaIncomplete ? (
                                     <span className="text-secondary font-extrabold text-xs">—</span>
@@ -2507,7 +2506,10 @@ export default function StarLabMonitoringPage() {
                         </span>
                         <input
                            type="text"
-                           placeholder="Search checklist items, clauses..."
+                           placeholder={t(
+                              'star.search_checklist_placeholder',
+                              'Search checklist items, clauses...'
+                           )}
                            value={selfAuditSearchQuery}
                            onChange={(e) => setSelfAuditSearchQuery(e.target.value)}
                            className="w-full rounded-xl border border-light-gray bg-white pl-9 pr-4 py-2 text-primary text-xs focus:border-primary focus:outline-none transition"
@@ -2521,7 +2523,7 @@ export default function StarLabMonitoringPage() {
                            onChange={(e) => setSelfAuditSelectedElement(e.target.value)}
                            className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
                         >
-                           <option value="ALL">All 10 Elements</option>
+                           <option value="ALL">{t('star.all_10_elements', 'All 10 Elements')}</option>
                            {(selfAuditData?.elements || []).map((el) => (
                               <option key={el.element_id} value={el.element_id}>
                                  {el.element_code}: {el.element_name} ({Number(el.weightage) * 100}
@@ -2541,18 +2543,18 @@ export default function StarLabMonitoringPage() {
                            onChange={(e) => setSelfAuditResponseFilter(e.target.value as any)}
                            className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
                         >
-                           <option value="ALL">All Responses</option>
+                           <option value="ALL">{t('star.all_responses', 'All Responses')}</option>
                            <option value="NO">
-                              No (
+                              {t('reports.no', 'No')} (
                               {activeSaSummary?.no_count ?? selfAuditData?.summary?.no_count ?? 0})
                            </option>
                            <option value="YES">
-                              Yes (
+                              {t('reports.yes', 'Yes')} (
                               {activeSaSummary?.yes_count ?? selfAuditData?.summary?.yes_count ?? 0}
                               )
                            </option>
                            <option value="N/A">
-                              N/A (
+                              {t('reports.na', 'N/A')} (
                               {activeSaSummary?.na_count ?? selfAuditData?.summary?.na_count ?? 0})
                            </option>
                         </select>
@@ -2574,7 +2576,7 @@ export default function StarLabMonitoringPage() {
                               }}
                               className="bg-primary hover:bg-selected text-white px-3.5 py-2 rounded-xl font-bold text-xs shadow-xs transition active:scale-95 cursor-pointer shrink-0"
                            >
-                              {t('reset', 'Reset')}
+                              {t('common.reset', 'Reset')}
                            </button>
                         )}
                   </div>
@@ -2585,13 +2587,13 @@ export default function StarLabMonitoringPage() {
                         <Inbox size={48} className="mb-2 opacity-40 text-primary" />
                         <p className="text-lg font-bold text-secondary">
                            {t(
-                              'no_checklist_items_match',
+                              'star.no_checklist_items_match',
                               'No checklist items match the filter criteria.'
                            )}
                         </p>
                         <p className="text-sm font-medium text-secondary mt-1">
                            {t(
-                              'try_clearing_filters',
+                              'common.try_clearing_filters',
                               'Try clearing filters or changing your search term.'
                            )}
                         </p>
@@ -2603,20 +2605,20 @@ export default function StarLabMonitoringPage() {
                               <thead>
                                  <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
                                     <th className="py-3.5 pl-3 pr-2 w-10 text-center">
-                                       {t('star_th_no', 'No.')}
+                                       {t('star.th_no', 'No.')}
                                     </th>
                                     <th className="py-3.5 px-2.5 w-[110px] min-w-[100px] max-w-[120px] border-x border-light-gray/50">
-                                       {t('star_th_sub_element', 'Sub-Element')}
+                                       {t('star.th_sub_element', 'Sub-Element')}
                                     </th>
                                     <th className="py-3.5 pl-2 pr-4 min-w-[185px] max-w-[260px]">
-                                       {t('star_th_checklist_item', 'Checklist Item')}
+                                       {t('star.th_checklist_item', 'Checklist Item')}
                                     </th>
                                     <th className="py-3.5 px-4 min-w-[160px] max-w-[240px] border-x border-light-gray/50">
-                                       {t('star_th_expected_evidence', 'Expected Evidence')}
+                                       {t('star.th_expected_evidence', 'Expected Evidence')}
                                     </th>
                                     <th className="py-3.5 px-3 w-24 text-center">Response</th>
                                     <th className="py-3.5 px-3.5 w-[260px] min-w-[240px] border-l border-light-gray/50">
-                                       {t('star_th_evidence_remark', 'Evidence & Remark')}
+                                       {t('star.th_evidence_remark', 'Evidence & Remark')}
                                     </th>
                                     <th className="py-3.5 px-3 w-[115px] min-w-[105px] text-center border-l border-light-gray/50">
                                        RTP
@@ -2732,7 +2734,7 @@ export default function StarLabMonitoringPage() {
                                                    ) : (
                                                       <span className="text-xs text-secondary/50 font-medium italic">
                                                          {t(
-                                                            'star_no_specific_evidence',
+                                                            'star.no_specific_evidence',
                                                             'General compliance documentation'
                                                          )}
                                                       </span>
@@ -2745,15 +2747,15 @@ export default function StarLabMonitoringPage() {
                                           <td className="py-3.5 px-3 text-center align-top whitespace-nowrap w-24">
                                              {ans === 'YES' ? (
                                                 <span className="inline-flex items-center justify-center font-bold text-green bg-light-green px-2.5 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
-                                                   <span>{t('yes', 'Yes')}</span>
+                                                   <span>{t('reports.yes', 'Yes')}</span>
                                                 </span>
                                              ) : ans === 'NO' ? (
                                                 <span className="inline-flex items-center justify-center font-bold text-red bg-light-red px-2.5 py-1.5 leading-none rounded-full text-xs border border-red/20 whitespace-nowrap">
-                                                   <span>{t('no', 'No')}</span>
+                                                   <span>{t('reports.no', 'No')}</span>
                                                 </span>
                                              ) : ans === 'N/A' ? (
                                                 <span className="inline-flex items-center justify-center font-bold text-secondary bg-slate-100 px-2.5 py-1.5 leading-none rounded-full text-xs border border-slate-200 whitespace-nowrap">
-                                                   <span>N/A</span>
+                                                   <span>{t('reports.na', 'N/A')}</span>
                                                 </span>
                                              ) : (
                                                 <span className="text-secondary/40 font-medium">
@@ -2815,7 +2817,7 @@ export default function StarLabMonitoringPage() {
                                                             className="text-slate-600 shrink-0"
                                                          />
                                                          <span>
-                                                            {t('star_th_remark', 'Remark')}:
+                                                            {t('results.remark', 'Remark')}:
                                                          </span>
                                                       </div>
                                                       <p className="text-secondary pl-3">
@@ -2869,11 +2871,11 @@ export default function StarLabMonitoringPage() {
                                                    title={
                                                       rtp.status === 'OPEN'
                                                          ? t(
-                                                            'star_rtp_open_cannot_verify_tip',
+                                                            'star.rtp_open_cannot_verify_tip',
                                                             'Awaiting laboratory submission before verification'
                                                          )
                                                          : t(
-                                                            'star_click_view_rtp',
+                                                            'star.click_view_rtp',
                                                             'Click to view & manage Corrective Action Plan'
                                                          )
                                                    }
@@ -2882,15 +2884,15 @@ export default function StarLabMonitoringPage() {
                                                    <span>
                                                       {rtp.status === 'COMPLETED'
                                                          ? t(
-                                                            'star_rtp_status_submitted',
+                                                            'results.submitted',
                                                             'Submitted'
                                                          )
                                                          : rtp.status === 'VERIFIED'
                                                             ? t(
-                                                               'star_rtp_status_verified',
+                                                               'star.rtp_status_verified',
                                                                'Verified'
                                                             )
-                                                            : t('star_rtp_status_open', 'Open')}
+                                                            : t('star.rtp_status_open', 'Open')}
                                                    </span>
                                                 </button>
                                              ) : (
@@ -2924,11 +2926,11 @@ export default function StarLabMonitoringPage() {
                   <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Clock size={48} className="mb-2 opacity-40 text-primary" />
                      <p className="text-lg font-bold text-secondary">
-                        {t('star_reaudit_in_progress_title', 'Re-Audit in progress')}
+                        {t('star.reaudit_in_progress_title', 'Re-Audit in progress')}
                      </p>
                      <p className="text-sm font-medium text-secondary mt-1">
                         {t(
-                           'star_reaudit_sc_desc',
+                           'star.reaudit_sc_desc',
                            'The laboratory is currently re-audit across Safety Compliance and Self-Audit.'
                         )}
                      </p>
@@ -2937,11 +2939,11 @@ export default function StarLabMonitoringPage() {
                            type="button"
                            onClick={() => setSelectedAttempt(historySnapshots[0].attempt)}
                            className="mt-5 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary hover:bg-selected text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer"
-                           title={t('star_view_archived_attempt', 'View Archived Attempt')}
+                           title={t('star.view_archived_attempt', 'View Archived Attempt')}
                         >
                            <FileClock size={15} />
                            <span className="leading-none">
-                              {t('star_view_archived_attempt', 'View Archived Attempt')}
+                              {t('star.view_archived_attempt', 'View Archived Attempt')}
                            </span>
                         </button>
                      )}
@@ -2950,11 +2952,11 @@ export default function StarLabMonitoringPage() {
                   <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Clock size={48} className="mb-2 opacity-40 text-primary" />
                      <p className="text-lg font-bold text-secondary">
-                        {t('star_rtp_tab_empty_title', 'Awaiting submission')}
+                        {t('star.rtp_tab_empty_title', 'Awaiting submission')}
                      </p>
                      <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
                         {t(
-                           'star_sc_empty_desc',
+                           'star.sc_empty_desc',
                            'Lab has not submitted the Safety Compliance self‑evaluation yet.'
                         )}
                      </p>
@@ -2964,11 +2966,11 @@ export default function StarLabMonitoringPage() {
                <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                   <CheckCircle2 size={48} className="mb-2 text-green opacity-70" />
                   <p className="text-lg font-bold text-secondary">
-                     {t('star_rtp_no_action_required', 'No corrective action required')}
+                     {t('star.rtp_no_action_required', 'No corrective action required')}
                   </p>
                   <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
                      {t(
-                        'star_rtp_no_action_required_desc',
+                        'star.rtp_no_action_required_desc',
                         'All safety compliance items and checklist elements are compliant.'
                      )}
                   </p>
@@ -3007,11 +3009,11 @@ export default function StarLabMonitoringPage() {
                            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                               <Lock size={48} className="mb-2 opacity-40 text-primary" />
                               <p className="text-lg font-bold text-secondary">
-                                 {t('star_av_not_started_title', 'Audit Verification not started')}
+                                 {t('star.av_not_started_title', 'Audit Verification not started')}
                               </p>
                               <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
                                  {t(
-                                    'star_av_not_started_desc',
+                                    'star.av_not_started_desc',
                                     'This attempt was archived before reaching the Audit Verification stage.'
                                  )}
                               </p>
@@ -3095,7 +3097,7 @@ export default function StarLabMonitoringPage() {
                         activeSnapshot.created_at
                         : activeSnapshot.submitted_at || activeSnapshot.created_at;
                      const submittedDate = verifDateStr
-                        ? `${isVerificationIncomplete ? `${t('star_archived_on', 'Archived on')}: ` : ''}${new Date(verifDateStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}, ${new Date(verifDateStr).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`
+                        ? `${isVerificationIncomplete ? `${t('star.archived_on', 'Archived on')}: ` : ''}${formatDatetime(verifDateStr)}`
                         : '—';
 
                      return (
@@ -3125,14 +3127,14 @@ export default function StarLabMonitoringPage() {
                                        <div className="flex items-center gap-1.5">
                                           <span className="text-xs font-bold text-primary">
                                              {isVerified
-                                                ? t('star_audit_verified', 'Audit Verified')
+                                                ? t('star.audit_verified', 'Audit Verified')
                                                 : isVerificationIncomplete
                                                    ? t(
-                                                      'star_av_incomplete_title',
+                                                      'star.av_incomplete_title',
                                                       'Audit Verification Incomplete'
                                                    )
                                                    : t(
-                                                      'star_audit_verification_failed',
+                                                      'star.audit_verification_failed',
                                                       'Audit Verification Failed'
                                                    )}
                                           </span>
@@ -3148,12 +3150,12 @@ export default function StarLabMonitoringPage() {
                                     {/* Total Items */}
                                     <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
                                        <span className="text-secondary font-medium">
-                                          {t('total', 'Total')}:
+                                          {t('reports.total', 'Total')}:
                                        </span>
                                        <span className="font-bold text-primary">
                                           {isVerificationIncomplete
-                                             ? `${snapAnswered} / ${snapTotal} Items Answered`
-                                             : `${snapTotal} Items`}
+                                             ? t('star.items_answered_count', { answered: snapAnswered, total: snapTotal })
+                                             : `${snapTotal} ${t('star.items', 'Items')}`}
                                        </span>
                                     </div>
 
@@ -3162,21 +3164,21 @@ export default function StarLabMonitoringPage() {
                                     {/* YES Compliant */}
                                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
                                        <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
-                                       <span className="font-medium text-secondary">Yes:</span>
+                                       <span className="font-medium text-secondary">{t('reports.yes', 'Yes')}:</span>
                                        <span>{snapYes}</span>
                                     </div>
 
                                     {/* NO */}
                                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-red text-red text-xs font-bold leading-none border border-red/20 whitespace-nowrap">
                                        <span className="w-1.5 h-1.5 rounded-full bg-red shrink-0" />
-                                       <span className="font-medium text-secondary">No:</span>
+                                       <span className="font-medium text-secondary">{t('reports.no', 'No')}:</span>
                                        <span>{snapNo}</span>
                                     </div>
 
                                     {/* N/A */}
                                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-white text-secondary text-xs font-bold leading-none border border-light-gray whitespace-nowrap">
                                        <span className="w-1.5 h-1.5 rounded-full bg-secondary/60 shrink-0" />
-                                       <span className="font-medium text-secondary">N/A:</span>
+                                       <span className="font-medium text-secondary">{t('reports.na', 'N/A')}:</span>
                                        <span className="text-primary">{snapNa}</span>
                                     </div>
 
@@ -3186,13 +3188,13 @@ export default function StarLabMonitoringPage() {
                                           <div
                                              className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-orange text-orange text-xs font-bold leading-none border border-orange/20 whitespace-nowrap"
                                              title={t(
-                                                'star_revised_tooltip',
+                                                'star.revised_tooltip',
                                                 "Auditor's answer differs from the lab's self-audit answer"
                                              )}
                                           >
                                              <span className="w-1.5 h-1.5 rounded-full bg-orange shrink-0" />
                                              <span className="font-medium text-secondary">
-                                                {t('star_revised_title', 'Revised')}:
+                                                {t('star.revised_title', 'Revised')}:
                                              </span>
                                              <span>{snapDiscrepancies}</span>
                                           </div>
@@ -3205,7 +3207,7 @@ export default function StarLabMonitoringPage() {
                                     <div className="flex items-center gap-1.5 h-9 px-3 rounded-xl bg-gradient-to-r from-amber-50 to-yellow/10 border border-yellow/40 text-xs font-bold shrink-0">
                                        <span className="text-secondary font-medium text-[11px]">
                                           {t(
-                                             'star_auditor_verified_rating',
+                                             'star.auditor_verified_rating',
                                              'Auditor-Verified Rating'
                                           )}
                                           :
@@ -3250,7 +3252,10 @@ export default function StarLabMonitoringPage() {
                                  </span>
                                  <input
                                     type="text"
-                                    placeholder="Search checklist items, clauses, findings..."
+                                    placeholder={t(
+                                       'star.search_verification_findings_placeholder',
+                                       'Search checklist items, clauses, findings...'
+                                    )}
                                     value={selfAuditSearchQuery}
                                     onChange={(e) => setSelfAuditSearchQuery(e.target.value)}
                                     className="w-full rounded-xl border border-light-gray bg-white pl-9 pr-4 py-2 text-primary text-xs focus:border-primary focus:outline-none transition"
@@ -3264,7 +3269,7 @@ export default function StarLabMonitoringPage() {
                                     onChange={(e) => setSelfAuditSelectedElement(e.target.value)}
                                     className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
                                  >
-                                    <option value="ALL">All 10 Elements</option>
+                                    <option value="ALL">{t('star.all_10_elements', 'All 10 Elements')}</option>
                                     {(selfAuditData?.elements || []).map((el) => (
                                        <option key={el.element_id} value={el.element_id}>
                                           {el.element_code}: {el.element_name} (
@@ -3286,13 +3291,13 @@ export default function StarLabMonitoringPage() {
                                     }
                                     className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
                                  >
-                                    <option value="ALL">All Responses</option>
+                                    <option value="ALL">{t('star.all_responses', 'All Responses')}</option>
                                     <option value="DISCREPANCIES">
-                                       {t('star_revised_title', 'Revised')} ({snapDiscrepancies})
+                                       {t('star.revised_title', 'Revised')} ({snapDiscrepancies})
                                     </option>
-                                    <option value="NO">No ({snapNo})</option>
-                                    <option value="YES">Yes ({snapYes})</option>
-                                    <option value="N/A">N/A ({snapNa})</option>
+                                    <option value="NO">{t('reports.no', 'No')} ({snapNo})</option>
+                                    <option value="YES">{t('reports.yes', 'Yes')} ({snapYes})</option>
+                                    <option value="N/A">{t('reports.na', 'N/A')} ({snapNa})</option>
                                  </select>
                                  <span className="absolute inset-y-0 right-3 flex items-center text-secondary pointer-events-none">
                                     <ChevronDown size={14} />
@@ -3312,7 +3317,7 @@ export default function StarLabMonitoringPage() {
                                        }}
                                        className="bg-primary hover:bg-selected text-white px-3.5 py-2 rounded-xl font-bold text-xs shadow-xs transition active:scale-95 cursor-pointer shrink-0"
                                     >
-                                       {t('reset', 'Reset')}
+                                       {t('common.reset', 'Reset')}
                                     </button>
                                  )}
                            </div>
@@ -3323,13 +3328,13 @@ export default function StarLabMonitoringPage() {
                                  <Inbox size={48} className="mb-2 opacity-40 text-primary" />
                                  <p className="text-lg font-bold text-secondary">
                                     {t(
-                                       'no_checklist_items_match',
+                                       'star.no_checklist_items_match',
                                        'No checklist items match the filter criteria.'
                                     )}
                                  </p>
                                  <p className="text-sm font-medium text-secondary mt-1">
                                     {t(
-                                       'try_clearing_filters',
+                                       'common.try_clearing_filters',
                                        'Try clearing filters or changing your search term.'
                                     )}
                                  </p>
@@ -3366,11 +3371,11 @@ export default function StarLabMonitoringPage() {
                            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                               <Clock size={48} className="mb-2 opacity-40 text-primary" />
                               <p className="text-lg font-bold text-secondary">
-                                 {t('star_reaudit_in_progress_title', 'Re-Audit in progress')}
+                                 {t('star.reaudit_in_progress_title', 'Re-Audit in progress')}
                               </p>
                               <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
                                  {t(
-                                    'star_reaudit_va_desc',
+                                    'star.reaudit_va_desc',
                                     'Awaiting lab’s Self-Audit submission before Audit Verification can proceed.'
                                  )}
                               </p>
@@ -3379,11 +3384,11 @@ export default function StarLabMonitoringPage() {
                                     type="button"
                                     onClick={() => setSelectedAttempt(historySnapshots[0].attempt)}
                                     className="mt-5 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary hover:bg-selected text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer"
-                                    title={t('star_view_archived_attempt', 'View Archived Attempt')}
+                                    title={t('star.view_archived_attempt', 'View Archived Attempt')}
                                  >
                                     <FileClock size={15} />
                                     <span className="leading-none">
-                                       {t('star_view_archived_findings', 'View Archived Findings')}
+                                       {t('star.view_archived_findings', 'View Archived Findings')}
                                     </span>
                                  </button>
                               )}
@@ -3395,11 +3400,11 @@ export default function StarLabMonitoringPage() {
                         <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                            <Lock size={48} className="mb-2 opacity-40 text-primary" />
                            <p className="text-lg font-bold text-secondary">
-                              {t('star_av_empty_title', 'Verification not started')}
+                              {t('star.av_empty_title', 'Verification not started')}
                            </p>
                            <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
                               {t(
-                                 'star_av_empty_desc',
+                                 'star.av_empty_desc',
                                  'Awaiting lab’s Self-Audit submission before audit verification can proceed.'
                               )}
                            </p>
@@ -3412,11 +3417,11 @@ export default function StarLabMonitoringPage() {
                         <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                            <ShieldAlert size={48} className="mb-2 opacity-40 text-primary" />
                            <p className="text-lg font-bold text-secondary">
-                              {t('star_rtp_verification_required', 'RTP verification required')}
+                              {t('star.rtp_verification_required', 'RTP verification required')}
                            </p>
                            <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
                               {t(
-                                 'star_rtp_verification_required_desc',
+                                 'star.rtp_verification_required_desc',
                                  'Corrective Action Plan (RTP) from Safety Compliance and Self-Audit must be verified before an auditor can be assigned for Audit Verification.'
                               )}
                            </p>
@@ -3425,7 +3430,7 @@ export default function StarLabMonitoringPage() {
                               onClick={() => setActiveTab('RTP')}
                               className="mt-4 inline-flex items-center justify-center rounded-xl bg-primary hover:bg-selected px-4 py-2 text-sm font-bold text-white shadow-xs transition active:scale-95 cursor-pointer"
                            >
-                              <span>{t('star_review_open_rtps', 'Review & Verify Open RTPs')}</span>
+                              <span>{t('star.review_open_rtps', 'Review & Verify Open RTPs')}</span>
                            </button>
                         </div>
                      );
@@ -3451,66 +3456,17 @@ export default function StarLabMonitoringPage() {
                      const isPending = !isVerified && !isFailed;
 
                      const assignedAtDate = verificationAudit?.assigned_auditor_at
-                        ? `${new Date(verificationAudit.assigned_auditor_at).toLocaleDateString(
-                           'en-GB',
-                           {
-                              day: 'numeric',
-                              month: 'long',
-                              year: 'numeric',
-                           }
-                        )}, ${new Date(verificationAudit.assigned_auditor_at).toLocaleTimeString(
-                           'en-US',
-                           {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                              hour12: true,
-                           }
-                        )}`
+                        ? formatDatetime(verificationAudit.assigned_auditor_at)
                         : '—';
 
                      const failedAtDate = verificationAudit?.submitted_at
-                        ? `${new Date(verificationAudit.submitted_at).toLocaleDateString('en-GB', {
-                           day: 'numeric',
-                           month: 'long',
-                           year: 'numeric',
-                        })}, ${new Date(verificationAudit.submitted_at).toLocaleTimeString(
-                           'en-US',
-                           {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                              hour12: true,
-                           }
-                        )}`
+                        ? formatDatetime(verificationAudit.submitted_at)
                         : assignedAtDate;
 
                      const verifiedAtDate = verificationAudit?.submitted_at
-                        ? `${new Date(verificationAudit.submitted_at).toLocaleDateString('en-GB', {
-                           day: 'numeric',
-                           month: 'long',
-                           year: 'numeric',
-                        })}, ${new Date(verificationAudit.submitted_at).toLocaleTimeString(
-                           'en-US',
-                           {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                              hour12: true,
-                           }
-                        )}`
+                        ? formatDatetime(verificationAudit.submitted_at)
                         : verificationAudit?.assigned_auditor_at
-                           ? `${new Date(verificationAudit.assigned_auditor_at).toLocaleDateString(
-                              'en-GB',
-                              {
-                                 day: 'numeric',
-                                 month: 'long',
-                                 year: 'numeric',
-                              }
-                           )}, ${new Date(
-                              verificationAudit.assigned_auditor_at
-                           ).toLocaleTimeString('en-US', {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                              hour12: true,
-                           })}`
+                           ? formatDatetime(verificationAudit.assigned_auditor_at)
                            : '—';
 
                      return (
@@ -3527,13 +3483,13 @@ export default function StarLabMonitoringPage() {
                                        <div className="flex items-center gap-1.5">
                                           <span className="text-xs font-bold text-primary">
                                              {t(
-                                                'star_verification_pending',
+                                                'star.verification_pending',
                                                 'Verification Pending'
                                              )}
                                           </span>
                                        </div>
                                        <p className="text-xs text-secondary mt-0.5">
-                                          {t('star_auditor_assigned_on', 'Auditor assigned on')}{' '}
+                                          {t('star.auditor_assigned_on', 'Auditor assigned on')}{' '}
                                           {assignedAtDate}
                                        </p>
                                     </div>
@@ -3549,19 +3505,19 @@ export default function StarLabMonitoringPage() {
                                        <div className="flex items-center gap-1.5">
                                           <span className="text-xs font-bold text-primary">
                                              {t(
-                                                'star_audit_verification_failed',
+                                                'star.audit_verification_failed',
                                                 'Audit Verification Failed'
                                              )}
                                           </span>
                                           <span className="inline-flex items-center justify-center px-2.5 py-1.5 leading-none rounded-full text-xs font-bold bg-light-red text-red border border-red/20 whitespace-nowrap">
                                              {t(
-                                                'star_re_audit_required_badge',
+                                                'star.re_audit_required_badge',
                                                 'Re-Audit Required'
                                              )}
                                           </span>
                                        </div>
                                        <p className="text-xs text-secondary mt-0.5">
-                                          {t('star_failed_at', 'Failed at')} {failedAtDate}
+                                          {t('star.failed_at', 'Failed at')} {failedAtDate}
                                        </p>
                                     </div>
                                  </div>
@@ -3575,7 +3531,7 @@ export default function StarLabMonitoringPage() {
                                     <div>
                                        <div className="flex items-center gap-1.5">
                                           <span className="text-xs font-bold text-primary">
-                                             {t('star_audit_verified', 'Audit Verified')}
+                                             {t('star.audit_verified', 'Audit Verified')}
                                           </span>
                                        </div>
                                        <p className="text-xs text-secondary mt-0.5">
@@ -3591,7 +3547,7 @@ export default function StarLabMonitoringPage() {
                                     {/* Total Items */}
                                     <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
                                        <span className="text-secondary font-medium">
-                                          {t('total', 'Total')}:
+                                          {t('reports.total', 'Total')}:
                                        </span>
                                        <span className="font-bold text-primary">
                                           {verificationAuditData?.summary?.total_items || 158} Items
@@ -3603,21 +3559,21 @@ export default function StarLabMonitoringPage() {
                                     {/* YES Compliant */}
                                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
                                        <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
-                                       <span className="font-medium text-secondary">Yes:</span>
+                                       <span className="font-medium text-secondary">{t('reports.yes', 'Yes')}:</span>
                                        <span>{verificationAuditData?.summary?.yes_count ?? 0}</span>
                                     </div>
 
                                     {/* NO */}
                                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-red text-red text-xs font-bold leading-none border border-red/20 whitespace-nowrap">
                                        <span className="w-1.5 h-1.5 rounded-full bg-red shrink-0" />
-                                       <span className="font-medium text-secondary">No:</span>
+                                       <span className="font-medium text-secondary">{t('reports.no', 'No')}:</span>
                                        <span>{verificationAuditData?.summary?.no_count ?? 0}</span>
                                     </div>
 
                                     {/* N/A */}
                                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-white text-secondary text-xs font-bold leading-none border border-light-gray whitespace-nowrap">
                                        <span className="w-1.5 h-1.5 rounded-full bg-secondary/60 shrink-0" />
-                                       <span className="font-medium text-secondary">N/A:</span>
+                                       <span className="font-medium text-secondary">{t('reports.na', 'N/A')}:</span>
                                        <span className="text-primary">
                                           {verificationAuditData?.summary?.na_count ?? 0}
                                        </span>
@@ -3630,13 +3586,13 @@ export default function StarLabMonitoringPage() {
                                              <div
                                                 className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-orange text-orange text-xs font-bold leading-none border border-orange/20 whitespace-nowrap"
                                                 title={t(
-                                                   'star_revised_tooltip',
+                                                   'star.revised_tooltip',
                                                    "Auditor's answer differs from the lab's self-audit answer"
                                                 )}
                                              >
                                                 <span className="w-1.5 h-1.5 rounded-full bg-orange shrink-0" />
                                                 <span className="font-medium text-secondary">
-                                                   {t('star_revised_title', 'Revised')}:
+                                                   {t('star.revised_title', 'Revised')}:
                                                 </span>
                                                 <span>
                                                    {verificationAuditData?.summary?.discrepancy_count}
@@ -3650,7 +3606,7 @@ export default function StarLabMonitoringPage() {
                                     {/* Appointed Auditor */}
                                     <div className="flex items-center gap-1.5 px-2 py-1 text-xs">
                                        <span className="text-secondary font-medium">
-                                          {t('star_appointed_auditor_label', 'Appointed Auditor')}:
+                                          {t('star.appointed_auditor_label', 'Appointed Auditor')}:
                                        </span>
                                        <span className="font-bold text-primary">
                                           {assignedAuditor?.full_name || '—'}
@@ -3662,7 +3618,7 @@ export default function StarLabMonitoringPage() {
                                     {/* Faculty (no border, no bg color) */}
                                     <div className="flex items-center gap-1.5 px-2 py-1 text-xs">
                                        <span className="text-secondary font-medium">
-                                          {t('faculty', 'Faculty')}:
+                                          {t('common.faculty', 'Faculty')}:
                                        </span>
                                        <span className="font-semibold text-primary">
                                           {assignedAuditor?.faculty_name || '—'}
@@ -3674,7 +3630,7 @@ export default function StarLabMonitoringPage() {
                                           <div className="h-3.5 w-px bg-light-gray/80" />
                                           <div className="flex items-center gap-1.5 px-2 py-1 text-xs">
                                              <span className="text-secondary font-medium">
-                                                {t('email', 'Email')}:
+                                                {t('common.email', 'Email')}:
                                              </span>
                                              <span className="font-semibold text-primary">
                                                 {assignedAuditor.email}
@@ -3694,7 +3650,7 @@ export default function StarLabMonitoringPage() {
                                        className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-primary hover:bg-selected text-white text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
                                     >
                                        <RotateCcw size={13} />
-                                       <span>{t('star_reassign_auditor', 'Reassign Auditor')}</span>
+                                       <span>{t('star.reassign_auditor', 'Reassign Auditor')}</span>
                                     </button>
                                  )}
 
@@ -3703,7 +3659,7 @@ export default function StarLabMonitoringPage() {
                                        <div className="flex items-center gap-1.5 h-9 px-3 rounded-xl bg-gradient-to-r from-amber-50 to-yellow/10 border border-yellow/40 text-xs font-bold shrink-0">
                                           <span className="text-secondary font-medium text-[11px]">
                                              {t(
-                                                'star_auditor_verified_rating',
+                                                'star.auditor_verified_rating',
                                                 'Auditor-Verified Rating'
                                              )}
                                              :
@@ -3728,7 +3684,7 @@ export default function StarLabMonitoringPage() {
                                        >
                                           <Calculator size={13} />
                                           <span>
-                                             {t('star_rating_breakdown', 'Rating Breakdown')}
+                                             {t('star.rating_breakdown', 'Rating Breakdown')}
                                           </span>
                                        </button>
                                     </>
@@ -3741,13 +3697,13 @@ export default function StarLabMonitoringPage() {
                                  <Clock size={48} className="mb-2 opacity-40 text-primary" />
                                  <p className="text-lg font-bold text-secondary">
                                     {t(
-                                       'star_awaiting_verification_findings_title',
+                                       'star.awaiting_verification_findings_title',
                                        'Awaiting auditor verification findings'
                                     )}
                                  </p>
                                  <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
                                     {t(
-                                       'star_awaiting_verification_findings_desc',
+                                       'star.awaiting_verification_findings_desc',
                                        'Cross-faculty auditor has been appointed and is currently conducting the evaluation across the 158 checklist items. Findings, score breakdown, and verification outcome will appear here once submitted.'
                                     )}
                                  </p>
@@ -3763,7 +3719,10 @@ export default function StarLabMonitoringPage() {
                                        </span>
                                        <input
                                           type="text"
-                                          placeholder="Search checklist items, clauses, findings..."
+                                          placeholder={t(
+                                             'star.search_verification_findings_placeholder',
+                                             'Search checklist items, clauses, findings...'
+                                          )}
                                           value={selfAuditSearchQuery}
                                           onChange={(e) => setSelfAuditSearchQuery(e.target.value)}
                                           className="w-full rounded-xl border border-light-gray bg-white pl-9 pr-4 py-2 text-primary text-xs focus:border-primary focus:outline-none transition"
@@ -3779,7 +3738,7 @@ export default function StarLabMonitoringPage() {
                                           }
                                           className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
                                        >
-                                          <option value="ALL">All 10 Elements</option>
+                                          <option value="ALL">{t('star.all_10_elements', 'All 10 Elements')}</option>
                                           {(
                                              verificationAuditData?.elements ||
                                              selfAuditData?.elements ||
@@ -3805,21 +3764,21 @@ export default function StarLabMonitoringPage() {
                                           }
                                           className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
                                        >
-                                          <option value="ALL">All Responses</option>
+                                          <option value="ALL">{t('star.all_responses', 'All Responses')}</option>
                                           <option value="DISCREPANCIES">
-                                             {t('star_revised_title', 'Revised')} (
+                                             {t('star.revised_title', 'Revised')} (
                                              {verificationAuditData?.summary?.discrepancy_count ??
                                                 0}
                                              )
                                           </option>
                                           <option value="NO">
-                                             No ({verificationAuditData?.summary?.no_count ?? 0})
+                                             {t('reports.no', 'No')} ({verificationAuditData?.summary?.no_count ?? 0})
                                           </option>
                                           <option value="YES">
-                                             Yes ({verificationAuditData?.summary?.yes_count ?? 0})
+                                             {t('reports.yes', 'Yes')} ({verificationAuditData?.summary?.yes_count ?? 0})
                                           </option>
                                           <option value="N/A">
-                                             N/A ({verificationAuditData?.summary?.na_count ?? 0})
+                                             {t('reports.na', 'N/A')} ({verificationAuditData?.summary?.na_count ?? 0})
                                           </option>
                                        </select>
                                        <span className="absolute inset-y-0 right-3 flex items-center text-secondary pointer-events-none">
@@ -3840,7 +3799,7 @@ export default function StarLabMonitoringPage() {
                                              }}
                                              className="bg-primary hover:bg-selected text-white px-3.5 py-2 rounded-xl font-bold text-xs shadow-xs transition active:scale-95 cursor-pointer shrink-0"
                                           >
-                                             {t('reset', 'Reset')}
+                                             {t('common.reset', 'Reset')}
                                           </button>
                                        )}
                                  </div>
@@ -3851,13 +3810,13 @@ export default function StarLabMonitoringPage() {
                                        <Inbox size={48} className="mb-2 opacity-40 text-primary" />
                                        <p className="text-lg font-bold text-secondary">
                                           {t(
-                                             'no_checklist_items_match',
+                                             'star.no_checklist_items_match',
                                              'No checklist items match the filter criteria.'
                                           )}
                                        </p>
                                        <p className="text-sm font-medium text-secondary mt-1">
                                           {t(
-                                             'try_clearing_filters',
+                                             'common.try_clearing_filters',
                                              'Try clearing filters or changing your search term.'
                                           )}
                                        </p>
@@ -3883,11 +3842,11 @@ export default function StarLabMonitoringPage() {
                      <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                         <UserCheck size={48} className="mb-2 opacity-40 text-primary" />
                         <p className="text-lg font-bold text-secondary">
-                           {t('star_ready_for_assignment_title', 'Ready for auditor assignment')}
+                           {t('star.ready_for_assignment_title', 'Ready for auditor assignment')}
                         </p>
                         <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
                            {t(
-                              'star_ready_for_assignment_desc',
+                              'star.ready_for_assignment_desc',
                               'All prerequisite Safety Compliance, Self-Audit, and associated RTP submissions have been completed and submitted. A cross-faculty auditor may now be assigned for verification.'
                            )}
                         </p>
@@ -3897,7 +3856,7 @@ export default function StarLabMonitoringPage() {
                               onClick={() => setIsAssignModalOpen(true)}
                               className="mt-4 inline-flex items-center justify-center rounded-xl bg-primary hover:bg-selected px-4 py-2 text-sm font-bold text-white shadow-xs transition active:scale-95 cursor-pointer"
                            >
-                              <span>{t('star_assign_auditor', 'Assign Auditor')}</span>
+                              <span>{t('star.assign_auditor', 'Assign Auditor')}</span>
                            </button>
                         )}
                      </div>
@@ -3911,11 +3870,11 @@ export default function StarLabMonitoringPage() {
                <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                   <Lock size={48} className="mb-2 opacity-40 text-primary" />
                   <p className="text-lg font-bold text-secondary">
-                     {t('star_cd_not_started_title', 'Not yet ready for committee decision')}
+                     {t('star.cd_not_started_title', 'Not yet ready for committee decision')}
                   </p>
                   <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
                      {t(
-                        'star_cd_not_started_desc',
+                        'star.cd_not_started_desc',
                         'This attempt was archived before reaching the Committee Decision stage.'
                      )}
                   </p>
@@ -3928,31 +3887,38 @@ export default function StarLabMonitoringPage() {
                      </div>
                      <div>
                         <h2 className="text-lg font-bold text-primary">
-                           Committee decision recorded
+                           {t('star.committee_decision_recorded_title', 'Committee decision recorded')}
                         </h2>
                         <p className="mt-1 text-xs font-medium text-secondary">
-                           The committee&apos;s final decision has been recorded.
+                           {t(
+                              'star.committee_decision_recorded_desc',
+                              'The committee’s final decision has been recorded.'
+                           )}
                         </p>
                      </div>
                   </div>
 
                   <div className="mt-5 flex flex-col gap-4 rounded-xl border border-primary/15 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
                      <div>
-                        <p className="text-xs font-semibold text-secondary">Final Awarded Rating</p>
+                        <p className="text-xs font-semibold text-secondary">
+                           {t('reports.final_awarded_rating', 'Final Awarded Rating')}
+                        </p>
                         <p className="mt-0.5 text-3xl font-extrabold leading-tight text-primary">
                            {Number(data.cycle.committee_decision.awarded_star).toFixed(2)}{' '}
                            <span className="text-3xl text-yellow">★</span>
                         </p>
                      </div>
                      <div className="rounded-lg border border-light-gray bg-white px-4 py-3 sm:min-w-[290px]">
-                        <p className="text-xs font-semibold text-secondary">Award Validity</p>
+                        <p className="text-xs font-semibold text-secondary">
+                           {t('reports.validity_period', 'Award Validity')}
+                        </p>
                         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                            <span className="font-bold text-primary">
                               {formatCommitteeDate(
                                  data.cycle.committee_decision.valid_from.slice(0, 10)
                               )}
                            </span>
-                           <span className="text-secondary">to</span>
+                           <span className="text-secondary">{t('reports.to_connector', 'to')}</span>
                            <span className="font-bold text-primary">
                               {formatCommitteeDate(
                                  data.cycle.committee_decision.valid_until.slice(0, 10)
@@ -3966,22 +3932,22 @@ export default function StarLabMonitoringPage() {
                      <div className="rounded-xl border border-light-gray bg-slate-50 p-4">
                         <h3 className="flex items-center gap-2 border-b border-light-gray pb-2.5 text-base font-bold text-primary">
                            <ClipboardCheck size={17} className="text-primary" />
-                           <span>Decision Summary</span>
+                           <span>{t('star.committee_decision_summary', 'Decision Summary')}</span>
                         </h3>
                         <div className="mt-3 space-y-2.5">
                            <div className="space-y-1">
                               <span className="block text-xs font-semibold text-secondary">
-                                 Decision
+                                 {t('reports.decision', 'Decision')}
                               </span>
                               <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border border-green/20 bg-light-green text-green whitespace-nowrap w-fit">
                                  {data.cycle.committee_decision.decision === 'AWARD_AS_PROPOSED'
-                                    ? 'Award As Proposed'
-                                    : 'Change Star Rating'}
+                                    ? t('star.committee_award_as_proposed', 'Award As Proposed')
+                                    : t('star.committee_change_star_rating', 'Change Star Rating')}
                               </span>
                            </div>
                            <div className="space-y-1">
                               <span className="text-xs font-semibold text-secondary">
-                                 Proposed Star Rating
+                                 {t('reports.proposed_star_rating', 'Proposed Star Rating')}
                               </span>
                               <span className="block text-sm font-bold text-primary">
                                  {Number(data.cycle.committee_decision.proposed_star).toFixed(2)} ★
@@ -3990,7 +3956,7 @@ export default function StarLabMonitoringPage() {
                            {data.cycle.committee_decision.decision === 'CHANGE_STAR_RATING' && (
                               <div className="space-y-1 border-t border-light-gray pt-2.5">
                                  <span className="text-xs font-semibold text-secondary">
-                                    Final Awarded Rating
+                                    {t('reports.final_awarded_rating', 'Final Awarded Rating')}
                                  </span>
                                  <span className="block text-sm font-bold text-primary">
                                     {Number(data.cycle.committee_decision.awarded_star).toFixed(2)}{' '}
@@ -4004,12 +3970,12 @@ export default function StarLabMonitoringPage() {
                      <div className="rounded-xl border border-light-gray bg-slate-50 p-4">
                         <h3 className="flex items-center gap-2 border-b border-light-gray pb-2.5 text-base font-bold text-primary">
                            <CalendarDays size={17} className="text-primary" />
-                           <span>Committee Meeting Details</span>
+                           <span>{t('star.committee_meeting_details', 'Committee Meeting Details')}</span>
                         </h3>
                         <div className="mt-3 space-y-2.5">
                            <div className="space-y-1">
                               <span className="text-xs font-semibold text-secondary">
-                                 Meeting Date
+                                 {t('reports.meeting_date', 'Meeting Date')}
                               </span>
                               <span className="block text-sm font-bold text-primary">
                                  {formatCommitteeDate(
@@ -4019,7 +3985,7 @@ export default function StarLabMonitoringPage() {
                            </div>
                            <div className="space-y-1">
                               <span className="text-xs font-semibold text-secondary block">
-                                 Meeting Minutes
+                                 {t('reports.meeting_minutes_notes', 'Meeting Minutes')}
                               </span>
                               {(() => {
                                  const minutes = parseEvidenceFile(
@@ -4046,7 +4012,9 @@ export default function StarLabMonitoringPage() {
                                        className="inline-flex max-w-full items-center gap-1 text-sm font-bold text-primary underline hover:text-selected"
                                     >
                                        <Paperclip size={13} className="shrink-0" />
-                                       <span className="truncate">Open link</span>
+                                       <span className="truncate">
+                                          {t('star.committee_open_link', 'Open link')}
+                                       </span>
                                     </a>
                                  ) : (
                                     <span className="block text-xs font-medium text-secondary/40">
@@ -4057,7 +4025,9 @@ export default function StarLabMonitoringPage() {
                            </div>
                            {data.cycle.committee_decision.remarks && (
                               <div className="pt-1">
-                                 <p className="text-xs font-semibold text-secondary">Remark</p>
+                                 <p className="text-xs font-semibold text-secondary">
+                                    {t('reports.remark_label', 'Remark')}
+                                 </p>
                                  <p className="mt-1 whitespace-pre-wrap text-sm font-medium leading-relaxed text-primary">
                                     {data.cycle.committee_decision.remarks}
                                  </p>
@@ -4065,7 +4035,9 @@ export default function StarLabMonitoringPage() {
                            )}
                            {!data.cycle.committee_decision.remarks && (
                               <div className="pt-1">
-                                 <p className="text-xs font-semibold text-secondary">Remark</p>
+                                 <p className="text-xs font-semibold text-secondary">
+                                    {t('reports.remark_label', 'Remark')}
+                                 </p>
                                  <p className="mt-1 text-xs font-medium text-secondary/40">
                                     —
                                  </p>
@@ -4077,12 +4049,12 @@ export default function StarLabMonitoringPage() {
                      <div className="rounded-xl border border-light-gray bg-slate-50 p-4 md:col-span-2">
                         <h3 className="flex items-center gap-2 border-b border-light-gray pb-2.5 text-base font-bold text-primary">
                            <Clock size={17} className="text-primary" />
-                           <span>Audit Trail</span>
+                           <span>{t('star.committee_audit_trail', 'Audit Trail')}</span>
                         </h3>
                         <div className="mt-3 grid gap-4 sm:grid-cols-2">
                            <div className="space-y-1">
                               <span className="text-xs font-semibold text-secondary">
-                                 Recorded By
+                                 {t('reports.recorded_by', 'Recorded By')}
                               </span>
                               <span className="block text-sm font-bold text-primary">
                                  {data.cycle.committee_decision.recorder?.full_name || '—'}{' '}
@@ -4095,20 +4067,12 @@ export default function StarLabMonitoringPage() {
                            </div>
                            <div className="space-y-1">
                               <span className="text-xs font-semibold text-secondary">
-                                 Recorded At
+                                 {t('reports.recorded_at', 'Recorded At')}
                               </span>
                               <span className="block text-sm font-bold text-primary">
-                                 {new Date(
-                                    data.cycle.committee_decision.recorded_at
-                                 ).toLocaleDateString('en-GB', {
-                                    day: 'numeric',
-                                    month: 'long',
-                                    year: 'numeric',
-                                 })}
+                                 {formatLocalizedDate(new Date(data.cycle.committee_decision.recorded_at))}
                                  {', '}
-                                 {new Date(
-                                    data.cycle.committee_decision.recorded_at
-                                 ).toLocaleTimeString('en-US', {
+                                 {new Date(data.cycle.committee_decision.recorded_at).toLocaleTimeString('en-US', {
                                     hour: 'numeric',
                                     minute: '2-digit',
                                  })}
@@ -4123,11 +4087,11 @@ export default function StarLabMonitoringPage() {
                <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                   <Lock size={48} className="mb-2 opacity-40 text-primary" />
                   <p className="text-lg font-bold text-secondary">
-                     {t('star_cd_empty_title', 'Not yet ready for committee decision')}
+                     {t('star.cd_empty_title', 'Not yet ready for committee decision')}
                   </p>
                   <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
                      {t(
-                        'star_cd_empty_desc',
+                        'star.cd_empty_desc',
                         'Awaiting completion of Audit Verification before committee decision can be recorded.'
                      )}
                   </p>
@@ -4136,11 +4100,11 @@ export default function StarLabMonitoringPage() {
                <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                   <Lock size={48} className="mb-2 opacity-40 text-primary" />
                   <p className="text-lg font-bold text-secondary">
-                     {t('star_cd_archived_none_title', 'No Committee Decision Recorded')}
+                     {t('star.cd_archived_none_title', 'No Committee Decision Recorded')}
                   </p>
                   <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
                      {t(
-                        'star_cd_archived_none_desc',
+                        'star.cd_archived_none_desc',
                         'This past audit cycle concluded without a final Committee Decision endorsement.'
                      )}
                   </p>
@@ -4148,9 +4112,14 @@ export default function StarLabMonitoringPage() {
             ) : !isSuperAdmin ? (
                <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                   <Lock size={48} className="mb-2 opacity-40 text-primary" />
-                  <p className="text-lg font-bold text-secondary">Committee decision pending</p>
+                  <p className="text-lg font-bold text-secondary">
+                     {t('star.committee_decision_pending', 'Committee decision pending')}
+                  </p>
                   <p className="text-sm font-medium text-secondary mt-1">
-                     Only a Super Admin can record the committee decision.
+                     {t(
+                        'star.committee_super_admin_only',
+                        'Only a Super Admin can record the committee decision.'
+                     )}
                   </p>
                </div>
             ) : (
@@ -4162,23 +4131,30 @@ export default function StarLabMonitoringPage() {
                   }}
                >
                   <div className="mb-4">
-                     <h2 className="text-lg font-bold text-primary">Record Committee Decision</h2>
+                     <h2 className="text-lg font-bold text-primary">
+                        {t('star.committee_record_decision', 'Record Committee Decision')}
+                     </h2>
                   </div>
 
                   <div className="rounded-xl border border-primary/15 bg-slate-50 p-4">
-                     <p className="text-xs font-semibold text-secondary">Proposed Star Rating</p>
+                     <p className="text-xs font-semibold text-secondary">
+                        {t('reports.proposed_star_rating', 'Proposed Star Rating')}
+                     </p>
                      <p className="mt-0.5 text-3xl font-extrabold leading-tight text-primary">
                         {proposedCommitteeStar.toFixed(2)} <span className="text-3xl text-yellow">★</span>
                      </p>
                      <p className="mt-1 text-xs text-secondary">
-                        Calculated from the Audit Verification stage.
+                        {t(
+                           'star.committee_calculated_from_verification',
+                           'Calculated from the Audit Verification stage.'
+                        )}
                      </p>
                   </div>
 
                   <div className="mt-5 space-y-2">
                      <label className="text-xs text-secondary font-semibold flex items-center gap-1">
                         <span>
-                           Decision <span className="text-red">*</span>
+                           {t('reports.decision', 'Decision')} <span className="text-red">*</span>
                         </span>
                      </label>
                      <div className="grid gap-3 md:grid-cols-2">
@@ -4196,10 +4172,13 @@ export default function StarLabMonitoringPage() {
                            <span>
                               <span>
                                  <span className="block text-sm font-bold text-primary">
-                                    Award As Proposed
+                                    {t('star.committee_award_as_proposed', 'Award As Proposed')}
                                  </span>
                                  <span className="mt-1 block text-xs text-secondary">
-                                    Accept and award the proposed star rating of{' '}
+                                    {t(
+                                       'star.committee_award_as_proposed_desc',
+                                       'Accept and award the proposed star rating of'
+                                    )}{' '}
                                     {proposedCommitteeStar.toFixed(2)}.
                                  </span>
                               </span>
@@ -4219,10 +4198,13 @@ export default function StarLabMonitoringPage() {
                            <span>
                               <span>
                                  <span className="block text-sm font-bold text-primary">
-                                    Change Star Rating
+                                    {t('star.committee_change_star_rating', 'Change Star Rating')}
                                  </span>
                                  <span className="mt-1 block text-xs text-secondary">
-                                    Award a different final starrating.
+                                    {t(
+                                       'star.committee_change_star_rating_desc',
+                                       'Award a different final star rating.'
+                                    )}
                                  </span>
                               </span>
                            </span>
@@ -4237,11 +4219,12 @@ export default function StarLabMonitoringPage() {
                            className="text-xs text-secondary font-semibold flex items-center gap-1"
                         >
                            <span>
-                              Final Awarded Rating <span className="text-red">*</span>
+                              {t('reports.final_awarded_rating', 'Final Awarded Rating')}{' '}
+                              <span className="text-red">*</span>
                            </span>
                         </label>
                         <span className="pr-8 text-xs text-secondary font-medium">
-                           Valid from 1.00 to 6.00
+                           {t('star.committee_valid_rating_range', 'Valid from 1.00 to 6.00')}
                         </span>
                      </div>
                      <div className="flex items-center gap-3">
@@ -4260,7 +4243,7 @@ export default function StarLabMonitoringPage() {
                                  : committeeAwardedStar
                            }
                            onChange={(event) => setCommitteeAwardedStar(event.target.value)}
-                           placeholder="e.g. 4.50"
+                           placeholder={t('star.committee_rating_example', 'e.g. 4.50')}
                            className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:outline-none transition font-medium focus:border-primary"
                         />
                         <span className="text-xl text-yellow">★</span>
@@ -4273,7 +4256,8 @@ export default function StarLabMonitoringPage() {
                         className="text-xs text-secondary font-semibold flex items-center gap-1"
                      >
                         <span>
-                           Committee Meeting Date <span className="text-red">*</span>
+                           {t('star.committee_meeting_date', 'Committee Meeting Date')}{' '}
+                           <span className="text-red">*</span>
                         </span>
                      </label>
                      <input
@@ -4288,7 +4272,7 @@ export default function StarLabMonitoringPage() {
 
                   <div className="mt-5 space-y-3">
                      <label className="text-xs text-secondary font-semibold flex items-center gap-1">
-                        <span>Meeting Minutes</span>
+                        <span>{t('reports.meeting_minutes_notes', 'Meeting Minutes')}</span>
                      </label>
                      <div className="flex w-full rounded-xl border border-light-gray bg-white p-1.5">
                         <button
@@ -4296,14 +4280,14 @@ export default function StarLabMonitoringPage() {
                            onClick={() => setCommitteeMinutesMode('FILE')}
                            className={`cursor-pointer flex-1 rounded-lg px-3 py-2 text-xs font-bold transition ${committeeMinutesMode === 'FILE' ? 'bg-primary text-white shadow-xs' : 'text-secondary hover:bg-field'}`}
                         >
-                           Upload File
+                           {t('star.committee_upload_file', 'Upload File')}
                         </button>
                         <button
                            type="button"
                            onClick={() => setCommitteeMinutesMode('URL')}
                            className={`cursor-pointer flex-1 rounded-lg px-3 py-2 text-xs font-bold transition ${committeeMinutesMode === 'URL' ? 'bg-primary text-white shadow-xs' : 'text-secondary hover:bg-field'}`}
                         >
-                           Enter Link
+                           {t('star.committee_enter_link', 'Enter Link')}
                         </button>
                      </div>
                      {committeeMinutesMode === 'FILE' ? (
@@ -4330,7 +4314,7 @@ export default function StarLabMonitoringPage() {
                                           openCommitteeMinutesFile(committeeMinutesFile)
                                        }
                                        className="cursor-pointer rounded p-1 text-secondary/70 transition hover:bg-light-gray/60 hover:text-primary"
-                                       title="Open file in new tab"
+                                       title={t('booking.open_file_new_tab', 'Open file in new tab')}
                                     >
                                        <ExternalLink size={13} />
                                     </button>
@@ -4338,7 +4322,7 @@ export default function StarLabMonitoringPage() {
                                        type="button"
                                        onClick={() => setCommitteeMinutesFile(null)}
                                        className="ml-1 cursor-pointer rounded p-1 text-secondary/70 transition hover:bg-light-red/30 hover:text-red"
-                                       title="Remove file"
+                                       title={t('booking.remove_file', 'Remove file')}
                                     >
                                        <X size={13} />
                                     </button>
@@ -4351,7 +4335,7 @@ export default function StarLabMonitoringPage() {
                                     className="shrink-0 text-secondary transition-colors group-hover:text-primary"
                                  />
                                  <span className="truncate text-sm font-semibold text-secondary transition-colors group-hover:text-primary">
-                                    Select or drop file here
+                                    {t('results.select_or_drop_file', 'Select or drop file here')}
                                  </span>
                                  <input
                                     type="file"
@@ -4376,7 +4360,10 @@ export default function StarLabMonitoringPage() {
                            />
                            {committeeMinutesUrlError && (
                               <p className="mt-1 text-xs font-semibold text-red">
-                                 Enter a valid HTTP or HTTPS URL.
+                                 {t(
+                                    'star.committee_invalid_url',
+                                    'Enter a valid HTTP or HTTPS URL.'
+                                 )}
                               </p>
                            )}
                         </div>
@@ -4388,14 +4375,17 @@ export default function StarLabMonitoringPage() {
                         htmlFor="committee-remarks"
                         className="text-xs text-secondary font-semibold flex items-center gap-1"
                      >
-                        <span>Remark</span>
+                        <span>{t('reports.remark_label', 'Remark')}</span>
                      </label>
                      <textarea
                         id="committee-remarks"
                         value={committeeRemarks}
                         onChange={(event) => setCommitteeRemarks(event.target.value)}
                         rows={4}
-                        placeholder="Enter any additional remarks..."
+                        placeholder={t(
+                           'star.committee_remarks_placeholder',
+                           'Enter any additional remarks...'
+                        )}
                         className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:outline-none transition font-medium focus:border-primary"
                      />
                   </div>
@@ -4405,7 +4395,7 @@ export default function StarLabMonitoringPage() {
                         disabled={committeeSubmitting}
                         className="inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-selected px-4 py-2.5 text-sm font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                      >
-                        Record Committee Decision
+                        {t('star.committee_record_decision', 'Record Committee Decision')}
                      </button>
                   </div>
                </form>
@@ -4492,12 +4482,12 @@ export default function StarLabMonitoringPage() {
                         starRating={verifiedRating}
                         starTier={`${verifiedRating.toFixed(2)} ★`}
                         title={t(
-                           'star_auditor_verified_breakdown_title',
+                           'star.auditor_verified_breakdown_title',
                            'Auditor-Verified Rating Breakdown'
                         )}
-                        ratingLabel={t('star_auditor_verified_rating', 'Auditor-Verified Rating')}
+                        ratingLabel={t('star.auditor_verified_rating', 'Auditor-Verified Rating')}
                         ratingHint={t(
-                           'star_auditor_verified_rating_hint',
+                           'star.auditor_verified_rating_hint',
                            "Calculated from the auditor's verification findings, submitted for final STAR Committee endorsement."
                         )}
                      />
@@ -4526,10 +4516,10 @@ export default function StarLabMonitoringPage() {
                      totalContribution={saTotal}
                      starRating={saRating}
                      starTier={saTier}
-                     title={t('star_self_audit_breakdown_title', 'Self-Audit Rating Breakdown')}
-                     ratingLabel={t('star_self_audit_rating', 'Self-Audit Rating')}
+                     title={t('star.self_audit_breakdown_title', 'Self-Audit Rating Breakdown')}
+                     ratingLabel={t('star.self_audit_rating', 'Self-Audit Rating')}
                      ratingHint={t(
-                        'star_self_audit_rating_hint',
+                        'star.self_audit_rating_hint',
                         'Calculated based on the self-audit responses and subject to audit verification and committee approval.'
                      )}
                   />
@@ -4539,23 +4529,28 @@ export default function StarLabMonitoringPage() {
          <ConfirmModal
             open={isCommitteeConfirmOpen}
             variant="primary"
-            title="Confirm Record Committee Decision?"
+            title={t('star.committee_confirm_title', 'Confirm Record Committee Decision?')}
             message={
                <div className="space-y-3 text-center">
                   <p className="text-sm text-secondary">
-                     Please check the final rating and validity dates before recording the decision.
+                     {t(
+                        'star.committee_confirm_message',
+                        'Please check the final rating and validity dates before recording the decision.'
+                     )}
                   </p>
                   <div className="rounded-2xl border border-light-gray bg-field p-4 space-y-2 text-xs text-left">
                      <div className="flex justify-between gap-4 py-1 border-b border-light-gray">
-                        <span className="text-secondary">Decision</span>
+                        <span className="text-secondary">{t('reports.decision', 'Decision')}</span>
                         <span className="text-right font-bold text-primary">
                            {committeeDecision === 'AWARD_AS_PROPOSED'
-                              ? 'Award As Proposed'
-                              : 'Change Star Rating'}
+                              ? t('star.committee_award_as_proposed', 'Award As Proposed')
+                              : t('star.committee_change_star_rating', 'Change Star Rating')}
                         </span>
                      </div>
                      <div className="flex justify-between gap-4 py-1 border-b border-light-gray">
-                        <span className="text-secondary">Final Awarded Rating</span>
+                        <span className="text-secondary">
+                           {t('reports.final_awarded_rating', 'Final Awarded Rating')}
+                        </span>
                         <span className="text-right font-bold text-primary">
                            {Number.isFinite(finalCommitteeStar)
                               ? finalCommitteeStar.toFixed(2)
@@ -4564,13 +4559,13 @@ export default function StarLabMonitoringPage() {
                         </span>
                      </div>
                      <div className="flex justify-between gap-4 py-1 border-b border-light-gray">
-                        <span className="text-secondary">Valid From</span>
+                        <span className="text-secondary">{t('reports.valid_from', 'Valid From')}</span>
                         <span className="text-right font-bold text-primary">
                            {formatCommitteeDate(committeeMeetingDate)}
                         </span>
                      </div>
                      <div className="flex justify-between gap-4 py-1">
-                        <span className="text-secondary">Valid Until</span>
+                        <span className="text-secondary">{t('reports.valid_until', 'Valid Until')}</span>
                         <span className="text-right font-bold text-primary">
                            {formatCommitteeDate(committeeValidUntil)}
                         </span>
@@ -4578,8 +4573,8 @@ export default function StarLabMonitoringPage() {
                   </div>
                </div>
             }
-            confirmLabel="Confirm Decision"
-            cancelLabel="Cancel"
+            confirmLabel={t('star.committee_confirm_decision', 'Confirm Decision')}
+            cancelLabel={t('common.cancel', 'Cancel')}
             loading={committeeSubmitting}
             onConfirm={() => void handleCommitteeDecision()}
             onCancel={() => setIsCommitteeConfirmOpen(false)}
@@ -4589,7 +4584,7 @@ export default function StarLabMonitoringPage() {
          <ConfirmModal
             open={Boolean(itemToFlag)}
             variant="warning"
-            title={t('star_confirm_flag_violation_title', 'Flag Item as Violation?')}
+            title={t('star.confirm_flag_violation_title', 'Flag Item as Violation?')}
             message={
                itemToFlag ? (
                   <p className="text-sm text-secondary leading-relaxed px-1">
@@ -4600,8 +4595,8 @@ export default function StarLabMonitoringPage() {
                   </p>
                ) : null
             }
-            confirmLabel={t('star_confirm_flag_btn', 'Yes, Flag as Violation')}
-            cancelLabel={t('cancel', 'Cancel')}
+            confirmLabel={t('star.confirm_flag_btn', 'Yes, Flag as Violation')}
+            cancelLabel={t('common.cancel', 'Cancel')}
             loading={Boolean(flaggingId && itemToFlag && flaggingId === itemToFlag.sc_id)}
             onConfirm={executeFlagViolation}
             onCancel={() => setItemToFlag(null)}
@@ -4611,20 +4606,20 @@ export default function StarLabMonitoringPage() {
          <ConfirmModal
             open={Boolean(itemToClear)}
             variant="warning"
-            title={t('star_confirm_clear_flag_title', 'Remove Violation Flag?')}
+            title={t('star.confirm_clear_flag_title', 'Remove Violation Flag?')}
             message={
                itemToClear ? (
                   <p className="text-sm text-secondary leading-relaxed px-1">
                      {t(
-                        'star_confirm_clear_flag_desc',
+                        'star.confirm_clear_flag_desc',
                         'This will remove the violation flag for {{code}} and remove its associated Corrective Action Plan (RTP). Do you want to proceed?',
                         { code: itemToClear.sc_code }
                      )}
                   </p>
                ) : null
             }
-            confirmLabel={t('star_confirm_clear_flag_btn', 'Yes, Remove Flag')}
-            cancelLabel={t('cancel', 'Cancel')}
+            confirmLabel={t('star.confirm_clear_flag_btn', 'Yes, Remove Flag')}
+            cancelLabel={t('common.cancel', 'Cancel')}
             loading={Boolean(flaggingId && itemToClear && flaggingId === itemToClear.sc_id)}
             onConfirm={executeClearFlag}
             onCancel={() => setItemToClear(null)}

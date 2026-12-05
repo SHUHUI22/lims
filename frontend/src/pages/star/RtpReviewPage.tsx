@@ -66,7 +66,7 @@ export default function RtpReviewPage() {
 
                <div>
                   <h1 className="text-3xl font-bold text-primary">
-                     {t('star_rtp_title', 'Corrective Action Plan (RTP)')}
+                     {t('star.rtp_title', 'Corrective Action Plan (RTP)')}
                   </h1>
                </div>
             </div>

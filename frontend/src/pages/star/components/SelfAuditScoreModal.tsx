@@ -76,7 +76,7 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                   </div>
                   <div>
                      <h2 className="text-xl font-bold text-primary">
-                        {title || t('star_score_modal_title', 'Live Star Rating Calculator')}
+                        {title || t('star.score_modal_title', 'Live Star Rating Calculator')}
                      </h2>
                   </div>
                </div>
@@ -93,7 +93,7 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                         </div>
                         <div className="flex items-center gap-2">
                            <span className="text-xs font-bold uppercase tracking-wider text-white/85">
-                              {ratingLabel || t('star_current_rating', 'Estimated Final Star Rating')}:
+                              {ratingLabel || t('star.current_rating', 'Estimated Final Star Rating')}:
                            </span>
                            <span className="text-2xl font-black text-yellow tracking-tight tabular-nums">
                               {Number(totalContribution || 0).toFixed(2)}
@@ -137,11 +137,11 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                      <Info size={14} className="text-yellow shrink-0 mt-0.5" />
                      <p>
                         <strong className="font-bold text-white">
-                           {ratingLabel || t('star_estimated_rating_title', 'Estimated Star Rating')}:
+                           {ratingLabel || t('star.estimated_rating_title', 'Estimated Star Rating')}:
                         </strong>{' '}
                         {ratingHint ||
                            t(
-                              'star_estimated_rating_hint',
+                              'star.estimated_rating_hint',
                               'Based on the current self-audit responses and subject to audit verification and committee approval.'
                            )}
                      </p>
@@ -152,14 +152,18 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                <div className={`rounded-2xl border border-light-gray bg-white shadow-2xs transition-all ${showFormula ? 'p-4 space-y-3' : 'px-4 py-2.5'}`}>
                   <div className={`flex items-center justify-between ${showFormula ? 'border-b border-light-gray/70 pb-2.5' : ''}`}>
                      <span className="font-extrabold text-xs text-primary uppercase tracking-wider">
-                        Formula
+                        {t('star.formula_title', 'Formula')}
                      </span>
                      <button
                         type="button"
                         onClick={() => setShowFormula(!showFormula)}
                         className="inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:text-selected transition cursor-pointer px-2 py-0.5 rounded-lg hover:bg-field border border-transparent hover:border-light-gray active:scale-95"
                      >
-                        <span>{showFormula ? 'Hide Formula' : 'Show Formula'}</span>
+                        <span>
+                           {showFormula
+                              ? t('star.formula_hide', 'Hide Formula')
+                              : t('star.formula_show', 'Show Formula')}
+                        </span>
                         {showFormula ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
                      </button>
                   </div>
@@ -170,19 +174,37 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                            <div className="rounded-xl border border-light-gray/70 bg-field/60 p-3">
                               <div className="mb-1.5 flex items-center gap-2">
                                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white">1</span>
-                                 <span className="font-bold text-primary">Total after N/A</span>
+                                 <span className="font-bold text-primary">
+                                    {t('reports.total_after_na', 'Total After N/A')}
+                                 </span>
                               </div>
                               <div className="ml-7 font-mono text-[11px] text-secondary">
-                                 <span className="text-primary">Total Original List</span> - <span className="text-primary">Count of N/A</span>
+                                 <span className="text-primary">
+                                    {t('reports.total_original_list', 'Total Original List')}
+                                 </span>{' '}
+                                 -{' '}
+                                 <span className="text-primary">
+                                    {t('star.formula_count_of_na', 'Count of N/A')}
+                                 </span>
                               </div>
                            </div>
                            <div className="rounded-xl border border-light-gray/70 bg-field/60 p-3">
                               <div className="mb-1.5 flex items-center gap-2">
                                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white">2</span>
-                                 <span className="font-bold text-primary">Percentage Yes</span>
+                                 <span className="font-bold text-primary">
+                                    {t('star.formula_percentage_yes', 'Percentage Yes')}
+                                 </span>
                               </div>
                               <div className="ml-7 font-mono text-[11px] text-secondary">
-                                 (<span className="text-primary">Count of Yes</span> / <span className="text-primary">Total after N/A</span>) x 100
+                                 (
+                                 <span className="text-primary">
+                                    {t('star.formula_count_of_yes', 'Count of Yes')}
+                                 </span>{' '}
+                                 /{' '}
+                                 <span className="text-primary">
+                                    {t('reports.total_after_na', 'Total After N/A')}
+                                 </span>
+                                 ) x 100
                               </div>
                            </div>
                         </div>
@@ -190,7 +212,12 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                         <div className="rounded-xl border border-light-gray/70 bg-field/60 p-3">
                            <div className="mb-2 flex items-center gap-2">
                               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white">3</span>
-                              <span className="font-bold text-primary">Rating based on Percentage Yes</span>
+                              <span className="font-bold text-primary">
+                                 {t(
+                                    'star.formula_rating_based_on_percentage_yes',
+                                    'Rating based on Percentage Yes'
+                                 )}
+                              </span>
                            </div>
                            <div className="ml-7 grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-6">
                               {[
@@ -213,19 +240,32 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                            <div className="rounded-xl border border-light-gray/70 bg-field/60 p-3">
                               <div className="mb-1.5 flex items-center gap-2">
                                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white">4</span>
-                                 <span className="font-bold text-primary">Contribution rating</span>
+                                 <span className="font-bold text-primary">
+                                    {t('reports.contribution_rating', 'Contribution Rating')}
+                                 </span>
                               </div>
                               <div className="ml-7 font-mono text-[11px] text-secondary">
-                                 <span className="text-primary">Rating</span> x <span className="text-primary">Section weightage</span>
+                                 <span className="text-primary">
+                                    {t('reports.rating', 'Rating')}
+                                 </span>{' '}
+                                 x{' '}
+                                 <span className="text-primary">
+                                    {t('star.formula_section_weightage', 'Section weightage')}
+                                 </span>
                               </div>
                            </div>
                            <div className="rounded-xl border border-light-gray/70 bg-field/60 p-3">
                               <div className="mb-1.5 flex items-center gap-2">
                                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white">5</span>
-                                 <span className="font-bold text-primary">Final star rating</span>
+                                 <span className="font-bold text-primary">
+                                    {t('reports.final_star_rating', 'Final Star Rating')}
+                                 </span>
                               </div>
                               <div className="ml-7 font-mono text-[11px] text-secondary">
-                                 Sum of all 10 contribution ratings
+                                 {t(
+                                    'star.formula_total_contribution_ratings',
+                                    'Sum of all 10 contribution ratings'
+                                 )}
                               </div>
                            </div>
                         </div>
@@ -238,26 +278,31 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                   <table className="w-full min-w-[1100px] lg:min-w-0 text-left border-collapse text-xs">
                      <thead>
                         <tr className="border-b border-light-gray bg-field text-[11px] font-extrabold tracking-wider text-secondary">
-                           <th className="py-3 px-3.5">Element</th>
-                           <th className="py-3 px-2.5 text-center">Weightage</th>
-                           <th className="py-3 px-2.5 text-center">Total Original List</th>
-                           <th className="py-3 px-2.5 text-center">N/A</th>
-                           <th className="py-3 px-2.5 text-center">Total After N/A</th>
-                           <th className="py-3 px-2.5 text-center">Yes</th>
-                           <th className="py-3 px-2.5 text-center">% Yes</th>
-                           <th className="py-3 px-2.5 text-center">Rating (1-6)</th>
-                           <th className="py-3 px-3.5 text-right">Contribution Rating</th>
+                           <th className="py-3 px-3.5">{t('reports.element', 'Element')}</th>
+                           <th className="py-3 px-2.5 text-center">{t('reports.weightage', 'Weightage')}</th>
+                           <th className="py-3 px-2.5 text-center">{t('reports.total_original_list', 'Total Original List')}</th>
+                           <th className="py-3 px-2.5 text-center">{t('reports.na', 'N/A')}</th>
+                           <th className="py-3 px-2.5 text-center">{t('reports.total_after_na', 'Total After N/A')}</th>
+                           <th className="py-3 px-2.5 text-center">{t('reports.yes', 'Yes')}</th>
+                           <th className="py-3 px-2.5 text-center">{t('reports.pct_yes', '% Yes')}</th>
+                           <th className="py-3 px-2.5 text-center">{t('star.formula_rating_1_to_6', 'Rating (1-6)')}</th>
+                           <th className="py-3 px-3.5 text-right">{t('reports.contribution_rating', 'Contribution Rating')}</th>
                         </tr>
                      </thead>
                      <tbody className="divide-y divide-light-gray/60">
                         {safeScores.length === 0 ? (
                            <tr>
                               <td colSpan={9} className="py-8 text-center text-secondary">
-                                 {t('star_no_scores_available', 'No score breakdown available.')}
+                                 {t('star.no_scores_available', 'No score breakdown available.')}
                               </td>
                            </tr>
                         ) : (
                            safeScores.map((score) => {
+                              const translatedElementName = t(
+                                 `star.element_${score.element_code.toLowerCase()}_name`,
+                                 score.element_name
+                              );
+
                               return (
                                  <tr key={score.element_id} className="hover:bg-slate-50/50 transition">
                                     <td className="py-2.5 px-3.5 font-bold text-primary">
@@ -265,7 +310,11 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                                           <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-field border border-light-gray text-xs font-bold text-primary">
                                              {score.element_code}
                                           </span>
-                                          <span>{score.element_name}</span>
+                                          <span>
+                                             {typeof translatedElementName === 'string'
+                                                ? translatedElementName
+                                                : score.element_name}
+                                          </span>
                                        </div>
                                     </td>
                                     <td className="py-2.5 px-2.5 text-center font-medium text-primary tabular-nums">
@@ -301,7 +350,7 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                         {/* Section Totals Row with 100% consistent typography and color */}
                         <tr className="border-t-2 border-primary/20 bg-field/90 font-bold text-primary text-xs">
                            <td className="py-2.5 px-3.5 text-left font-extrabold text-primary uppercase">
-                              Total
+                              {t('reports.total', 'Total')}
                            </td>
                            <td className="py-2.5 px-2.5 text-center font-bold text-primary tabular-nums">
                               {Math.round(totalWeightage * 100)}%
@@ -334,7 +383,7 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                            <td colSpan={7} className="py-3 px-3.5 text-primary font-extrabold text-xs uppercase tracking-wide">
                               <div className="flex items-center gap-2">
                                  <Award size={16} className="text-primary" />
-                                 <span>Final Star Rating</span>
+                                 <span>{t('reports.final_star_rating', 'Final Star Rating')}</span>
                               </div>
                            </td>
                            <td colSpan={2} className="py-3 px-3.5 text-right">
@@ -356,7 +405,7 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                   onClick={onClose}
                   className="rounded-xl bg-primary hover:bg-selected px-5 py-2 text-sm font-bold text-white transition cursor-pointer shadow-sm active:scale-95"
                >
-                  <span>{t('close', 'Close')}</span>
+                  <span>{t('common.close', 'Close')}</span>
                </button>
             </div>
          </div>

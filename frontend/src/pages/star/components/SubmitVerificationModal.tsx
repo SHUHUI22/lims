@@ -59,7 +59,7 @@ export const SubmitVerificationModal: React.FC<SubmitVerificationModalProps> = (
 
             {/* Modal Title */}
             <h3 className="text-xl font-bold text-primary text-center">
-               {t('star_submit_verification_title', 'Submit Audit Verification?')}
+               {t('star.submit_verification_title', 'Submit Audit Verification?')}
             </h3>
 
             {/* Modal Content & Form */}
@@ -68,7 +68,7 @@ export const SubmitVerificationModal: React.FC<SubmitVerificationModalProps> = (
                   <div className="text-center text-sm text-secondary font-medium px-2">
                      <p>
                         {t(
-                           'star_confirm_submit_verification_question',
+                           'star.confirm_submit_verification_question',
                            'Are you sure you want to submit your audit verification findings?'
                         )}
                      </p>
@@ -79,7 +79,7 @@ export const SubmitVerificationModal: React.FC<SubmitVerificationModalProps> = (
                   {/* Laboratory Info Section */}
                   <div className="flex flex-col gap-2">
                      <label className="text-sm font-semibold text-secondary">
-                        {t('star_lab_being_verified', 'Lab Being Verified')}
+                        {t('star.lab_being_verified', 'Lab Being Verified')}
                      </label>
                      <div className="rounded-2xl border border-light-gray bg-field/70 p-3.5">
                         <div className="flex items-start gap-3">
@@ -103,14 +103,14 @@ export const SubmitVerificationModal: React.FC<SubmitVerificationModalProps> = (
                   {/* Informational Metrics Summary */}
                   <div className="flex flex-col gap-2">
                      <label className="text-sm font-semibold text-secondary">
-                        {t('star_audit_summary', 'Audit Summary')}
+                        {t('star.audit_summary', 'Audit Summary')}
                      </label>
 
                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                         {/* Self-Audit Rating */}
                         <div className="p-3 rounded-2xl bg-field border border-light-gray/80 flex flex-col justify-between">
                            <span className="text-[11px] font-semibold text-secondary">
-                              {t('star_self_audit_rating', 'Self-Audit Rating')}
+                              {t('star.self_audit_rating', 'Self-Audit Rating')}
                            </span>
                            <div className="flex items-center gap-1.5 mt-1.5">
                               <Star size={16} className="text-yellow fill-yellow shrink-0" />
@@ -123,7 +123,7 @@ export const SubmitVerificationModal: React.FC<SubmitVerificationModalProps> = (
                         {/* Auditor-Verified Rating */}
                         <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-400/30 flex flex-col justify-between">
                            <span className="text-[11px] font-bold text-amber-900">
-                              {t('star_proposed_star', 'Auditor-Verified Rating')}
+                              {t('star.proposed_star', 'Auditor-Verified Rating')}
                            </span>
                            <div className="flex items-center gap-1.5 mt-1.5">
                               <Star size={16} className="text-yellow fill-yellow shrink-0" />
@@ -136,14 +136,14 @@ export const SubmitVerificationModal: React.FC<SubmitVerificationModalProps> = (
                         {/* Discrepancies / Differs from self-audit */}
                         <div className="p-3 rounded-2xl bg-field border border-light-gray/80 flex flex-col justify-between">
                            <span className="text-[11px] font-semibold text-secondary">
-                              {t('star_differs_from_self_audit', 'Differs from self-audit')}
+                              {t('star.differs_from_self_audit', 'Differs from self-audit')}
                            </span>
                            <div className="flex items-center gap-1.5 mt-1.5">
                               <span className="text-lg font-black text-primary tabular-nums">
                                  {discrepancyCount}
                               </span>
                               <span className="text-xs font-bold text-secondary">
-                                 {t('items', 'Items')}
+                                 {t('star.items', 'Items')}
                               </span>
                            </div>
                         </div>
@@ -162,7 +162,7 @@ export const SubmitVerificationModal: React.FC<SubmitVerificationModalProps> = (
                      disabled={isSubmitting}
                      className="flex-1 py-2.5 border border-light-gray text-secondary hover:text-primary hover:bg-light-gray font-bold rounded-xl text-sm cursor-pointer transition active:scale-95 disabled:opacity-50"
                   >
-                     {t('cancel', 'Cancel')}
+                     {t('common.cancel', 'Cancel')}
                   </button>
                   <button
                      type="submit"
@@ -172,10 +172,10 @@ export const SubmitVerificationModal: React.FC<SubmitVerificationModalProps> = (
                      {isSubmitting ? (
                         <>
                            <Loader2 size={16} className="animate-spin mr-2" />
-                           <span>{t('submitting', 'Submitting...')}</span>
+                           <span>{t('common.submitting', 'Submitting...')}</span>
                         </>
                      ) : (
-                        <span>{t('star_confirm_submit_verification_btn', 'Yes, Submit Audit Verification')}</span>
+                        <span>{t('star.confirm_submit_verification_btn', 'Yes, Submit Audit Verification')}</span>
                      )}
                   </button>
                </div>

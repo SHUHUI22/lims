@@ -194,7 +194,7 @@ export default function RtpManagement({
                <div>
                   <div className="flex items-center gap-1.5">
                      <span className="text-xs font-bold text-primary">
-                        {t('star_rtp_header_status', 'Corrective Action Plan Status')}
+                        {t('star.rtp_header_status', 'Corrective Action Plan Status')}
                      </span>
                   </div>
                </div>
@@ -204,8 +204,8 @@ export default function RtpManagement({
             <div className="flex flex-wrap items-center h-9 gap-2 px-3 bg-field rounded-xl border border-light-gray/60">
                {/* Total RTPs */}
                <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
-                  <span className="text-secondary font-medium">Total:</span>
-                  <span className="font-bold text-primary">{stats.total} Items</span>
+                  <span className="text-secondary font-medium">{t('reports.total', 'Total')}:</span>
+                  <span className="font-bold text-primary">{stats.total} {t('star.items', 'Items')}</span>
                </div>
 
                <div className="h-3.5 w-px bg-light-gray/80" />
@@ -213,21 +213,21 @@ export default function RtpManagement({
                {/* Open */}
                <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-orange text-orange text-xs font-bold leading-none border border-orange/20 whitespace-nowrap">
                   <span className="w-1.5 h-1.5 rounded-full bg-orange shrink-0" />
-                  <span className="font-medium text-secondary">Open:</span>
+                  <span className="font-medium text-secondary">{t('star.rtp_card_open', 'Open')}:</span>
                   <span>{stats.open}</span>
                </div>
 
                {/* Submitted */}
                <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-purple text-purple text-xs font-bold leading-none border border-purple/20 whitespace-nowrap">
                   <span className="w-1.5 h-1.5 rounded-full bg-purple shrink-0" />
-                  <span className="font-medium text-secondary">Submitted:</span>
+                  <span className="font-medium text-secondary">{t('results.submitted', 'Submitted')}:</span>
                   <span>{stats.completed}</span>
                </div>
 
                {/* Verified */}
                <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
                   <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
-                  <span className="font-medium text-secondary">Verified:</span>
+                  <span className="font-medium text-secondary">{t('star.status_verified', 'Verified')}:</span>
                   <span>{stats.verified}</span>
                </div>
             </div>
@@ -242,7 +242,7 @@ export default function RtpManagement({
                </span>
                <input
                   type="text"
-                  placeholder={t('star_rtp_search_placeholder', 'Search by Finding, Ref Code, PIC, Issue...')}
+                  placeholder={t('star.rtp_search_placeholder', 'Search by Finding, Ref Code, PIC, Issue...')}
                   value={searchQuery}
                   onChange={(e) => {
                      setSearchQuery(e.target.value);
@@ -262,10 +262,10 @@ export default function RtpManagement({
                   }}
                   className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
                >
-                  <option value="ALL">{t('star_rtp_status_all', 'All Statuses')}</option>
-                  <option value="OPEN">{t('star_rtp_status_open', 'Open')}</option>
-                  <option value="COMPLETED">{t('star_rtp_status_submitted', 'Submitted')}</option>
-                  <option value="VERIFIED">{t('star_rtp_status_verified', 'Verified')}</option>
+                  <option value="ALL">{t('common.all_statuses', 'All Statuses')}</option>
+                  <option value="OPEN">{t('star.rtp_status_open', 'Open')}</option>
+                  <option value="COMPLETED">{t('results.submitted', 'Submitted')}</option>
+                  <option value="VERIFIED">{t('star.rtp_status_verified', 'Verified')}</option>
                </select>
                <span className="absolute inset-y-0 right-3 flex items-center text-secondary pointer-events-none">
                   <ChevronDown size={14} />
@@ -282,9 +282,9 @@ export default function RtpManagement({
                   }}
                   className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
                >
-                  <option value="ALL">{t('star_rtp_source_all', 'All Sources')}</option>
-                  <option value="SAFETY_COMPLIANCE">{t('star_stage_1_name', 'Safety Compliance')}</option>
-                  <option value="SELF_AUDIT">{t('star_stage_2_name', 'Self-Audit')}</option>
+                  <option value="ALL">{t('star.rtp_source_all', 'All Sources')}</option>
+                  <option value="SAFETY_COMPLIANCE">{t('star.stage_1_name', 'Safety Compliance')}</option>
+                  <option value="SELF_AUDIT">{t('star.stage_2_name', 'Self-Audit')}</option>
                </select>
                <span className="absolute inset-y-0 right-3 flex items-center text-secondary pointer-events-none">
                   <ChevronDown size={14} />
@@ -303,7 +303,7 @@ export default function RtpManagement({
                   }}
                   className="bg-primary hover:bg-selected text-white px-3.5 py-2 rounded-xl font-bold text-xs shadow-xs transition active:scale-95 cursor-pointer shrink-0"
                >
-                  {t('reset', 'Reset')}
+                  {t('common.reset', 'Reset')}
                </button>
             )}
          </div>
@@ -321,7 +321,7 @@ export default function RtpManagement({
                   onClick={loadRtps}
                   className="mt-4 bg-primary text-white font-semibold px-4 py-2 rounded-lg hover:bg-selected cursor-pointer text-sm"
                >
-                  {t('try_again', 'Try Again')}
+                  {t('common.try_again', 'Try Again')}
                </button>
             </div>
          ) : filteredRtps.length === 0 ? (
@@ -329,16 +329,16 @@ export default function RtpManagement({
                <Inbox size={48} className="mb-2 opacity-40 text-primary" />
                <p className="text-lg font-bold text-secondary">
                   {stats.total === 0
-                  ? t('star_rtp_empty_title', 'No corrective action plans found')
-                  : t('star_no_rtps_match_filter', 'No corrective action plans match the filter criteria')}
+                  ? t('star.rtp_empty_title', 'No corrective action plans found')
+                  : t('star.no_rtps_match_filter', 'No corrective action plans match the filter criteria')}
                </p>
                <p className="text-sm font-medium text-secondary mt-1">
                   {stats.total === 0
                      ? t(
-                        'star_rtp_empty_desc',
+                        'star.rtp_empty_desc',
                         'This laboratory audit cycle has zero active non-compliance items requiring RTP.'
                      )
-                     : t('try_clearing_filters', 'Try clearing filters or changing your search term.')}
+                     : t('common.try_clearing_filters', 'Try clearing filters or changing your search term.')}
                </p>
             </div>
          ) : (
@@ -347,11 +347,11 @@ export default function RtpManagement({
                   <table className="w-full text-left border-collapse">
                      <thead>
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                           <th className="py-3.5 px-4">{t('star_th_code_source', 'Ref & Source')}</th>
-                           <th className="py-3.5 px-4">{t('star_th_finding', 'Audit Item / Finding')}</th>
-                           <th className="py-3.5 px-4">{t('star_th_timeline', 'Timeline')}</th>
-                           <th className="py-3.5 px-4 text-center">{t('star_th_status', 'Status')}</th>
-                           <th className="py-3.5 px-4 text-center">{t('star_th_action', 'Actions')}</th>
+                           <th className="py-3.5 px-4">{t('star.th_code_source', 'Ref & Source')}</th>
+                           <th className="py-3.5 px-4">{t('star.th_finding', 'Audit Item / Finding')}</th>
+                           <th className="py-3.5 px-4">{t('star.th_timeline', 'Timeline')}</th>
+                           <th className="py-3.5 px-4 text-center">{t('common.status', 'Status')}</th>
+                           <th className="py-3.5 px-4 text-center">{t('star.th_action', 'Actions')}</th>
                         </tr>
                      </thead>
                      <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
@@ -385,8 +385,8 @@ export default function RtpManagement({
                                     </div>
                                     <div className="text-[11px] text-secondary mt-0.5">
                                        {r.source === 'SAFETY_COMPLIANCE'
-                                          ? t('star_stage_1_name', 'Safety Compliance')
-                                          : t('star_stage_2_name', 'Self-Audit')}
+                                          ? t('star.stage_1_name', 'Safety Compliance')
+                                          : t('star.stage_2_name', 'Self-Audit')}
                                     </div>
                                  </td>
 
@@ -410,7 +410,7 @@ export default function RtpManagement({
                                        <span className="inline-flex items-center gap-1.5 font-semibold text-green">
                                           <span>✅</span>
                                           <span>
-                                             {t('star_rtp_done', 'Done')}:{' '}
+                                             {t('star.rtp_done', 'Done')}:{' '}
                                              {r.completion_date || r.target_date
                                                 ? formatDate(r.completion_date || r.target_date)
                                                 : ''}
@@ -420,14 +420,14 @@ export default function RtpManagement({
                                        <span className="inline-flex items-center gap-1.5 font-semibold text-red">
                                           <span>❌</span>
                                           <span>
-                                             {t('star_rtp_overdue', 'Overdue')}: {formatDate(r.target_date)}
+                                             {t('star.rtp_overdue', 'Overdue')}: {formatDate(r.target_date)}
                                           </span>
                                        </span>
                                     ) : r.target_date ? (
                                        <span className="inline-flex items-center gap-1.5 font-medium text-primary">
                                           <span>⏳</span>
                                           <span>
-                                             {t('star_rtp_due', 'Due')}: {formatDate(r.target_date)}
+                                             {t('star.rtp_due', 'Due')}: {formatDate(r.target_date)}
                                           </span>
                                        </span>
                                     ) : (
@@ -439,15 +439,15 @@ export default function RtpManagement({
                                  <td className="py-3.5 px-4 align-middle text-center whitespace-nowrap">
                                     {isVerified ? (
                                        <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-28 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
-                                          {t('star_rtp_status_verified', 'Verified')}
+                                          {t('star.rtp_status_verified', 'Verified')}
                                        </span>
                                     ) : isCompleted ? (
                                        <span className="inline-flex items-center justify-center font-bold text-purple bg-light-purple w-28 py-1.5 leading-none rounded-full text-xs border border-purple/20 whitespace-nowrap">
-                                          {t('star_rtp_status_submitted', 'Submitted')}
+                                          {t('results.submitted', 'Submitted')}
                                        </span>
                                     ) : (
                                        <span className="inline-flex items-center justify-center font-bold text-orange bg-light-orange w-28 py-1.5 leading-none rounded-full text-xs border border-orange/20 whitespace-nowrap">
-                                          {t('star_rtp_status_open', 'Open')}
+                                          {t('star.rtp_status_open', 'Open')}
                                        </span>
                                     )}
                                  </td>
@@ -462,7 +462,7 @@ export default function RtpManagement({
                                              className="flex items-center justify-center gap-1.5 w-[130px] bg-teal text-white hover:bg-[#008f82] font-bold py-2 rounded-lg text-xs transition active:scale-95 cursor-pointer shadow-sm"
                                           >
                                              <Eye size={14} />
-                                             <span>{t('star_rtp_view_btn', 'View RTP')}</span>
+                                             <span>{t('star.rtp_view_btn', 'View RTP')}</span>
                                           </button>
                                        ) : isRfacMode ? (
                                           <button
@@ -472,8 +472,8 @@ export default function RtpManagement({
                                                 if (isCompleted) handleOpenModal(r);
                                              }}
                                              title={!isCompleted
-                                                ? t('star_rtp_open_cannot_verify_tip', 'Awaiting laboratory submission before verification')
-                                                : t('star_rtp_review_verify_tooltip', 'Review and verify this Corrective Action Plan')}
+                                                ? t('star.rtp_open_cannot_verify_tip', 'Awaiting laboratory submission before verification')
+                                                : t('star.rtp_review_verify_tooltip', 'Review and verify this Corrective Action Plan')}
                                              className={`flex items-center justify-center gap-1.5 w-[130px] bg-primary text-white font-bold py-2 rounded-lg text-xs transition shadow-sm ${
                                                 isCompleted
                                                    ? 'hover:bg-selected active:scale-95 cursor-pointer'
@@ -481,7 +481,7 @@ export default function RtpManagement({
                                              }`}
                                           >
                                              <ShieldCheck size={14} />
-                                             <span>{t('star_rtp_review_verify_btn', 'Review & Verify')}</span>
+                                             <span>{t('star.rtp_review_verify_btn', 'Review & Verify')}</span>
                                           </button>
                                        ) : (
                                           <button
@@ -490,7 +490,7 @@ export default function RtpManagement({
                                              className="flex items-center justify-center gap-1.5 w-[130px] font-bold py-2 rounded-lg text-xs transition cursor-pointer shadow-sm text-white bg-primary hover:bg-selected active:scale-95"
                                           >
                                              <Eye size={14} />
-                                             <span>{t('star_rtp_view_btn', 'View RTP')}</span>
+                                             <span>{t('star.rtp_view_btn', 'View RTP')}</span>
                                           </button>
                                        )}
                                     </div>

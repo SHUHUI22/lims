@@ -101,17 +101,17 @@ export const SelfAuditTable: React.FC<SelfAuditTableProps> = ({
                {/* Table Header */}
                <thead>
                   <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                     <th className="py-3.5 pl-3 pr-2 w-10 text-center">{t('star_th_no', 'No.')}</th>
-                     <th className="py-3.5 px-2.5 w-[110px] min-w-[100px] max-w-[120px] border-x border-light-gray/50">{t('star_th_sub_element', 'Sub-Element')}</th>
-                     <th className="py-3.5 pl-2 pr-4 min-w-[185px] max-w-[260px]">{t('star_th_checklist_item', 'Checklist Item')}</th>
-                     <th className="py-3.5 px-4 min-w-[160px] max-w-[240px] border-x border-light-gray/50">{t('star_th_expected_evidence', 'Expected Evidence')}</th>
-                     <th className="py-3.5 px-3 w-[160px] text-center border-l border-light-gray/50">{t('star_th_answer', 'Answer')}</th>
+                     <th className="py-3.5 pl-3 pr-2 w-10 text-center">{t('star.th_no', 'No.')}</th>
+                     <th className="py-3.5 px-2.5 w-[110px] min-w-[100px] max-w-[120px] border-x border-light-gray/50">{t('star.th_sub_element', 'Sub-Element')}</th>
+                     <th className="py-3.5 pl-2 pr-4 min-w-[185px] max-w-[260px]">{t('star.th_checklist_item', 'Checklist Item')}</th>
+                     <th className="py-3.5 px-4 min-w-[160px] max-w-[240px] border-x border-light-gray/50">{t('star.th_expected_evidence', 'Expected Evidence')}</th>
+                     <th className="py-3.5 px-3 w-[160px] text-center border-l border-light-gray/50">{t('star.th_answer', 'Answer')}</th>
                      {isLocked ? (
-                        <th className="py-3.5 px-3.5 w-[260px] min-w-[240px] border-l border-light-gray/50">{t('star_th_evidence_remark', 'Evidence & Remark')}</th>
+                        <th className="py-3.5 px-3.5 w-[260px] min-w-[240px] border-l border-light-gray/50">{t('star.th_evidence_remark', 'Evidence & Remark')}</th>
                      ) : (
                         <>
-                           <th className="py-3.5 px-3 w-[200px] min-w-[180px] max-w-[200px] border-l border-light-gray/50">{t('star_th_evidence', 'Upload Evidence')}</th>
-                           <th className="py-3.5 px-4 w-[245px] min-w-[220px] border-l border-light-gray/50">{t('star_th_remark', 'Remarks')}</th>
+                           <th className="py-3.5 px-3 w-[200px] min-w-[180px] max-w-[200px] border-l border-light-gray/50">{t('star.th_evidence', 'Upload Evidence')}</th>
+                           <th className="py-3.5 px-4 w-[245px] min-w-[220px] border-l border-light-gray/50">{t('results.remark', 'Remarks')}</th>
                         </>
                      )}
                   </tr>
@@ -184,7 +184,7 @@ export const SelfAuditTable: React.FC<SelfAuditTableProps> = ({
                                        </ul>
                                     ) : (
                                        <span className="text-xs text-secondary/50 font-medium italic">
-                                          {t('star_no_specific_evidence', 'General compliance documentation')}
+                                          {t('star.no_specific_evidence', 'General compliance documentation')}
                                        </span>
                                     )}
                                  </div>
@@ -207,7 +207,7 @@ export const SelfAuditTable: React.FC<SelfAuditTableProps> = ({
                                           title="Yes (Compliant)"
                                        >
                                           <CheckCircle2 size={13} />
-                                          <span>{t('yes', 'Yes')}</span>
+                                          <span>{t('reports.yes', 'Yes')}</span>
                                        </button>
 
                                        {/* NO */}
@@ -222,7 +222,7 @@ export const SelfAuditTable: React.FC<SelfAuditTableProps> = ({
                                           title="No (Non-Compliant - Mandates RTP)"
                                        >
                                           <XCircle size={13} />
-                                          <span>{t('no', 'No')}</span>
+                                          <span>{t('reports.no', 'No')}</span>
                                        </button>
 
                                        {/* N/A */}
@@ -237,7 +237,7 @@ export const SelfAuditTable: React.FC<SelfAuditTableProps> = ({
                                           title="N/A (Not Applicable - Deducted from item count)"
                                        >
                                           <MinusCircle size={13} />
-                                          <span>N/A</span>
+                                          <span>{t('reports.na', 'N/A')}</span>
                                        </button>
                                     </div>
                                  </div>
@@ -287,7 +287,7 @@ export const SelfAuditTable: React.FC<SelfAuditTableProps> = ({
                                           <div className={`text-[11px] text-secondary leading-snug break-words bg-slate-50/80 border border-slate-200/80 border-l-2 border-l-slate-400 p-2 rounded-r-lg shadow-2xs ${evidenceFiles.length > 0 ? 'mt-1.5' : ''}`}>
                                              <div className="flex items-center gap-1 font-semibold text-slate-700 mb-0.5">
                                                 <MessageSquare size={11} className="text-slate-600 shrink-0" />
-                                                <span>{t('star_th_remark', 'Remark')}:</span>
+                                                <span>{t('results.remark', 'Remark')}:</span>
                                              </div>
                                              <p className="text-secondary pl-3">{resp.remark.trim()}</p>
                                           </div>
@@ -328,14 +328,14 @@ export const SelfAuditTable: React.FC<SelfAuditTableProps> = ({
                                              disabled={uploadingItemId === item.checklist_item_id}
                                              onClick={() => fileInputRefs.current[item.item_number]?.click()}
                                              className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-light-gray hover:border-primary bg-slate-50/50 hover:bg-slate-100/50 px-2.5 py-1.5 text-xs font-semibold text-secondary hover:text-primary transition cursor-pointer shadow-2xs disabled:opacity-50"
-                                             title={t('star_upload_evidence', 'Upload Evidence')}
+                                             title={t('star.upload_evidence', 'Upload Evidence')}
                                           >
                                              {uploadingItemId === item.checklist_item_id ? (
                                                 <Loader2 size={12} className="animate-spin text-primary shrink-0" />
                                              ) : (
                                                 <Upload size={12} className="shrink-0" />
                                              )}
-                                             <span className="truncate">{t('star_upload_evidence', 'Upload Evidence')}</span>
+                                             <span className="truncate">{t('star.upload_evidence', 'Upload Evidence')}</span>
                                              {evidenceFiles.length > 0 && (
                                                 <span className="rounded-full bg-primary/10 px-1.5 py-0.2 text-[10px] font-bold text-primary shrink-0">
                                                    {evidenceFiles.length}
@@ -368,7 +368,7 @@ export const SelfAuditTable: React.FC<SelfAuditTableProps> = ({
                                                             type="button"
                                                             onClick={() => onRemoveFile(item.checklist_item_id, fIdx)}
                                                             className="text-secondary/50 hover:text-red transition shrink-0 p-0.5 rounded hover:bg-light-red/30 cursor-pointer ml-1"
-                                                            title={t('star_remove_file', 'Remove File')}
+                                                            title={t('common.remove', 'Remove File')}
                                                          >
                                                             <X size={12} />
                                                          </button>
@@ -395,7 +395,7 @@ export const SelfAuditTable: React.FC<SelfAuditTableProps> = ({
                                              rows={1}
                                              value={resp?.remark || ''}
                                              onChange={(e) => onRemarkChange(item.checklist_item_id, e.target.value)}
-                                             placeholder={t('star_remark_placeholder', 'Add any additional note/remark...')}
+                                             placeholder={t('star.remark_placeholder', 'Add any additional note/remark...')}
                                              aria-label={`Remark for checklist item ${item.item_number}`}
                                              className={`w-full h-full min-h-[34px] overflow-y-auto rounded-r-lg border border-slate-200/80 border-l-2 border-l-slate-400 pl-7.5 pr-2.5 py-1.5 text-xs text-primary placeholder:text-secondary/50 outline-none transition shadow-2xs resize-none leading-normal break-words whitespace-pre-wrap ${resp?.remark?.trim()
                                              ? 'border-slate-300 border-l-primary bg-white'

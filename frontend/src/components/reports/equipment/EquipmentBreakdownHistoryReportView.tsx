@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import logo from '../../../assets/logo.png';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -54,15 +55,19 @@ const getStatusBadgeStyle = (status: string) => {
    }
 };
 
-const formatStatusTitleCase = (status: string) => {
+const formatStatusTitleCase = (
+   status: string,
+   t: (key: string) => string,
+   statusLabel?: string
+) => {
    switch (status?.toUpperCase()) {
       case 'RESOLVED':
-         return 'Resolved';
+         return t('equipment.resolved');
       case 'ONGOING':
       case 'PENDING':
-         return 'Ongoing';
+         return t('reports.ongoing');
       default:
-         return status ? status.charAt(0).toUpperCase() + status.slice(1).toLowerCase() : '—';
+         return statusLabel || (status ? status.charAt(0).toUpperCase() + status.slice(1).toLowerCase() : '—');
    }
 };
 
@@ -71,13 +76,14 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
    metadata,
    resolvedNames,
 }) => {
+   const { t } = useTranslation();
    const [tableSearch, setTableSearch] = useState('');
    const [page, setPage] = useState(1);
    const [exportingPdf, setExportingPdf] = useState(false);
    const chartsContainerRef = useRef<HTMLDivElement>(null);
    const pageSize = 10;
 
-   const isSpecificEquipment = Boolean(resolvedNames.equipment && resolvedNames.equipment !== 'All Equipment');
+   const isSpecificEquipment = Boolean(metadata.equipment && metadata.equipment !== 'ALL');
 
    // Filtered Breakdown Records for Table Search
    const filteredRecords = useMemo(() => {
@@ -107,18 +113,23 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
       if (!filteredRecords.length) return;
 
       const headers = [
-         'Date Reported',
-         'Laboratory',
-         'Equipment',
-         'Issue',
-         'Action Taken',
-         'Resolved Date',
-         'Days To Resolve',
-         'Status',
+         t('equipment.date_reported'),
+         t('reports.laboratory'),
+         t('equipment.equipment'),
+         t('equipment.issue'),
+         t('equipment.action_taken'),
+         t('equipment.resolved_date'),
+         t('reports.days_to_resolve'),
+         t('common.status'),
       ];
 
       const rows = filteredRecords.map((r) => {
-         const daysText = r.days_to_resolve !== null ? (r.days_to_resolve === 1 ? '1 day' : `${r.days_to_resolve} days`) : '-';
+         const daysText =
+            r.days_to_resolve !== null
+               ? r.days_to_resolve === 1
+                  ? t('reports.one_day')
+                  : t('reports.days_count', { count: r.days_to_resolve })
+               : '-';
          const actionTakenText = (!r.action_taken || r.action_taken === '—' || r.action_taken === '-') ? '-' : r.action_taken;
          return [
             formatDateCsv(r.date_reported),
@@ -128,12 +139,12 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
             actionTakenText,
             r.resolved_date ? formatDateCsv(r.resolved_date) : '-',
             daysText,
-            r.status_label || formatStatusTitleCase(r.status),
+            formatStatusTitleCase(r.status, t, r.status_label),
          ];
       });
 
       downloadXlsxWorkbook(
-         [{ name: 'Breakdown History', headers, rows }],
+         [{ name: t('equipment.breakdown_history'), headers, rows }],
          buildReportExportFilename(
             'Equipment',
             metadata.dateFrom,
@@ -186,13 +197,13 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
          doc.setFontSize(15);
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
-         doc.text('Equipment Breakdown History Report', margin + logoWidth + 9, 18.5);
+         doc.text(t('reports.breakdown_history_report'), margin + logoWidth + 9, 18.5);
 
          // Top Right: Generated On
          doc.setFontSize(8.5);
          doc.setTextColor(113, 128, 150);
          doc.setFont('helvetica', 'normal');
-         doc.text('Generated On', pageWidth - margin, 15, { align: 'right' });
+         doc.text(t('reports.generated_on'), pageWidth - margin, 15, { align: 'right' });
          doc.setFontSize(9.5);
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
@@ -212,8 +223,8 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
          const periodFormatted = `${formatDateFullMonth(metadata.dateFrom)} - ${formatDateFullMonth(metadata.dateTo)}`;
-         const equipText = resolvedNames.equipment ? `   |   Equipment: ${resolvedNames.equipment}` : '';
-         const paramText = `Faculty: ${resolvedNames.faculty}   |   Laboratory: ${resolvedNames.lab}${equipText}   |   Period: ${periodFormatted}`;
+         const equipText = resolvedNames.equipment ? `   |   ${t('equipment.equipment')}: ${resolvedNames.equipment}` : '';
+         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('reports.laboratory')}: ${resolvedNames.lab}${equipText}   |   ${t('reports.period')}: ${periodFormatted}`;
          doc.text(paramText, margin + 4, 33.5);
 
          // Wait brief moment to ensure all SVG charts are settled
@@ -243,26 +254,26 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
             doc.setFontSize(13);
             doc.setFont('helvetica', 'bold');
             doc.setTextColor(0, 51, 102);
-            doc.text('Equipment Breakdown History', margin, 16);
+            doc.text(t('reports.type_breakdown_history'), margin, 16);
 
             doc.setFontSize(8.5);
             doc.setFont('helvetica', 'normal');
             doc.setTextColor(113, 128, 150);
             doc.text(
-               `${filteredRecords.length} breakdown records matching current filter criteria`,
+               t('reports.equipment_breakdown_count', { count: filteredRecords.length }),
                margin,
                21
             );
 
             const tableHeaders = [
-               'Date Reported',
-               'Laboratory',
-               'Equipment',
-               'Issue',
-               'Action Taken',
-               'Resolved Date',
-               'Days To Resolve',
-               'Status',
+               t('equipment.date_reported'),
+               t('reports.laboratory'),
+               t('equipment.equipment'),
+               t('equipment.issue'),
+               t('equipment.action_taken'),
+               t('equipment.resolved_date'),
+               t('reports.days_to_resolve'),
+               t('common.status'),
             ];
 
             const tableData = filteredRecords.map((r) => [
@@ -272,8 +283,12 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
                r.issue,
                (!r.action_taken || r.action_taken === '—' || r.action_taken === '-') ? '-' : r.action_taken,
                r.resolved_date ? formatDateFullMonth(r.resolved_date) : '-',
-               r.days_to_resolve !== null ? (r.days_to_resolve === 1 ? '1 day' : `${r.days_to_resolve} days`) : '-',
-               r.status_label || formatStatusTitleCase(r.status),
+               r.days_to_resolve !== null
+                  ? r.days_to_resolve === 1
+                     ? t('reports.one_day')
+                     : t('reports.days_count', { count: r.days_to_resolve })
+                  : '-',
+               formatStatusTitleCase(r.status, t, r.status_label),
             ]);
 
             autoTable(doc, {
@@ -326,7 +341,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(8);
             doc.setTextColor(150);
-            doc.text(`Page ${i} of ${totalPages}`, pageWidth - margin, pageHeight - 8, {
+            doc.text(t('reports.page_x_of_y', { page: i, total: totalPages }), pageWidth - margin, pageHeight - 8, {
                align: 'right',
             });
          }
@@ -352,13 +367,13 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
       return (
          <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
             <div className="mb-4">
-               <h3 className="text-sm font-bold text-primary">Breakdown Records By Month</h3>
+               <h3 className="text-sm font-bold text-primary">{t('reports.breakdown_records_by_month')}</h3>
             </div>
             <div className={`${heightClass} w-full`}>
                {data.charts.records_by_month.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                      <Inbox size={32} className="opacity-40 text-primary mb-1" />
-                     <p className="text-xs text-secondary">No breakdown incidents recorded in this timeframe.</p>
+                     <p className="text-xs text-secondary">{t('reports.no_breakdown_incidents')}</p>
                   </div>
                ) : (
                   <ResponsiveContainer width="100%" height="100%">
@@ -381,7 +396,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
                         />
                         <Tooltip
                            cursor={{ fill: 'rgba(0, 51, 102, 0.05)' }}
-                           formatter={(value: any) => [`${value} incidents`, 'Incidents']}
+                           formatter={(value: any) => [t('reports.incidents_count', { count: value }), t('reports.incidents')]}
                            contentStyle={{
                               fontSize: '12px',
                               borderRadius: '12px',
@@ -417,13 +432,13 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
    const renderBreakdownsByEquipmentChart = () => (
       <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
          <div className="mb-4">
-            <h3 className="text-sm font-bold text-primary">Breakdowns By Equipment</h3>
+            <h3 className="text-sm font-bold text-primary">{t('reports.breakdowns_by_equipment')}</h3>
          </div>
          <div className="h-64 w-full">
             {data.charts.breakdowns_by_equipment.length === 0 ? (
                <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                   <Inbox size={32} className="opacity-40 text-primary mb-1" />
-                  <p className="text-xs text-secondary">No equipment breakdown data available.</p>
+                  <p className="text-xs text-secondary">{t('reports.no_equipment_breakdown_data')}</p>
                </div>
             ) : (
                <ResponsiveContainer width="100%" height="100%">
@@ -447,7 +462,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
                      />
                      <Tooltip
                         cursor={{ fill: 'rgba(0, 51, 102, 0.05)' }}
-                        formatter={(value: any) => [`${value} incidents`, 'Incidents']}
+                        formatter={(value: any) => [t('reports.incidents_count', { count: value }), t('reports.incidents')]}
                         contentStyle={{
                            fontSize: '12px',
                            borderRadius: '12px',
@@ -486,13 +501,13 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
       return (
          <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
             <div className="mb-4">
-               <h3 className="text-sm font-bold text-primary">Breakdown Status</h3>
+               <h3 className="text-sm font-bold text-primary">{t('reports.breakdown_status')}</h3>
             </div>
             <div className={`${heightClass} w-full`}>
                {totalIncidents === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                      <Inbox size={32} className="opacity-40 text-primary mb-1" />
-                     <p className="text-xs text-secondary">No breakdown status data available.</p>
+                     <p className="text-xs text-secondary">{t('reports.no_breakdown_status_data')}</p>
                   </div>
                ) : (
                   <ResponsiveContainer width="100%" height="100%">
@@ -517,8 +532,8 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
                         </Pie>
                         <Tooltip
                            formatter={(val: any, _name: any, item: any) => [
-                              `${val} incidents (${item.payload.percentage}%)`,
-                              item.payload.name,
+                              `${t('reports.incidents_count', { count: val })} (${item.payload.percentage}%)`,
+                              formatStatusTitleCase(item.payload.status, t, item.payload.name),
                            ]}
                            contentStyle={{
                               fontSize: '12px',
@@ -544,10 +559,11 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
                                  ) || entry?.payload;
                               const count = item?.count ?? 0;
                               const pct = item?.percentage ?? 0;
+                              const label = formatStatusTitleCase(item?.status || val, t, item?.name || val);
                               return (
                                  <span className="inline-flex items-center text-xs ml-1.5 py-1 leading-relaxed">
-                                    <span className="w-24 sm:w-28 font-medium text-primary whitespace-nowrap" title={val}>
-                                       {val}
+                                    <span className="w-24 sm:w-28 font-medium text-primary whitespace-nowrap" title={label}>
+                                       {label}
                                     </span>
                                     <span className="font-bold text-primary tabular-nums text-right min-w-[24px]">
                                        {count}
@@ -574,12 +590,12 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
       return (
          <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
             <div className="mb-4">
-               <h3 className="text-sm font-bold text-primary">Breakdown Resolution Time</h3>
+               <h3 className="text-sm font-bold text-primary">{t('reports.breakdown_resolution_time')}</h3>
             </div>
             <div className={`${heightClass} w-full`}>
                {totalResolved === 0 ? (
                   <div className="h-full flex items-center justify-center text-xs text-secondary">
-                     No resolved breakdown incidents recorded for this equipment
+                     {t('reports.no_resolved_breakdowns')}
                   </div>
                ) : (
                   <ResponsiveContainer width="100%" height="100%">
@@ -603,7 +619,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
                         />
                         <Tooltip
                            cursor={{ fill: 'rgba(0, 51, 102, 0.05)' }}
-                           formatter={(value: any) => [`${value} incidents`, 'Resolved Incidents']}
+                           formatter={(value: any) => [t('reports.incidents_count', { count: value }), t('reports.resolved_incidents')]}
                            contentStyle={{
                               fontSize: '12px',
                               borderRadius: '12px',
@@ -641,13 +657,13 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
          {/* Report Banner & Export Controls */}
          <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-light-gray shadow-xs">
             <div>
-               <h2 className="text-base font-extrabold text-primary">Equipment Breakdown History Report</h2>
+               <h2 className="text-base font-extrabold text-primary">{t('reports.breakdown_history_report')}</h2>
                <p className="text-xs text-secondary mt-0.5">
                   <span>{resolvedNames.faculty}</span>
                   {' • '}
                   <span>{resolvedNames.lab}</span>
                   {' • '}
-                  <span>{resolvedNames.equipment || 'All Equipment'}</span>
+                  <span>{resolvedNames.equipment || t('reports.all_equipment')}</span>
                   {' • '}
                   <span>{formatDateFullMonth(metadata.dateFrom)} - {formatDateFullMonth(metadata.dateTo)}</span>
                </p>
@@ -660,19 +676,19 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
                   onClick={handleExportExcel}
                   disabled={!filteredRecords.length}
                   className="inline-flex items-center rounded-xl bg-teal hover:bg-green px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-                  title="Download Excel workbook"
+                  title={t('reports.download_excel_tooltip')}
                >
-                  <span>Export as Excel</span>
+                  <span>{t('reports.export_excel')}</span>
                </button>
                <button
                   type="button"
                   onClick={handleExportPdf}
                   disabled={exportingPdf}
                   className="inline-flex items-center rounded-xl bg-red hover:bg-red-max px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:opacity-50"
-                  title="Export as PDF"
+                  title={t('reports.export_pdf')}
                >
                   {exportingPdf && <Loader2 size={13} className="animate-spin mr-1.5" />}
-                  <span>{exportingPdf ? 'Exporting PDF...' : 'Export as PDF'}</span>
+                  <span>{exportingPdf ? t('reports.exporting_pdf') : t('reports.export_pdf')}</span>
                </button>
             </div>
          </div>
@@ -706,7 +722,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
          <div className="rounded-2xl border border-light-gray bg-white shadow-sm overflow-hidden print-page-break print:border-none print:shadow-none">
             <div className="p-4 sm:p-5 border-b border-light-gray flex flex-wrap items-center justify-between gap-3">
                <div>
-                  <h3 className="text-base font-bold text-primary">Equipment Breakdown History</h3>
+                  <h3 className="text-base font-bold text-primary">{t('reports.type_breakdown_history')}</h3>
                </div>
 
                {/* Inline Table Search (Hidden during print) */}
@@ -718,7 +734,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
                         setTableSearch(e.target.value);
                         setPage(1);
                      }}
-                     placeholder="Search equipment, lab, issue, action taken, status..."
+                     placeholder={t('reports.search_breakdown_placeholder')}
                      className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
                   />
                   <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
@@ -728,21 +744,21 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
             {filteredRecords.length === 0 ? (
                <div className="p-8 text-center flex flex-col items-center justify-center text-secondary min-h-[160px]">
                   <Inbox size={32} className="opacity-40 text-primary mb-1" />
-                  <p className="text-xs text-secondary">No breakdown records available.</p>
+                  <p className="text-xs text-secondary">{t('reports.no_breakdown_records')}</p>
                </div>
             ) : (
                <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                      <thead>
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                           <th className="px-4 py-4">Date Reported</th>
-                           <th className="px-4 py-4">Laboratory</th>
-                           <th className="px-4 py-4">Equipment</th>
-                           <th className="px-4 py-4">Issue</th>
-                           <th className="px-4 py-4">Action Taken</th>
-                           <th className="px-4 py-4">Resolved Date</th>
-                           <th className="px-4 py-4 text-center">Days To Resolve</th>
-                           <th className="px-4 py-4 text-center">Status</th>
+                           <th className="px-4 py-4">{t('equipment.date_reported')}</th>
+                           <th className="px-4 py-4">{t('reports.laboratory')}</th>
+                           <th className="px-4 py-4">{t('equipment.equipment')}</th>
+                           <th className="px-4 py-4">{t('equipment.issue')}</th>
+                           <th className="px-4 py-4">{t('equipment.action_taken')}</th>
+                           <th className="px-4 py-4">{t('equipment.resolved_date')}</th>
+                           <th className="px-4 py-4 text-center">{t('reports.days_to_resolve')}</th>
+                           <th className="px-4 py-4 text-center">{t('common.status')}</th>
                         </tr>
                      </thead>
                      {/* On screen view (paginated) */}
@@ -768,7 +784,11 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
                                  {r.resolved_date ? formatDateFullMonth(r.resolved_date) : '—'}
                               </td>
                               <td className="px-4 py-4 align-middle text-center font-semibold text-primary whitespace-nowrap">
-                                 {r.days_to_resolve !== null ? (r.days_to_resolve === 1 ? '1 day' : `${r.days_to_resolve} days`) : '—'}
+                                 {r.days_to_resolve !== null
+                                    ? r.days_to_resolve === 1
+                                       ? t('reports.one_day')
+                                       : t('reports.days_count', { count: r.days_to_resolve })
+                                    : '—'}
                               </td>
                               <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
                                  <span
@@ -776,7 +796,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
                                        r.status
                                     )}`}
                                  >
-                                    {r.status_label || formatStatusTitleCase(r.status)}
+                                    {formatStatusTitleCase(r.status, t, r.status_label)}
                                  </span>
                               </td>
                            </tr>
@@ -806,7 +826,11 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
                                  {r.resolved_date ? formatDateFullMonth(r.resolved_date) : '—'}
                               </td>
                               <td className="px-4 py-4 align-middle text-center font-semibold text-primary whitespace-nowrap">
-                                 {r.days_to_resolve !== null ? (r.days_to_resolve === 1 ? '1 day' : `${r.days_to_resolve} days`) : '—'}
+                                 {r.days_to_resolve !== null
+                                    ? r.days_to_resolve === 1
+                                       ? t('reports.one_day')
+                                       : t('reports.days_count', { count: r.days_to_resolve })
+                                    : '—'}
                               </td>
                               <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
                                  <span
@@ -814,7 +838,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
                                        r.status
                                     )}`}
                                  >
-                                    {r.status_label || formatStatusTitleCase(r.status)}
+                                    {formatStatusTitleCase(r.status, t, r.status_label)}
                                  </span>
                               </td>
                            </tr>

@@ -39,6 +39,7 @@ import {
 } from '../../services/star';
 import ScAuditHistoryModal from './components/ScAuditHistoryModal';
 import RtpModal from './components/RtpModal';
+import { formatDate as formatLocalizedDate, formatDatetime } from '../../utils/dateUtils';
 
 const cleanRemark = (str?: string | null) => {
    if (!str) return '';
@@ -73,20 +74,11 @@ const formatAuditTimestamp = (dateStr?: string | null) => {
    if (!dateStr) return '';
    const d = new Date(dateStr);
    if (isNaN(d.getTime())) return '';
-   const day = d.getDate();
-   const monthNames = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
-   ];
-   const month = monthNames[d.getMonth()];
-   const year = d.getFullYear();
    let hours = d.getHours();
    const minutes = d.getMinutes().toString().padStart(2, '0');
    const ampm = hours >= 12 ? 'PM' : 'AM';
-   hours = hours % 12;
-   hours = hours ? hours : 12;
-   const timeStr = `${hours}:${minutes} ${ampm}`;
-   return `${day} ${month} ${year}, ${timeStr}`;
+   hours = hours % 12 || 12;
+   return `${formatLocalizedDate(d)}, ${hours}:${minutes} ${ampm}`;
 };
 
 type AnswerState = {
@@ -188,7 +180,7 @@ export default function SafetyComplianceReview() {
 
             isDirtyRef.current = false;
             if (!silent) {
-               setSuccessMsg(t('star_save_draft') + ' successful!');
+               setSuccessMsg(t('star.save_draft') + ' successful!');
                setTimeout(() => setSuccessMsg(''), 4000);
             }
          } catch (err: unknown) {
@@ -638,7 +630,7 @@ export default function SafetyComplianceReview() {
                </button>
                <div>
                   <h1 className="text-2xl md:text-3xl font-bold text-primary">
-                     {t('star_start_sc', 'Safety Compliance Check')}
+                     {t('star.start_sc', 'Safety Compliance Check')}
                   </h1>
                </div>
             </div>
@@ -648,10 +640,10 @@ export default function SafetyComplianceReview() {
                   type="button"
                   onClick={() => setIsHistoryModalOpen(true)}
                   className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-primary/20 bg-primary/5 hover:bg-primary/10 text-primary text-xs font-bold transition active:scale-95 cursor-pointer shadow-2xs"
-                  title={t('star_view_archived_attempt', 'View Archived Attempt')}
+                  title={t('star.view_archived_attempt', 'View Archived Attempt')}
                >
                   <FileClock size={15} />
-                  <span>{t('star_view_archived_attempt', 'View Archived Attempt')}</span>
+                  <span>{t('star.view_archived_attempt', 'View Archived Attempt')}</span>
                </button>
             )}
          </div>
@@ -668,12 +660,12 @@ export default function SafetyComplianceReview() {
                      <div>
                         <div className="flex items-center gap-2">
                            <span className="text-xs font-bold text-primary">
-                              {t('star_sc_submitted_title', 'Safety Compliance Submitted')}
+                              {t('star.sc_submitted_title', 'Safety Compliance Submitted')}
                            </span>
                         </div>
                         <p className="text-xs text-secondary mt-0.5">
                            {passedDateStr
-                              ? `${new Date(passedDateStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}, ${new Date(passedDateStr).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`
+                              ? formatDatetime(passedDateStr)
                               : '15 Safety Compliance Items Compliant'}
                         </p>
                      </div>
@@ -683,8 +675,8 @@ export default function SafetyComplianceReview() {
                   <div className="flex flex-wrap items-center h-9 gap-2 px-3 bg-field rounded-xl border border-light-gray/60">
                      {/* Total Items */}
                      <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
-                        <span className="text-secondary font-medium">Total:</span>
-                        <span className="font-bold text-primary">{totalItems} Items</span>
+                        <span className="text-secondary font-medium">{t('reports.total', 'Total')}:</span>
+                        <span className="font-bold text-primary">{totalItems} {t('star.items', 'Items')}</span>
                      </div>
 
                      <div className="h-3.5 w-px bg-light-gray/80" />
@@ -692,21 +684,21 @@ export default function SafetyComplianceReview() {
                      {/* Compliant */}
                      <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
                         <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
-                        <span className="font-medium text-secondary">Compliant:</span>
+                        <span className="font-medium text-secondary">{t('star.compliant_label', 'Compliant')}:</span>
                         <span>{compliantCount}</span>
                      </div>
 
                      {/* Violations */}
                      <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-red text-red text-xs font-bold leading-none border border-red/20 whitespace-nowrap">
                         <span className="w-1.5 h-1.5 rounded-full bg-red shrink-0" />
-                        <span className="font-medium text-secondary">Violations:</span>
+                        <span className="font-medium text-secondary">{t('star.violations_label', 'Violations')}:</span>
                         <span>{violationCount}</span>
                      </div>
 
                      {/* Open RTP */}
                      <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-orange text-orange text-xs font-bold leading-none border border-orange/20 whitespace-nowrap">
                         <span className="w-1.5 h-1.5 rounded-full bg-orange shrink-0" />
-                        <span className="font-medium text-secondary">Open RTP:</span>
+                        <span className="font-medium text-secondary">{t('star.open_rtp_label', 'Open RTP')}:</span>
                         <span>{openRtpCount}</span>
                      </div>
                   </div>
@@ -732,11 +724,11 @@ export default function SafetyComplianceReview() {
                   <div className="space-y-1.5 flex-1 min-w-0">
                      <div className="flex items-center gap-3 flex-wrap">
                         <span className="text-sm font-bold text-primary">
-                           {t('star_progress_title', 'Safety Compliance Progress')}
+                           {t('star.progress_title', 'Safety Compliance Progress')}
                         </span>
 
                         <span className="rounded-full bg-field px-2.5 py-0.5 text-xs font-bold text-primary border border-light-gray">
-                           {answeredCount} / {totalItems} {t('star_answered', 'Answered')}
+                           {answeredCount} / {totalItems} {t('star.answered', 'Answered')}
                         </span>
 
                         {violationCount > 0 ? (
@@ -755,8 +747,8 @@ export default function SafetyComplianceReview() {
                                  {verifiedViolationCount === violationCount
                                     ? `${verifiedViolationCount} / ${violationCount} RTP Verified`
                                     : unverifiedViolationCount === 1
-                                       ? t('star_sa_items_requiring_rtp_single', '1 Item Requiring RTP')
-                                       : t('star_sa_items_requiring_rtp_plural', {
+                                       ? t('star.sa_items_requiring_rtp_single', '1 Item Requiring RTP')
+                                       : t('star.sa_items_requiring_rtp_plural', {
                                           count: unverifiedViolationCount,
                                           defaultValue: `${unverifiedViolationCount} Items Requiring RTP`,
                                        })}
@@ -765,7 +757,7 @@ export default function SafetyComplianceReview() {
                         ) : isAllAnswered ? (
                            <span className="inline-flex items-center gap-1.5 rounded-full bg-light-green px-3 py-0.5 text-xs font-bold text-green">
                               <CheckCircle2 size={14} />
-                              {t('star_no_violations_badge', 'Zero Violations')}
+                              {t('star.no_violations_badge', 'Zero Violations')}
                            </span>
                         ) : null}
                      </div>
@@ -786,7 +778,7 @@ export default function SafetyComplianceReview() {
 
                      {/* Description inside progress bar */}
                      <p className="text-xs text-secondary leading-snug">
-                        {t('star_sc_header_desc', 'Answer all 15 items honestly.')}
+                        {t('star.sc_header_desc', 'Answer all 15 items honestly.')}
                      </p>
                   </div>
 
@@ -798,7 +790,7 @@ export default function SafetyComplianceReview() {
                         className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-field px-4 py-2 text-xs font-semibold text-primary transition hover:bg-light-gray/60 active:scale-95 cursor-pointer disabled:opacity-50"
                      >
                         {savingDraft ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
-                        <span>{t('star_save_draft', 'Save Draft')}</span>
+                        <span>{t('star.save_draft', 'Save Draft')}</span>
                      </button>
 
                      <button
@@ -806,8 +798,8 @@ export default function SafetyComplianceReview() {
                         disabled={!canSubmit}
                         title={
                            !canSubmit
-                              ? t('star_submit_sc_disabled_tip', 'Answer all 15 questions to submit')
-                              : t('star_submit_sc', 'Submit Safety Compliance')
+                              ? t('star.submit_sc_disabled_tip', 'Answer all 15 questions to submit')
+                              : t('star.submit_sc', 'Submit Safety Compliance')
                         }
                         className={`inline-flex items-center gap-2 rounded-xl px-5 py-2 text-xs font-bold text-white shadow-md transition active:scale-95 cursor-pointer disabled:cursor-not-allowed ${canSubmit
                            ? 'bg-green hover:bg-[#256629] shadow-green/25'
@@ -815,7 +807,7 @@ export default function SafetyComplianceReview() {
                            }`}
                      >
                         {submitting ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
-                        <span>{t('star_submit_sc', 'Submit Safety Compliance')}</span>
+                        <span>{t('star.submit_sc', 'Submit Safety Compliance')}</span>
                      </button>
                   </div>
                </div>
@@ -843,18 +835,18 @@ export default function SafetyComplianceReview() {
                   {/* Table Header */}
                   <thead>
                      <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                        <th className="py-3.5 px-3 w-12 text-center">{t('star_th_no', 'No.')}</th>
-                        <th className="py-3.5 px-4 min-w-[220px] max-w-[320px] border-l border-light-gray/50">{t('star_th_sc_item', 'Safety Compliance Item')}</th>
-                        <th className="py-3.5 px-3 w-[330px] min-w-[310px] max-w-[340px] text-center border-l border-light-gray/50">{t('star_th_evaluation', 'Evaluation')}</th>
+                        <th className="py-3.5 px-3 w-12 text-center">{t('star.th_no', 'No.')}</th>
+                        <th className="py-3.5 px-4 min-w-[220px] max-w-[320px] border-l border-light-gray/50">{t('star.th_sc_item', 'Safety Compliance Item')}</th>
+                        <th className="py-3.5 px-3 w-[330px] min-w-[310px] max-w-[340px] text-center border-l border-light-gray/50">{t('star.th_evaluation', 'Evaluation')}</th>
                         {isReadOnly ? (
                            <>
-                              <th className="py-3.5 px-3.5 w-[260px] min-w-[240px] border-l border-light-gray/50">{t('star_th_evidence_remark', 'Evidence & Remark')}</th>
-                              <th className="py-3.5 px-2 w-[115px] min-w-[105px] text-center border-l border-light-gray/50">{t('star_th_rtp', 'RTP')}</th>
+                              <th className="py-3.5 px-3.5 w-[260px] min-w-[240px] border-l border-light-gray/50">{t('star.th_evidence_remark', 'Evidence & Remark')}</th>
+                              <th className="py-3.5 px-2 w-[115px] min-w-[105px] text-center border-l border-light-gray/50">{t('star.th_rtp', 'RTP')}</th>
                            </>
                         ) : (
                            <>
-                              <th className="py-3.5 px-3 w-[200px] min-w-[180px] max-w-[200px] border-l border-light-gray/50">{t('star_th_evidence', 'Upload Evidence')}</th>
-                              <th className="py-3.5 px-4 w-[240px] min-w-[210px] border-l border-light-gray/50">{t('star_th_remark', 'Remark')}</th>
+                              <th className="py-3.5 px-3 w-[200px] min-w-[180px] max-w-[200px] border-l border-light-gray/50">{t('star.th_evidence', 'Upload Evidence')}</th>
+                              <th className="py-3.5 px-4 w-[240px] min-w-[210px] border-l border-light-gray/50">{t('results.remark', 'Remark')}</th>
                            </>
                         )}
                      </tr>
@@ -903,7 +895,7 @@ export default function SafetyComplianceReview() {
                                     {isRfacFlagged && (
                                        <span className="inline-flex items-center gap-1.5 self-start px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-light-red text-red border border-red/25 shadow-2xs">
                                           <AlertTriangle size={11} className="shrink-0 text-red" />
-                                          <span>{t('star_flagged_by_rfac', 'Flagged by RFaC')}</span>
+                                          <span>{t('star.flagged_by_rfac', 'Flagged by RFaC')}</span>
                                        </span>
                                     )}
                                  </div>
@@ -914,13 +906,13 @@ export default function SafetyComplianceReview() {
                                  <div className="flex items-center justify-center">
                                     <div
                                        className="inline-grid grid-cols-2 w-full max-w-[320px] rounded-xl bg-field p-1 border border-light-gray/80 shrink-0 gap-1"
-                                       title={isRfacFlagged ? t('star_sc_flagged_locked_tip', 'RFaC marked this item as violation, a corrective action plan is mandatory.') : ''}
+                                       title={isRfacFlagged ? t('star.sc_flagged_locked_tip', 'RFaC marked this item as violation, a corrective action plan is mandatory.') : ''}
                                     >
                                        <button
                                           type="button"
                                           disabled={isReadOnly || isRfacFlagged}
                                           onClick={() => handleToggleAnswer(item.sc_id, false)}
-                                          title={isRfacFlagged ? t('star_sc_flagged_locked_tip', 'RFaC marked this item as violation, a corrective action plan is mandatory.') : ''}
+                                          title={isRfacFlagged ? t('star.sc_flagged_locked_tip', 'RFaC marked this item as violation, a corrective action plan is mandatory.') : ''}
                                           className={`w-full inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold transition-all duration-150 text-center min-h-[38px] ${isComplied
                                              ? 'bg-green text-white shadow-xs'
                                              : isReadOnly || isRfacFlagged
@@ -929,7 +921,7 @@ export default function SafetyComplianceReview() {
                                              } ${isReadOnly || isRfacFlagged ? 'cursor-default' : 'cursor-pointer active:scale-95'}`}
                                        >
                                           <CheckCircle2 size={13} className="shrink-0" />
-                                          <span className="text-[11.5px] whitespace-nowrap">{t('star_no_violation', 'No Violation')}</span>
+                                          <span className="text-[11.5px] whitespace-nowrap">{t('star.no_violation', 'No Violation')}</span>
                                        </button>
 
                                        <button
@@ -945,7 +937,7 @@ export default function SafetyComplianceReview() {
                                        >
                                           <AlertTriangle size={13} className="shrink-0" />
                                           <span className="text-[11.5px] text-center whitespace-nowrap">
-                                             {t('star_violation_observed', 'Violation Observed')}
+                                             {t('star.violation_observed', 'Violation Observed')}
                                           </span>
                                        </button>
                                     </div>
@@ -981,9 +973,9 @@ export default function SafetyComplianceReview() {
                                                                target="_blank"
                                                                rel="noreferrer"
                                                                className="font-medium truncate hover:underline hover:text-selected text-[11.5px] block min-w-0 flex-1"
-                                                               title={currentAns.evidence_name || t('star_evidence_btn', 'Evidence')}
+                                                               title={currentAns.evidence_name || t('star.evidence_btn', 'Evidence')}
                                                             >
-                                                               {currentAns.evidence_name || t('star_evidence_btn', 'Evidence')}
+                                                               {currentAns.evidence_name || t('star.evidence_btn', 'Evidence')}
                                                             </a>
                                                          </div>
                                                          <a
@@ -1004,7 +996,7 @@ export default function SafetyComplianceReview() {
                                                    <div className={`text-[11px] text-secondary leading-snug break-words bg-slate-50/80 border border-slate-200/80 border-l-2 border-l-slate-400 p-2 rounded-r-lg shadow-2xs ${hasEv ? 'mt-1.5' : ''}`}>
                                                       <div className="flex items-center gap-1 font-semibold text-slate-700 mb-0.5">
                                                          <MessageSquare size={11} className="text-slate-600 shrink-0" />
-                                                         <span>{t('star_th_remark', 'Remark')}:</span>
+                                                         <span>{t('results.remark', 'Remark')}:</span>
                                                       </div>
                                                       <p className="text-secondary pl-3">{clean}</p>
                                                    </div>
@@ -1035,15 +1027,15 @@ export default function SafetyComplianceReview() {
                                                    ? 'bg-light-purple text-purple border-purple/30 hover:bg-purple/15'
                                                    : 'bg-light-orange text-orange border-orange/30 hover:bg-orange/15'
                                                 }`}
-                                             title={t('star_click_view_rtp', 'Click to view & manage Corrective Action Plan')}
+                                             title={t('star.click_view_rtp', 'Click to view & manage Corrective Action Plan')}
                                           >
                                              <Eye size={12} className="shrink-0" />
                                              <span>
                                                 {rtp.status === 'COMPLETED'
-                                                   ? t('star_rtp_status_submitted', 'Submitted')
+                                                   ? t('results.submitted', 'Submitted')
                                                    : rtp.status === 'VERIFIED'
-                                                      ? t('star_rtp_status_verified', 'Verified')
-                                                      : t('star_rtp_status_open', 'Open')}
+                                                      ? t('star.rtp_status_verified', 'Verified')
+                                                      : t('star.rtp_status_open', 'Open')}
                                              </span>
                                           </button>
                                        ) : (
@@ -1078,14 +1070,14 @@ export default function SafetyComplianceReview() {
                                              disabled={isUploading}
                                              onClick={() => fileInputRefs.current[item.sc_id]?.click()}
                                              className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-light-gray hover:border-primary bg-slate-50/50 hover:bg-slate-100/50 px-2.5 py-1.5 text-xs font-semibold text-secondary hover:text-primary transition cursor-pointer shadow-2xs disabled:opacity-50"
-                                             title={t('star_upload_evidence', 'Upload Evidence')}
+                                             title={t('star.upload_evidence', 'Upload Evidence')}
                                           >
                                              {isUploading ? (
                                                 <Loader2 size={12} className="animate-spin text-primary shrink-0" />
                                              ) : (
                                                 <Upload size={12} className="shrink-0" />
                                              )}
-                                             <span className="truncate">{t('star_upload_evidence', 'Upload Evidence')}</span>
+                                             <span className="truncate">{t('star.upload_evidence', 'Upload Evidence')}</span>
                                              {currentAns.evidence_url && (
                                                 <span className="rounded-full bg-primary/10 px-1.5 py-0.2 text-[10px] font-bold text-primary shrink-0">
                                                    1
@@ -1104,9 +1096,9 @@ export default function SafetyComplianceReview() {
                                                          target="_blank"
                                                          rel="noreferrer"
                                                          className="font-medium truncate hover:underline hover:text-selected text-[11.5px] block min-w-0 flex-1"
-                                                         title={currentAns.evidence_name || t('star_evidence_btn', 'Evidence')}
+                                                         title={currentAns.evidence_name || t('star.evidence_btn', 'Evidence')}
                                                       >
-                                                         {currentAns.evidence_name || t('star_evidence_btn', 'Evidence')}
+                                                         {currentAns.evidence_name || t('star.evidence_btn', 'Evidence')}
                                                       </a>
                                                    </div>
                                                    <div className="flex items-center gap-0.5 shrink-0">
@@ -1114,7 +1106,7 @@ export default function SafetyComplianceReview() {
                                                          type="button"
                                                          onClick={() => handleRemoveFile(item.sc_id)}
                                                          className="text-secondary/50 hover:text-red transition shrink-0 p-0.5 rounded hover:bg-light-red/30 cursor-pointer ml-1"
-                                                         title={t('star_remove_file', 'Remove File')}
+                                                         title={t('common.remove', 'Remove File')}
                                                       >
                                                          <X size={12} />
                                                       </button>
@@ -1139,7 +1131,7 @@ export default function SafetyComplianceReview() {
                                              rows={1}
                                              value={currentAns.remark || ''}
                                              onChange={(e) => handleRemarkChange(item.sc_id, e.target.value)}
-                                             placeholder={t('star_remark_placeholder', 'Add any additional note/remark...')}
+                                             placeholder={t('star.remark_placeholder', 'Add any additional note/remark...')}
                                              aria-label={`Remark for safety compliance item ${index + 1}`}
                                              className={`w-full h-full min-h-[34px] overflow-y-auto rounded-r-lg border border-slate-200/80 border-l-2 border-l-slate-400 pl-7.5 pr-2.5 py-1.5 text-xs text-primary placeholder:text-secondary/50 outline-none transition shadow-2xs resize-none leading-normal break-words whitespace-pre-wrap ${currentAns.remark?.trim()
                                                 ? 'border-slate-300 border-l-primary bg-white'
@@ -1171,16 +1163,16 @@ export default function SafetyComplianceReview() {
                      <div className="space-y-2">
                         <h2 className="text-2xl font-extrabold text-primary">
                            {hasViolations
-                              ? t('star_sc_submitted_success_title', 'Safety Compliance Submitted Successfully')
-                              : t('star_passed_modal_title', 'Safety Compliance Passed')}
+                              ? t('star.sc_submitted_success_title', 'Safety Compliance Submitted Successfully')
+                              : t('star.passed_modal_title', 'Safety Compliance Passed')}
                         </h2>
                         <p className="text-sm text-secondary leading-relaxed">
                            {hasViolations
                               ? t(
-                                 'star_sc_submitted_with_violations_desc',
+                                 'star.sc_submitted_with_violations_desc',
                                  'Your Safety Compliance check has been submitted. To proceed to Self-Audit , please complete and submit the Corrective Action Plan (RTP). Stage 02 (Self-Audit) will be unlocked once all RTPs have been verified.'
                               )
-                              : t('star_passed_modal_desc', 'Your laboratory has successfully passed the UM OSHE Safety Compliance with 0 violations.')}
+                              : t('star.passed_modal_desc', 'Your laboratory has successfully passed the UM OSHE Safety Compliance with 0 violations.')}
                         </p>
                      </div>
 
@@ -1190,7 +1182,7 @@ export default function SafetyComplianceReview() {
                            <span className="font-bold text-primary">{data.lab.lab_name}</span>
                         </div>
                         <div className="flex justify-between py-1">
-                           <span className="text-secondary">{t('star_passed_timestamp', 'Submitted At')}:</span>
+                           <span className="text-secondary">{t('star.passed_timestamp', 'Submitted At')}:</span>
                            <span className="font-bold text-primary">
                               {formatAuditTimestamp(passedCycleInfo?.sc_passed_at || data?.cycle?.sc_passed_at || new Date().toISOString())}
                            </span>
@@ -1203,7 +1195,7 @@ export default function SafetyComplianceReview() {
                               onClick={returnToStarHub}
                               className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary hover:bg-selected px-6 py-3.5 text-sm font-bold text-white shadow-lg transition active:scale-95 cursor-pointer"
                            >
-                              <span>{t('star_return_to_hub_btn', 'Return to STAR Dashboard')}</span>
+                              <span>{t('star.return_to_hub_btn', 'Return to STAR Dashboard')}</span>
                               <ArrowRight size={16} />
                            </button>
                         ) : (
@@ -1217,7 +1209,7 @@ export default function SafetyComplianceReview() {
                               }
                               className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary hover:bg-selected px-6 py-3.5 text-sm font-bold text-white shadow-lg transition active:scale-95 cursor-pointer"
                            >
-                              <span>{t('star_proceed_to_step_2', 'Proceed to Next Stage: Self-Audit')}</span>
+                              <span>{t('star.proceed_to_step_2', 'Proceed to Next Stage: Self-Audit')}</span>
                               <ArrowRight size={16} />
                            </button>
                         )}
@@ -1230,20 +1222,20 @@ export default function SafetyComplianceReview() {
          {/* Remove RTP Confirmation Modal (Option 2) */}
          <ConfirmModal
             open={Boolean(pendingNoViolationItem)}
-            title={t('star_confirm_remove_rtp_title', 'Remove Corrective Action Plan?')}
+            title={t('star.confirm_remove_rtp_title', 'Remove Corrective Action Plan?')}
             message={
                pendingNoViolationItem ? (
                   <span>
                      {t(
-                        'star_confirm_remove_rtp_desc',
+                        'star.confirm_remove_rtp_desc',
                         'Marking #{{code}} as "No Violation" will discard and remove its associated Corrective Action Plan (RTP). Do you want to proceed?',
                         { code: pendingNoViolationItem.scCode }
                      )}
                   </span>
                ) : null
             }
-            confirmLabel={t('star_confirm_remove_rtp_btn', 'Yes, Remove Plan')}
-            cancelLabel={t('cancel', 'Cancel')}
+            confirmLabel={t('star.confirm_remove_rtp_btn', 'Yes, Remove Plan')}
+            cancelLabel={t('common.cancel', 'Cancel')}
             onCancel={() => setPendingNoViolationItem(null)}
             onConfirm={() => {
                if (pendingNoViolationItem) {
@@ -1257,12 +1249,12 @@ export default function SafetyComplianceReview() {
          <ConfirmModal
             open={showConfirmSubmitModal}
             variant="primary"
-            title={t('star_confirm_submit_title', 'Submit Safety Compliance Evaluation?')}
+            title={t('star.confirm_submit_title', 'Submit Safety Compliance Evaluation?')}
             message={
                <div className="space-y-2.5 text-secondary leading-relaxed">
                   <p>
                      {t(
-                        'star_confirm_submit_desc',
+                        'star.confirm_submit_desc',
                         'Are you sure you want to submit the Safety Compliance check?'
                      )}
                   </p>
@@ -1272,8 +1264,8 @@ export default function SafetyComplianceReview() {
                            <ClipboardList size={14} className="text-orange shrink-0" />
                            <span>
                               {newRtpCount === 1
-                                 ? t('star_confirm_submit_rtp_warning_single', '1 Item Requiring RTP')
-                                 : t('star_confirm_submit_rtp_warning_plural', {
+                                 ? t('star.confirm_submit_rtp_warning_single', '1 Item Requiring RTP')
+                                 : t('star.confirm_submit_rtp_warning_plural', {
                                     count: newRtpCount,
                                     defaultValue: `${newRtpCount} Items Requiring RTP`,
                                  })}
@@ -1282,22 +1274,22 @@ export default function SafetyComplianceReview() {
                         <p className="text-secondary leading-snug">
                            {existingRtpCount > 0
                               ? (newRtpCount === 1
-                                 ? t('star_confirm_submit_rtp_mixed_single', {
+                                 ? t('star.confirm_submit_rtp_mixed_single', {
                                     count: newRtpCount,
                                     existingCount: existingRtpCount,
                                     defaultValue: `Submitting will create 1 new Corrective Action Plan (RTP) record. ${existingRtpCount} existing RTP records will be retained.`,
                                  })
-                                 : t('star_confirm_submit_rtp_mixed_plural', {
+                                 : t('star.confirm_submit_rtp_mixed_plural', {
                                     count: newRtpCount,
                                     existingCount: existingRtpCount,
                                     defaultValue: `Submitting will create ${newRtpCount} new Corrective Action Plan (RTP) records. ${existingRtpCount} existing RTP records will be retained.`,
                                  }))
                               : (newRtpCount === 1
                                  ? t(
-                                    'star_confirm_submit_rtp_desc_single',
+                                    'star.confirm_submit_rtp_desc_single',
                                     'Submitting will automatically create 1 Corrective Action Plan (RTP) record that must be addressed.'
                                  )
-                                 : t('star_confirm_submit_rtp_desc_plural', {
+                                 : t('star.confirm_submit_rtp_desc_plural', {
                                     count: newRtpCount,
                                     defaultValue: `Submitting will automatically create ${newRtpCount} Corrective Action Plan (RTP) records that must be addressed.`,
                                  }))}
@@ -1306,8 +1298,8 @@ export default function SafetyComplianceReview() {
                   )}
                </div>
             }
-            confirmLabel={t('star_confirm_submit_btn', 'Yes, Submit Evaluation')}
-            cancelLabel={t('cancel', 'Cancel')}
+            confirmLabel={t('star.confirm_submit_btn', 'Yes, Submit Evaluation')}
+            cancelLabel={t('common.cancel', 'Cancel')}
             loading={submitting}
             onCancel={() => setShowConfirmSubmitModal(false)}
             onConfirm={async () => {

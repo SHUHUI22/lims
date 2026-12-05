@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import logo from '../../../assets/logo.png';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -73,31 +74,32 @@ const getEquipmentStatusBadgeStyle = (status: string) => {
    }
 };
 
-const formatEquipmentStatusLabel = (status: string) => {
-   switch (status) {
-      case 'ACTIVE':
-         return 'Active';
-      case 'MAINTENANCE':
-         return 'Under Maintenance';
-      case 'CALIBRATION':
-         return 'Under Calibration';
-      case 'IN_BREAKDOWN':
-         return 'Breakdown';
-      default:
-         return status;
-   }
-};
-
 export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewProps> = ({
    data,
    metadata,
    resolvedNames,
 }) => {
+   const { t } = useTranslation();
    const [tableSearch, setTableSearch] = useState('');
    const [page, setPage] = useState(1);
    const [exportingPdf, setExportingPdf] = useState(false);
    const chartsContainerRef = useRef<HTMLDivElement>(null);
    const pageSize = 10;
+
+   const formatEquipmentStatusLabel = (status: string) => {
+      switch (status) {
+         case 'ACTIVE':
+            return t('common.active');
+         case 'MAINTENANCE':
+            return t('reports.status_under_maintenance');
+         case 'CALIBRATION':
+            return t('reports.status_under_calibration');
+         case 'IN_BREAKDOWN':
+            return t('reports.status_breakdown');
+         default:
+            return status;
+      }
+   };
 
    // Filtered Equipment Records for Table Search
    const filteredEquipmentRecords = useMemo(() => {
@@ -125,15 +127,15 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
       if (filteredEquipmentRecords.length === 0) return;
 
       const headers = [
-         'Equipment',
-         'Tag No.',
-         'Laboratory',
-         'Status',
-         'Charging Type',
-         'Rate (Internal)',
-         'Rate (External)',
-         'Total Bookings',
-         'Total Hours',
+         t('equipment.equipment'),
+         t('reports.tag_no'),
+         t('reports.laboratory'),
+         t('common.status'),
+         t('reports.charging_type'),
+         t('reports.rate_internal'),
+         t('reports.rate_external'),
+         t('reports.total_bookings'),
+         t('reports.total_hours'),
       ];
 
       const rows = filteredEquipmentRecords.map((r) => [
@@ -149,7 +151,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
       ]);
 
       downloadXlsxWorkbook(
-         [{ name: 'Equipment Overview', headers, rows }],
+         [{ name: t('reports.type_equipment_overview'), headers, rows }],
          buildReportExportFilename('Equipment', metadata.dateFrom, metadata.dateTo, 'xlsx', 'Overview')
       );
    };
@@ -201,13 +203,13 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
          doc.setFontSize(15);
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
-         doc.text('Equipment Overview Report', margin + logoWidth + 9, 18.5);
+         doc.text(t('reports.equipment_overview_report'), margin + logoWidth + 9, 18.5);
 
          // Top Right: Generated On (same row as logo)
          doc.setFontSize(8.5);
          doc.setTextColor(113, 128, 150);
          doc.setFont('helvetica', 'normal');
-         doc.text('Generated On', pageWidth - margin, 15, { align: 'right' });
+         doc.text(t('reports.generated_on'), pageWidth - margin, 15, { align: 'right' });
          doc.setFontSize(9.5);
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
@@ -227,7 +229,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
          const periodFormatted = `${formatDateFullMonth(metadata.dateFrom)} - ${formatDateFullMonth(metadata.dateTo)}`;
-         const paramText = `Faculty: ${resolvedNames.faculty}   |   Laboratory: ${resolvedNames.lab}   |   Period: ${periodFormatted}`;
+         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('reports.laboratory')}: ${resolvedNames.lab}   |   ${t('reports.period')}: ${periodFormatted}`;
          doc.text(paramText, margin + 4, 33.5);
 
          // Wait brief moment to ensure all SVG charts and labels are settled
@@ -257,27 +259,27 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
             doc.setFontSize(13);
             doc.setFont('helvetica', 'bold');
             doc.setTextColor(0, 51, 102);
-            doc.text('Equipment Records', margin, 16);
+            doc.text(t('reports.equipment_records'), margin, 16);
 
             doc.setFontSize(8.5);
             doc.setFont('helvetica', 'normal');
             doc.setTextColor(113, 128, 150);
             doc.text(
-               `${filteredEquipmentRecords.length} records matching current filter criteria`,
+               t('reports.records_matching_filter', { count: filteredEquipmentRecords.length }),
                margin,
                21
             );
 
             const eqTableHeaders = [
-               'Equipment',
-               'Tag No.',
-               'Laboratory',
-               'Status',
-               'Charging Type',
-               'Rate (Internal)',
-               'Rate (External)',
-               'Total Bookings',
-               'Total Hours',
+               t('equipment.equipment'),
+               t('reports.tag_no'),
+               t('reports.laboratory'),
+               t('common.status'),
+               t('reports.charging_type'),
+               t('reports.rate_internal'),
+               t('reports.rate_external'),
+               t('reports.total_bookings'),
+               t('reports.total_hours'),
             ];
 
             const eqTableData = filteredEquipmentRecords.map((r) => [
@@ -350,7 +352,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(8);
             doc.setTextColor(150);
-            doc.text(`Page ${i} of ${totalPages}`, pageWidth - margin, pageHeight - 8, {
+            doc.text(t('reports.page_x_of_y', { page: i, total: totalPages }), pageWidth - margin, pageHeight - 8, {
                align: 'right',
             });
          }
@@ -368,7 +370,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
          {/* Report Banner & Export Controls */}
          <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-light-gray shadow-xs">
             <div>
-               <h2 className="text-base font-extrabold text-primary">Equipment Overview Report</h2>
+               <h2 className="text-base font-extrabold text-primary">{t('reports.equipment_overview_report')}</h2>
                <p className="text-xs text-secondary mt-0.5">
                   <span>{resolvedNames.faculty}</span>
                   {' • '}
@@ -385,19 +387,19 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
                   onClick={handleExportExcel}
                   disabled={filteredEquipmentRecords.length === 0}
                   className="inline-flex items-center rounded-xl bg-teal hover:bg-green px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-                  title="Download Excel workbook"
+                  title={t('reports.download_excel_tooltip')}
                >
-                  <span>Export as Excel</span>
+                  <span>{t('reports.export_excel')}</span>
                </button>
                <button
                   type="button"
                   onClick={handleExportPdf}
                   disabled={exportingPdf}
                   className="inline-flex items-center rounded-xl bg-red hover:bg-red-max px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:opacity-50"
-                  title="Export as PDF"
+                  title={t('reports.export_pdf')}
                >
                   {exportingPdf && <Loader2 size={13} className="animate-spin mr-1.5" />}
-                  <span>{exportingPdf ? 'Exporting PDF...' : 'Export as PDF'}</span>
+                  <span>{exportingPdf ? t('reports.exporting_pdf') : t('reports.export_pdf')}</span>
                </button>
             </div>
          </div>
@@ -408,13 +410,13 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
                {/* Grid 1: Equipment By Charging Type (Pie Chart) */}
                <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
                   <div className="mb-4">
-                     <h3 className="text-sm font-bold text-primary">Equipment By Charging Type</h3>
+                     <h3 className="text-sm font-bold text-primary">{t('reports.equipment_by_charging_type')}</h3>
                   </div>
                   <div className="h-64 w-full">
                      {data.charts.charging_types.length === 0 || !data.charts.charging_types.some((c) => c.count > 0) ? (
                         <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                            <Inbox size={32} className="opacity-40 text-primary mb-1" />
-                           <p className="text-xs text-secondary">No equipment charging type data available.</p>
+                           <p className="text-xs text-secondary">{t('reports.no_charging_type_data')}</p>
                         </div>
                      ) : (
                         <ResponsiveContainer width="100%" height="100%">
@@ -491,13 +493,13 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
                {/* Grid 2: Equipment Status Breakdown (Pie Chart) */}
                <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
                   <div className="mb-4">
-                     <h3 className="text-sm font-bold text-primary">Equipment Status Breakdown</h3>
+                     <h3 className="text-sm font-bold text-primary">{t('reports.equipment_status_breakdown')}</h3>
                   </div>
                   <div className="h-64 w-full">
                      {data.charts.equipment_status.length === 0 || !data.charts.equipment_status.some((s) => s.count > 0) ? (
                         <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                            <Inbox size={32} className="opacity-40 text-primary mb-1" />
-                           <p className="text-xs text-secondary">No equipment status data available.</p>
+                           <p className="text-xs text-secondary">{t('reports.no_equipment_status_data')}</p>
                         </div>
                      ) : (
                         <ResponsiveContainer width="100%" height="100%">
@@ -574,13 +576,13 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
                {/* Grid 3: Most Frequently Used Equipment (Horizontal Bar Chart) */}
                <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
                   <div className="mb-4">
-                     <h3 className="text-sm font-bold text-primary">Most Frequently Used Equipment</h3>
+                     <h3 className="text-sm font-bold text-primary">{t('reports.most_frequently_used_equipment')}</h3>
                   </div>
                   <div className="h-64 w-full">
                      {data.charts.most_used.length === 0 ? (
                         <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                            <Inbox size={32} className="opacity-40 text-primary mb-1" />
-                           <p className="text-xs text-secondary">No equipment usage data available.</p>
+                           <p className="text-xs text-secondary">{t('reports.no_equipment_usage_data')}</p>
                         </div>
                      ) : (
                         <ResponsiveContainer width="100%" height="100%">
@@ -603,7 +605,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
                               />
                               <Tooltip
                                  cursor={{ fill: 'rgba(13, 71, 161, 0.05)' }}
-                                 formatter={(value: any) => [`${Number(value).toFixed(1)} hours`, 'Total Hours']}
+                                 formatter={(value: any) => [t('reports.hours_value', { hours: Number(value).toFixed(1) }), t('reports.total_hours')]}
                                  contentStyle={{
                                     fontSize: '12px',
                                     borderRadius: '12px',
@@ -625,7 +627,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
                                     fontSize={11}
                                     fontWeight={600}
                                     style={{ fontSize: '11px', fontWeight: 600, fill: '#0d47a1' }}
-                                    formatter={(v: any) => (Number(v) > 0 ? `${Number(v).toFixed(1)}h` : '')}
+                                    formatter={(v: any) => (Number(v) > 0 ? t('reports.hours_short', { hours: Number(v).toFixed(1) }) : '')}
                                  />
                               </Bar>
                            </BarChart>
@@ -640,7 +642,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
          <div className="rounded-2xl border border-light-gray bg-white shadow-sm overflow-hidden print-page-break print:border-none print:shadow-none">
             <div className="p-4 sm:p-5 border-b border-light-gray flex flex-wrap items-center justify-between gap-3">
                <div>
-                  <h3 className="text-base font-bold text-primary">Equipment Records</h3>
+                  <h3 className="text-base font-bold text-primary">{t('reports.equipment_records')}</h3>
                </div>
 
                {/* Inline Table Search (Hidden during print) */}
@@ -652,7 +654,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
                         setTableSearch(e.target.value);
                         setPage(1);
                      }}
-                     placeholder="Search equipment, tag no., laboratory..."
+                     placeholder={t('reports.search_equipment_placeholder')}
                      className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
                   />
                   <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
@@ -662,22 +664,22 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
             {filteredEquipmentRecords.length === 0 ? (
                <div className="p-8 text-center flex flex-col items-center justify-center text-secondary min-h-[160px]">
                   <Inbox size={32} className="opacity-40 text-primary mb-1" />
-                  <p className="text-xs text-secondary">No equipment records available.</p>
+                  <p className="text-xs text-secondary">{t('reports.no_equipment_records')}</p>
                </div>
             ) : (
                <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                      <thead>
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                           <th className="px-4 py-4">Equipment</th>
-                           <th className="px-4 py-4">Tag No.</th>
-                           <th className="px-4 py-4">Laboratory</th>
-                           <th className="px-4 py-4 text-center">Status</th>
-                           <th className="px-4 py-4 text-center">Charging Type</th>
-                           <th className="px-4 py-4 text-right">Rate (Internal)</th>
-                           <th className="px-4 py-4 text-right">Rate (External)</th>
-                           <th className="px-4 py-4 text-center">Total Bookings</th>
-                           <th className="px-4 py-4 text-center">Total Hours</th>
+                           <th className="px-4 py-4">{t('equipment.equipment')}</th>
+                           <th className="px-4 py-4">{t('reports.tag_no')}</th>
+                           <th className="px-4 py-4">{t('reports.laboratory')}</th>
+                           <th className="px-4 py-4 text-center">{t('common.status')}</th>
+                           <th className="px-4 py-4 text-center">{t('reports.charging_type')}</th>
+                           <th className="px-4 py-4 text-right">{t('reports.rate_internal')}</th>
+                           <th className="px-4 py-4 text-right">{t('reports.rate_external')}</th>
+                           <th className="px-4 py-4 text-center">{t('reports.total_bookings')}</th>
+                           <th className="px-4 py-4 text-center">{t('reports.total_hours')}</th>
                         </tr>
                      </thead>
                      {/* On screen view (paginated) */}

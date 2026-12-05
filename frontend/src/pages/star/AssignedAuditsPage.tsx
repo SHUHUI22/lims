@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { getMyAssignedAudits, type AssignedAuditItem } from '../../services/star';
 import TablePagination from '../../components/equipment/tabs/shared/TablePagination';
+import { formatDate as formatLocalizedDate } from '../../utils/dateUtils';
 
 export const AssignedAuditsPage: React.FC = () => {
    const { t } = useTranslation();
@@ -58,11 +59,7 @@ export const AssignedAuditsPage: React.FC = () => {
       if (!dateStr) return '—';
       const d = new Date(dateStr);
       if (isNaN(d.getTime())) return '—';
-      return d.toLocaleDateString('en-GB', {
-         day: 'numeric',
-         month: 'long',
-         year: 'numeric',
-      });
+      return formatLocalizedDate(d);
    };
 
    // Helper to extract clean verification lifecycle status
@@ -129,17 +126,17 @@ export const AssignedAuditsPage: React.FC = () => {
                   type="button"
                   onClick={() => navigate('/star')}
                   className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center shrink-0"
-                  title={t('star_back_to_hub_btn', 'Back to STAR Hub')}
+                  title={t('star.back_to_hub_btn', 'Back to STAR Hub')}
                >
                   <ChevronLeft size={20} />
                </button>
                <div>
                   <h1 className="text-3xl font-bold text-primary">
-                     {t('star_assigned_audits_page_title', 'Assigned Audit Verifications')}
+                     {t('star.assigned_audits_page_title', 'Assigned Audit Verifications')}
                   </h1>
                   <p className="mt-1.5 text-secondary">
                      {t(
-                        'star_assigned_audits_page_desc',
+                        'star.assigned_audits_page_desc',
                         'You have been assigned to verify self-audit of the following laboratories and please submit your verification findings.'
                      )}
                   </p>
@@ -159,7 +156,7 @@ export const AssignedAuditsPage: React.FC = () => {
                      setPage(1);
                   }}
                   placeholder={t(
-                     'star_search_assigned_audits_placeholder',
+                     'star.search_assigned_audits_placeholder',
                      'Search by laboratory name, faculty, department, location...'
                   )}
                   className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
@@ -181,10 +178,10 @@ export const AssignedAuditsPage: React.FC = () => {
                   aria-label="Filter by status"
                   className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                >
-                  <option value="ALL">{t('star_status_all', 'All Statuses')}</option>
-                  <option value="PENDING">{t('star_status_pending', 'Pending')}</option>
-                  <option value="VERIFIED">{t('star_status_verified', 'Verified')}</option>
-                  <option value="RE_AUDIT">{t('star_re_audit_in_progress', 'Re-Audit in progress')}</option>
+                  <option value="ALL">{t('common.all_statuses', 'All Statuses')}</option>
+                  <option value="PENDING">{t('common.status_pending', 'Pending')}</option>
+                  <option value="VERIFIED">{t('star.status_verified', 'Verified')}</option>
+                  <option value="RE_AUDIT">{t('star.re_audit_in_progress', 'Re-Audit in progress')}</option>
                </select>
                <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
                   <ChevronDown size={14} />
@@ -199,7 +196,7 @@ export const AssignedAuditsPage: React.FC = () => {
                   className="bg-primary text-white hover:bg-selected px-5 py-2.5 rounded-xl font-bold text-sm shadow-xs hover:shadow-md transition cursor-pointer shrink-0"
                   title="Reset all filters"
                >
-                  <span>{t('reset', 'Reset')}</span>
+                  <span>{t('common.reset', 'Reset')}</span>
                </button>
             )}
          </div>
@@ -209,7 +206,7 @@ export const AssignedAuditsPage: React.FC = () => {
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center p-12 text-center min-h-[360px]">
                <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
                <p className="mt-4 text-sm text-secondary font-medium">
-                  {t('loading', 'Loading assigned laboratories...')}
+                  {t('star.loading_assigned_labs', 'Loading assigned laboratories...')}
                </p>
             </div>
          ) : error ? (
@@ -221,18 +218,18 @@ export const AssignedAuditsPage: React.FC = () => {
                   onClick={() => window.location.reload()}
                   className="mt-4 bg-primary text-white font-semibold px-4 py-2 rounded-lg hover:bg-selected cursor-pointer text-sm"
                >
-                  {t('retry', 'Try Again')}
+                  {t('common.try_again', 'Try Again')}
                </button>
             </div>
          ) : audits.length === 0 ? (
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                <Building2 size={48} className="mb-2 opacity-40 text-primary" />
                <p className="text-lg font-bold text-secondary">
-                  {t('star_no_assigned_audits_title', 'No Assigned Audit Verifications')}
+                  {t('star.no_assigned_audits_title', 'No Assigned Audit Verifications')}
                </p>
                <p className="text-sm font-medium text-secondary mt-1">
                   {t(
-                     'star_no_assigned_audits_desc',
+                     'star.no_assigned_audits_desc',
                      'You currently have no pending verification audits assigned to you for this cycle year.'
                   )}
                </p>
@@ -241,10 +238,10 @@ export const AssignedAuditsPage: React.FC = () => {
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                <Building2 size={48} className="mb-2 opacity-40 text-primary" />
                <p className="text-lg font-bold text-secondary">
-                  {t('star_no_labs_match_filter', 'No laboratories match the filter criteria.')}
+                  {t('lab.no_labs_match_filter', 'No laboratories match the filter criteria.')}
                </p>
                <p className="text-sm font-medium text-secondary mt-1">
-                  {t('try_clearing_filters', 'Try clearing filters or changing your search term.')}
+                  {t('common.try_clearing_filters', 'Try clearing filters or changing your search term.')}
                </p>
             </div>
          ) : (
@@ -254,10 +251,10 @@ export const AssignedAuditsPage: React.FC = () => {
                      <thead>
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
                            <th className="pl-6 pr-4 py-4 w-16 text-left">#</th>
-                           <th className="px-4 py-4">{t('star_th_lab_info', 'Laboratory')}</th>
-                           <th className="px-4 py-4 text-center">{t('star_th_assigned_on', 'Assigned On')}</th>
-                           <th className="px-4 py-4 text-center">{t('star_th_status', 'Status')}</th>
-                           <th className="px-4 py-4 text-center">{t('actions', 'Actions')}</th>
+                           <th className="px-4 py-4">{t('star.th_lab_info', 'Laboratory')}</th>
+                           <th className="px-4 py-4 text-center">{t('star.th_assigned_on', 'Assigned On')}</th>
+                           <th className="px-4 py-4 text-center">{t('common.status', 'Status')}</th>
+                           <th className="px-4 py-4 text-center">{t('common.actions', 'Actions')}</th>
                         </tr>
                      </thead>
 
@@ -308,15 +305,15 @@ export const AssignedAuditsPage: React.FC = () => {
                                  <td className="px-4 py-4 text-center whitespace-nowrap align-middle">
                                     {itemStatus === 'VERIFIED' ? (
                                        <span className="inline-flex items-center justify-center font-bold text-teal bg-light-teal min-w-28 px-3 py-1.5 leading-none rounded-full border border-teal/20 text-xs whitespace-nowrap">
-                                          {t('star_status_verified', 'Verified')}
+                                          {t('star.status_verified', 'Verified')}
                                        </span>
                                     ) : itemStatus === 'RE_AUDIT' ? (
                                        <span className="inline-flex items-center justify-center font-bold text-orange bg-light-orange min-w-28 px-3 py-1.5 leading-none rounded-full border border-orange/20 text-xs whitespace-nowrap">
-                                          {t('star_re_audit_in_progress', 'Re-Audit in Progress')}
+                                          {t('star.re_audit_in_progress', 'Re-Audit in Progress')}
                                        </span>
                                     ) : (
                                        <span className="inline-flex items-center justify-center font-bold text-yellow bg-light-yellow min-w-28 px-3 py-1.5 leading-none rounded-full border border-yellow/20 text-xs whitespace-nowrap">
-                                          {t('star_status_pending', 'Pending')}
+                                          {t('common.status_pending', 'Pending')}
                                        </span>
                                     )}
                                  </td>
@@ -334,10 +331,10 @@ export const AssignedAuditsPage: React.FC = () => {
                                           className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center"
                                           title={
                                              itemStatus === 'VERIFIED'
-                                                ? t('star_view_verification_findings', 'View Verification Findings')
+                                                ? t('star.view_verification_findings', 'View Verification Findings')
                                                 : itemStatus === 'RE_AUDIT'
-                                                   ? t('star_view_details', 'View Details')
-                                                   : t('star_start_verification', 'Start Verification')
+                                                   ? t('common.view_details', 'View Details')
+                                                   : t('star.start_verification', 'Start Verification')
                                           }
                                        >
                                           <Eye size={18} />

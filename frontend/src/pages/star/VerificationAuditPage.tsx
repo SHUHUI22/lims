@@ -39,25 +39,17 @@ import { SubmitVerificationModal } from './components/SubmitVerificationModal';
 import { VerificationAuditHistoryModal } from './components/VerificationAuditHistoryModal';
 import RtpModal from './components/RtpModal';
 import { getUser } from '../../services/auth.storage';
+import { formatDate as formatLocalizedDate } from '../../utils/dateUtils';
 
 const formatAuditTimestamp = (dateStr?: string | null) => {
    if (!dateStr) return '';
    const d = new Date(dateStr);
    if (isNaN(d.getTime())) return '';
-   const day = d.getDate();
-   const monthNames = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
-   ];
-   const month = monthNames[d.getMonth()];
-   const year = d.getFullYear();
    let hours = d.getHours();
    const minutes = d.getMinutes().toString().padStart(2, '0');
    const ampm = hours >= 12 ? 'PM' : 'AM';
-   hours = hours % 12;
-   hours = hours ? hours : 12;
-   const timeStr = `${hours}:${minutes} ${ampm}`;
-   return `${day} ${month} ${year}, ${timeStr}`;
+   hours = hours % 12 || 12;
+   return `${formatLocalizedDate(d)}, ${hours}:${minutes} ${ampm}`;
 };
 
 const CURRENT_TIMESTAMP = Date.now();
@@ -309,13 +301,13 @@ export default function VerificationAuditPage() {
                      }
                      const starVal = Number(c!.committee_decision!.awarded_star).toFixed(2);
                      label = !isExpired
-                        ? `Current Rating: ${starVal} ★ (${yr})`
-                        : `Past Rating: ${starVal} ★ (${yr})`;
+                        ? t('star.cycle_current_rating', { rating: starVal, year: yr })
+                        : t('star.cycle_past_rating', { rating: starVal, year: yr });
                   } else {
                      label =
                         yr >= currentYear || !c?.completed_at
-                           ? `Audit: In Progress (${yr})`
-                           : `Past Audit: Incomplete (${yr})`;
+                           ? t('star.cycle_audit_in_progress', { year: yr })
+                           : t('star.cycle_past_audit_incomplete', { year: yr });
                   }
                   return (
                      <option key={yr} value={yr} className="bg-white text-primary">
@@ -369,7 +361,7 @@ export default function VerificationAuditPage() {
          setData(res.data);
          isDirtyRef.current = false;
          if (!silent) {
-            setSuccessBanner(t('star_draft_saved', 'Draft saved successfully.'));
+            setSuccessBanner(t('star.draft_saved', 'Draft saved successfully.'));
             setTimeout(() => setSuccessBanner(''), 4000);
          }
       } catch (err: unknown) {
@@ -720,7 +712,7 @@ export default function VerificationAuditPage() {
          <div className="flex h-96 w-full flex-col items-center justify-center gap-3">
             <Loader2 className="animate-spin text-teal" size={36} />
             <p className="text-xs font-semibold text-secondary">
-               {t('star_loading_verification', 'Loading verification workspace...')}
+               {t('star.loading_verification', 'Loading verification workspace...')}
             </p>
          </div>
       );
@@ -737,7 +729,7 @@ export default function VerificationAuditPage() {
                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white cursor-pointer"
             >
                <ChevronLeft size={18} />
-               <span>{isLabUser ? t('back_to_star_hub', 'Back to STAR Hub') : t('back_to_assigned_audits', 'Back to Assigned Audits')}</span>
+               <span>{isLabUser ? t('star.back_to_star_hub', 'Back to STAR Hub') : t('star.back_to_assigned_audits', 'Back to Assigned Audits')}</span>
             </button>
          </div>
       );
@@ -767,7 +759,7 @@ export default function VerificationAuditPage() {
                      type="button"
                      onClick={handleBack}
                      className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center shrink-0"
-                     title={isLabUser ? t('back_to_star_hub', 'Back to STAR Hub') : t('back_to_assigned_audits', 'Back to Assigned Audits')}
+                     title={isLabUser ? t('star.back_to_star_hub', 'Back to STAR Hub') : t('star.back_to_assigned_audits', 'Back to Assigned Audits')}
                   >
                      <ChevronLeft size={20} />
                   </button>
@@ -775,8 +767,8 @@ export default function VerificationAuditPage() {
                      <h1 className="text-2xl md:text-3xl font-bold text-primary flex items-center gap-2.5">
                         <span>
                            {isLabUser
-                              ? t('star_audit_verification_findings_title', 'Audit Verification Findings')
-                              : t('star_stage_3_name', 'Audit Verification')}
+                              ? t('star.audit_verification_findings_title', 'Audit Verification Findings')
+                              : t('star.stage_3_name', 'Audit Verification')}
                         </span>
                      </h1>
                   </div>
@@ -812,11 +804,11 @@ export default function VerificationAuditPage() {
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                <Clock size={48} className="mb-2 opacity-40 text-primary" />
                <p className="text-lg font-bold text-secondary">
-                  {t('star_reaudit_in_progress_title', 'Re-Audit in progress')}
+                  {t('star.reaudit_in_progress_title', 'Re-Audit in progress')}
                </p>
                <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
                   {t(
-                     'star_reaudit_page_desc',
+                     'star.reaudit_page_desc',
                      'The previous audit was returned for re-audit. The laboratory is currently revising the findings.'
                   )}
                </p>
@@ -827,7 +819,7 @@ export default function VerificationAuditPage() {
                      className="mt-5 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary hover:bg-selected text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer"
                   >
                      <FileClock size={15} />
-                     <span>{t('star_view_archived_findings', 'View Archived Findings')}</span>
+                     <span>{t('star.view_archived_findings', 'View Archived Findings')}</span>
                   </button>
                )}
             </div>
@@ -856,7 +848,7 @@ export default function VerificationAuditPage() {
                      type="button"
                      onClick={handleBack}
                      className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center shrink-0"
-                     title={isLabUser ? t('back_to_star_hub', 'Back to STAR Hub') : t('back_to_assigned_audits', 'Back to Assigned Audits')}
+                     title={isLabUser ? t('star.back_to_star_hub', 'Back to STAR Hub') : t('star.back_to_assigned_audits', 'Back to Assigned Audits')}
                   >
                      <ChevronLeft size={20} />
                   </button>
@@ -864,8 +856,8 @@ export default function VerificationAuditPage() {
                      <h1 className="text-2xl md:text-3xl font-bold text-primary flex items-center gap-2.5">
                         <span>
                            {isLabUser
-                              ? t('star_audit_verification_findings_title', 'Audit Verification Findings')
-                              : t('star_stage_3_name', 'Audit Verification')}
+                              ? t('star.audit_verification_findings_title', 'Audit Verification Findings')
+                              : t('star.stage_3_name', 'Audit Verification')}
                         </span>
                      </h1>
                   </div>
@@ -901,10 +893,10 @@ export default function VerificationAuditPage() {
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                <Lock size={48} className="mb-2 opacity-40 text-primary" />
                <p className="text-lg font-bold text-secondary">
-                  {t('star_av_empty_title', 'Verification not started')}
+                  {t('star.av_empty_title', 'Verification not started')}
                </p>
                <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
-                  {t('star_av_empty_desc', 'Awaiting lab’s Self-Audit submission before Audit Verification can proceed.')}
+                  {t('star.av_empty_desc', 'Awaiting lab’s Self-Audit submission before Audit Verification can proceed.')}
                </p>
             </div>
          </div>
@@ -920,7 +912,7 @@ export default function VerificationAuditPage() {
                   type="button"
                   onClick={handleBack}
                   className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center shrink-0"
-                  title={isLabUser ? t('back_to_star_hub', 'Back to STAR Hub') : t('back_to_assigned_audits', 'Back to Assigned Audits')}
+                  title={isLabUser ? t('star.back_to_star_hub', 'Back to STAR Hub') : t('star.back_to_assigned_audits', 'Back to Assigned Audits')}
                >
                   <ChevronLeft size={20} />
                </button>
@@ -928,8 +920,8 @@ export default function VerificationAuditPage() {
                   <h1 className="text-2xl md:text-3xl font-bold text-primary flex items-center gap-2.5">
                      <span>
                         {isLabUser
-                           ? t('star_audit_verification_findings_title', 'Audit Verification Findings')
-                           : t('star_stage_3_name', 'Audit Verification')}
+                           ? t('star.audit_verification_findings_title', 'Audit Verification Findings')
+                           : t('star.stage_3_name', 'Audit Verification')}
                      </span>
                   </h1>
                </div>
@@ -942,10 +934,10 @@ export default function VerificationAuditPage() {
                      type="button"
                      onClick={() => setIsHistoryModalOpen(true)}
                      className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-primary/20 bg-primary/5 hover:bg-primary/10 text-primary text-xs font-bold transition active:scale-95 cursor-pointer shadow-2xs"
-                     title={t('star_view_archived_findings', 'View Archived Findings')}
+                     title={t('star.view_archived_findings', 'View Archived Findings')}
                   >
                      <FileClock size={15} />
-                     <span>{t('star_view_archived_findings', 'View Archived Findings')}</span>
+                     <span>{t('star.view_archived_findings', 'View Archived Findings')}</span>
                   </button>
                )}
                {renderCycleSelector()}
@@ -999,7 +991,7 @@ export default function VerificationAuditPage() {
                      <div>
                         <div className="flex items-center gap-1.5">
                            <span className="text-xs font-bold text-primary">
-                              {t('star_audit_verified', 'Audit Verified')}
+                              {t('star.audit_verified', 'Audit Verified')}
                            </span>
                         </div>
                         <p className="text-xs text-secondary mt-0.5">
@@ -1012,8 +1004,8 @@ export default function VerificationAuditPage() {
                   <div className="flex flex-nowrap items-center h-9 gap-2 px-3 bg-field rounded-xl border border-light-gray/60 shrink-0">
                      {/* Total Items */}
                      <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
-                        <span className="text-secondary font-medium">{t('total', 'Total')}:</span>
-                        <span className="font-bold text-primary">{stats.total} Items</span>
+                        <span className="text-secondary font-medium">{t('reports.total', 'Total')}:</span>
+                        <span className="font-bold text-primary">{stats.total} {t('star.items', 'Items')}</span>
                      </div>
 
                      <div className="h-3.5 w-px bg-light-gray/80" />
@@ -1021,21 +1013,21 @@ export default function VerificationAuditPage() {
                      {/* Yes Compliant */}
                      <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
                         <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
-                        <span className="font-medium text-secondary">Yes:</span>
+                        <span className="font-medium text-secondary">{t('reports.yes', 'Yes')}:</span>
                         <span>{stats.yes}</span>
                      </div>
 
                      {/* No */}
                      <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-red text-red text-xs font-bold leading-none border border-red/20 whitespace-nowrap">
                         <span className="w-1.5 h-1.5 rounded-full bg-red shrink-0" />
-                        <span className="font-medium text-secondary">No:</span>
+                        <span className="font-medium text-secondary">{t('reports.no', 'No')}:</span>
                         <span>{stats.no}</span>
                      </div>
 
                      {/* N/A */}
                      <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-white text-secondary text-xs font-bold leading-none border border-light-gray whitespace-nowrap">
                         <span className="w-1.5 h-1.5 rounded-full bg-secondary/60 shrink-0" />
-                        <span className="font-medium text-secondary">N/A:</span>
+                        <span className="font-medium text-secondary">{t('reports.na', 'N/A')}:</span>
                         <span className="text-primary">{stats.na}</span>
                      </div>
 
@@ -1044,10 +1036,10 @@ export default function VerificationAuditPage() {
                         <>
                            <div
                               className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-orange text-orange text-xs font-bold leading-none border border-orange/20 whitespace-nowrap"
-                              title={t('star_revised_tooltip', "Auditor's answer differs from the lab's self-audit answer")}
+                              title={t('star.revised_tooltip', "Auditor's answer differs from the lab's self-audit answer")}
                            >
                               <span className="w-1.5 h-1.5 rounded-full bg-orange shrink-0" />
-                              <span className="font-medium text-secondary">{t('star_revised_title', 'Revised')}:</span>
+                              <span className="font-medium text-secondary">{t('star.revised_title', 'Revised')}:</span>
                               <span>{stats.discrepancies}</span>
                            </div>
                         </>
@@ -1058,7 +1050,7 @@ export default function VerificationAuditPage() {
                   <div className="flex items-center gap-2 shrink-0">
                      <div className="flex items-center gap-1.5 h-9 px-3 rounded-xl bg-gradient-to-r from-amber-50 to-yellow/10 border border-yellow/40 text-xs font-bold shrink-0">
                         <span className="text-secondary font-medium text-[11px]">
-                           {t('star_auditor_verified_rating', 'Auditor-Verified Rating')}:
+                           {t('star.auditor_verified_rating', 'Auditor-Verified Rating')}:
                         </span>
                         <Star size={13} className="text-yellow fill-yellow shrink-0" />
                         <span className="text-amber-950 font-extrabold text-xs">
@@ -1072,7 +1064,7 @@ export default function VerificationAuditPage() {
                         className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-primary hover:bg-selected text-white text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
                      >
                         <Calculator size={13} />
-                        <span>{t('star_view_scores_btn', 'Rating Breakdown')}</span>
+                        <span>{t('star.view_scores_btn', 'Rating Breakdown')}</span>
                      </button>
                   </div>
                </div>
@@ -1085,23 +1077,23 @@ export default function VerificationAuditPage() {
                   <div className="space-y-1.5 flex-1 min-w-0">
                      <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-0.5">
                         <span className="text-sm font-bold text-primary shrink-0">
-                           {t('star_va_progress', 'Verification Progress')}
+                           {t('star.va_progress', 'Verification Progress')}
                         </span>
 
                         {/* Answered Count Badge */}
                         <span className="rounded-full bg-field px-2.5 py-0.5 text-xs font-bold text-primary border border-light-gray shrink-0">
-                           {stats.answered} / {stats.total} {t('star_reviewed', 'Reviewed')}
+                           {stats.answered} / {stats.total} {t('star.reviewed', 'Reviewed')}
                         </span>
 
                         {/* Revised Count Badge */}
                         {stats.discrepancies > 0 && (
                            <span
                               className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold shadow-2xs bg-light-orange/70 text-orange border border-orange/30 cursor-pointer transition hover:bg-light-orange shrink-0"
-                              title={t('star_revised_tooltip', "Auditor's answer differs from the lab's self-audit answer")}
+                              title={t('star.revised_tooltip', "Auditor's answer differs from the lab's self-audit answer")}
                            >
                               <AlertTriangle size={13} className="text-orange shrink-0" />
                               <span>
-                                 {stats.discrepancies} {t('star_revised', 'Revised')}
+                                 {stats.discrepancies} {t('star.revised', 'Revised')}
                               </span>
                            </span>
                         )}
@@ -1109,7 +1101,7 @@ export default function VerificationAuditPage() {
                         {/* Rating Comparison: Self-Audit Rating -> Auditor-Verified Rating */}
                         <div className="inline-flex items-center gap-1.5 rounded-xl bg-slate-50 border border-slate-200/80 px-2.5 py-0.5 text-xs shadow-2xs shrink-0 whitespace-nowrap">
                            <div className="flex items-center gap-1">
-                              <span className="text-[11px] font-medium text-secondary">{t('star_self_audit_rating', 'Self-Audit Rating')}:</span>
+                              <span className="text-[11px] font-medium text-secondary">{t('star.self_audit_rating', 'Self-Audit Rating')}:</span>
                               <Star size={12} className="text-yellow fill-yellow shrink-0" />
                               <span className="font-bold text-primary tabular-nums">
                                  {self_audit?.star_rating !== undefined ? Number(self_audit.star_rating).toFixed(2) : '0.00'}
@@ -1117,7 +1109,7 @@ export default function VerificationAuditPage() {
                            </div>
                            <span className="text-slate-400 font-bold text-xs">→</span>
                            <div className="flex items-center gap-1 text-amber-900 bg-amber-500/10 border border-amber-400/30 px-1.5 py-0.5 rounded-lg">
-                              <span className="text-[11px] font-bold text-amber-900">{t('star_auditor_verified_rating', 'Auditor-Verified Rating')}:</span>
+                              <span className="text-[11px] font-bold text-amber-900">{t('star.auditor_verified_rating', 'Auditor-Verified Rating')}:</span>
                               <Star size={12} className="text-yellow fill-yellow shrink-0" />
                               <span className="font-black text-amber-900 tabular-nums">
                                  {liveVerificationScoreCalc.star_rating.toFixed(2)}
@@ -1142,7 +1134,7 @@ export default function VerificationAuditPage() {
 
                      {/* Description subtitle below progress bar */}
                      <p className="text-xs text-secondary leading-snug">
-                        {t('star_va_in_progress_desc', 'Verify all 158 questions across the 10 elements and submit your findings.')}
+                        {t('star.va_in_progress_desc', 'Verify all 158 questions across the 10 elements and submit your findings.')}
                      </p>
                   </div>
 
@@ -1153,10 +1145,10 @@ export default function VerificationAuditPage() {
                         type="button"
                         onClick={() => setIsScoreModalOpen(true)}
                         className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-field px-4 py-2 text-xs font-semibold text-primary transition hover:bg-light-gray/60 active:scale-95 cursor-pointer"
-                        title={t('star_view_scores_tooltip', 'Click to view full rating breakdown')}
+                        title={t('star.view_scores_tooltip', 'Click to view full rating breakdown')}
                      >
                         <Calculator size={15} />
-                        <span>{t('star_view_scores_btn', 'Rating Breakdown')}</span>
+                        <span>{t('star.view_scores_btn', 'Rating Breakdown')}</span>
                      </button>
 
                      {/* Save Draft Button */}
@@ -1167,7 +1159,7 @@ export default function VerificationAuditPage() {
                         className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-field px-4 py-2 text-xs font-semibold text-primary transition hover:bg-light-gray/60 active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                      >
                         {savingDraft ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
-                        <span>{t('save_draft', 'Save Draft')}</span>
+                        <span>{t('star.save_draft', 'Save Draft')}</span>
                      </button>
 
                      {/* Submit Button */}
@@ -1177,10 +1169,10 @@ export default function VerificationAuditPage() {
                         onClick={() => setIsConfirmSubmitOpen(true)}
                         title={
                            isLockedDueToRtps
-                              ? 'Verification audit is locked until all RTPs are verified by RFaC'
+                              ? t('star.va_locked_rtp_tip', 'Verification audit is locked until all RTPs are verified by RFaC')
                               : !stats.isComplete
-                                 ? `Verify all 158 questions across all 10 elements to submit (${stats.unanswered} remaining)`
-                                 : 'Submit audit verification findings'
+                                 ? t('star.va_submit_disabled_tip', { count: stats.unanswered })
+                                 : t('star.va_submit_tip', 'Submit audit verification findings')
                         }
                         className={`inline-flex items-center gap-2 rounded-xl px-5 py-2 text-xs font-bold text-white shadow-md transition active:scale-95 cursor-pointer disabled:cursor-not-allowed ${!isReadOnly && stats.isComplete
                               ? 'bg-green hover:bg-[#256629] shadow-green/25'
@@ -1194,7 +1186,7 @@ export default function VerificationAuditPage() {
                         ) : (
                            <Send size={15} />
                         )}
-                        <span>{t('star_submit_verification', 'Submit Audit Verification')}</span>
+                        <span>{t('star.submit_verification', 'Submit Audit Verification')}</span>
                      </button>
                   </div>
                </div>
@@ -1224,7 +1216,7 @@ export default function VerificationAuditPage() {
                   onChange={(e) => setSelectedElement(e.target.value)}
                   className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
                >
-                  <option value="ALL">All 10 Elements</option>
+                  <option value="ALL">{t('star.all_10_elements', 'All 10 Elements')}</option>
                   {elements.map((el) => (
                      <option key={el.element_id} value={el.element_code}>
                         {el.element_code}: {el.element_name} ({Number(el.weightage) * 100}%)
@@ -1247,14 +1239,14 @@ export default function VerificationAuditPage() {
                   }
                   className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
                >
-                  <option value="ALL">{t('star_all_responses', 'All Responses')}</option>
+                  <option value="ALL">{t('star.all_responses', 'All Responses')}</option>
                   {(!isSubmitted || stats.unanswered > 0) && (
-                     <option value="UNREVIEWED">{t('star_unreviewed', 'Unreviewed')} ({stats.unanswered})</option>
+                     <option value="UNREVIEWED">{t('star.unreviewed', 'Unreviewed')} ({stats.unanswered})</option>
                   )}
-                  <option value="DISCREPANCIES">{t('star_revised_title', 'Revised')} ({stats.discrepancies})</option>
-                  <option value="NO">No ({stats.no})</option>
-                  <option value="YES">Yes ({stats.yes})</option>
-                  <option value="N/A">N/A ({stats.na})</option>
+                  <option value="DISCREPANCIES">{t('star.revised_title', 'Revised')} ({stats.discrepancies})</option>
+                  <option value="NO">{t('reports.no', 'No')} ({stats.no})</option>
+                  <option value="YES">{t('reports.yes', 'Yes')} ({stats.yes})</option>
+                  <option value="N/A">{t('reports.na', 'N/A')} ({stats.na})</option>
                </select>
                <span className="absolute inset-y-0 right-3 flex items-center text-secondary pointer-events-none">
                   <ChevronDown size={14} />
@@ -1272,7 +1264,7 @@ export default function VerificationAuditPage() {
                   }}
                   className="bg-primary hover:bg-selected text-white px-3.5 py-2 rounded-xl font-bold text-xs shadow-xs transition active:scale-95 cursor-pointer shrink-0"
                >
-                  {t('reset', 'Reset')}
+                  {t('common.reset', 'Reset')}
                </button>
             )}
          </div>
@@ -1282,10 +1274,10 @@ export default function VerificationAuditPage() {
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                <Inbox size={48} className="mb-2 opacity-40 text-primary" />
                <p className="text-lg font-bold text-secondary">
-                  {t('no_checklist_items_match', 'No checklist items match the filter criteria.')}
+                  {t('star.no_checklist_items_match', 'No checklist items match the filter criteria.')}
                </p>
                <p className="text-sm font-medium text-secondary mt-1">
-                  {t('try_clearing_filters', 'Try clearing filters or changing your search term.')}
+                  {t('common.try_clearing_filters', 'Try clearing filters or changing your search term.')}
                </p>
             </div>
          ) : (
@@ -1314,10 +1306,10 @@ export default function VerificationAuditPage() {
             totalContribution={liveVerificationScoreCalc.star_rating}
             starRating={liveVerificationScoreCalc.star_rating}
             starTier={`${liveVerificationScoreCalc.star_rating.toFixed(2)} ★`}
-            title={t('star_auditor_verified_breakdown_title', 'Auditor-Verified Rating Breakdown')}
-            ratingLabel={t('star_auditor_verified_rating', 'Auditor-Verified Rating')}
+            title={t('star.auditor_verified_breakdown_title', 'Auditor-Verified Rating Breakdown')}
+            ratingLabel={t('star.auditor_verified_rating', 'Auditor-Verified Rating')}
             ratingHint={t(
-               'star_auditor_verified_rating_hint',
+               'star.auditor_verified_rating_hint',
                "Calculated from the auditor's verification findings, submitted for final STAR Committee endorsement."
             )}
          />
@@ -1370,11 +1362,11 @@ export default function VerificationAuditPage() {
 
                   <div className="space-y-2">
                      <h2 className="text-2xl font-extrabold text-primary">
-                        {t('star_verification_submitted_title', 'Audit Verification Submitted Successfully')}
+                        {t('star.verification_submitted_title', 'Audit Verification Submitted Successfully')}
                      </h2>
                      <p className="text-sm text-secondary leading-relaxed">
                         {t(
-                           'star_verification_submitted_desc',
+                           'star.verification_submitted_desc',
                            'Your verification audit findings and proposed rating have been submitted to the Committee.'
                         )}
                      </p>
@@ -1382,18 +1374,18 @@ export default function VerificationAuditPage() {
 
                   <div className="rounded-2xl border border-light-gray bg-field p-4 space-y-2 text-xs text-left">
                      <div className="flex justify-between py-1 border-b border-light-gray">
-                        <span className="text-secondary">{t('star_th_lab_info', 'Laboratory')}:</span>
+                        <span className="text-secondary">{t('star.th_lab_info', 'Laboratory')}:</span>
                         <span className="font-bold text-primary">{lab?.lab_name}</span>
                      </div>
                      <div className="flex justify-between py-1 border-b border-light-gray">
-                        <span className="text-secondary">{t('star_proposed_star', 'Auditor-Verified Rating')}:</span>
+                        <span className="text-secondary">{t('star.proposed_star', 'Auditor-Verified Rating')}:</span>
                         <span className="font-bold text-primary flex items-center gap-1">
                            <Star size={13} className="text-yellow fill-yellow" />
                            <span>{(verification_audit.star_rating || liveVerificationScoreCalc.star_rating).toFixed(2)}</span>
                         </span>
                      </div>
                      <div className="flex justify-between py-1">
-                        <span className="text-secondary">{t('star_submitted_timestamp', 'Submitted Timestamp')}:</span>
+                        <span className="text-secondary">{t('star.submitted_timestamp', 'Submitted Timestamp')}:</span>
                         <span className="font-bold text-primary">
                            {formatAuditTimestamp(verification_audit.submitted_at || new Date().toISOString())}
                         </span>
@@ -1404,7 +1396,7 @@ export default function VerificationAuditPage() {
                      onClick={returnToStarHub}
                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary hover:bg-selected px-6 py-3.5 text-sm font-bold text-white shadow-lg transition active:scale-95 cursor-pointer"
                   >
-                     <span>{t('star_return_to_hub', 'Return to STAR Dashboard')}</span>
+                     <span>{t('star.return_to_hub', 'Return to STAR Dashboard')}</span>
                      <ArrowRight size={16} />
                   </button>
                </div>

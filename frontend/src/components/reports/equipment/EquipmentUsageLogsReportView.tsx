@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import logo from '../../../assets/logo.png';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -52,6 +53,7 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
    metadata,
    resolvedNames,
 }) => {
+   const { t } = useTranslation();
    const [tableSearch, setTableSearch] = useState('');
    const [page, setPage] = useState(1);
    const [exportingPdf, setExportingPdf] = useState(false);
@@ -85,14 +87,14 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
       if (filteredRecords.length === 0) return;
 
       const headers = [
-         'Date',
-         'Time',
-         'Laboratory',
-         'Equipment',
-         'Booking ID',
-         'User',
-         'User Email',
-         'Hours',
+         t('reports.date'),
+         t('reports.time'),
+         t('reports.laboratory'),
+         t('equipment.equipment'),
+         t('booking.booking_ref'),
+         t('booking.table_user'),
+         t('reports.user_email'),
+         t('reports.hours'),
       ];
 
       const rows = filteredRecords.map((r) => [
@@ -107,7 +109,7 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
       ]);
 
       downloadXlsxWorkbook(
-         [{ name: 'Equipment Usage Logs', headers, rows }],
+         [{ name: t('reports.type_usage_logs'), headers, rows }],
          buildReportExportFilename('Equipment', metadata.dateFrom, metadata.dateTo, 'xlsx', 'Usage_Logs')
       );
    };
@@ -159,13 +161,13 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
          doc.setFontSize(15);
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
-         doc.text('Equipment Usage Logs Report', margin + logoWidth + 9, 18.5);
+         doc.text(t('reports.equipment_usage_logs_report'), margin + logoWidth + 9, 18.5);
 
          // Top Right: Generated On (same row as logo)
          doc.setFontSize(8.5);
          doc.setTextColor(113, 128, 150);
          doc.setFont('helvetica', 'normal');
-         doc.text('Generated On', pageWidth - margin, 15, { align: 'right' });
+         doc.text(t('reports.generated_on'), pageWidth - margin, 15, { align: 'right' });
          doc.setFontSize(9.5);
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
@@ -185,8 +187,8 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
          const periodFormatted = `${formatDateFullMonth(metadata.dateFrom)} - ${formatDateFullMonth(metadata.dateTo)}`;
-         const equipText = resolvedNames.equipment ? `   |   Equipment: ${resolvedNames.equipment}` : '';
-         const paramText = `Faculty: ${resolvedNames.faculty}   |   Laboratory: ${resolvedNames.lab}${equipText}   |   Period: ${periodFormatted}`;
+         const equipText = resolvedNames.equipment ? `   |   ${t('equipment.equipment')}: ${resolvedNames.equipment}` : '';
+         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('reports.laboratory')}: ${resolvedNames.lab}${equipText}   |   ${t('reports.period')}: ${periodFormatted}`;
          doc.text(paramText, margin + 4, 33.5);
 
          // Wait brief moment to ensure all SVG charts and labels are settled
@@ -216,25 +218,25 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
             doc.setFontSize(13);
             doc.setFont('helvetica', 'bold');
             doc.setTextColor(0, 51, 102);
-            doc.text('Equipment Usage Logs', margin, 16);
+            doc.text(t('reports.type_usage_logs'), margin, 16);
 
             doc.setFontSize(8.5);
             doc.setFont('helvetica', 'normal');
             doc.setTextColor(113, 128, 150);
             doc.text(
-               `${filteredRecords.length} completed usage sessions matching current filter criteria`,
+               t('reports.equipment_usage_count', { count: filteredRecords.length }),
                margin,
                21
             );
 
             const tableHeaders = [
-               'Date',
-               'Time',
-               'Laboratory',
-               'Equipment',
-               'Booking ID',
-               'User',
-               'Hours',
+               t('reports.date'),
+               t('reports.time'),
+               t('reports.laboratory'),
+               t('equipment.equipment'),
+               t('booking.booking_ref'),
+               t('booking.table_user'),
+               t('reports.hours'),
             ];
 
             const tableData = filteredRecords.map((r) => [
@@ -296,7 +298,7 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(8);
             doc.setTextColor(150);
-            doc.text(`Page ${i} of ${totalPages}`, pageWidth - margin, pageHeight - 8, {
+            doc.text(t('reports.page_x_of_y', { page: i, total: totalPages }), pageWidth - margin, pageHeight - 8, {
                align: 'right',
             });
          }
@@ -314,13 +316,13 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
          {/* Report Banner & Export Controls */}
          <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-light-gray shadow-xs">
             <div>
-               <h2 className="text-base font-extrabold text-primary">Equipment Usage Logs Report</h2>
+               <h2 className="text-base font-extrabold text-primary">{t('reports.equipment_usage_logs_report')}</h2>
                <p className="text-xs text-secondary mt-0.5">
                   <span>{resolvedNames.faculty}</span>
                   {' • '}
                   <span>{resolvedNames.lab}</span>
                   {' • '}
-                  <span>{resolvedNames.equipment || 'All Equipment'}</span>
+                  <span>{resolvedNames.equipment || t('reports.all_equipment')}</span>
                   {' • '}
                   <span>{formatDateFullMonth(metadata.dateFrom)} - {formatDateFullMonth(metadata.dateTo)}</span>
                </p>
@@ -333,19 +335,19 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
                   onClick={handleExportExcel}
                   disabled={filteredRecords.length === 0}
                   className="inline-flex items-center rounded-xl bg-teal hover:bg-green px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-                  title="Download Excel workbook"
+                  title={t('reports.download_excel_tooltip')}
                >
-                  <span>Export as Excel</span>
+                  <span>{t('reports.export_excel')}</span>
                </button>
                <button
                   type="button"
                   onClick={handleExportPdf}
                   disabled={exportingPdf}
                   className="inline-flex items-center rounded-xl bg-red hover:bg-red-max px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:opacity-50"
-                  title="Export as PDF"
+                  title={t('reports.export_pdf')}
                >
                   {exportingPdf && <Loader2 size={13} className="animate-spin mr-1.5" />}
-                  <span>{exportingPdf ? 'Exporting PDF...' : 'Export as PDF'}</span>
+                  <span>{exportingPdf ? t('reports.exporting_pdf') : t('reports.export_pdf')}</span>
                </button>
             </div>
          </div>
@@ -356,41 +358,41 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                {/* Card 1: Total Utilization */}
                <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs">
-                  <p className="text-sm font-semibold text-secondary">Total Utilization</p>
+                  <p className="text-sm font-semibold text-secondary">{t('reports.total_utilization')}</p>
                   <p className="mt-1 text-2xl font-black text-primary">
-                     {data.summary.total_utilization_hours.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Hours
+                     {data.summary.total_utilization_hours.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} {t('reports.hours')}
                   </p>
-                  <p className="text-xs text-secondary mt-0.5">Total equipment usage duration</p>
+                  <p className="text-xs text-secondary mt-0.5">{t('reports.total_equipment_usage_duration')}</p>
                </div>
 
                {/* Card 2: Total Usage Sessions */}
                <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs">
-                  <p className="text-sm font-semibold text-secondary">Total Usage Sessions</p>
+                  <p className="text-sm font-semibold text-secondary">{t('reports.total_usage_sessions')}</p>
                   <p className="mt-1 text-2xl font-black text-teal">
                      {data.summary.total_usage_sessions}
                   </p>
-                  <p className="text-xs text-secondary mt-0.5">Completed sessions recorded</p>
+                  <p className="text-xs text-secondary mt-0.5">{t('reports.completed_sessions_recorded')}</p>
                </div>
 
                {/* Card 3: Total Users */}
                <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs">
-                  <p className="text-sm font-semibold text-secondary">Total Users</p>
+                  <p className="text-sm font-semibold text-secondary">{t('reports.total_users')}</p>
                   <p className="mt-1 text-2xl font-black text-indigo">
                      {data.summary.total_users}
                   </p>
-                  <p className="text-xs text-secondary mt-0.5">Unique researchers & students</p>
+                  <p className="text-xs text-secondary mt-0.5">{t('reports.unique_researchers_students')}</p>
                </div>
             </div>
 
             {/* Infographics Row 1: Usage Hours By Month (Vertical Bar Chart) */}
             <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
                <div className="mb-4">
-                  <h3 className="text-sm font-bold text-primary">Usage Hours By Month</h3>
+                  <h3 className="text-sm font-bold text-primary">{t('reports.usage_hours_by_month')}</h3>
                </div>
                <div className="h-64 w-full">
                   {data.charts.usage_hours_per_month.length === 0 ? (
                      <div className="h-full flex items-center justify-center text-xs text-secondary">
-                        No monthly usage data available
+                        {t('reports.no_monthly_usage_data')}
                      </div>
                   ) : (
                      <ResponsiveContainer width="100%" height="100%">
@@ -413,7 +415,7 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
                            />
                            <Tooltip
                               cursor={{ fill: 'rgba(0, 51, 102, 0.05)' }}
-                              formatter={(value: any) => [`${Number(value).toFixed(1)} hours`, 'Usage Hours']}
+                              formatter={(value: any) => [t('reports.hours_value', { hours: Number(value).toFixed(1) }), t('reports.usage_hours')]}
                               contentStyle={{
                                  fontSize: '12px',
                                  borderRadius: '12px',
@@ -436,7 +438,7 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
                                  fontSize={11}
                                  fontWeight={600}
                                  style={{ fontSize: '11px', fontWeight: 600, fill: '#003366' }}
-                                 formatter={(v: any) => (Number(v) > 0 ? `${Number(v).toFixed(1)}h` : '')}
+                                 formatter={(v: any) => (Number(v) > 0 ? t('reports.hours_short', { hours: Number(v).toFixed(1) }) : '')}
                               />
                            </Bar>
                         </BarChart>
@@ -450,12 +452,12 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
                {/* 2nd Row Left: Peak Usage Hours (Horizontal Bar Chart) */}
                <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
                   <div className="mb-4">
-                     <h3 className="text-sm font-bold text-primary">Peak Usage Hours</h3>
+                     <h3 className="text-sm font-bold text-primary">{t('reports.peak_usage_hours')}</h3>
                   </div>
                   <div className="h-64 w-full">
                      {data.charts.peak_usage_hours.length === 0 ? (
                         <div className="h-full flex items-center justify-center text-xs text-secondary">
-                           No peak usage data available
+                           {t('reports.no_peak_usage_data')}
                         </div>
                      ) : (
                         <ResponsiveContainer width="100%" height="100%">
@@ -479,7 +481,7 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
                               />
                               <Tooltip
                                  cursor={{ fill: 'rgba(13, 71, 161, 0.05)' }}
-                                 formatter={(value: any) => [`${value} sessions`, 'Sessions']}
+                                 formatter={(value: any) => [t('reports.sessions_count', { count: value }), t('reports.sessions')]}
                                  contentStyle={{
                                     fontSize: '12px',
                                     borderRadius: '12px',
@@ -513,13 +515,13 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
                {/* 2nd Row Right: Usage By User Category (Pie Chart) */}
                <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
                   <div className="mb-4">
-                     <h3 className="text-sm font-bold text-primary">Usage By User Category</h3>
+                     <h3 className="text-sm font-bold text-primary">{t('reports.usage_by_user_category')}</h3>
                   </div>
                   <div className="h-64 w-full">
                      {data.charts.usage_by_user_type.length === 0 || !data.charts.usage_by_user_type.some((u) => u.count > 0) ? (
                         <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                            <Inbox size={32} className="opacity-40 text-primary mb-1" />
-                           <p className="text-xs text-secondary">No equipment usage data available.</p>
+                           <p className="text-xs text-secondary">{t('reports.no_equipment_usage_data')}</p>
                         </div>
                      ) : (
                         <ResponsiveContainer width="100%" height="100%">
@@ -544,7 +546,7 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
                               </Pie>
                               <Tooltip
                                  formatter={(val: any, _name: any, item: any) => [
-                                    `${val} sessions (${item.payload.percentage}%)`,
+                                    t('reports.sessions_pct', { count: val, pct: item.payload.percentage }),
                                     item.payload.name,
                                  ]}
                                  contentStyle={{
@@ -598,7 +600,7 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
          <div className="rounded-2xl border border-light-gray bg-white shadow-sm overflow-hidden print-page-break print:border-none print:shadow-none">
             <div className="p-4 sm:p-5 border-b border-light-gray flex flex-wrap items-center justify-between gap-3">
                <div>
-                  <h3 className="text-base font-bold text-primary">Equipment Usage Logs</h3>
+                  <h3 className="text-base font-bold text-primary">{t('reports.type_usage_logs')}</h3>
                </div>
 
                {/* Inline Table Search (Hidden during print) */}
@@ -610,7 +612,7 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
                         setTableSearch(e.target.value);
                         setPage(1);
                      }}
-                     placeholder="Search equipment, user, booking ID, lab..."
+                     placeholder={t('reports.search_usage_placeholder')}
                      className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
                   />
                   <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
@@ -620,20 +622,20 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
             {filteredRecords.length === 0 ? (
                <div className="p-8 text-center flex flex-col items-center justify-center text-secondary min-h-[160px]">
                   <Inbox size={32} className="opacity-40 text-primary mb-1" />
-                  <p className="text-xs text-secondary">No equipment usage logs available.</p>
+                  <p className="text-xs text-secondary">{t('reports.no_equipment_usage_logs')}</p>
                </div>
             ) : (
                <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                      <thead>
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                           <th className="px-4 py-4">Date</th>
-                           <th className="px-4 py-4">Time</th>
-                           <th className="px-4 py-4">Laboratory</th>
-                           <th className="px-4 py-4">Equipment</th>
-                           <th className="px-4 py-4">Booking ID</th>
-                           <th className="px-4 py-4">User</th>
-                           <th className="px-4 py-4 text-center">Hours</th>
+                           <th className="px-4 py-4">{t('reports.date')}</th>
+                           <th className="px-4 py-4">{t('reports.time')}</th>
+                           <th className="px-4 py-4">{t('reports.laboratory')}</th>
+                           <th className="px-4 py-4">{t('equipment.equipment')}</th>
+                           <th className="px-4 py-4">{t('booking.booking_ref')}</th>
+                           <th className="px-4 py-4">{t('booking.table_user')}</th>
+                           <th className="px-4 py-4 text-center">{t('reports.hours')}</th>
                         </tr>
                      </thead>
                      {/* On screen view (paginated) */}

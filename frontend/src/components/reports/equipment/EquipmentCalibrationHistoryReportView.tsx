@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import logo from '../../../assets/logo.png';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -57,16 +58,20 @@ const getCalibrationBadgeStyle = (status: string) => {
    }
 };
 
-const formatCalibrationStatusLabel = (status: string) => {
-   switch (status) {
+const formatCalibrationStatusLabel = (
+   status: string,
+   t: (key: string) => string,
+   statusLabel?: string
+) => {
+   switch (status?.toUpperCase()) {
       case 'VALID':
-         return 'Valid';
+         return t('equipment.valid');
       case 'DUE_SOON':
-         return 'Due Soon';
+         return t('reports.due_soon');
       case 'EXPIRED':
-         return 'Expired';
+         return t('common.expired');
       default:
-         return status ? status.charAt(0).toUpperCase() + status.slice(1).toLowerCase() : '—';
+         return statusLabel || (status ? status.charAt(0).toUpperCase() + status.slice(1).toLowerCase() : '—');
    }
 };
 
@@ -75,13 +80,14 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
    metadata,
    resolvedNames,
 }) => {
+   const { t } = useTranslation();
    const [tableSearch, setTableSearch] = useState('');
    const [page, setPage] = useState(1);
    const [exportingPdf, setExportingPdf] = useState(false);
    const chartsContainerRef = useRef<HTMLDivElement>(null);
    const pageSize = 10;
 
-   const isSpecificEquipment = Boolean(resolvedNames.equipment && resolvedNames.equipment !== 'All Equipment');
+   const isSpecificEquipment = Boolean(metadata.equipment && metadata.equipment !== 'ALL');
 
    // Filtered Calibration Records for Table Search
    const filteredRecords = useMemo(() => {
@@ -114,13 +120,13 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
       if (!filteredRecords.length) return;
 
       const headers = [
-         'Calibration Date',
-         'Laboratory',
-         'Equipment',
-         'Calibrated By',
-         'Certificate No.',
-         'Next Calibration',
-         'Status',
+         t('equipment.date_calibrated'),
+         t('reports.laboratory'),
+         t('equipment.equipment'),
+         t('equipment.calibrated_by'),
+         t('equipment.certificate_no'),
+         t('equipment.next_calibration'),
+         t('common.status'),
       ];
 
       const rows = filteredRecords.map((r) => [
@@ -130,11 +136,11 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
          r.calibrated_by,
          r.certificate_no,
          formatDateCsv(r.next_calibration),
-         r.status_label || formatCalibrationStatusLabel(r.status),
+         formatCalibrationStatusLabel(r.status, t, r.status_label),
       ]);
 
       downloadXlsxWorkbook(
-         [{ name: 'Calibration History', headers, rows }],
+         [{ name: t('equipment.calibration_history'), headers, rows }],
          buildReportExportFilename(
             'Equipment',
             metadata.dateFrom,
@@ -190,13 +196,13 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
          doc.setFontSize(15);
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
-         doc.text('Equipment Calibration History Report', margin + logoWidth + 9, 18.5);
+         doc.text(t('reports.calibration_history_report'), margin + logoWidth + 9, 18.5);
 
          // Top Right: Generated On (same row as logo)
          doc.setFontSize(8.5);
          doc.setTextColor(113, 128, 150);
          doc.setFont('helvetica', 'normal');
-         doc.text('Generated On', pageWidth - margin, 15, { align: 'right' });
+         doc.text(t('reports.generated_on'), pageWidth - margin, 15, { align: 'right' });
          doc.setFontSize(9.5);
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
@@ -216,8 +222,8 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
          const periodFormatted = `${formatDateFullMonth(metadata.dateFrom)} - ${formatDateFullMonth(metadata.dateTo)}`;
-         const equipText = resolvedNames.equipment ? `   |   Equipment: ${resolvedNames.equipment}` : '';
-         const paramText = `Faculty: ${resolvedNames.faculty}   |   Laboratory: ${resolvedNames.lab}${equipText}   |   Period: ${periodFormatted}`;
+         const equipText = resolvedNames.equipment ? `   |   ${t('equipment.equipment')}: ${resolvedNames.equipment}` : '';
+         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('reports.laboratory')}: ${resolvedNames.lab}${equipText}   |   ${t('reports.period')}: ${periodFormatted}`;
          doc.text(paramText, margin + 4, 33.5);
 
          // Wait brief moment to ensure all SVG charts are settled
@@ -247,25 +253,25 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
             doc.setFontSize(13);
             doc.setFont('helvetica', 'bold');
             doc.setTextColor(0, 51, 102);
-            doc.text('Equipment Calibration History', margin, 16);
+            doc.text(t('reports.type_calibration_history'), margin, 16);
 
             doc.setFontSize(8.5);
             doc.setFont('helvetica', 'normal');
             doc.setTextColor(113, 128, 150);
             doc.text(
-               `${filteredRecords.length} calibration records matching current filter criteria`,
+               t('reports.equipment_calibration_count', { count: filteredRecords.length }),
                margin,
                21
             );
 
             const tableHeaders = [
-               'Calibration Date',
-               'Laboratory',
-               'Equipment',
-               'Calibrated By',
-               'Certificate No.',
-               'Next Calibration',
-               'Status',
+               t('equipment.date_calibrated'),
+               t('reports.laboratory'),
+               t('equipment.equipment'),
+               t('equipment.calibrated_by'),
+               t('equipment.certificate_no'),
+               t('equipment.next_calibration'),
+               t('common.status'),
             ];
 
             const tableData = filteredRecords.map((r) => [
@@ -275,7 +281,7 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
                r.calibrated_by,
                r.certificate_no,
                formatDateFullMonth(r.next_calibration),
-               r.status_label || formatCalibrationStatusLabel(r.status),
+               formatCalibrationStatusLabel(r.status, t, r.status_label),
             ]);
 
             autoTable(doc, {
@@ -327,7 +333,7 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(8);
             doc.setTextColor(150);
-            doc.text(`Page ${i} of ${totalDocPages}`, pageWidth - margin, pageHeight - 8, {
+            doc.text(t('reports.page_x_of_y', { page: i, total: totalDocPages }), pageWidth - margin, pageHeight - 8, {
                align: 'right',
             });
          }
@@ -352,12 +358,12 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
    const renderActivitiesByMonthChart = (heightClass = 'h-64') => (
       <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
          <div className="mb-4">
-            <h3 className="text-sm font-bold text-primary">Calibration Activities By Month</h3>
+            <h3 className="text-sm font-bold text-primary">{t('reports.calibration_activities_by_month')}</h3>
          </div>
          <div className={`${heightClass} w-full`}>
             {data.charts.activities_by_month.length === 0 ? (
                <div className="h-full flex items-center justify-center text-xs text-secondary">
-                  No calibration activities recorded in the selected period
+                  {t('reports.no_calibration_activities')}
                </div>
             ) : (
                <ResponsiveContainer width="100%" height="100%">
@@ -380,7 +386,7 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
                      />
                      <Tooltip
                         cursor={{ fill: 'rgba(0, 51, 102, 0.05)' }}
-                        formatter={(value: any) => [`${value} activities`, 'Activities']}
+                        formatter={(value: any) => [t('reports.activities_count', { count: value }), t('reports.activities')]}
                         contentStyle={{
                            fontSize: '12px',
                            borderRadius: '12px',
@@ -418,13 +424,13 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
       return (
          <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
             <div className="mb-4">
-               <h3 className="text-sm font-bold text-primary">Calibration Status Breakdown</h3>
+               <h3 className="text-sm font-bold text-primary">{t('reports.calibration_status_breakdown')}</h3>
             </div>
             <div className={`${heightClass} w-full`}>
                {totalEvaluated === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                      <Inbox size={32} className="opacity-40 text-primary mb-1" />
-                     <p className="text-xs text-secondary">No calibration status data available.</p>
+                     <p className="text-xs text-secondary">{t('reports.no_calibration_status_data')}</p>
                   </div>
                ) : (
                   <ResponsiveContainer width="100%" height="100%">
@@ -449,8 +455,8 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
                         </Pie>
                         <Tooltip
                            formatter={(val: any, _name: any, item: any) => [
-                              `${val} equipment (${item.payload.percentage}%)`,
-                              item.payload.name,
+                              t('reports.equipment_count', { count: val, pct: item.payload.percentage }),
+                              formatCalibrationStatusLabel(item.payload.status, t, item.payload.name),
                            ]}
                            contentStyle={{
                               fontSize: '12px',
@@ -476,10 +482,11 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
                                  ) || entry?.payload;
                               const count = item?.count ?? 0;
                               const pct = item?.percentage ?? 0;
+                              const label = formatCalibrationStatusLabel(item?.status || val, t, item?.name || val);
                               return (
                                  <span className="inline-flex items-center text-xs ml-1.5 py-1 leading-relaxed">
-                                    <span className="w-36 sm:w-40 font-medium text-primary whitespace-nowrap" title={val}>
-                                       {val}
+                                    <span className="w-36 sm:w-40 font-medium text-primary whitespace-nowrap" title={label}>
+                                       {label}
                                     </span>
                                     <span className="font-bold text-primary tabular-nums text-right min-w-[24px]">
                                        {count}
@@ -506,14 +513,14 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
       return (
          <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
             <div className="mb-2">
-               <h3 className="text-sm font-bold text-primary">Next Calibration Due</h3>
+               <h3 className="text-sm font-bold text-primary">{t('reports.next_calibration_due')}</h3>
             </div>
 
             <div className="next-cal-due-list h-64 flex flex-col justify-between divide-y divide-light-gray overflow-hidden">
                {list.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                      <Inbox size={32} className="opacity-40 text-primary mb-1" />
-                     <p className="text-xs text-secondary">No upcoming calibration schedules found.</p>
+                     <p className="text-xs text-secondary">{t('reports.no_upcoming_calibrations')}</p>
                   </div>
                ) : (
                   list.map((item) => {
@@ -562,13 +569,13 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
          {/* Report Banner & Export Controls */}
          <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-light-gray shadow-xs">
             <div>
-               <h2 className="text-base font-extrabold text-primary">Equipment Calibration History Report</h2>
+               <h2 className="text-base font-extrabold text-primary">{t('reports.calibration_history_report')}</h2>
                <p className="text-xs text-secondary mt-0.5">
                   <span>{resolvedNames.faculty}</span>
                   {' • '}
                   <span>{resolvedNames.lab}</span>
                   {' • '}
-                  <span>{resolvedNames.equipment || 'All Equipment'}</span>
+                  <span>{resolvedNames.equipment || t('reports.all_equipment')}</span>
                   {' • '}
                   <span>{formatDateFullMonth(metadata.dateFrom)} - {formatDateFullMonth(metadata.dateTo)}</span>
                </p>
@@ -581,19 +588,19 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
                   onClick={handleExportExcel}
                   disabled={!filteredRecords.length}
                   className="inline-flex items-center rounded-xl bg-teal hover:bg-green px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-                  title="Download Excel workbook"
+                  title={t('reports.download_excel_tooltip')}
                >
-                  <span>Export as Excel</span>
+                  <span>{t('reports.export_excel')}</span>
                </button>
                <button
                   type="button"
                   onClick={handleExportPdf}
                   disabled={exportingPdf}
                   className="inline-flex items-center rounded-xl bg-red hover:bg-red-max px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:opacity-50"
-                  title="Export as PDF"
+                  title={t('reports.export_pdf')}
                >
                   {exportingPdf && <Loader2 size={13} className="animate-spin mr-1.5" />}
-                  <span>{exportingPdf ? 'Exporting PDF...' : 'Export as PDF'}</span>
+                  <span>{exportingPdf ? t('reports.exporting_pdf') : t('reports.export_pdf')}</span>
                </button>
             </div>
          </div>
@@ -627,7 +634,7 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
          <div className="rounded-2xl border border-light-gray bg-white shadow-sm overflow-hidden print-page-break print:border-none print:shadow-none">
             <div className="p-4 sm:p-5 border-b border-light-gray flex flex-wrap items-center justify-between gap-3">
                <div>
-                  <h3 className="text-base font-bold text-primary">Equipment Calibration History</h3>
+                  <h3 className="text-base font-bold text-primary">{t('reports.type_calibration_history')}</h3>
                </div>
 
                {/* Inline Table Search (Hidden during print) */}
@@ -639,7 +646,7 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
                         setTableSearch(e.target.value);
                         setPage(1);
                      }}
-                     placeholder="Search equipment, lab, calibrated by, certificate no..."
+                     placeholder={t('reports.search_calibration_placeholder')}
                      className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
                   />
                   <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
@@ -649,20 +656,20 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
             {filteredRecords.length === 0 ? (
                <div className="p-8 text-center flex flex-col items-center justify-center text-secondary min-h-[160px]">
                   <Inbox size={32} className="opacity-40 text-primary mb-1" />
-                  <p className="text-xs text-secondary">No calibration records available.</p>
+                  <p className="text-xs text-secondary">{t('reports.no_calibration_records')}</p>
                </div>
             ) : (
                <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                      <thead>
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                           <th className="px-4 py-4">Calibration Date</th>
-                           <th className="px-4 py-4">Laboratory</th>
-                           <th className="px-4 py-4">Equipment</th>
-                           <th className="px-4 py-4">Calibrated By</th>
-                           <th className="px-4 py-4">Certificate No.</th>
-                           <th className="px-4 py-4">Next Calibration</th>
-                           <th className="px-4 py-4 text-center">Status</th>
+                           <th className="px-4 py-4">{t('equipment.date_calibrated')}</th>
+                           <th className="px-4 py-4">{t('reports.laboratory')}</th>
+                           <th className="px-4 py-4">{t('equipment.equipment')}</th>
+                           <th className="px-4 py-4">{t('equipment.calibrated_by')}</th>
+                           <th className="px-4 py-4">{t('equipment.certificate_no')}</th>
+                           <th className="px-4 py-4">{t('equipment.next_calibration')}</th>
+                           <th className="px-4 py-4 text-center">{t('common.status')}</th>
                         </tr>
                      </thead>
                      {/* On screen view (paginated) */}
@@ -693,7 +700,7 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
                                        r.status
                                     )}`}
                                  >
-                                    {r.status_label || formatCalibrationStatusLabel(r.status)}
+                                    {formatCalibrationStatusLabel(r.status, t, r.status_label)}
                                  </span>
                               </td>
                            </tr>
@@ -728,7 +735,7 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
                                        r.status
                                     )}`}
                                  >
-                                    {r.status_label || formatCalibrationStatusLabel(r.status)}
+                                    {formatCalibrationStatusLabel(r.status, t, r.status_label)}
                                  </span>
                               </td>
                            </tr>

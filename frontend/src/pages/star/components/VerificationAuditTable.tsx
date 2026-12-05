@@ -76,19 +76,19 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                <thead className="bg-field">
                   <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
                      <th className="bg-field py-3.5 pl-3 pr-2 w-12 text-center border-r border-light-gray/40">
-                        {t('star_th_no', 'No.')}
+                        {t('star.th_no', 'No.')}
                      </th>
                      <th className="bg-field py-3.5 px-2.5 w-[98px] min-w-[90px] max-w-[108px] border-r border-light-gray/40">
-                        {t('star_th_sub_element', 'Sub-Element')}
+                        {t('star.th_sub_element', 'Sub-Element')}
                      </th>
                      <th className="bg-field py-3.5 pl-2 pr-3 min-w-[175px] max-w-[245px] border-r border-light-gray/50">
-                        {t('star_th_checklist_item', 'Checklist Item')}
+                        {t('star.th_checklist_item', 'Checklist Item')}
                      </th>
                      <th className="bg-field py-3.5 px-4 min-w-[230px] max-w-[300px] border-r border-light-gray/50">
-                        {t('star_th_lab_evaluation', 'Lab Self-Audit')}
+                        {t('star.th_lab_evaluation', 'Lab Self-Audit')}
                      </th>
                      <th className="bg-field py-3.5 px-4 min-w-[320px] max-w-[440px]">
-                        {t('star_th_auditor_assessment_findings', 'Auditor Assessment & Findings')}
+                        {t('star.th_auditor_assessment_findings', 'Auditor Assessment & Findings')}
                      </th>
                   </tr>
                </thead>
@@ -135,17 +135,17 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                            // 🔴 Red: Yes→No & N/A→No
                            revisionBgClass = 'bg-red-50/25 hover:bg-red-50/40';
                            revisionBarColor = 'bg-red';
-                           revisionTooltip = t('star_tooltip_revised_to_no', 'Lab claimed {{labAns}}, but auditor found an issue (NO)', { labAns: labAnswer });
+                           revisionTooltip = t('star.tooltip_revised_to_no', 'Lab claimed {{labAns}}, but auditor found an issue (NO)', { labAns: labAnswer });
                         } else if (labAnswer === 'NO' && auditorAnswer === 'YES') {
                            // 🟢 Teal: No→Yes
                            revisionBgClass = 'bg-teal/5 hover:bg-teal/10';
                            revisionBarColor = 'bg-teal';
-                           revisionTooltip = t('star_tooltip_revised_to_yes', 'Lab reported NO, auditor verified compliance (YES)');
+                           revisionTooltip = t('star.tooltip_revised_to_yes', 'Lab reported NO, auditor verified compliance (YES)');
                         } else {
                            // 🟣 Indigo: N/A cases (N/A→Yes, Yes→N/A, No→N/A)
                            revisionBgClass = 'bg-indigo-50/40 hover:bg-indigo-50/60';
                            revisionBarColor = 'bg-indigo';
-                           revisionTooltip = t('star_tooltip_revised_na', 'Applicability changed ({{labAns}} → {{auditorAns}})', { labAns: labAnswer, auditorAns: auditorAnswer });
+                           revisionTooltip = t('star.tooltip_revised_na', 'Applicability changed ({{labAns}} → {{auditorAns}})', { labAns: labAnswer, auditorAns: auditorAnswer });
                         }
                      }
 
@@ -193,22 +193,22 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                  {/* Lab Answer Badge (Same style as RFaC Monitoring Self-Audit tab) */}
                                  <div className="flex items-center gap-2">
                                     <span className="text-[11px] font-medium text-secondary">
-                                       {t('star_lab_answer', 'Answer')}:
+                                       {t('star.lab_answer', 'Answer')}:
                                     </span>
                                     {labAnswer === 'YES' && (
                                        <div className="inline-flex items-center gap-1.5 flex-wrap">
                                           <span className="inline-flex items-center justify-center font-bold text-green bg-light-green px-2.5 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
-                                             <span>{t('yes', 'Yes')}</span>
+                                             <span>{t('reports.yes', 'Yes')}</span>
                                           </span>
                                           {selfResp?.rtp && (
                                              <button
                                                 type="button"
                                                 onClick={() => onViewRtp?.(selfResp.rtp, item.item_number, item.checklist_item)}
                                                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-bold text-teal bg-teal/10 border border-teal/30 hover:bg-teal/20 transition cursor-pointer shadow-2xs active:scale-95"
-                                                title={t('star_view_rtp_tooltip', 'Click to view Lab Corrective Action Plan (RTP)')}
+                                                title={t('star.view_rtp_tooltip', 'Click to view Lab Corrective Action Plan (RTP)')}
                                              >
                                                 <Eye size={11} className="shrink-0" />
-                                                <span>{t('star_view_rtp', 'View RTP')}</span>
+                                                <span>{t('star.view_rtp', 'View RTP')}</span>
                                              </button>
                                           )}
                                        </div>
@@ -216,24 +216,24 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                     {labAnswer === 'NO' && (
                                        <div className="inline-flex items-center gap-1.5 flex-wrap">
                                           <span className="inline-flex items-center justify-center font-bold text-red bg-light-red px-2.5 py-1.5 leading-none rounded-full text-xs border border-red/20 whitespace-nowrap">
-                                             <span>{t('no', 'No')}</span>
+                                             <span>{t('reports.no', 'No')}</span>
                                           </span>
                                           {selfResp?.rtp && (
                                              <button
                                                 type="button"
                                                 onClick={() => onViewRtp?.(selfResp.rtp, item.item_number, item.checklist_item)}
                                                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-bold text-orange bg-light-orange border border-orange/30 hover:bg-orange/20 transition cursor-pointer shadow-2xs active:scale-95"
-                                                title={t('star_view_rtp_tooltip', 'Click to view Lab Corrective Action Plan (RTP)')}
+                                                title={t('star.view_rtp_tooltip', 'Click to view Lab Corrective Action Plan (RTP)')}
                                              >
                                                 <Eye size={11} className="shrink-0" />
-                                                <span>{t('star_view_rtp', 'View RTP')}</span>
+                                                <span>{t('star.view_rtp', 'View RTP')}</span>
                                              </button>
                                           )}
                                        </div>
                                     )}
                                     {labAnswer === 'N/A' && (
                                        <span className="inline-flex items-center justify-center font-bold text-secondary bg-slate-100 px-2.5 py-1.5 leading-none rounded-full text-xs border border-slate-200 whitespace-nowrap">
-                                          <span>N/A</span>
+                                          <span>{t('reports.na', 'N/A')}</span>
                                        </span>
                                     )}
                                     {!labAnswer && (
@@ -245,7 +245,7 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                  {labEvidenceList.length > 0 && (
                                     <div className="space-y-1">
                                        <span className="text-[10.5px] font-semibold text-secondary block">
-                                          {t('star_lab_evidence', 'Attached Evidence')}:
+                                          {t('star.lab_evidence', 'Attached Evidence')}:
                                        </span>
                                        <div className="flex flex-wrap gap-1.5">
                                           {labEvidenceList.map((file, fIdx) => (
@@ -271,7 +271,7 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                     <div className="text-[11px] text-secondary leading-snug break-words bg-slate-50/80 border border-slate-200/80 border-l-2 border-l-slate-400 p-2 rounded-r-lg shadow-2xs">
                                        <div className="flex items-center gap-1 font-semibold text-slate-700 mb-0.5">
                                           <MessageSquare size={11} className="text-slate-600" />
-                                          <span>{t('remark', 'Remark')}:</span>
+                                          <span>{t('results.remark', 'Remark')}:</span>
                                        </div>
                                        <p className="text-secondary pl-3">{selfResp.remark}</p>
                                     </div>
@@ -286,21 +286,21 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                     {/* Verified Answer Badge */}
                                     <div className="flex items-center gap-2">
                                        <span className="text-[11px] font-medium text-secondary">
-                                          {t('star_th_answer', 'Answer')}:
+                                          {t('star.th_answer', 'Answer')}:
                                        </span>
                                        {auditorAnswer === 'YES' && (
                                           <span className="inline-flex items-center justify-center font-bold text-green bg-light-green px-2.5 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
-                                             <span>{t('yes', 'Yes')}</span>
+                                             <span>{t('reports.yes', 'Yes')}</span>
                                           </span>
                                        )}
                                        {auditorAnswer === 'NO' && (
                                           <span className="inline-flex items-center justify-center font-bold text-red bg-light-red px-2.5 py-1.5 leading-none rounded-full text-xs border border-red/20 whitespace-nowrap">
-                                             <span>{t('no', 'No')}</span>
+                                             <span>{t('reports.no', 'No')}</span>
                                           </span>
                                        )}
                                        {auditorAnswer === 'N/A' && (
                                           <span className="inline-flex items-center justify-center font-bold text-secondary bg-slate-100 px-2.5 py-1.5 leading-none rounded-full text-xs border border-slate-200 whitespace-nowrap">
-                                             <span>N/A</span>
+                                             <span>{t('reports.na', 'N/A')}</span>
                                           </span>
                                        )}
                                        {!auditorAnswer && (
@@ -312,7 +312,7 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                     {auditorEvidenceList.length > 0 && (
                                        <div className="space-y-1">
                                           <span className="text-[10.5px] font-semibold text-secondary block">
-                                             {t('star_auditor_evidence', 'Attached Evidence')}:
+                                             {t('star.auditor_evidence', 'Attached Evidence')}:
                                           </span>
                                           <div className="flex flex-wrap gap-1.5">
                                              {auditorEvidenceList.map((file, fIdx) => (
@@ -338,7 +338,7 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                        <div className="text-[11px] text-secondary leading-snug break-words bg-slate-50/80 border border-slate-200/80 border-l-2 border-l-slate-400 p-2 rounded-r-lg shadow-2xs">
                                           <div className="flex items-center gap-1 font-semibold text-slate-700 mb-0.5">
                                              <MessageSquare size={11} className="text-slate-600" />
-                                             <span>{t('remark', 'Remark')}:</span>
+                                             <span>{t('results.remark', 'Remark')}:</span>
                                           </div>
                                           <p className="text-secondary pl-3">{auditorResp?.remark || (item as any)?.remark}</p>
                                        </div>
@@ -360,7 +360,7 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                              title="Yes (Compliant)"
                                           >
                                              <CheckCircle2 size={13} />
-                                             <span>{t('yes', 'Yes')}</span>
+                                             <span>{t('reports.yes', 'Yes')}</span>
                                           </button>
 
                                           {/* NO */}
@@ -374,7 +374,7 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                              title="No (Non-Compliant)"
                                           >
                                              <XCircle size={13} />
-                                             <span>{t('no', 'No')}</span>
+                                             <span>{t('reports.no', 'No')}</span>
                                           </button>
 
                                           {/* N/A */}
@@ -388,7 +388,7 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                              title="N/A (Not Applicable)"
                                           >
                                              <MinusCircle size={13} />
-                                             <span>N/A</span>
+                                             <span>{t('reports.na', 'N/A')}</span>
                                           </button>
                                        </div>
                                     </div>
@@ -416,14 +416,14 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                           disabled={uploadingItemId === item.checklist_item_id}
                                           onClick={() => fileInputRefs.current[item.checklist_item_id]?.click()}
                                           className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-light-gray hover:border-primary bg-slate-50/50 hover:bg-slate-100/50 px-2.5 py-1.5 text-xs font-semibold text-secondary hover:text-primary transition cursor-pointer shadow-2xs disabled:opacity-50"
-                                          title={t('star_upload_evidence', 'Upload Evidence')}
+                                          title={t('star.upload_evidence', 'Upload Evidence')}
                                        >
                                           {uploadingItemId === item.checklist_item_id ? (
                                              <Loader2 size={12} className="animate-spin text-primary shrink-0" />
                                           ) : (
                                              <Upload size={12} className="shrink-0" />
                                           )}
-                                          <span className="truncate">{t('star_upload_evidence', 'Upload Evidence')}</span>
+                                          <span className="truncate">{t('star.upload_evidence', 'Upload Evidence')}</span>
                                           {auditorEvidenceList.length > 0 && (
                                              <span className="rounded-full bg-primary/10 px-1.5 py-0.2 text-[10px] font-bold text-primary shrink-0">
                                                 {auditorEvidenceList.length}
@@ -456,7 +456,7 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                                          type="button"
                                                          onClick={() => onRemoveFile?.(item.checklist_item_id, fIdx)}
                                                          className="text-secondary/50 hover:text-red transition shrink-0 p-0.5 rounded hover:bg-light-red/30 cursor-pointer ml-1"
-                                                         title={t('star_remove_file', 'Remove File')}
+                                                         title={t('common.remove', 'Remove File')}
                                                       >
                                                          <X size={12} />
                                                       </button>
@@ -479,7 +479,7 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                        <textarea
                                           value={auditorResp?.remark || ''}
                                           onChange={(e) => onRemarkChange?.(item.checklist_item_id, e.target.value)}
-                                          placeholder={t('star_remark_placeholder', 'Add any additional note/remark...')}
+                                          placeholder={t('star.remark_placeholder', 'Add any additional note/remark...')}
                                           aria-label={`Auditor remark for checklist item ${item.item_number}`}
                                           className={`w-full h-full min-h-[60px] flex-1 overflow-y-auto rounded-r-lg border border-slate-200/80 border-l-2 border-l-slate-400 pl-7.5 pr-2.5 py-1.5 text-xs text-primary placeholder:text-secondary/50 outline-none transition shadow-2xs resize-none leading-normal break-words whitespace-pre-wrap ${auditorResp?.remark?.trim()
                                              ? 'border-slate-300 border-l-primary bg-white'

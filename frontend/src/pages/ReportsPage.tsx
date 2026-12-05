@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
    FileBarChart,
    AlertCircle,
@@ -55,6 +56,7 @@ const formatDateInput = (d: Date) => {
 };
 
 export default function ReportsPage() {
+   const { t } = useTranslation();
    // Filter states
    const [reportCategory, setReportCategory] = useState<ReportCategory>('BOOKING');
    const [equipmentReportType, setEquipmentReportType] =
@@ -213,17 +215,17 @@ export default function ReportsPage() {
    // Fetch and Generate Report (Booking, Equipment, Credit, Survey, or STAR)
    const handleViewReport = async () => {
       if (isLabAdmin && reportCategory === 'CREDIT_REVENUE') {
-         setReportError('Access denied: Credit reports are not available for Laboratory Administrators.');
+         setReportError(t('reports.credit_access_denied'));
          return;
       }
 
       if (reportCategory !== 'STAR') {
          if (!dateFrom || !dateTo) {
-            setReportError('Please select both a start date and an end date.');
+            setReportError(t('reports.select_both_dates'));
             return;
          }
          if (new Date(dateFrom) > new Date(dateTo)) {
-            setReportError('Date From cannot be later than Date To.');
+            setReportError(t('reports.date_from_after_to'));
             return;
          }
       }
@@ -392,7 +394,7 @@ export default function ReportsPage() {
          });
       } catch (err: any) {
          console.error('Failed to generate report:', err);
-         setReportError(err.response?.data?.message || 'Failed to generate report. Please try again.');
+         setReportError(err.response?.data?.message || t('reports.failed_generate_report'));
       } finally {
          setReportLoading(false);
       }
@@ -454,24 +456,24 @@ export default function ReportsPage() {
    // Resolved names for display headers (based on active generated report)
    const resolvedFacultyName = useMemo(() => {
       const facId = activeReportMeta ? activeReportMeta.faculty : selectedFaculty;
-      if (facId === 'ALL') return 'All Faculties';
+      if (facId === 'ALL') return t('common.all_faculties');
       return filterMeta?.faculties.find((f) => f.faculty_id === facId)?.faculty_name || facId;
-   }, [activeReportMeta, selectedFaculty, filterMeta]);
+   }, [activeReportMeta, selectedFaculty, filterMeta, t]);
 
    const resolvedLabName = useMemo(() => {
       const labId = activeReportMeta ? activeReportMeta.lab : selectedLab;
-      if (labId === 'ALL') return 'All Laboratories';
+      if (labId === 'ALL') return t('lab.all_labs');
       return filterMeta?.laboratories.find((l) => l.lab_id === labId)?.lab_name || labId;
-   }, [activeReportMeta, selectedLab, filterMeta]);
+   }, [activeReportMeta, selectedLab, filterMeta, t]);
 
    const resolvedEquipmentName = useMemo(() => {
       const eqId = activeReportMeta ? activeReportMeta.equipment : selectedEquipment;
-      if (eqId === 'ALL') return 'All Equipment';
+      if (eqId === 'ALL') return t('reports.all_equipment');
       return (
          filterMeta?.equipments.find((e) => e.equipment_id === eqId)?.equipment_name ||
          eqId
       );
-   }, [activeReportMeta, selectedEquipment, filterMeta]);
+   }, [activeReportMeta, selectedEquipment, filterMeta, t]);
 
    // Check if filters have changed since last generation
    const isReportOutdated = useMemo(() => {
@@ -522,9 +524,9 @@ export default function ReportsPage() {
                   <FileBarChart size={22} />
                </div>
                <div>
-                  <h1 className="text-lg font-bold text-primary">Report Selection</h1>
+                  <h1 className="text-lg font-bold text-primary">{t('reports.report_selection')}</h1>
                   <p className="text-xs text-secondary">
-                     Configure filters to generate the required report.
+                     {t('reports.report_selection_subtitle')}
                   </p>
                </div>
             </div>
@@ -540,7 +542,7 @@ export default function ReportsPage() {
                   {/* 1. Report Category */}
                   <div>
                      <label className="block text-xs font-semibold text-secondary mb-2">
-                        Report Category
+                        {t('reports.report_category')}
                      </label>
                      <div className="relative">
                         <select
@@ -551,11 +553,11 @@ export default function ReportsPage() {
                            }}
                            className="w-full appearance-none rounded-xl border border-light-gray bg-white px-3 py-2.5 text-xs font-semibold text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer pr-8"
                         >
-                           <option value="BOOKING">Booking</option>
-                           <option value="EQUIPMENT">Equipment</option>
-                           {!isLabAdmin && <option value="CREDIT_REVENUE">Credit</option>}
-                           <option value="SURVEY">Survey</option>
-                           <option value="STAR">STAR</option>
+                           <option value="BOOKING">{t('reports.category_booking')}</option>
+                           <option value="EQUIPMENT">{t('equipment.equipment')}</option>
+                           {!isLabAdmin && <option value="CREDIT_REVENUE">{t('reports.credit')}</option>}
+                           <option value="SURVEY">{t('reports.category_survey')}</option>
+                           <option value="STAR">{t('reports.category_star')}</option>
                         </select>
                         <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
                      </div>
@@ -565,7 +567,7 @@ export default function ReportsPage() {
                   {reportCategory === 'EQUIPMENT' && (
                      <div>
                         <label className="block text-xs font-semibold text-secondary mb-2">
-                           Report Type
+                           {t('reports.report_type')}
                         </label>
                         <div className="relative">
                            <select
@@ -573,11 +575,11 @@ export default function ReportsPage() {
                               onChange={(e) => setEquipmentReportType(e.target.value as EquipmentReportType)}
                               className="w-full appearance-none rounded-xl border border-light-gray bg-white px-3 py-2.5 text-xs font-semibold text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer pr-8"
                            >
-                              <option value="EQUIPMENT_OVERVIEW">Equipment Overview</option>
-                              <option value="USAGE_LOGS">Equipment Usage Logs</option>
-                              <option value="MAINTENANCE_HISTORY">Equipment Maintenance History</option>
-                              <option value="CALIBRATION_HISTORY">Equipment Calibration History</option>
-                              <option value="BREAKDOWN_HISTORY">Equipment Breakdown History</option>
+                              <option value="EQUIPMENT_OVERVIEW">{t('reports.type_equipment_overview')}</option>
+                              <option value="USAGE_LOGS">{t('reports.type_usage_logs')}</option>
+                              <option value="MAINTENANCE_HISTORY">{t('reports.type_maintenance_history')}</option>
+                              <option value="CALIBRATION_HISTORY">{t('reports.type_calibration_history')}</option>
+                              <option value="BREAKDOWN_HISTORY">{t('reports.type_breakdown_history')}</option>
                            </select>
                            <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
                         </div>
@@ -587,7 +589,7 @@ export default function ReportsPage() {
                   {/* 2. Faculty */}
                   <div>
                      <label className="block text-xs font-semibold text-secondary mb-2">
-                        Faculty
+                        {t('common.faculty')}
                      </label>
                      <div className="relative">
                         <select
@@ -597,7 +599,7 @@ export default function ReportsPage() {
                            className="w-full appearance-none rounded-xl border border-light-gray bg-white px-3 py-2.5 text-xs font-semibold text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer disabled:bg-field disabled:cursor-not-allowed pr-8"
                         >
                            {!filterMeta?.user_scope.fixed_faculty_id && (
-                              <option value="ALL">All Faculties</option>
+                              <option value="ALL">{t('common.all_faculties')}</option>
                            )}
                            {filterMeta?.faculties.map((f) => (
                               <option key={f.faculty_id} value={f.faculty_id}>
@@ -613,7 +615,7 @@ export default function ReportsPage() {
                   {reportCategory !== 'CREDIT_REVENUE' && (
                      <div>
                         <label className="block text-xs font-semibold text-secondary mb-2">
-                           Laboratory
+                           {t('reports.laboratory')}
                         </label>
                         <div className="relative">
                            <select
@@ -623,7 +625,7 @@ export default function ReportsPage() {
                               className="w-full appearance-none rounded-xl border border-light-gray bg-white px-3 py-2.5 text-xs font-semibold text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer disabled:bg-field disabled:cursor-not-allowed pr-8"
                            >
                               {!fixedLabId && (
-                                 <option value="ALL">All Laboratories</option>
+                                 <option value="ALL">{t('lab.all_labs')}</option>
                               )}
                               {availableLabs.map((l) => (
                                  <option key={l.lab_id} value={l.lab_id}>
@@ -643,7 +645,7 @@ export default function ReportsPage() {
                      !(reportCategory === 'EQUIPMENT' && equipmentReportType === 'EQUIPMENT_OVERVIEW') && (
                      <div>
                         <label className="block text-xs font-semibold text-secondary mb-2">
-                           Equipment
+                           {t('equipment.equipment')}
                         </label>
                         <div className="relative">
                            <select
@@ -651,7 +653,7 @@ export default function ReportsPage() {
                               onChange={(e) => setSelectedEquipment(e.target.value)}
                               className="w-full appearance-none rounded-xl border border-light-gray bg-white px-3 py-2.5 text-xs font-semibold text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer pr-8"
                            >
-                              <option value="ALL">All Equipment</option>
+                              <option value="ALL">{t('reports.all_equipment')}</option>
                               {availableEquipments.map((eq) => (
                                  <option key={eq.equipment_id} value={eq.equipment_id}>
                                     {eq.equipment_name}
@@ -667,7 +669,7 @@ export default function ReportsPage() {
                   {reportCategory === 'STAR' && (
                      <div>
                         <label className="block text-xs font-semibold text-secondary mb-2">
-                           Audit Cycle Year
+                           {t('reports.audit_cycle_year')}
                         </label>
                         <div className="relative">
                            <select
@@ -704,16 +706,16 @@ export default function ReportsPage() {
                         {(reportLoading || metaLoading) && (
                            <Loader2 size={15} className="animate-spin" />
                         )}
-                        <span>View Report</span>
+                        <span>{t('reports.view_report')}</span>
                      </button>
                      <button
                         type="button"
                         onClick={handleResetFilters}
                         disabled={reportLoading}
                         className="inline-flex items-center justify-center rounded-xl border border-light-gray bg-white hover:bg-field px-4 py-2.5 text-xs font-bold text-primary transition active:scale-95 cursor-pointer"
-                        title="Reset filters"
+                        title={t('reports.reset_filters')}
                      >
-                        <span>Reset</span>
+                        <span>{t('common.reset')}</span>
                      </button>
                   </div>
                ) : (
@@ -721,7 +723,7 @@ export default function ReportsPage() {
                      {/* Period Filter */}
                      <div>
                         <label className="block text-xs font-semibold text-secondary mb-2">
-                           Period
+                           {t('reports.period')}
                         </label>
                         <div className="relative">
                            <select
@@ -729,10 +731,10 @@ export default function ReportsPage() {
                               onChange={(e) => handlePeriodChange(e.target.value as PeriodOption)}
                               className="w-full appearance-none rounded-xl border border-light-gray bg-white px-3 py-2.5 text-xs font-semibold text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer pr-8"
                            >
-                              <option value="LAST_30_DAYS">Last 30 Days</option>
-                              <option value="LAST_6_MONTHS">Last 6 Months</option>
-                              <option value="LAST_12_MONTHS">Last 12 Months</option>
-                              <option value="CUSTOM">Custom Range</option>
+                              <option value="LAST_30_DAYS">{t('reports.last_30_days')}</option>
+                              <option value="LAST_6_MONTHS">{t('reports.last_6_months')}</option>
+                              <option value="LAST_12_MONTHS">{t('reports.last_12_months')}</option>
+                              <option value="CUSTOM">{t('reports.custom_range')}</option>
                            </select>
                            <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
                         </div>
@@ -741,7 +743,7 @@ export default function ReportsPage() {
                      {/* Date From */}
                      <div>
                         <label className="block text-xs font-semibold text-secondary mb-2">
-                           Date From
+                           {t('reports.date_from')}
                         </label>
                         <input
                            type="date"
@@ -758,7 +760,7 @@ export default function ReportsPage() {
                      {/* Date To */}
                      <div>
                         <label className="block text-xs font-semibold text-secondary mb-2">
-                           Date To
+                           {t('reports.date_to')}
                         </label>
                         <input
                            type="date"
@@ -782,16 +784,16 @@ export default function ReportsPage() {
                            {(reportLoading || metaLoading) && (
                               <Loader2 size={15} className="animate-spin" />
                            )}
-                           <span>View Report</span>
+                           <span>{t('reports.view_report')}</span>
                         </button>
                         <button
                            type="button"
                            onClick={handleResetFilters}
                            disabled={reportLoading}
                            className="inline-flex items-center justify-center rounded-xl border border-light-gray bg-white hover:bg-field px-3.5 py-2.5 text-xs font-bold text-primary transition active:scale-95 cursor-pointer"
-                           title="Reset filters"
+                           title={t('reports.reset_filters')}
                         >
-                           <span>Reset</span>
+                           <span>{t('common.reset')}</span>
                         </button>
                      </div>
                   </div>
@@ -809,7 +811,7 @@ export default function ReportsPage() {
                   <div className="flex items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800 shadow-2xs print:hidden">
                      <Info size={15} className="text-amber-600 shrink-0" />
                      <p className="font-medium">
-                        Filters have changed. The report generated below may be outdated. Click <span className="font-bold">View Report</span> to refresh.
+                        {t('reports.filters_changed_notice')} <span className="font-bold">{t('reports.view_report')}</span> {t('reports.filters_changed_suffix')}
                      </p>
                   </div>
                )}
@@ -820,7 +822,7 @@ export default function ReportsPage() {
          {reportLoading ? (
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center p-12 text-center min-h-[360px]">
                <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
-               <p className="mt-4 text-sm text-secondary font-medium">Generating report analytics...</p>
+               <p className="mt-4 text-sm text-secondary font-medium">{t('reports.generating_analytics')}</p>
             </div>
          ) : !hasActiveReport ? (
             <ReportEmptyState />

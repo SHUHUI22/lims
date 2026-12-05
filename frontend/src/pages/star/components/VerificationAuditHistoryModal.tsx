@@ -22,6 +22,7 @@ import {
 import { VerificationAuditTable } from './VerificationAuditTable';
 import { SelfAuditScoreModal } from './SelfAuditScoreModal';
 import RtpModal from './RtpModal';
+import { formatDatetime } from '../../../utils/dateUtils';
 
 interface VerificationAuditHistoryModalProps {
    isOpen: boolean;
@@ -494,7 +495,7 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                   </div>
                   <div>
                      <h2 className="text-lg font-bold text-primary">
-                        {t('star_va_archived_findings_modal_title', 'Archived Verification Findings')}
+                        {t('star.va_archived_findings_modal_title', 'Archived Verification Findings')}
                      </h2>
                   </div>
                </div>
@@ -504,7 +505,7 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
             {historySnapshots.length > 0 && (
                <div className="px-6 py-2.5 bg-primary/5 border-b border-light-gray/80 flex items-center gap-3 shrink-0 overflow-x-auto">
                   <span className="text-xs font-bold text-secondary tracking-wider shrink-0">
-                     {t('star_select_attempt', 'Archived Attempts')}:
+                     {t('star.select_attempt', 'Archived Attempts')}:
                   </span>
                   <div className="flex items-center gap-1.5 bg-field p-1 rounded-xl border border-light-gray/60 shrink-0">
                      {historySnapshots.map((snap) => (
@@ -518,7 +519,7 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                                  : 'text-secondary hover:text-primary hover:bg-white/80'
                            }`}
                         >
-                           Attempt {snap.attempt}
+                           {t('star.attempt', 'Attempt')} {snap.attempt}
                         </button>
                      ))}
                   </div>
@@ -531,10 +532,10 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                   <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Lock size={48} className="mb-2 opacity-40 text-primary" />
                      <p className="text-lg font-bold text-secondary">
-                        {t('star_av_not_started_title', 'Audit Verification not started')}
+                        {t('star.av_not_started_title', 'Audit Verification not started')}
                      </p>
                      <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
-                        {t('star_av_not_started_desc', 'This attempt was archived before reaching the Audit Verification stage.')}
+                        {t('star.av_not_started_desc', 'This attempt was archived before reaching the Audit Verification stage.')}
                      </p>
                   </div>
                ) : (
@@ -559,15 +560,15 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                                  <div className="flex items-center gap-1.5">
                                     <span className="text-xs font-bold text-primary">
                                        {isVerified
-                                          ? t('star_audit_verified', 'Audit Verified')
+                                          ? t('star.audit_verified', 'Audit Verified')
                                           : isVerificationIncomplete
-                                             ? t('star_av_incomplete_title', 'Audit Verification Incomplete')
-                                             : t('star_audit_verification_failed', 'Audit Verification Failed')}
+                                             ? t('star.av_incomplete_title', 'Audit Verification Incomplete')
+                                             : t('star.audit_verification_failed', 'Audit Verification Failed')}
                                     </span>
                                  </div>
                                  <p className="text-xs text-secondary mt-0.5">
                                     {submittedDateStr
-                                       ? `${isVerificationIncomplete ? `${t('star_archived_on', 'Archived on')}: ` : ''}${new Date(submittedDateStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}, ${new Date(submittedDateStr).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`
+                                       ? `${isVerificationIncomplete ? `${t('star.archived_on', 'Archived on')}: ` : ''}${formatDatetime(submittedDateStr)}`
                                        : '—'}
                                  </p>
                               </div>
@@ -577,11 +578,11 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                      <div className="flex flex-nowrap items-center h-9 gap-2 px-3 bg-field rounded-xl border border-light-gray/60 shrink-0">
                         {/* Total Items */}
                         <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
-                           <span className="text-secondary font-medium">{t('total', 'Total')}:</span>
+                           <span className="text-secondary font-medium">{t('reports.total', 'Total')}:</span>
                            <span className="font-bold text-primary">
                               {isVerificationIncomplete
-                                 ? `${snapAnswered} / ${snapTotal} Items Answered`
-                                 : `${snapTotal} Items`}
+                                 ? t('star.items_answered_count', { answered: snapAnswered, total: snapTotal })
+                                 : `${snapTotal} ${t('star.items', 'Items')}`}
                            </span>
                         </div>
 
@@ -590,21 +591,21 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                         {/* Yes Compliant */}
                         <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
                            <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
-                           <span className="font-medium text-secondary">Yes:</span>
+                           <span className="font-medium text-secondary">{t('reports.yes', 'Yes')}:</span>
                            <span>{snapYes}</span>
                         </div>
 
                         {/* No */}
                         <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-red text-red text-xs font-bold leading-none border border-red/20 whitespace-nowrap">
                            <span className="w-1.5 h-1.5 rounded-full bg-red shrink-0" />
-                           <span className="font-medium text-secondary">No:</span>
+                           <span className="font-medium text-secondary">{t('reports.no', 'No')}:</span>
                            <span>{snapNo}</span>
                         </div>
 
                         {/* N/A */}
                         <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-white text-secondary text-xs font-bold leading-none border border-light-gray whitespace-nowrap">
                            <span className="w-1.5 h-1.5 rounded-full bg-secondary/60 shrink-0" />
-                           <span className="font-medium text-secondary">N/A:</span>
+                           <span className="font-medium text-secondary">{t('reports.na', 'N/A')}:</span>
                            <span className="text-primary">{snapNa}</span>
                         </div>
 
@@ -613,10 +614,10 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                            <>
                               <div
                                  className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-orange text-orange text-xs font-bold leading-none border border-orange/20 whitespace-nowrap"
-                                 title={t('star_revised_tooltip', "Auditor's answer differs from the lab's self-audit answer")}
+                                 title={t('star.revised_tooltip', "Auditor's answer differs from the lab's self-audit answer")}
                               >
                                  <span className="w-1.5 h-1.5 rounded-full bg-orange shrink-0" />
-                                 <span className="font-medium text-secondary">{t('star_revised_title', 'Revised')}:</span>
+                                 <span className="font-medium text-secondary">{t('star.revised_title', 'Revised')}:</span>
                                  <span>{snapDiscrepancies}</span>
                               </div>
                            </>
@@ -627,7 +628,7 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                      <div className="flex items-center gap-2 shrink-0">
                         <div className="flex items-center gap-1.5 h-9 px-3 rounded-xl bg-gradient-to-r from-amber-50 to-yellow/10 border border-yellow/40 text-xs font-bold shrink-0">
                            <span className="text-secondary font-medium text-[11px]">
-                              {t('star_auditor_verified_rating', 'Auditor-Verified Rating')}:
+                              {t('star.auditor_verified_rating', 'Auditor-Verified Rating')}:
                            </span>
                            {isVerificationIncomplete ? (
                               <span className="text-secondary font-extrabold text-xs">—</span>
@@ -648,7 +649,7 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                               className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-primary hover:bg-selected text-white text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
                            >
                               <Calculator size={13} />
-                              <span>{t('star_view_scores_btn', 'Rating Breakdown')}</span>
+                              <span>{t('star.view_scores_btn', 'Rating Breakdown')}</span>
                            </button>
                         )}
                      </div>
@@ -688,7 +689,7 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                         onChange={(e) => setSelectedElement(e.target.value)}
                         className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
                      >
-                        <option value="ALL">All 10 Elements</option>
+                        <option value="ALL">{t('star.all_10_elements', 'All 10 Elements')}</option>
                         {elements.map((el: any) => (
                            <option key={el.element_id} value={el.element_code || el.element_id}>
                               {el.element_code}: {el.element_name} ({Number(el.weightage) * 100}%)
@@ -707,11 +708,11 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                         onChange={(e) => setResponseFilter(e.target.value as any)}
                         className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
                      >
-                        <option value="ALL">All Responses</option>
-                        <option value="DISCREPANCIES">{t('star_revised_title', 'Revised')} ({snapDiscrepancies})</option>
-                        <option value="NO">No ({snapNo})</option>
-                        <option value="YES">Yes ({snapYes})</option>
-                        <option value="N/A">N/A ({snapNa})</option>
+                        <option value="ALL">{t('star.all_responses', 'All Responses')}</option>
+                        <option value="DISCREPANCIES">{t('star.revised_title', 'Revised')} ({snapDiscrepancies})</option>
+                        <option value="NO">{t('reports.no', 'No')} ({snapNo})</option>
+                        <option value="YES">{t('reports.yes', 'Yes')} ({snapYes})</option>
+                        <option value="N/A">{t('reports.na', 'N/A')} ({snapNa})</option>
                      </select>
                      <span className="absolute inset-y-0 right-3 flex items-center text-secondary pointer-events-none">
                         <ChevronDown size={14} />
@@ -728,7 +729,7 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                            setSearchQuery('');
                         }}
                         className="bg-primary hover:bg-selected text-white px-3.5 py-2 rounded-xl font-bold text-xs shadow-xs transition active:scale-95 cursor-pointer shrink-0">
-                        {t('reset', 'Reset')}
+                        {t('common.reset', 'Reset')}
                      </button>
                   )}
                </div>
@@ -738,10 +739,10 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                   <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Inbox size={48} className="mb-2 opacity-40 text-primary" />
                      <p className="text-lg font-bold text-secondary">
-                        {t('no_checklist_items_match', 'No checklist items match the filter criteria.')}
+                        {t('star.no_checklist_items_match', 'No checklist items match the filter criteria.')}
                      </p>
                      <p className="text-sm font-medium text-secondary mt-1">
-                        {t('try_clearing_filters', 'Try clearing filters or changing your search term.')}
+                        {t('common.try_clearing_filters', 'Try clearing filters or changing your search term.')}
                      </p>
                   </div>
                ) : (
@@ -763,7 +764,7 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                   onClick={onClose}
                   className="rounded-xl bg-primary hover:bg-selected px-5 py-2 text-sm font-bold text-white transition cursor-pointer shadow-sm active:scale-95"
                >
-                  <span>{t('close', 'Close')}</span>
+                  <span>{t('common.close', 'Close')}</span>
                </button>
             </div>
          </div>
@@ -777,10 +778,10 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                totalContribution={starRating}
                starRating={starRating}
                starTier={`${starRating.toFixed(2)} ★`}
-               title={t('star_rating_breakdown', 'Rating Breakdown')}
-               ratingLabel={t('star_auditor_verified_rating', 'Auditor-Verified Rating')}
+               title={t('star.rating_breakdown', 'Rating Breakdown')}
+               ratingLabel={t('star.auditor_verified_rating', 'Auditor-Verified Rating')}
                ratingHint={t(
-                  'star_auditor_verified_rating_hint',
+                  'star.auditor_verified_rating_hint',
                   'Calculated based on the archived Auditor Verification responses for this attempt.'
                )}
             />

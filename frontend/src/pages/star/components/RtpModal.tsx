@@ -25,6 +25,7 @@ import {
    resolveAssetUrl,
    parseEvidenceFile,
 } from '../../../services/star';
+import { formatDate as formatLocalizedDate } from '../../../utils/dateUtils';
 
 interface RtpModalProps {
    isOpen: boolean;
@@ -42,20 +43,11 @@ const formatAuditTimestamp = (dateStr?: string | null) => {
    if (!dateStr) return '';
    const d = new Date(dateStr);
    if (isNaN(d.getTime())) return '';
-   const day = d.getDate();
-   const monthNames = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
-   ];
-   const month = monthNames[d.getMonth()];
-   const year = d.getFullYear();
    let hours = d.getHours();
    const minutes = d.getMinutes().toString().padStart(2, '0');
    const ampm = hours >= 12 ? 'PM' : 'AM';
-   hours = hours % 12;
-   hours = hours ? hours : 12;
-   const timeStr = `${hours}:${minutes} ${ampm}`;
-   return `${day} ${month} ${year}, ${timeStr}`;
+   hours = hours % 12 || 12;
+   return `${formatLocalizedDate(d)}, ${hours}:${minutes} ${ampm}`;
 };
 
 export default function RtpModal({
@@ -209,7 +201,7 @@ export default function RtpModal({
       if (!responsibleUserId) {
          setErrorMsg(
             t(
-               'star_rtp_pic_required',
+               'star.rtp_pic_required',
                'Please assign a PIC (Responsible Person) before saving the plan.'
             )
          );
@@ -225,7 +217,7 @@ export default function RtpModal({
             responsible_user_id: responsibleUserId || undefined,
             target_date: targetDate || undefined,
          });
-         setSuccessMsg(t('star_rtp_plan_saved', 'Corrective action plan saved successfully.'));
+         setSuccessMsg(t('star.rtp_plan_saved', 'Corrective action plan saved successfully.'));
          if (onRtpUpdated) onRtpUpdated(res.data.rtp);
          setTimeout(() => setSuccessMsg(''), 3000);
       } catch (err: any) {
@@ -257,7 +249,7 @@ export default function RtpModal({
       if (!fixEvidenceUrl) {
          setErrorMsg(
             t(
-               'star_rtp_proof_required',
+               'star.rtp_proof_required',
                'Proof of fix document is required before submitting corrective action.'
             )
          );
@@ -277,7 +269,7 @@ export default function RtpModal({
          });
          setSuccessMsg(
             t(
-               'star_rtp_completed_success',
+               'star.rtp_completed_success',
                'Corrective action submitted and marked as COMPLETED.'
             )
          );
@@ -300,7 +292,7 @@ export default function RtpModal({
          const res = await verifyRtp(rtp.rtp_id, {
             verification_remark: verificationRemark.trim(),
          });
-         setSuccessMsg(t('star_rtp_verified_success', 'RTP verified successfully.'));
+         setSuccessMsg(t('star.rtp_verified_success', 'RTP verified successfully.'));
          if (onRtpUpdated) onRtpUpdated(res.data.rtp);
          setTimeout(() => setSuccessMsg(''), 4000);
       } catch (err: any) {
@@ -322,7 +314,7 @@ export default function RtpModal({
          });
          setSuccessMsg(
             t(
-               'star_rtp_revision_requested_success',
+               'star.rtp_revision_requested_success',
                'Revision requested from laboratory successfully.'
             )
          );
@@ -369,24 +361,24 @@ export default function RtpModal({
             <div className="p-5 border-b border-light-gray bg-field shrink-0">
                <div className="flex items-center gap-3 flex-wrap">
                   <h3 className="text-2xl font-semibold text-primary">
-                     {t('star_rtp_title', 'Corrective Action Plan (RTP)')}
+                     {t('star.rtp_title', 'Corrective Action Plan (RTP)')}
                   </h3>
                   {isVerified ? (
                      <span className="inline-flex items-center justify-center font-bold text-green bg-light-green px-3 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
-                        {t('star_rtp_status_verified', 'Verified')}
+                        {t('star.rtp_status_verified', 'Verified')}
                      </span>
                   ) : isCompleted ? (
                      <span className="inline-flex items-center justify-center font-bold text-purple bg-light-purple px-3 py-1.5 leading-none rounded-full text-xs border border-purple/20 whitespace-nowrap">
-                        {t('star_rtp_status_submitted', 'Submitted')}
+                        {t('results.submitted', 'Submitted')}
                      </span>
                   ) : (
                      <span className="inline-flex items-center justify-center font-bold text-orange bg-light-orange px-3 py-1.5 leading-none rounded-full text-xs border border-orange/20 whitespace-nowrap">
-                        {t('star_rtp_status_open', 'Open')}
+                        {t('star.rtp_status_open', 'Open')}
                      </span>
                   )}
                </div>
                <p className="text-xs text-secondary mt-1">
-                  {t('star_rtp_modal_desc', 'Fill in how each failed item will be fixed and resolved.')}
+                  {t('star.rtp_modal_desc', 'Fill in how each failed item will be fixed and resolved.')}
                </p>
             </div>
 
@@ -411,7 +403,7 @@ export default function RtpModal({
                   <div className="p-4 bg-light-orange/60 border border-orange/40 rounded-xl space-y-2">
                      <div className="flex items-center gap-2 text-xs font-bold text-orange">
                         <AlertTriangle size={16} className="text-orange shrink-0" />
-                        <span>{t('star_rtp_revision_feedback_title', 'RFaC Revision Request')}</span>
+                        <span>{t('star.rtp_revision_feedback_title', 'RFaC Revision Request')}</span>
                         {(rtp.revision_requested_at || rtp.verified_at) && (
                            <span className="text-[11px] font-medium text-secondary">
                               • {formatAuditTimestamp(rtp.revision_requested_at || rtp.verified_at)}
@@ -424,7 +416,7 @@ export default function RtpModal({
                      </p>
                      <p className="text-[11px] text-secondary leading-snug">
                         {t(
-                           'star_rtp_revision_feedback_desc',
+                           'star.rtp_revision_feedback_desc',
                            'A revision is requested on this corrective action. Please review the feedback, rectify the issue, and re-submit.'
                         )}
                      </p>
@@ -448,7 +440,7 @@ export default function RtpModal({
                       return (
                          <div className="pt-2 border-t border-light-gray text-xs text-secondary">
                             <span className="font-semibold text-primary">
-                               {t('star_rtp_observer_notes', 'Remark')}:
+                               {t('results.remark', 'Remark')}:
                             </span>{' '}
                             {clean}
                          </div>
@@ -466,14 +458,14 @@ export default function RtpModal({
                >
                   <div className="border-b border-light-gray pb-2.5">
                      <h4 className="text-sm font-bold text-primary">
-                        {t('star_rtp_plan_heading', '1. Corrective Action Plan')}
+                        {t('star.rtp_plan_heading', '1. Corrective Action Plan')}
                      </h4>
                   </div>
 
                   {/* Issue Description */}
                   <div className="flex flex-col gap-2">
                      <label className="text-sm font-semibold text-secondary flex items-center gap-1">
-                        <span>{t('star_rtp_issue_desc', 'Issue')}</span>
+                        <span>{t('equipment.issue', 'Issue')}</span>
                         {!isVerified && !isRfacReviewer && <span className="text-red">*</span>}
                      </label>
                      <textarea
@@ -483,7 +475,7 @@ export default function RtpModal({
                         value={issueDesc}
                         onChange={(e) => setIssueDesc(e.target.value)}
                         placeholder={t(
-                           'star_rtp_issue_placeholder',
+                           'star.rtp_issue_placeholder',
                            'Describe the root cause...'
                         )}
                         className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none thin-scrollbar overflow-y-auto disabled:bg-field disabled:cursor-default disabled:opacity-100 disabled:text-primary"
@@ -493,7 +485,7 @@ export default function RtpModal({
                   {/* Proposed Corrective Action */}
                   <div className="flex flex-col gap-2">
                      <label className="text-sm font-semibold text-secondary flex items-center gap-1">
-                        <span>{t('star_rtp_corrective_action', 'Corrective Action')}</span>
+                        <span>{t('star.rtp_corrective_action', 'Corrective Action')}</span>
                         {!isVerified && !isRfacReviewer && <span className="text-red">*</span>}
                      </label>
                      <textarea
@@ -503,7 +495,7 @@ export default function RtpModal({
                         value={correctiveAction}
                         onChange={(e) => setCorrectiveAction(e.target.value)}
                         placeholder={t(
-                           'star_rtp_action_placeholder',
+                           'star.rtp_action_placeholder',
                            'Describe how you will fix this...'
                         )}
                         className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none thin-scrollbar overflow-y-auto disabled:bg-field disabled:cursor-default disabled:opacity-100 disabled:text-primary"
@@ -514,7 +506,7 @@ export default function RtpModal({
                   <div className="flex flex-col gap-2">
                         <div className="flex items-center justify-between min-h-[20px]">
                            <label className="text-sm font-semibold text-secondary flex items-center gap-1">
-                              <span>{t('star_rtp_responsible_person', 'Assigned PIC')}</span>
+                              <span>{t('equipment.assigned_pic', 'Assigned PIC')}</span>
                               {!isVerified && !isRfacReviewer && <span className="text-red">*</span>}
                            </label>
                            {!isVerified && !isRfacReviewer && (
@@ -523,7 +515,7 @@ export default function RtpModal({
                                  onClick={handleAssignToMe}
                                  className="text-xs font-bold text-primary hover:underline cursor-pointer"
                               >
-                                 {t('star_rtp_assign_to_me', 'Assign to Me')}
+                                 {t('star.rtp_assign_to_me', 'Assign to Me')}
                               </button>
                            )}
                         </div>
@@ -570,7 +562,7 @@ export default function RtpModal({
                                  }}
                                  className="text-xs font-semibold text-secondary hover:text-primary hover:bg-slate-100 px-2.5 py-1 rounded-lg border border-light-gray transition cursor-pointer shrink-0"
                               >
-                                 {t('change', 'Change')}
+                                 {t('common.change', 'Change')}
                               </button>
                            </div>
                         ) : (
@@ -596,7 +588,7 @@ export default function RtpModal({
                                        loadingStaff
                                           ? t('loading_details') || 'Loading staff...'
                                           : t(
-                                               'star_rtp_search_pic_placeholder',
+                                               'star.rtp_search_pic_placeholder',
                                                'Search PIC by name or email...'
                                             )
                                     }
@@ -647,13 +639,13 @@ export default function RtpModal({
                                                 </div>
                                              </div>
                                              <span className="text-xs font-semibold text-primary opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                                                {t('select', 'Select')} &rarr;
+                                                {t('common.select', 'Select')} &rarr;
                                              </span>
                                           </button>
                                        ))
                                     ) : !loadingStaff ? (
                                        <div className="p-3.5 text-center text-xs text-secondary font-medium">
-                                          {t('star_rtp_no_staff_found', 'No matching lab admin found')}
+                                          {t('star.rtp_no_staff_found', 'No matching lab admin found')}
                                        </div>
                                     ) : null}
                                  </div>
@@ -665,7 +657,7 @@ export default function RtpModal({
                      {/* Target Completion Date */}
                      <div className="flex flex-col gap-2">
                         <label className="text-sm font-semibold text-secondary flex items-center gap-1 min-h-[20px]">
-                           <span>{t('star_rtp_target_date', 'Target Completion Date')}</span>
+                           <span>{t('star.rtp_target_date', 'Target Completion Date')}</span>
                            {!isVerified && !isRfacReviewer && <span className="text-red">*</span>}
                         </label>
                         <input
@@ -687,7 +679,7 @@ export default function RtpModal({
                            className="rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-white transition hover:bg-selected active:scale-95 cursor-pointer disabled:opacity-50 inline-flex items-center gap-2"
                         >
                            {savingPlan && <Loader2 size={16} className="animate-spin" />}
-                           <span>{t('star_rtp_save_plan_btn', 'Save Plan')}</span>
+                           <span>{t('star.rtp_save_plan_btn', 'Save Plan')}</span>
                         </button>
                      </div>
                   )}
@@ -700,7 +692,7 @@ export default function RtpModal({
                      if (!isPlanSaved) {
                         setErrorMsg(
                            t(
-                              'star_rtp_complete_plan_first_hint',
+                              'star.rtp_complete_plan_first_hint',
                               'Please complete and save Section 1 (Corrective Action Plan) before submitting execution details.'
                            )
                         );
@@ -709,7 +701,7 @@ export default function RtpModal({
                      if (!fixEvidenceUrl) {
                         setErrorMsg(
                            t(
-                              'star_rtp_proof_required',
+                              'star.rtp_proof_required',
                               'Proof of fix document is required before submitting corrective action.'
                            )
                         );
@@ -721,7 +713,7 @@ export default function RtpModal({
                >
                   <div className="border-b border-light-gray pb-2.5">
                      <h4 className="text-sm font-bold text-primary">
-                        {t('star_rtp_execution_heading', '2. Execution & Fix Proof')}
+                        {t('star.rtp_execution_heading', '2. Execution & Fix Proof')}
                      </h4>
                   </div>
 
@@ -731,7 +723,7 @@ export default function RtpModal({
                         <AlertTriangle size={16} className="text-yellow shrink-0 mt-0.5" />
                         <p className="font-medium leading-relaxed text-xs text-amber-900">
                            {t(
-                              'star_rtp_complete_plan_first_hint',
+                              'star.rtp_complete_plan_first_hint',
                               'Please complete and save Section 1 (Corrective Action Plan) before submitting execution details.'
                            )}
                         </p>
@@ -742,7 +734,7 @@ export default function RtpModal({
                      {/* Actual Completion Date */}
                      <div className="flex flex-col gap-2">
                         <label className="text-sm font-semibold text-secondary flex items-center gap-1 min-h-[20px]">
-                           <span>{t('star_rtp_actual_completion_date', 'Actual Completion Date')}</span>
+                           <span>{t('star.rtp_actual_completion_date', 'Actual Completion Date')}</span>
                            {!isVerified && !isRfacReviewer && <span className="text-red">*</span>}
                         </label>
                         <input
@@ -758,7 +750,7 @@ export default function RtpModal({
                      {/* Fix Proof File Upload */}
                      <div className="flex flex-col gap-2">
                         <label className="text-sm font-semibold text-secondary flex items-center gap-1 min-h-[20px]">
-                           <span>{t('star_rtp_fix_evidence', 'Proof of Fix')}</span>
+                           <span>{t('star.rtp_fix_evidence', 'Proof of Fix')}</span>
                            {!isVerified && !isRfacReviewer && <span className="text-red">*</span>}
                         </label>
 
@@ -783,9 +775,9 @@ export default function RtpModal({
                                        target="_blank"
                                        rel="noreferrer"
                                        className="font-semibold truncate hover:underline hover:text-primary text-xs block min-w-0 flex-1 text-primary"
-                                       title={fixEvidenceName || t('star_rtp_view_proof', 'View Proof Document')}
+                                       title={fixEvidenceName || t('star.rtp_view_proof', 'View Proof Document')}
                                     >
-                                       {fixEvidenceName || t('star_rtp_view_proof', 'View Proof Document')}
+                                       {fixEvidenceName || t('star.rtp_view_proof', 'View Proof Document')}
                                     </a>
                                  </div>
                                  <a
@@ -800,7 +792,7 @@ export default function RtpModal({
                               </div>
                            ) : (
                               <div className="w-full flex items-center justify-center h-11 px-4 rounded-xl bg-field border border-light-gray text-xs text-secondary/60 italic">
-                                 {t('star_no_evidence_attached', 'No evidence attached')}
+                                 {t('star.no_evidence_attached', 'No evidence attached')}
                               </div>
                            )
                         ) : fixEvidenceUrl ? (
@@ -813,9 +805,9 @@ export default function RtpModal({
                                     target="_blank"
                                     rel="noreferrer"
                                     className="font-semibold truncate hover:underline hover:text-selected text-xs block min-w-0 flex-1 text-primary"
-                                    title={fixEvidenceName || t('star_rtp_view_proof', 'View Proof Document')}
+                                    title={fixEvidenceName || t('star.rtp_view_proof', 'View Proof Document')}
                                  >
-                                    {fixEvidenceName || t('star_rtp_view_proof', 'View Proof Document')}
+                                    {fixEvidenceName || t('star.rtp_view_proof', 'View Proof Document')}
                                  </a>
                               </div>
                               <button
@@ -830,7 +822,7 @@ export default function RtpModal({
                                     setFixEvidenceName('');
                                  }}
                                  className="text-secondary/60 hover:text-red transition p-1 rounded hover:bg-light-red/40 cursor-pointer shrink-0 ml-1"
-                                 title={t('star_remove_file', 'Remove file')}
+                                 title={t('common.remove', 'Remove file')}
                               >
                                  <X size={14} />
                               </button>
@@ -842,14 +834,14 @@ export default function RtpModal({
                               disabled={uploadingFix || !isPlanSaved}
                               onClick={() => fixFileInputRef.current?.click()}
                               className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-light-gray hover:border-primary bg-white hover:bg-slate-50 px-4 h-11 text-xs font-semibold text-secondary hover:text-primary transition cursor-pointer shadow-2xs disabled:opacity-50"
-                              title={t('star_rtp_upload_fix_proof', 'Upload Evidence')}
+                              title={t('star.rtp_upload_fix_proof', 'Upload Evidence')}
                            >
                               {uploadingFix ? (
                                  <Loader2 size={13} className="animate-spin text-primary shrink-0" />
                               ) : (
                                  <Upload size={13} className="shrink-0" />
                               )}
-                              <span className="truncate">{t('star_rtp_upload_fix_proof', 'Upload Evidence')}</span>
+                              <span className="truncate">{t('star.rtp_upload_fix_proof', 'Upload Evidence')}</span>
                            </button>
                         )}
                      </div>
@@ -858,7 +850,7 @@ export default function RtpModal({
                   {/* Completion Remarks */}
                   <div className="flex flex-col gap-2">
                      <label className="text-sm font-semibold text-secondary">
-                        {t('star_rtp_completion_notes', 'Remark')}
+                        {t('results.remark', 'Remark')}
                      </label>
                      <textarea
                         rows={4}
@@ -866,7 +858,7 @@ export default function RtpModal({
                         value={completionRemark}
                         onChange={(e) => setCompletionRemark(e.target.value)}
                         placeholder={t(
-                           'star_rtp_completion_notes_placeholder',
+                           'star.rtp_completion_notes_placeholder',
                            'Details of the completed fix / Additional notes...'
                         )}
                         className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none thin-scrollbar overflow-y-auto disabled:bg-field disabled:cursor-default disabled:opacity-100 disabled:text-primary"
@@ -884,8 +876,8 @@ export default function RtpModal({
                            {submittingFix && <Loader2 size={16} className="animate-spin" />}
                            <span>
                               {isCompleted
-                                 ? t('star_rtp_update_fix_btn', 'Update Fix Submission')
-                                 : t('star_rtp_submit_fix_btn', 'Submit Corrective Action')}
+                                 ? t('star.rtp_update_fix_btn', 'Update Fix Submission')
+                                 : t('star.rtp_submit_fix_btn', 'Submit Corrective Action')}
                            </span>
                         </button>
                      </div>
@@ -897,16 +889,16 @@ export default function RtpModal({
                   <div className="p-5 sm:p-6 bg-slate-50 border border-light-gray rounded-2xl space-y-4">
                      <div className="flex items-center justify-between border-b border-light-gray pb-2.5">
                         <h4 className="text-sm font-bold text-primary">
-                           {t('star_rtp_rfac_verify_heading', '3. RFaC Verification')}
+                           {t('star.rtp_rfac_verify_heading', '3. RFaC Verification')}
                         </h4>
                         <span className="inline-flex items-center justify-center font-bold text-green bg-light-green px-3 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
-                           {t('star_rtp_status_verified', 'Verified')}
+                           {t('star.rtp_status_verified', 'Verified')}
                         </span>
                      </div>
                      <div className="text-sm text-primary space-y-2">
                         <div>
                            <span className="font-semibold text-secondary">
-                              {t('star_rtp_verified_by', 'Verified By')}:
+                              {t('star.rtp_verified_by', 'Verified By')}:
                            </span>{' '}
                            <span className="font-bold text-primary">
                               {rtp.verified_by_name || rtp.verifier?.full_name || 'RFaC Auditor'}{' '}
@@ -920,7 +912,7 @@ export default function RtpModal({
                         {rtp.verified_at && (
                            <div>
                               <span className="font-semibold text-secondary">
-                                 {t('star_rtp_verified_at_label', 'Verified at')}:
+                                 {t('star.rtp_verified_at_label', 'Verified at')}:
                               </span>{' '}
                               <span className="font-medium text-primary">
                                  {formatAuditTimestamp(rtp.verified_at)}
@@ -930,7 +922,7 @@ export default function RtpModal({
                         {rtp.verification_remark && (
                            <div>
                               <span className="font-semibold text-secondary">
-                                 {t('star_rtp_verifier_remarks', 'Remarks')}:
+                                 {t('star.rtp_verifier_remarks', 'Remarks')}:
                               </span>{' '}
                               <span className="font-medium text-primary">{rtp.verification_remark}</span>
                            </div>
@@ -944,12 +936,12 @@ export default function RtpModal({
                   >
                      <div className="border-b border-light-gray pb-2.5">
                         <h4 className="text-sm font-bold text-primary">
-                           {t('star_rtp_rfac_verify_heading', '3. RFaC Verification')}
+                           {t('star.rtp_rfac_verify_heading', '3. RFaC Verification')}
                         </h4>
                      </div>
                      <div className="flex flex-col gap-2">
                         <label className="text-sm font-semibold text-secondary flex items-center gap-1">
-                           <span>{t('star_rtp_verification_remark_label', 'Remarks')}</span>
+                           <span>{t('star.rtp_verification_remark_label', 'Remarks')}</span>
                            <span className="text-red">*</span>
                         </label>
                         <textarea
@@ -958,7 +950,7 @@ export default function RtpModal({
                            value={verificationRemark}
                            onChange={(e) => setVerificationRemark(e.target.value)}
                            placeholder={t(
-                              'star_rtp_verification_remark_placeholder',
+                              'star.rtp_verification_remark_placeholder',
                               'Enter remarks, comments, or justification to support your decision.'
                            )}
                            className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none thin-scrollbar overflow-y-auto"
@@ -975,7 +967,7 @@ export default function RtpModal({
                            {requestingRevision && (
                               <Loader2 size={16} className="animate-spin" />
                            )}
-                           <span>{t('star_rtp_request_revision_btn', 'Request Revision')}</span>
+                           <span>{t('star.rtp_request_revision_btn', 'Request Revision')}</span>
                         </button>
 
                         <button
@@ -988,14 +980,14 @@ export default function RtpModal({
                            {verifying && (
                               <Loader2 size={16} className="animate-spin" />
                            )}
-                           <span>{t('star_rtp_verify_btn', 'Verify Corrective Action')}</span>
+                           <span>{t('star.rtp_verify_btn', 'Verify Corrective Action')}</span>
                         </button>
                      </div>
                   </form>
                ) : isCompleted ? (
                   <div className="p-4 bg-light-green/20 border border-green/30 rounded-2xl flex items-center gap-3 text-xs text-green font-medium">
                      <ShieldCheck size={18} className="text-green shrink-0" />
-                     <span>{t('star_rtp_awaiting_rfac_hint', 'Corrective action plan submitted and will be verified by RFaC.')}</span>
+                     <span>{t('star.rtp_awaiting_rfac_hint', 'Corrective action plan submitted and will be verified by RFaC.')}</span>
                   </div>
                ) : null}
             </div>
@@ -1007,7 +999,7 @@ export default function RtpModal({
                   onClick={onClose}
                   className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95"
                >
-                  {t('cancel', 'Cancel')}
+                  {t('common.cancel', 'Cancel')}
                </button>
             </div>
          </div>
