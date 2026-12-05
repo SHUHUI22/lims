@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ClipboardList } from 'lucide-react';
 import { type SurveyQuestion } from '../services/surveys';
+import { formatDate } from '../utils/dateUtils';
 
 type SurveyPreviewModalProps = {
    open: boolean;
@@ -88,7 +89,7 @@ export default function SurveyPreviewModal({ open, onClose, questions }: SurveyP
                   </div>
                   <div className="space-y-0.5 min-w-0">
                      <span className="text-xs font-semibold text-secondary block whitespace-nowrap">{t('results.survey.booking_date_label')}:</span>
-                     <span className="text-sm font-bold text-primary block">{new Date().toLocaleDateString()}</span>
+                     <span className="text-sm font-bold text-primary block">{formatDate(new Date())}</span>
                   </div>
                   <div className="space-y-0.5 min-w-0">
                      <span className="text-xs font-semibold text-secondary block whitespace-nowrap">{t('results.survey.laboratory_label')}</span>

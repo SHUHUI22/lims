@@ -1,5 +1,6 @@
 import html2canvas from 'html2canvas';
 import { strToU8, zipSync } from 'fflate';
+import { ENGLISH_MONTHS_SHORT, MALAY_MONTHS_SHORT, formatDate } from '../../../utils/dateUtils';
 
 export type ReportCategory = 'BOOKING' | 'EQUIPMENT' | 'CREDIT_REVENUE' | 'SURVEY' | 'STAR';
 export type EquipmentReportType =
@@ -211,38 +212,21 @@ export const downloadXlsxWorkbook = (sheets: SpreadsheetExportSheet[], filename:
 
 export const formatDateFullMonth = (dateStr: string) => {
    if (!dateStr) return '—';
-   const months: Record<string, string> = {
-      jan: 'January', feb: 'February', mar: 'March', apr: 'April',
-      may: 'May', jun: 'June', jul: 'July', aug: 'August',
-      sep: 'September', oct: 'October', nov: 'November', dec: 'December'
-   };
+   // "5 Dec 2026" / "5 Dis 2026" (English or Malay month)
    const parts = dateStr.trim().split(/\s+/);
    if (parts.length === 3) {
-      const monthKey = parts[1].toLowerCase().slice(0, 3);
-      if (months[monthKey]) {
-         return `${parts[0]} ${months[monthKey]} ${parts[2]}`;
+      const m = parts[1].toLowerCase().slice(0, 3);
+      const idx = [ENGLISH_MONTHS_SHORT, MALAY_MONTHS_SHORT].map((list) => list.findIndex((x) => x.toLowerCase() === m)).find((i) => i >= 0);
+      if (idx !== undefined && /^\d+$/.test(parts[0]) && /^\d{4}$/.test(parts[2])) {
+         return formatDate(new Date(Number(parts[2]), idx, Number(parts[0])));
       }
    }
+   // "2026-12-05..." (calendar date, no timezone shift)
    const ymd = dateStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
-   if (ymd) {
-      const year = ymd[1];
-      const monthIndex = parseInt(ymd[2], 10) - 1;
-      const day = parseInt(ymd[3], 10);
-      const monthNames = [
-         'January', 'February', 'March', 'April', 'May', 'June',
-         'July', 'August', 'September', 'October', 'November', 'December'
-      ];
-      if (monthNames[monthIndex]) {
-         return `${day} ${monthNames[monthIndex]} ${year}`;
-      }
-   }
+   if (ymd) return formatDate(new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3])));
    const d = new Date(dateStr);
    if (isNaN(d.getTime())) return dateStr;
-   return d.toLocaleDateString('en-GB', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-   });
+   return formatDate(d);
 };
 
 export const formatTime12H = (timeStr: string) => {

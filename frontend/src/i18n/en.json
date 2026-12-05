@@ -120,7 +120,12 @@
       "valid_until": "Valid Until",
       "issue": "Issue",
       "issue_description": "Issue Description",
-      "assigned_pic": "Assigned PIC"
+      "assigned_pic": "Assigned PIC",
+      "just_now": "Just now",
+      "minutes_ago": "{{count}}m ago",
+      "hours_ago": "{{count}}h ago",
+      "yesterday": "Yesterday",
+      "days_ago": "{{count}}d ago"
    },
    "auth": {
       "login": "Login",

@@ -29,6 +29,7 @@ import {
    type ActiveReportMeta,
 } from '../common/reportUtils';
 import { CopyableId } from '../common/CopyableId';
+import { formatDate } from '../../../utils/dateUtils';
 
 interface EquipmentUsageLogsReportViewProps {
    data: EquipmentUsageLogsReportResponse;
@@ -172,7 +173,7 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
          doc.text(
-            new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+            formatDate(new Date()),
             pageWidth - margin,
             20,
             { align: 'right' }

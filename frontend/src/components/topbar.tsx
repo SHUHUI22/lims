@@ -13,6 +13,7 @@ import {
    clearAllNotifications,
 } from '../services/notification';
 import type { NotificationRow } from '../services/notification';
+import { formatDate } from '../utils/dateUtils';
 
 function translateNotificationMessage(message: string, currentLang: string): string {
    const isBm = currentLang === 'bm' || currentLang === 'ms' || currentLang?.startsWith('ms');
@@ -185,20 +186,18 @@ export default function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => vo
          return '';
       }
 
-      const isBm = currentLang === 'bm' || currentLang === 'ms' || currentLang?.startsWith('ms');
-
       if (diffMins < 1) {
-         return isBm ? 'Baru sahaja' : 'Just now';
+         return t('common.just_now');
       } else if (diffMins < 60) {
-         return isBm ? `${diffMins}m yang lalu` : `${diffMins}m ago`;
+         return t('common.minutes_ago', { count: diffMins });
       } else if (diffHours < 24) {
-         return isBm ? `${diffHours}j yang lalu` : `${diffHours}h ago`;
+         return t('common.hours_ago', { count: diffHours });
       } else if (diffDays === 1) {
-         return isBm ? 'Semalam' : 'Yesterday';
+         return t('common.yesterday');
       } else if (diffDays < 7) {
-         return isBm ? `${diffDays}h yang lalu` : `${diffDays}d ago`;
+         return t('common.days_ago', { count: diffDays });
       } else {
-         return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+         return formatDate(date);
       }
    }
 

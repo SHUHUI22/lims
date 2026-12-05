@@ -120,7 +120,12 @@
       "valid_until": "Sah Hingga",
       "issue": "Isu",
       "issue_description": "Penerangan Isu",
-      "assigned_pic": "PIC Ditugaskan"
+      "assigned_pic": "PIC Ditugaskan",
+      "just_now": "Baru sahaja",
+      "minutes_ago": "{{count}}m yang lalu",
+      "hours_ago": "{{count}}j yang lalu",
+      "yesterday": "Semalam",
+      "days_ago": "{{count}}h yang lalu"
    },
    "auth": {
       "login": "Log Masuk",

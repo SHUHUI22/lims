@@ -27,6 +27,7 @@ import {
    safeCaptureHtml2Canvas,
    type ActiveReportMeta,
 } from '../common/reportUtils';
+import { formatDate } from '../../../utils/dateUtils';
 
 interface EquipmentOverviewReportViewProps {
    data: EquipmentOverviewReportResponse;
@@ -214,7 +215,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
          doc.text(
-            new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+            formatDate(new Date()),
             pageWidth - margin,
             20,
             { align: 'right' }

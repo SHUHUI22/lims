@@ -32,6 +32,7 @@ import {
    type ActiveReportMeta,
 } from '../common/reportUtils';
 import { CopyableId } from '../common/CopyableId';
+import { formatDate } from '../../../utils/dateUtils';
 
 interface BookingReportViewProps {
    data: BookingReportResponse;
@@ -228,7 +229,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
          doc.text(
-            new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+            formatDate(new Date()),
             pageWidth - margin,
             20,
             { align: 'right' }
