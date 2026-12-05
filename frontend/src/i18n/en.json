@@ -1717,6 +1717,7 @@
    "welcome_message": "Welcome, {{name}}!",
    "available_credits": "Available Credits",
    "dashboard_message": "Book laboratory equipment for your research activities with ease.",
+   "no_lab_assigned": "No Lab Assigned",
    "laboratory_equipment_usage": "Laboratory Equipment Usage",
    "financial_overview": "Revenue Overview",
    "revenue_overview": "Revenue Overview",

@@ -11,7 +11,30 @@ const srcDir = path.join(frontendRoot, 'src');
 const args = new Set(process.argv.slice(2));
 const showDups = args.has('--dups');
 const showUnused = args.has('--unused');
+const showRoot = args.has('--root');
 const strict = args.has('--strict');
+
+/**
+ * Top-level keys allowed to hold nested groups. Any other top-level entry
+ * (a plain string at the root) is reported as "ungrouped" so the migration
+ * into namespaces can be tracked until it reaches zero.
+ */
+const NAMESPACES = new Set([
+   'common',
+   'auth',
+   'profile',
+   'nav',
+   'roles',
+   'errors',
+   'dashboard',
+   'credit',
+   'lab',
+   'equipment',
+   'booking',
+   'results',
+   'reports',
+   'star',
+]);
 
 /**
  * Recursively flatten nested translation objects using dot notation.
@@ -47,8 +70,14 @@ function collectSourceFiles(dir) {
    return files;
 }
 
-const en = flatten(JSON.parse(fs.readFileSync(enPath, 'utf8')));
-const bm = flatten(JSON.parse(fs.readFileSync(bmPath, 'utf8')));
+const enRaw = JSON.parse(fs.readFileSync(enPath, 'utf8'));
+const bmRaw = JSON.parse(fs.readFileSync(bmPath, 'utf8'));
+const en = flatten(enRaw);
+const bm = flatten(bmRaw);
+
+const rootKeys = Object.entries(enRaw)
+   .filter(([k, v]) => !(v && typeof v === 'object') || !NAMESPACES.has(k))
+   .map(([k]) => k);
 
 const enKeys = Object.keys(en);
 const bmKeys = Object.keys(bm);
@@ -66,8 +95,11 @@ const dynamicPrefixes = [];
 const pagesWithoutI18n = [];
 
 const literalRegex = /['"]([a-zA-Z0-9_.-]+)['"]/g;
-const tCallRegex = /\bt\(\s*['"]([a-zA-Z0-9_.-]+)['"]/g;
+// Static key: t('a.b') or t('a.b', ...) — the string must be the whole first argument
+const tCallRegex = /\bt\(\s*['"]([a-zA-Z0-9_.-]+)['"]\s*[,)]/g;
+// Dynamic keys: t(`a.${x}`) and t('a.' + x)
 const dynamicTRegex = /\bt\(\s*`([^`]+)`/g;
+const concatTRegex = /\bt\(\s*['"]([a-zA-Z0-9_.-]+)['"]\s*\+/g;
 
 for (const file of sourceFiles) {
    const content = fs.readFileSync(file, 'utf8');
@@ -82,6 +114,9 @@ for (const file of sourceFiles) {
       const tpl = match[1];
       const prefix = tpl.split('${')[0];
       if (prefix) dynamicPrefixes.push(prefix);
+   }
+   while ((match = concatTRegex.exec(content)) !== null) {
+      dynamicPrefixes.push(match[1]);
    }
 
    const rel = path.relative(frontendRoot, file).replace(/\\/g, '/');
@@ -119,6 +154,7 @@ console.log(`Used t() keys missing in JSON: ${missingInJson.length}`);
 console.log(`Potentially unused keys: ${unusedKeys.length} (run with --unused to list)`);
 console.log(`Duplicate EN values: ${duplicateValues.length} (run with --dups to list)`);
 console.log(`Pages/components without useTranslation: ${pagesWithoutI18n.length}`);
+console.log(`Ungrouped root keys: ${rootKeys.length} (run with --root to list)`);
 
 if (missingInJson.length > 0) {
    console.error('\nUsed t() keys missing in en.json:');
@@ -137,6 +173,10 @@ if (showUnused && unusedKeys.length > 0) {
    console.log('\nPotentially unused keys:');
    unusedKeys.forEach((k) => console.log(`  - ${k}`));
 }
+if (showRoot && rootKeys.length > 0) {
+   console.log('\nUngrouped root keys:');
+   rootKeys.forEach((k) => console.log(`  - ${k}`));
+}
 if (showDups && duplicateValues.length > 0) {
    console.log('\nDuplicate English values:');
    duplicateValues.forEach(([val, keys]) => {
@@ -144,7 +184,8 @@ if (showDups && duplicateValues.length > 0) {
    });
 }
 
-const hasParityError = missingInBm.length > 0 || missingInEn.length > 0;
+const hasParityError =
+   missingInBm.length > 0 || missingInEn.length > 0 || missingInJson.length > 0;
 const hasStrictError = strict && unusedKeys.length > 0;
 if (hasParityError || hasStrictError) {
    process.exit(1);

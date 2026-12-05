@@ -387,7 +387,7 @@ const Dashboard = () => {
                      ) : (
                         <div>
                            <h1 className="text-xl font-extrabold text-primary leading-tight">
-                              {stats.metrics.labName || t('central_facility')}
+                              {stats.metrics.labName || t('no_lab_assigned')}
                            </h1>
                            {stats.metrics.location && (
                               <p className="text-xs text-secondary font-bold mt-0.5">

@@ -1717,6 +1717,7 @@
    "welcome_message": "Selamat datang, {{name}}!",
    "available_credits": "Baki Kredit",
    "dashboard_message": "Tempah peralatan makmal untuk aktiviti penyelidikan anda dengan mudah.",
+   "no_lab_assigned": "Tiada Makmal Ditetapkan",
    "laboratory_equipment_usage": "Penggunaan Peralatan Makmal",
    "financial_overview": "Gambaran Keseluruhan Hasil",
    "revenue_overview": "Gambaran Keseluruhan Hasil",
