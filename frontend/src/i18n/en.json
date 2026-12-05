@@ -927,7 +927,9 @@
          "no_shows_count": "{{count}} no-shows",
          "no_show_rate": "No Show Rate",
          "search_booking_placeholder": "Search booking ID, user, equipment...",
-         "total_revenue": "Total Revenue:"
+         "total_revenue": "Total Revenue:",
+         "most_booked_laboratories": "Most-booked Laboratories",
+         "most_booked_equipment": "Most-booked Equipment"
       },
       "credit_revenue": {
          "credit_consumed": "Credit Consumed",
@@ -947,7 +949,11 @@
          "total_allocated_rm": "Total Allocated (RM)",
          "total_used_rm": "Total Used (RM)",
          "user_credit_balance": "User Credit Balance",
-         "user_credit_balance_note": "The table below shows current user credit balances. The period filter applies only to the report summary and charts."
+         "user_credit_balance_note": "The table below shows current user credit balances. The period filter applies only to the report summary and charts.",
+         "ratio_granted": "Granted",
+         "ratio_consumed": "Consumed",
+         "ratio_remaining_active": "Remaining Active Balance",
+         "category_other": "Other"
       },
       "equipment": {
          "activities": "Activities",
@@ -1028,7 +1034,10 @@
          "unique_researchers_students": "Unique researchers & students",
          "usage_by_user_category": "Usage By User Category",
          "usage_hours": "Usage Hours",
-         "usage_hours_by_month": "Usage Hours By Month"
+         "usage_hours_by_month": "Usage Hours By Month",
+         "days_overdue": "{{count}} days overdue",
+         "days_left": "{{count}} days left",
+         "due_today": "Due today"
       },
       "star": {
          "activate_all_filters_note": "The Audit Cycle Year filter is not applied to this chart.",

@@ -28,6 +28,7 @@ import {
 } from '../common/reportUtils';
 import { CopyableId } from '../common/CopyableId';
 import { formatDate } from '../../../utils/dateUtils';
+import { localizeMonths } from '../common/reportLabels';
 
 interface SurveyReportViewProps {
    data: SurveyReportResponse;
@@ -78,7 +79,16 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
    metadata,
    resolvedNames,
 }) => {
-   const { t } = useTranslation();
+   const { t, i18n } = useTranslation();
+
+   // Chart labels from the reports API, in the active language
+   const charts = useMemo(
+      () => ({
+         ...data.charts,
+         monthly_satisfaction_trend: localizeMonths(data.charts.monthly_satisfaction_trend, i18n.language),
+      }),
+      [data.charts, i18n.language]
+   );
    const [tableSearch, setTableSearch] = useState('');
    const [page, setPage] = useState(1);
    const [exportingPdf, setExportingPdf] = useState(false);
@@ -606,14 +616,14 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                      <h3 className="text-sm font-bold text-primary">{t('reports.survey.satisfaction_rating_distribution')}</h3>
                   </div>
                   <div className="h-72 w-full mt-2">
-                     {data.charts.satisfaction_rating_distribution.length === 0 ? (
+                     {charts.satisfaction_rating_distribution.length === 0 ? (
                         <div className="h-full flex items-center justify-center text-xs text-secondary">
                            {t('reports.survey.no_survey_responses_chart')}
                         </div>
                      ) : (
                         <ResponsiveContainer width="100%" height="100%">
                            <BarChart
-                              data={data.charts.satisfaction_rating_distribution}
+                              data={charts.satisfaction_rating_distribution}
                               margin={{ top: 15, right: 15, left: -10, bottom: 25 }}
                            >
                               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
@@ -721,7 +731,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                      <h3 className="text-sm font-bold text-primary">{t('reports.survey.average_rating_by_category')}</h3>
                   </div>
                   <div className="h-72 w-full mt-2">
-                     {data.charts.average_rating_by_category.length === 0 ? (
+                     {charts.average_rating_by_category.length === 0 ? (
                         <div className="h-full flex items-center justify-center text-xs text-secondary">
                            {t('reports.survey.no_category_averages')}
                         </div>
@@ -729,7 +739,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                         <ResponsiveContainer width="100%" height="100%">
                            <BarChart
                               layout="vertical"
-                              data={data.charts.average_rating_by_category}
+                              data={charts.average_rating_by_category}
                               margin={{ top: 15, right: 35, left: 20, bottom: 5 }}
                            >
                               <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f0f0f0" />
@@ -786,14 +796,14 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                   <h3 className="text-sm font-bold text-primary">{t('reports.survey.monthly_overall_trend')}</h3>
                </div>
                <div className="h-64 w-full mt-2">
-                  {data.charts.monthly_satisfaction_trend.length === 0 ? (
+                  {charts.monthly_satisfaction_trend.length === 0 ? (
                      <div className="h-full flex items-center justify-center text-xs text-secondary">
                         {t('reports.survey.no_monthly_trend_data')}
                      </div>
                   ) : (
                      <ResponsiveContainer width="100%" height="100%">
                         <LineChart
-                           data={data.charts.monthly_satisfaction_trend}
+                           data={charts.monthly_satisfaction_trend}
                            margin={{ top: 20, right: 30, left: -10, bottom: 10 }}
                         >
                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />

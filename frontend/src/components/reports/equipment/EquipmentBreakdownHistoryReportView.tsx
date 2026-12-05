@@ -29,6 +29,7 @@ import {
    type ActiveReportMeta,
 } from '../common/reportUtils';
 import { formatDate } from '../../../utils/dateUtils';
+import { localizeMonths } from '../common/reportLabels';
 
 interface EquipmentBreakdownHistoryReportViewProps {
    data: EquipmentBreakdownHistoryReportResponse;
@@ -77,7 +78,16 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
    metadata,
    resolvedNames,
 }) => {
-   const { t } = useTranslation();
+   const { t, i18n } = useTranslation();
+
+   // Chart labels from the reports API, in the active language
+   const charts = useMemo(
+      () => ({
+         ...data.charts,
+         records_by_month: localizeMonths(data.charts.records_by_month, i18n.language),
+      }),
+      [data.charts, i18n.language]
+   );
    const [tableSearch, setTableSearch] = useState('');
    const [page, setPage] = useState(1);
    const [exportingPdf, setExportingPdf] = useState(false);
@@ -371,7 +381,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
                <h3 className="text-sm font-bold text-primary">{t('reports.equipment.breakdown_records_by_month')}</h3>
             </div>
             <div className={`${heightClass} w-full`}>
-               {data.charts.records_by_month.length === 0 ? (
+               {charts.records_by_month.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                      <Inbox size={32} className="opacity-40 text-primary mb-1" />
                      <p className="text-xs text-secondary">{t('reports.equipment.no_breakdown_incidents')}</p>
@@ -379,7 +389,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
                ) : (
                   <ResponsiveContainer width="100%" height="100%">
                      <BarChart
-                        data={data.charts.records_by_month}
+                        data={charts.records_by_month}
                         margin={{ top: 25, right: 10, left: -20, bottom: 20 }}
                      >
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
@@ -436,7 +446,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
             <h3 className="text-sm font-bold text-primary">{t('reports.equipment.breakdowns_by_equipment')}</h3>
          </div>
          <div className="h-64 w-full">
-            {data.charts.breakdowns_by_equipment.length === 0 ? (
+            {charts.breakdowns_by_equipment.length === 0 ? (
                <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                   <Inbox size={32} className="opacity-40 text-primary mb-1" />
                   <p className="text-xs text-secondary">{t('reports.equipment.no_equipment_breakdown_data')}</p>
@@ -444,7 +454,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
             ) : (
                <ResponsiveContainer width="100%" height="100%">
                   <BarChart
-                     data={data.charts.breakdowns_by_equipment}
+                     data={charts.breakdowns_by_equipment}
                      layout="vertical"
                      margin={{ top: 5, right: 45, left: 10, bottom: 5 }}
                   >
@@ -497,7 +507,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
 
    // Chart: Breakdown Status (Pie / Donut Chart: Ongoing vs Resolved) Component
    const renderBreakdownStatusChart = (heightClass = 'h-64') => {
-      const totalIncidents = data.charts.breakdown_status.reduce((sum, item) => sum + item.count, 0);
+      const totalIncidents = charts.breakdown_status.reduce((sum, item) => sum + item.count, 0);
 
       return (
          <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
@@ -514,7 +524,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
                   <ResponsiveContainer width="100%" height="100%">
                      <PieChart>
                         <Pie
-                           data={data.charts.breakdown_status}
+                           data={charts.breakdown_status}
                            cx="35%"
                            cy="50%"
                            innerRadius={45}
@@ -524,7 +534,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
                            nameKey="name"
                            isAnimationActive={false}
                         >
-                           {data.charts.breakdown_status.map((entry, index) => (
+                           {charts.breakdown_status.map((entry, index) => (
                               <Cell
                                  key={`status-cell-${index}`}
                                  fill={STATUS_COLORS[entry.status] || '#718096'}
@@ -555,7 +565,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
                            }}
                            formatter={(val, entry: any) => {
                               const item =
-                                 data.charts.breakdown_status.find(
+                                 charts.breakdown_status.find(
                                     (u) => u.name === val || u.status === val
                                  ) || entry?.payload;
                               const count = item?.count ?? 0;
@@ -586,7 +596,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
 
    // Chart: Breakdown Resolution Time (Horizontal Bar Chart) Component (Specific Equipment)
    const renderResolutionTimeChart = (heightClass = 'h-64') => {
-      const totalResolved = data.charts.resolution_time.reduce((sum, item) => sum + item.count, 0);
+      const totalResolved = charts.resolution_time.reduce((sum, item) => sum + item.count, 0);
 
       return (
          <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
@@ -601,7 +611,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
                ) : (
                   <ResponsiveContainer width="100%" height="100%">
                      <BarChart
-                        data={data.charts.resolution_time}
+                        data={charts.resolution_time}
                         layout="vertical"
                         margin={{ top: 5, right: 45, left: 10, bottom: 5 }}
                      >

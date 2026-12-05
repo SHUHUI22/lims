@@ -46,6 +46,7 @@ import type {
    StarReportResponse,
    StarSingleLabReportResponse,
 } from '../../../services/reports';
+import { reportLabel, scItemText, starDecisionLabel, starElementName, starStatusLabel } from '../common/reportLabels';
 
 interface StarReportViewProps {
    data: StarReportResponse;
@@ -67,7 +68,7 @@ const formatDateTime = (dateStr: string | null | undefined): string => {
    return `${dateFormatted}, ${timeFormatted}`;
 };
 
-const renderStarStatusBadge = (status: string) => {
+const renderStarStatusBadge = (status: string, label: string = status) => {
    let colorClasses = 'border-slate-200 bg-slate-100 text-secondary';
    let bg = '#f1f5f9';
    let border = '#cbd5e1';
@@ -133,13 +134,13 @@ const renderStarStatusBadge = (status: string) => {
             boxSizing: 'border-box',
          }}
       >
-         {status}
+         {label}
       </span>
    );
 };
 
 // Pill styling matching Booking Records status pill
-const renderStarStatusPill = (status: string) => {
+const renderStarStatusPill = (status: string, label: string = status) => {
    let colorClasses = 'border-slate-200 bg-slate-100 text-secondary';
    if (status === 'Expired') {
       colorClasses = 'border-red/20 bg-light-red text-red';
@@ -161,7 +162,7 @@ const renderStarStatusPill = (status: string) => {
       <span
          className={`inline-flex items-center justify-center font-bold px-2.5 py-1 leading-none rounded-full text-[10px] border whitespace-nowrap shadow-2xs ${colorClasses}`}
       >
-         {status}
+         {label}
       </span>
    );
 };
@@ -359,7 +360,7 @@ export default function StarReportView({
    metadata,
    filterOptions,
 }: StarReportViewProps) {
-   const { t } = useTranslation();
+   const { t, i18n } = useTranslation();
    const [exportingPdf, setExportingPdf] = useState(false);
    const [exportingSpreadsheet, setExportingSpreadsheet] = useState(false);
 
@@ -391,6 +392,16 @@ export default function StarReportView({
 
    const allLabsData = data.view_mode === 'ALL_LABS' ? (data as StarAllLabsReportResponse) : null;
 
+   // Status chart labels in the active language
+   const starStatusBreakdown = useMemo(
+      () =>
+         (allLabsData?.charts.star_status_breakdown ?? []).map((s) => ({
+            ...s,
+            label: reportLabel(t, s.status, s.label),
+         })),
+      [allLabsData, t]
+   );
+
    const filteredAllLabsRecords = useMemo(() => {
       if (!allLabsData) return [];
       if (!allLabsSearch.trim()) return allLabsData.records;
@@ -399,9 +410,10 @@ export default function StarReportView({
          (r) =>
             r.lab_name.toLowerCase().includes(q) ||
             r.faculty_name.toLowerCase().includes(q) ||
-            r.current_stage_status.toLowerCase().includes(q)
+            r.current_stage_status.toLowerCase().includes(q) ||
+            starStatusLabel(t, r.current_stage_status).toLowerCase().includes(q)
       );
-   }, [allLabsData, allLabsSearch]);
+   }, [allLabsData, allLabsSearch, t]);
 
    const paginatedAllLabsRecords = useMemo(() => {
       const start = (allLabsPage - 1) * allLabsPageSize;
@@ -704,7 +716,7 @@ export default function StarReportView({
             r.lab_name,
             r.faculty_name,
             r.cycle_year,
-            r.current_stage_status,
+            starStatusLabel(t, r.current_stage_status),
             r.proposed_rating,
             r.final_awarded_rating,
             r.award_date ? formatDateFullMonth(r.award_date) : '-',
@@ -739,7 +751,7 @@ export default function StarReportView({
                   ],
                   rows: singleLabData.safety_compliance.items.map((it) => [
                      it.no,
-                     it.sc_item_en || it.sc_item,
+                     scItemText(it, i18n.language),
                      it.evaluation,
                      formatEvidenceForExport(it.evidence_url, t),
                      it.remark || '-',
@@ -787,7 +799,7 @@ export default function StarReportView({
 
                      const elementCell = isElementStart
                         ? {
-                           text: `${it.element_code} - ${it.element_name}`,
+                           text: `${it.element_code} - ${starElementName(t, it.element_code, it.element_name)}`,
                            mergeDown: elementCount - 1,
                         }
                         : null;
@@ -841,7 +853,7 @@ export default function StarReportView({
                   ],
                   rows: [
                      ...singleLabData.audit_summary.elements.map((el) => [
-                        `${el.element_code} - ${el.element_name}`,
+                        `${el.element_code} - ${starElementName(t, el.element_code, el.element_name)}`,
                         el.weightage_display,
                         el.self_audit.total_original_list ?? '-',
                         el.self_audit.num_of_na ?? '-',
@@ -927,8 +939,8 @@ export default function StarReportView({
                      [t('common.department'), singleLabData.lab_profile.department_name],
                      [t('common.location'), singleLabData.lab_profile.location],
                      [t('reports.common.audit_cycle_year'), singleLabData.lab_profile.cycle_year],
-                     [t('reports.star.current_status'), singleLabData.lab_profile.current_status_badge],
-                     [t('star.common.decision'), singleLabData.committee_decision.decision_label || '-'],
+                     [t('reports.star.current_status'), starStatusLabel(t, singleLabData.lab_profile.current_status_badge)],
+                     [t('star.common.decision'), starDecisionLabel(t, singleLabData.committee_decision.decision, singleLabData.committee_decision.decision_label) || '-'],
                      [t('star.common.proposed_star_rating'), singleLabData.committee_decision.proposed_star_rating ? `${singleLabData.committee_decision.proposed_star_rating} ★` : '-'],
                      [t('star.common.final_awarded_rating'), singleLabData.committee_decision.final_awarded_rating ? `${singleLabData.committee_decision.final_awarded_rating} ★` : '-'],
                      [t('star.common.valid_from'), singleLabData.committee_decision.valid_from ? formatDateFullMonth(singleLabData.committee_decision.valid_from) : '-'],
@@ -1219,7 +1231,7 @@ export default function StarReportView({
                r.lab_name,
                r.faculty_name,
                String(r.cycle_year),
-               r.current_stage_status,
+               starStatusLabel(t, r.current_stage_status),
                r.proposed_rating && r.proposed_rating !== '-' && r.proposed_rating !== '—' && !isNaN(Number(r.proposed_rating))
                   ? Number(r.proposed_rating).toFixed(2)
                   : '—',
@@ -1332,7 +1344,7 @@ export default function StarReportView({
                      : '—';
                   return [
                      String(it.no),
-                     it.sc_item_en || it.sc_item,
+                     scItemText(it, i18n.language),
                      it.evaluation,
                      evidenceCell,
                      it.remark || '—',
@@ -1467,7 +1479,7 @@ export default function StarReportView({
                      : '—';
 
                   const elemCell = {
-                     content: isElemStart ? `${it.element_code} - ${it.element_name}` : '',
+                     content: isElemStart ? `${it.element_code} - ${starElementName(t, it.element_code, it.element_name)}` : '',
                      styles: {
                         fillColor: [255, 255, 255],
                         lineWidth: {
@@ -1695,7 +1707,7 @@ export default function StarReportView({
                ];
 
                const summaryData: any[][] = singleLabData.audit_summary.elements.map((el) => [
-                  `${el.element_code} - ${el.element_name}`,
+                  `${el.element_code} - ${starElementName(t, el.element_code, el.element_name)}`,
                   el.weightage_display,
                   String(el.self_audit.total_original_list ?? '-'),
                   String(el.self_audit.num_of_na ?? '-'),
@@ -1839,7 +1851,7 @@ export default function StarReportView({
                   : (singleLabData.committee_decision.meeting_minutes || '—');
 
                const cdRows = [
-                  [t('star.common.decision'), singleLabData.committee_decision.decision_label || '—'],
+                  [t('star.common.decision'), starDecisionLabel(t, singleLabData.committee_decision.decision, singleLabData.committee_decision.decision_label) || '—'],
                   [t('star.common.proposed_star_rating'), singleLabData.committee_decision.proposed_star_rating ? `${singleLabData.committee_decision.proposed_star_rating}   ` : '—'],
                   [t('star.common.final_awarded_rating'), singleLabData.committee_decision.final_awarded_rating ? `${singleLabData.committee_decision.final_awarded_rating}   ` : '—'],
                   [t('star.common.validity_period'), singleLabData.committee_decision.valid_from && singleLabData.committee_decision.valid_until ? `${formatDateFullMonth(singleLabData.committee_decision.valid_from)} — ${formatDateFullMonth(singleLabData.committee_decision.valid_until)}` : '—'],
@@ -2156,8 +2168,8 @@ export default function StarReportView({
                         </div>
 
                         <div className="h-64 w-full mt-2">
-                           {allLabsData.charts.star_status_breakdown.length === 0 ||
-                           !allLabsData.charts.star_status_breakdown.some((s) => s.count > 0) ? (
+                           {starStatusBreakdown.length === 0 ||
+                           !starStatusBreakdown.some((s) => s.count > 0) ? (
                               <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                                  <Inbox size={32} className="opacity-40 text-primary mb-1" />
                                  <p className="text-xs text-secondary">{t('reports.star.no_star_status_data')}</p>
@@ -2166,7 +2178,7 @@ export default function StarReportView({
                               <ResponsiveContainer width="100%" height="100%">
                                  <PieChart>
                                  <Pie
-                                    data={allLabsData.charts.star_status_breakdown}
+                                    data={starStatusBreakdown}
                                     dataKey="count"
                                     nameKey="label"
                                     cx="32%"
@@ -2176,14 +2188,14 @@ export default function StarReportView({
                                     paddingAngle={2}
                                     isAnimationActive={false}
                                  >
-                                    {allLabsData.charts.star_status_breakdown.map((entry, index) => (
+                                    {starStatusBreakdown.map((entry, index) => (
                                        <Cell key={`cell-${index}`} fill={entry.color} />
                                     ))}
                                  </Pie>
                                  <Tooltip
                                     formatter={(val: any, _name: any, item: any) => {
                                        const total =
-                                          allLabsData.charts.star_status_breakdown.reduce(
+                                          starStatusBreakdown.reduce(
                                              (sum, s) => sum + s.count,
                                              0
                                           ) || 1;
@@ -2210,11 +2222,11 @@ export default function StarReportView({
                                     }}
                                     formatter={(val, entry: any) => {
                                        const item =
-                                          allLabsData.charts.star_status_breakdown.find(
+                                          starStatusBreakdown.find(
                                              (s) => s.label === val || s.status === val
                                           ) || entry?.payload;
                                        const total =
-                                          allLabsData.charts.star_status_breakdown.reduce(
+                                          starStatusBreakdown.reduce(
                                              (sum, s) => sum + s.count,
                                              0
                                           ) || 1;
@@ -2300,7 +2312,7 @@ export default function StarReportView({
                                        {r.cycle_year}
                                     </td>
                                     <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
-                                       {renderStarStatusPill(r.current_stage_status)}
+                                       {renderStarStatusPill(r.current_stage_status, starStatusLabel(t, r.current_stage_status))}
                                     </td>
                                     <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
                                        {renderStarRatingBadge(r.proposed_rating)}
@@ -2331,7 +2343,7 @@ export default function StarReportView({
                                        {r.cycle_year}
                                     </td>
                                     <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
-                                       {renderStarStatusPill(r.current_stage_status)}
+                                       {renderStarStatusPill(r.current_stage_status, starStatusLabel(t, r.current_stage_status))}
                                     </td>
                                     <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
                                        {renderStarRatingBadge(r.proposed_rating)}
@@ -2387,7 +2399,10 @@ export default function StarReportView({
                                     </h2>
                                  </td>
                                  <td style={{ verticalAlign: 'middle', padding: 0 }}>
-                                    {renderStarStatusBadge(singleLabData.lab_profile.current_status_badge)}
+                                    {renderStarStatusBadge(
+                                       singleLabData.lab_profile.current_status_badge,
+                                       starStatusLabel(t, singleLabData.lab_profile.current_status_badge)
+                                    )}
                                  </td>
                               </tr>
                            </tbody>
@@ -2585,7 +2600,7 @@ export default function StarReportView({
                                           {it.no}
                                        </td>
                                        <td className="px-4 py-4 align-middle font-semibold text-primary leading-snug border-r border-light-gray">
-                                          {it.sc_item_en || it.sc_item}
+                                          {scItemText(it, i18n.language)}
                                        </td>
                                        <td className="px-4 py-4 text-center whitespace-nowrap align-middle border-r border-light-gray">
                                           <span
@@ -2750,7 +2765,7 @@ export default function StarReportView({
                                                 rowSpan={it.elementRowSpan}
                                                 className="px-4 py-4 font-bold text-primary align-top border-r border-light-gray bg-slate-50/40"
                                              >
-                                                {it.element_code} - {it.element_name}
+                                                {it.element_code} - {starElementName(t, it.element_code, it.element_name)}
                                              </td>
                                           )}
                                           <td
@@ -3065,7 +3080,7 @@ export default function StarReportView({
                               {singleLabData.audit_summary.elements.map((el) => (
                                  <tr key={el.element_code} className="hover:bg-slate-50/50 transition">
                                     <td className="px-4 py-4 font-bold text-primary align-middle border-r border-light-gray whitespace-nowrap">
-                                       {el.element_code} - {el.element_name}
+                                       {el.element_code} - {starElementName(t, el.element_code, el.element_name)}
                                     </td>
                                     <td className="px-4 py-4 text-center align-middle font-semibold text-primary leading-snug border-r border-light-gray">
                                        {el.weightage_display}
@@ -3213,7 +3228,7 @@ export default function StarReportView({
                            <div className="rounded-xl border border-light-gray p-3 bg-slate-50">
                               <p className="font-semibold text-secondary">{t('star.common.decision')}</p>
                               <p className="font-bold text-primary mt-1 text-sm">
-                                 {singleLabData.committee_decision.decision_label || <span className="text-secondary font-medium">—</span>}
+                                 {starDecisionLabel(t, singleLabData.committee_decision.decision, singleLabData.committee_decision.decision_label) || <span className="text-secondary font-medium">—</span>}
                               </p>
                            </div>
                            <div className="rounded-xl border border-light-gray p-3 bg-slate-50">

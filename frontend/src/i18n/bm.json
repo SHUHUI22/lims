@@ -927,7 +927,9 @@
          "no_shows_count": "{{count}} tidak hadir",
          "no_show_rate": "Kadar Tidak Hadir",
          "search_booking_placeholder": "Cari ID tempahan, pengguna, peralatan...",
-         "total_revenue": "Jumlah Hasil:"
+         "total_revenue": "Jumlah Hasil:",
+         "most_booked_laboratories": "Makmal Paling Banyak Ditempah",
+         "most_booked_equipment": "Peralatan Paling Banyak Ditempah"
       },
       "credit_revenue": {
          "credit_consumed": "Kredit Digunakan",
@@ -947,7 +949,11 @@
          "total_allocated_rm": "Jumlah Diperuntukkan (RM)",
          "total_used_rm": "Jumlah Digunakan (RM)",
          "user_credit_balance": "Baki Kredit Pengguna",
-         "user_credit_balance_note": "Jadual di bawah menunjukkan baki kredit pengguna semasa. Penapis tempoh hanya terpakai kepada ringkasan dan carta laporan."
+         "user_credit_balance_note": "Jadual di bawah menunjukkan baki kredit pengguna semasa. Penapis tempoh hanya terpakai kepada ringkasan dan carta laporan.",
+         "ratio_granted": "Diberikan",
+         "ratio_consumed": "Digunakan",
+         "ratio_remaining_active": "Baki Aktif",
+         "category_other": "Lain-lain"
       },
       "equipment": {
          "activities": "Aktiviti",
@@ -1028,7 +1034,10 @@
          "unique_researchers_students": "Penyelidik & pelajar unik",
          "usage_by_user_category": "Penggunaan Mengikut Kategori Pengguna",
          "usage_hours": "Jam Penggunaan",
-         "usage_hours_by_month": "Jam Penggunaan Mengikut Bulan"
+         "usage_hours_by_month": "Jam Penggunaan Mengikut Bulan",
+         "days_overdue": "Lewat {{count}} hari",
+         "days_left": "{{count}} hari lagi",
+         "due_today": "Tamat hari ini"
       },
       "star": {
          "activate_all_filters_note": "Penapis Tahun Kitaran Audit tidak digunakan pada carta ini.",

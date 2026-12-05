@@ -28,6 +28,7 @@ import {
    type ActiveReportMeta,
 } from '../common/reportUtils';
 import { formatDate } from '../../../utils/dateUtils';
+import { localizeNames, reportLabel } from '../common/reportLabels';
 
 interface EquipmentOverviewReportViewProps {
    data: EquipmentOverviewReportResponse;
@@ -81,6 +82,16 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
    resolvedNames,
 }) => {
    const { t } = useTranslation();
+
+   // Chart labels from the reports API, in the active language
+   const charts = useMemo(
+      () => ({
+         ...data.charts,
+         charging_types: localizeNames(t, data.charts.charging_types, 'type'),
+         equipment_status: localizeNames(t, data.charts.equipment_status, 'status'),
+      }),
+      [data.charts, t]
+   );
    const [tableSearch, setTableSearch] = useState('');
    const [page, setPage] = useState(1);
    const [exportingPdf, setExportingPdf] = useState(false);
@@ -113,9 +124,9 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
             r.tag_number.toLowerCase().includes(q) ||
             r.laboratory.toLowerCase().includes(q) ||
             r.status.toLowerCase().includes(q) ||
-            r.charging_type_label.toLowerCase().includes(q)
+            reportLabel(t, r.charging_type, r.charging_type_label).toLowerCase().includes(q)
       );
-   }, [data?.records, tableSearch]);
+   }, [data?.records, tableSearch, t]);
 
    // Paginated Equipment Records
    const paginatedEquipmentRecords = useMemo(() => {
@@ -144,7 +155,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
          r.tag_number,
          r.laboratory,
          formatEquipmentStatusLabel(r.status),
-         r.charging_type_label,
+         reportLabel(t, r.charging_type, r.charging_type_label),
          `RM ${Number(r.rate_internal).toFixed(2)}`,
          `RM ${Number(r.rate_external).toFixed(2)}`,
          r.total_bookings,
@@ -288,7 +299,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
                r.tag_number || '—',
                r.laboratory,
                formatEquipmentStatusLabel(r.status),
-               r.charging_type_label,
+               reportLabel(t, r.charging_type, r.charging_type_label),
                `RM ${Number(r.rate_internal).toFixed(2)}`,
                `RM ${Number(r.rate_external).toFixed(2)}`,
                String(r.total_bookings),
@@ -414,7 +425,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
                      <h3 className="text-sm font-bold text-primary">{t('reports.equipment.equipment_by_charging_type')}</h3>
                   </div>
                   <div className="h-64 w-full">
-                     {data.charts.charging_types.length === 0 || !data.charts.charging_types.some((c) => c.count > 0) ? (
+                     {charts.charging_types.length === 0 || !charts.charging_types.some((c) => c.count > 0) ? (
                         <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                            <Inbox size={32} className="opacity-40 text-primary mb-1" />
                            <p className="text-xs text-secondary">{t('reports.equipment.no_charging_type_data')}</p>
@@ -423,7 +434,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
                         <ResponsiveContainer width="100%" height="100%">
                            <PieChart>
                               <Pie
-                                 data={data.charts.charging_types}
+                                 data={charts.charging_types}
                                  cx="30%"
                                  cy="50%"
                                  innerRadius={24}
@@ -433,7 +444,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
                                  nameKey="name"
                                  isAnimationActive={false}
                               >
-                                 {data.charts.charging_types.map((entry, index) => (
+                                 {charts.charging_types.map((entry, index) => (
                                     <Cell
                                        key={`charge-cell-${index}`}
                                        fill={CHARGING_TYPE_COLORS[entry.type] || '#003366'}
@@ -465,7 +476,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
                                  }}
                                  formatter={(val, entry: any) => {
                                     const item =
-                                       data.charts.charging_types.find(
+                                       charts.charging_types.find(
                                           (c) => c.name === val || c.type === val,
                                        ) || entry?.payload;
                                     const count = item?.count ?? 0;
@@ -497,7 +508,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
                      <h3 className="text-sm font-bold text-primary">{t('reports.equipment.equipment_status_breakdown')}</h3>
                   </div>
                   <div className="h-64 w-full">
-                     {data.charts.equipment_status.length === 0 || !data.charts.equipment_status.some((s) => s.count > 0) ? (
+                     {charts.equipment_status.length === 0 || !charts.equipment_status.some((s) => s.count > 0) ? (
                         <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                            <Inbox size={32} className="opacity-40 text-primary mb-1" />
                            <p className="text-xs text-secondary">{t('reports.equipment.no_equipment_status_data')}</p>
@@ -506,7 +517,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
                         <ResponsiveContainer width="100%" height="100%">
                            <PieChart>
                               <Pie
-                                 data={data.charts.equipment_status}
+                                 data={charts.equipment_status}
                                  cx="34%"
                                  cy="50%"
                                  innerRadius={25}
@@ -516,7 +527,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
                                  nameKey="name"
                                  isAnimationActive={false}
                               >
-                                 {data.charts.equipment_status.map((entry, index) => (
+                                 {charts.equipment_status.map((entry, index) => (
                                     <Cell
                                        key={`equip-status-${index}`}
                                        fill={EQUIPMENT_STATUS_COLORS[entry.status] || '#2e7d32'}
@@ -548,7 +559,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
                                  }}
                                  formatter={(val, entry: any) => {
                                     const item =
-                                       data.charts.equipment_status.find(
+                                       charts.equipment_status.find(
                                           (s) => s.name === val || s.status === val,
                                        ) || entry?.payload;
                                     const count = item?.count ?? 0;
@@ -580,7 +591,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
                      <h3 className="text-sm font-bold text-primary">{t('reports.equipment.most_frequently_used_equipment')}</h3>
                   </div>
                   <div className="h-64 w-full">
-                     {data.charts.most_used.length === 0 ? (
+                     {charts.most_used.length === 0 ? (
                         <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                            <Inbox size={32} className="opacity-40 text-primary mb-1" />
                            <p className="text-xs text-secondary">{t('reports.equipment.no_equipment_usage_data')}</p>
@@ -588,7 +599,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
                      ) : (
                         <ResponsiveContainer width="100%" height="100%">
                            <BarChart
-                              data={data.charts.most_used.slice(0, 5)}
+                              data={charts.most_used.slice(0, 5)}
                               layout="vertical"
                               margin={{ top: 5, right: 45, left: 10, bottom: 5 }}
                            >
@@ -711,7 +722,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
                                        r.charging_type,
                                     )}`}
                                  >
-                                    {r.charging_type_label}
+                                    {reportLabel(t, r.charging_type, r.charging_type_label)}
                                  </span>
                               </td>
                               <td className="px-4 py-4 align-middle text-right font-semibold text-primary whitespace-nowrap">
@@ -758,7 +769,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
                                        r.charging_type,
                                     )}`}
                                  >
-                                    {r.charging_type_label}
+                                    {reportLabel(t, r.charging_type, r.charging_type_label)}
                                  </span>
                               </td>
                               <td className="px-4 py-4 align-middle text-right font-semibold text-primary whitespace-nowrap">

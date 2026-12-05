@@ -29,6 +29,7 @@ import {
    type ActiveReportMeta,
 } from '../common/reportUtils';
 import { formatDate } from '../../../utils/dateUtils';
+import { localizeMonths, localizeNames } from '../common/reportLabels';
 
 interface EquipmentMaintenanceHistoryReportViewProps {
    data: EquipmentMaintenanceHistoryReportResponse;
@@ -93,7 +94,17 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
    metadata,
    resolvedNames,
 }) => {
-   const { t } = useTranslation();
+   const { t, i18n } = useTranslation();
+
+   // Chart labels from the reports API, in the active language
+   const charts = useMemo(
+      () => ({
+         ...data.charts,
+         activities_by_month: localizeMonths(data.charts.activities_by_month, i18n.language),
+         types_breakdown: localizeNames(t, data.charts.types_breakdown, 'type'),
+      }),
+      [data.charts, t, i18n.language]
+   );
    const [tableSearch, setTableSearch] = useState('');
    const [page, setPage] = useState(1);
    const [exportingPdf, setExportingPdf] = useState(false);
@@ -372,14 +383,14 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
             <h3 className="text-sm font-bold text-primary">{t('reports.equipment.maintenance_activities_by_month')}</h3>
          </div>
          <div className={`${heightClass} w-full`}>
-            {data.charts.activities_by_month.length === 0 ? (
+            {charts.activities_by_month.length === 0 ? (
                <div className="h-full flex items-center justify-center text-xs text-secondary">
                   {t('reports.equipment.no_maintenance_activities')}
                </div>
             ) : (
                <ResponsiveContainer width="100%" height="100%">
                   <BarChart
-                     data={data.charts.activities_by_month}
+                     data={charts.activities_by_month}
                      margin={{ top: 25, right: 10, left: -20, bottom: 20 }}
                   >
                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
@@ -430,7 +441,7 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
 
    // Chart: Maintenance Types Breakdown Component
    const renderTypesBreakdownChart = (heightClass = 'h-64') => {
-      const totalActivities = data.charts.types_breakdown.reduce((sum, item) => sum + item.count, 0);
+      const totalActivities = charts.types_breakdown.reduce((sum, item) => sum + item.count, 0);
 
       return (
          <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
@@ -447,7 +458,7 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
                   <ResponsiveContainer width="100%" height="100%">
                      <PieChart>
                         <Pie
-                           data={data.charts.types_breakdown}
+                           data={charts.types_breakdown}
                            cx="35%"
                            cy="50%"
                            innerRadius={45}
@@ -457,7 +468,7 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
                            nameKey="name"
                            isAnimationActive={false}
                         >
-                           {data.charts.types_breakdown.map((entry, index) => (
+                           {charts.types_breakdown.map((entry, index) => (
                               <Cell
                                  key={`type-cell-${index}`}
                                  fill={TYPE_COLORS[entry.type] || '#718096'}
@@ -488,7 +499,7 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
                            }}
                            formatter={(val, entry: any) => {
                               const item =
-                                 data.charts.types_breakdown.find(
+                                 charts.types_breakdown.find(
                                     (u) => u.name === val || u.type === val
                                  ) || entry?.payload;
                               const count = item?.count ?? 0;
@@ -524,7 +535,7 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
             <h3 className="text-sm font-bold text-primary">{t('reports.equipment.maintenance_activities_by_equipment')}</h3>
          </div>
          <div className="h-64 w-full">
-            {data.charts.activities_by_equipment.length === 0 ? (
+            {charts.activities_by_equipment.length === 0 ? (
                <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                   <Inbox size={32} className="opacity-40 text-primary mb-1" />
                   <p className="text-xs text-secondary">{t('reports.equipment.no_equipment_maintenance_data')}</p>
@@ -532,7 +543,7 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
             ) : (
                <ResponsiveContainer width="100%" height="100%">
                   <BarChart
-                     data={data.charts.activities_by_equipment}
+                     data={charts.activities_by_equipment}
                      layout="vertical"
                      margin={{ top: 5, right: 45, left: 10, bottom: 5 }}
                   >

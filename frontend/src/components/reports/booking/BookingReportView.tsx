@@ -33,6 +33,7 @@ import {
 } from '../common/reportUtils';
 import { CopyableId } from '../common/CopyableId';
 import { formatDate } from '../../../utils/dateUtils';
+import { localizeMonths, reportLabel } from '../common/reportLabels';
 
 interface BookingReportViewProps {
    data: BookingReportResponse;
@@ -79,7 +80,21 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
    metadata,
    resolvedNames,
 }) => {
-   const { t } = useTranslation();
+   const { t, i18n } = useTranslation();
+
+   // Chart labels from the reports API, in the active language
+   const charts = useMemo(
+      () => ({
+         ...data.charts,
+         bookings_per_month: localizeMonths(data.charts.bookings_per_month, i18n.language),
+         monthly_revenue: localizeMonths(data.charts.monthly_revenue, i18n.language),
+         ranking: {
+            ...data.charts.ranking,
+            title: reportLabel(t, data.charts.ranking.type, data.charts.ranking.title),
+         },
+      }),
+      [data.charts, t, i18n.language]
+   );
    const [tableSearch, setTableSearch] = useState('');
    const [page, setPage] = useState(1);
    const [exportingPdf, setExportingPdf] = useState(false);
@@ -463,14 +478,14 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                      <h3 className="text-sm font-bold text-primary">{t('reports.booking.bookings_per_month')}</h3>
                   </div>
                   <div className="h-64 w-full">
-                     {data.charts.bookings_per_month.length === 0 ? (
+                     {charts.bookings_per_month.length === 0 ? (
                         <div className="h-full flex items-center justify-center text-xs text-secondary">
                            {t('reports.booking.no_monthly_activity_data')}
                         </div>
                      ) : (
                         <ResponsiveContainer width="100%" height="100%">
                            <BarChart
-                              data={data.charts.bookings_per_month}
+                              data={charts.bookings_per_month}
                               margin={{ top: 25, right: 10, left: -20, bottom: 20 }}
                            >
                               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
@@ -526,7 +541,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                      <h3 className="text-sm font-bold text-primary">{t('reports.booking.booking_status_breakdown')}</h3>
                   </div>
                   <div className="h-64 w-full">
-                     {data.charts.booking_status.length === 0 || !data.charts.booking_status.some((s) => s.count > 0) ? (
+                     {charts.booking_status.length === 0 || !charts.booking_status.some((s) => s.count > 0) ? (
                         <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                            <Inbox size={32} className="opacity-40 text-primary mb-1" />
                            <p className="text-xs text-secondary">{t('reports.booking.no_booking_status_data')}</p>
@@ -535,7 +550,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                         <ResponsiveContainer width="100%" height="100%">
                            <PieChart>
                               <Pie
-                                 data={data.charts.booking_status}
+                                 data={charts.booking_status}
                                  cx="32%"
                                  cy="50%"
                                  innerRadius={45}
@@ -545,7 +560,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                                  nameKey="name"
                                  isAnimationActive={false}
                               >
-                                 {data.charts.booking_status.map((entry, index) => (
+                                 {charts.booking_status.map((entry, index) => (
                                     <Cell
                                        key={`cell-${index}`}
                                        fill={STATUS_COLORS[entry.status] || '#718096'}
@@ -577,7 +592,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                                  }}
                                  formatter={(val, entry: any) => {
                                     const item =
-                                       data.charts.booking_status.find(
+                                       charts.booking_status.find(
                                           (s) => s.name === val || s.status === val,
                                        ) || entry?.payload;
                                     const count = item?.count ?? 0;
@@ -608,11 +623,11 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
                   <div className="mb-4">
                      <h3 className="text-sm font-bold text-primary">
-                        {data.charts.ranking.title}
+                        {charts.ranking.title}
                      </h3>
                   </div>
                   <div className="h-64 w-full">
-                     {data.charts.ranking.data.length === 0 ? (
+                     {charts.ranking.data.length === 0 ? (
                         <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                            <Inbox size={32} className="opacity-40 text-primary mb-1" />
                            <p className="text-xs text-secondary">{t('reports.booking.no_ranking_data')}</p>
@@ -620,7 +635,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                      ) : (
                         <ResponsiveContainer width="100%" height="100%">
                            <BarChart
-                              data={data.charts.ranking.data}
+                              data={charts.ranking.data}
                               layout="vertical"
                               margin={{ top: 5, right: 45, left: 10, bottom: 5 }}
                            >
@@ -676,7 +691,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                      <h3 className="text-sm font-bold text-primary">{t('reports.booking.monthly_revenue_trend')}</h3>
                   </div>
                   <div className="h-64 w-full">
-                     {!data.charts.monthly_revenue || data.charts.monthly_revenue.length === 0 ? (
+                     {!charts.monthly_revenue || charts.monthly_revenue.length === 0 ? (
                         <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                            <Inbox size={32} className="opacity-40 text-primary mb-1" />
                            <p className="text-xs text-secondary">{t('reports.booking.no_monthly_revenue_data')}</p>
@@ -684,7 +699,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                      ) : (
                         <ResponsiveContainer width="100%" height="100%">
                            <LineChart
-                              data={data.charts.monthly_revenue}
+                              data={charts.monthly_revenue}
                               margin={{ top: 15, right: 25, left: -10, bottom: 5 }}
                            >
                               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />

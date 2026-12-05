@@ -30,6 +30,7 @@ import {
 } from '../common/reportUtils';
 import { CopyableId } from '../common/CopyableId';
 import { formatDate } from '../../../utils/dateUtils';
+import { localizeMonths, localizeNames } from '../common/reportLabels';
 
 interface EquipmentUsageLogsReportViewProps {
    data: EquipmentUsageLogsReportResponse;
@@ -54,7 +55,17 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
    metadata,
    resolvedNames,
 }) => {
-   const { t } = useTranslation();
+   const { t, i18n } = useTranslation();
+
+   // Chart labels from the reports API, in the active language
+   const charts = useMemo(
+      () => ({
+         ...data.charts,
+         usage_hours_per_month: localizeMonths(data.charts.usage_hours_per_month, i18n.language),
+         usage_by_user_type: localizeNames(t, data.charts.usage_by_user_type, 'type'),
+      }),
+      [data.charts, t, i18n.language]
+   );
    const [tableSearch, setTableSearch] = useState('');
    const [page, setPage] = useState(1);
    const [exportingPdf, setExportingPdf] = useState(false);
@@ -391,14 +402,14 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
                   <h3 className="text-sm font-bold text-primary">{t('reports.equipment.usage_hours_by_month')}</h3>
                </div>
                <div className="h-64 w-full">
-                  {data.charts.usage_hours_per_month.length === 0 ? (
+                  {charts.usage_hours_per_month.length === 0 ? (
                      <div className="h-full flex items-center justify-center text-xs text-secondary">
                         {t('reports.equipment.no_monthly_usage_data')}
                      </div>
                   ) : (
                      <ResponsiveContainer width="100%" height="100%">
                         <BarChart
-                           data={data.charts.usage_hours_per_month}
+                           data={charts.usage_hours_per_month}
                            margin={{ top: 25, right: 10, left: -20, bottom: 20 }}
                         >
                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
@@ -456,14 +467,14 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
                      <h3 className="text-sm font-bold text-primary">{t('reports.equipment.peak_usage_hours')}</h3>
                   </div>
                   <div className="h-64 w-full">
-                     {data.charts.peak_usage_hours.length === 0 ? (
+                     {charts.peak_usage_hours.length === 0 ? (
                         <div className="h-full flex items-center justify-center text-xs text-secondary">
                            {t('reports.equipment.no_peak_usage_data')}
                         </div>
                      ) : (
                         <ResponsiveContainer width="100%" height="100%">
                            <BarChart
-                              data={data.charts.peak_usage_hours}
+                              data={charts.peak_usage_hours}
                               layout="vertical"
                               margin={{ top: 5, right: 45, left: 10, bottom: 5 }}
                            >
@@ -519,7 +530,7 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
                      <h3 className="text-sm font-bold text-primary">{t('reports.equipment.usage_by_user_category')}</h3>
                   </div>
                   <div className="h-64 w-full">
-                     {data.charts.usage_by_user_type.length === 0 || !data.charts.usage_by_user_type.some((u) => u.count > 0) ? (
+                     {charts.usage_by_user_type.length === 0 || !charts.usage_by_user_type.some((u) => u.count > 0) ? (
                         <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                            <Inbox size={32} className="opacity-40 text-primary mb-1" />
                            <p className="text-xs text-secondary">{t('reports.equipment.no_equipment_usage_data')}</p>
@@ -528,7 +539,7 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
                         <ResponsiveContainer width="100%" height="100%">
                            <PieChart>
                               <Pie
-                                 data={data.charts.usage_by_user_type}
+                                 data={charts.usage_by_user_type}
                                  cx="32%"
                                  cy="50%"
                                  innerRadius={45}
@@ -538,7 +549,7 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
                                  nameKey="name"
                                  isAnimationActive={false}
                               >
-                                 {data.charts.usage_by_user_type.map((entry, index) => (
+                                 {charts.usage_by_user_type.map((entry, index) => (
                                     <Cell
                                        key={`user-type-cell-${index}`}
                                        fill={USER_TYPE_COLORS[entry.type] || '#718096'}
@@ -569,7 +580,7 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
                                  }}
                                  formatter={(val, entry: any) => {
                                     const item =
-                                       data.charts.usage_by_user_type.find(
+                                       charts.usage_by_user_type.find(
                                           (u) => u.name === val || u.type === val,
                                        ) || entry?.payload;
                                     const count = item?.count ?? 0;

@@ -29,6 +29,7 @@ import {
    type ActiveReportMeta,
 } from '../common/reportUtils';
 import { formatDate } from '../../../utils/dateUtils';
+import { creditUserCategoryLabel, localizeMonths, localizeNames } from '../common/reportLabels';
 
 interface CreditRevenueReportViewProps {
    data: CreditRevenueReportResponse;
@@ -67,7 +68,19 @@ export const CreditRevenueReportView: React.FC<CreditRevenueReportViewProps> = (
    metadata,
    resolvedNames,
 }) => {
-   const { t } = useTranslation();
+   const { t, i18n } = useTranslation();
+
+   // Chart labels from the reports API, in the active language
+   const charts = useMemo(
+      () => ({
+         ...data.charts,
+         monthly_revenue: localizeMonths(data.charts.monthly_revenue, i18n.language),
+         credit_granted_by_user_type: localizeNames(t, data.charts.credit_granted_by_user_type, 'type'),
+         credit_usage_by_user_type: localizeNames(t, data.charts.credit_usage_by_user_type, 'type'),
+         credit_utilization_ratio: localizeNames(t, data.charts.credit_utilization_ratio, 'key'),
+      }),
+      [data.charts, t, i18n.language]
+   );
    const [tableSearch, setTableSearch] = useState('');
    const [page, setPage] = useState(1);
    const [exportingPdf, setExportingPdf] = useState(false);
@@ -87,10 +100,11 @@ export const CreditRevenueReportView: React.FC<CreditRevenueReportViewProps> = (
             r.faculty.toLowerCase().includes(q) ||
             r.department.toLowerCase().includes(q) ||
             r.user_category.toLowerCase().includes(q) ||
+            creditUserCategoryLabel(t, r.user_category).toLowerCase().includes(q) ||
             r.valid_until_display.toLowerCase().includes(q) ||
             r.status.toLowerCase().includes(q)
       );
-   }, [data?.records, tableSearch]);
+   }, [data?.records, tableSearch, t]);
 
    // Paginated Records
    const paginatedRecords = useMemo(() => {
@@ -139,7 +153,7 @@ export const CreditRevenueReportView: React.FC<CreditRevenueReportViewProps> = (
          r.email,
          r.faculty,
          r.department,
-         r.user_category,
+         creditUserCategoryLabel(t, r.user_category),
          r.total_allocated.toFixed(2),
          r.total_used.toFixed(2),
          r.remaining_balance.toFixed(2),
@@ -281,7 +295,7 @@ export const CreditRevenueReportView: React.FC<CreditRevenueReportViewProps> = (
                r.email ? `${r.user_name}\n${r.email}` : r.user_name,
                r.faculty,
                r.department,
-               r.user_category,
+               creditUserCategoryLabel(t, r.user_category),
                `RM ${Number(r.total_allocated).toFixed(2)}`,
                `RM ${Number(r.total_used).toFixed(2)}`,
                `RM ${Number(r.remaining_balance).toFixed(2)}`,
@@ -428,7 +442,7 @@ export const CreditRevenueReportView: React.FC<CreditRevenueReportViewProps> = (
                   <h3 className="text-sm font-bold text-primary">{t('reports.credit_revenue.monthly_credit_consumption')}</h3>
                </div>
                <div className="h-64 mt-4">
-                  {!data.charts.monthly_revenue || data.charts.monthly_revenue.length === 0 ? (
+                  {!charts.monthly_revenue || charts.monthly_revenue.length === 0 ? (
                      <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                         <Inbox size={32} className="opacity-40 text-primary mb-1" />
                         <p className="text-xs text-secondary">{t('reports.credit_revenue.no_credit_consumption_data')}</p>
@@ -436,7 +450,7 @@ export const CreditRevenueReportView: React.FC<CreditRevenueReportViewProps> = (
                   ) : (
                      <ResponsiveContainer width="100%" height="100%">
                         <BarChart
-                           data={data.charts.monthly_revenue}
+                           data={charts.monthly_revenue}
                            margin={{ top: 20, right: 15, left: -10, bottom: 0 }}
                         >
                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
@@ -501,7 +515,7 @@ export const CreditRevenueReportView: React.FC<CreditRevenueReportViewProps> = (
                      <h3 className="text-sm font-bold text-primary">{t('reports.credit_revenue.credit_granted_by_user_type')}</h3>
                   </div>
                   <div className="h-64 w-full">
-                     {(data.charts.credit_granted_by_user_type || data.charts.credit_usage_by_user_type).every((item) => item.amount === 0) ? (
+                     {(charts.credit_granted_by_user_type || charts.credit_usage_by_user_type).every((item) => item.amount === 0) ? (
                         <div className="h-full flex flex-col items-center justify-center text-secondary">
                            <Inbox size={32} className="opacity-40 text-primary mb-1" />
                            <p className="text-xs">{t('reports.credit_revenue.no_credit_granted_data')}</p>
@@ -510,7 +524,7 @@ export const CreditRevenueReportView: React.FC<CreditRevenueReportViewProps> = (
                         <ResponsiveContainer width="100%" height="100%">
                            <PieChart>
                               <Pie
-                                 data={data.charts.credit_granted_by_user_type || data.charts.credit_usage_by_user_type}
+                                 data={charts.credit_granted_by_user_type || charts.credit_usage_by_user_type}
                                  cx="36%"
                                  cy="50%"
                                  innerRadius={45}
@@ -520,7 +534,7 @@ export const CreditRevenueReportView: React.FC<CreditRevenueReportViewProps> = (
                                  nameKey="name"
                                  isAnimationActive={false}
                               >
-                                 {(data.charts.credit_granted_by_user_type || data.charts.credit_usage_by_user_type).map((entry, index) => (
+                                 {(charts.credit_granted_by_user_type || charts.credit_usage_by_user_type).map((entry, index) => (
                                     <Cell
                                        key={`user-type-cell-${index}`}
                                        fill={USER_TYPE_COLORS[entry.name] || USER_TYPE_COLORS[entry.type] || '#718096'}
@@ -559,7 +573,7 @@ export const CreditRevenueReportView: React.FC<CreditRevenueReportViewProps> = (
                                     paddingLeft: '10px',
                                  }}
                                  formatter={(val, entry: any) => {
-                                    const chartData = data.charts.credit_granted_by_user_type || data.charts.credit_usage_by_user_type;
+                                    const chartData = charts.credit_granted_by_user_type || charts.credit_usage_by_user_type;
                                     const item =
                                        chartData.find(
                                           (u) => u.name === val || u.type === val,
@@ -597,7 +611,7 @@ export const CreditRevenueReportView: React.FC<CreditRevenueReportViewProps> = (
                      <h3 className="text-sm font-bold text-primary">{t('reports.credit_revenue.credit_utilization_ratio')}</h3>
                   </div>
                   <div className="h-64 w-full">
-                     {data.charts.credit_utilization_ratio.every((item) => item.amount === 0) ? (
+                     {charts.credit_utilization_ratio.every((item) => item.amount === 0) ? (
                         <div className="h-full flex flex-col items-center justify-center text-secondary">
                            <Inbox size={32} className="opacity-40 text-primary mb-1" />
                            <p className="text-xs">{t('reports.credit_revenue.no_credit_allocations')}</p>
@@ -606,7 +620,7 @@ export const CreditRevenueReportView: React.FC<CreditRevenueReportViewProps> = (
                         <ResponsiveContainer width="100%" height="100%">
                            <PieChart>
                               <Pie
-                                 data={data.charts.credit_utilization_ratio}
+                                 data={charts.credit_utilization_ratio}
                                  cx="36%"
                                  cy="50%"
                                  innerRadius={45}
@@ -616,7 +630,7 @@ export const CreditRevenueReportView: React.FC<CreditRevenueReportViewProps> = (
                                  nameKey="name"
                                  isAnimationActive={false}
                               >
-                                 {data.charts.credit_utilization_ratio.map((entry, index) => (
+                                 {charts.credit_utilization_ratio.map((entry, index) => (
                                     <Cell
                                        key={`util-cell-${index}`}
                                        fill={UTILIZATION_COLORS[entry.name] || UTILIZATION_COLORS[entry.key] || '#718096'}
@@ -656,7 +670,7 @@ export const CreditRevenueReportView: React.FC<CreditRevenueReportViewProps> = (
                                  }}
                                  formatter={(val, entry: any) => {
                                     const item =
-                                       data.charts.credit_utilization_ratio.find(
+                                       charts.credit_utilization_ratio.find(
                                           (u) => u.name === val || u.key === val,
                                        ) || entry?.payload;
                                     const amount = Number(item?.amount ?? 0);
@@ -753,7 +767,7 @@ export const CreditRevenueReportView: React.FC<CreditRevenueReportViewProps> = (
                               </td>
                               <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
                                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">
-                                    {r.user_category}
+                                    {creditUserCategoryLabel(t, r.user_category)}
                                  </span>
                               </td>
                               <td className="px-4 py-4 align-middle text-right font-semibold text-primary whitespace-nowrap">
@@ -789,7 +803,7 @@ export const CreditRevenueReportView: React.FC<CreditRevenueReportViewProps> = (
                                  {r.department}
                               </td>
                               <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
-                                 {r.user_category}
+                                 {creditUserCategoryLabel(t, r.user_category)}
                               </td>
                               <td className="px-4 py-4 align-middle text-right font-semibold text-primary whitespace-nowrap">
                                  RM {Number(r.total_allocated).toFixed(2)}

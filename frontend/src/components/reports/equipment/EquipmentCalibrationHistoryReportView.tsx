@@ -30,6 +30,7 @@ import {
 } from '../common/reportUtils';
 import CopyableId from '../common/CopyableId';
 import { formatDate } from '../../../utils/dateUtils';
+import { localizeMonths } from '../common/reportLabels';
 
 interface EquipmentCalibrationHistoryReportViewProps {
    data: EquipmentCalibrationHistoryReportResponse;
@@ -81,7 +82,16 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
    metadata,
    resolvedNames,
 }) => {
-   const { t } = useTranslation();
+   const { t, i18n } = useTranslation();
+
+   // Chart labels from the reports API, in the active language
+   const charts = useMemo(
+      () => ({
+         ...data.charts,
+         activities_by_month: localizeMonths(data.charts.activities_by_month, i18n.language),
+      }),
+      [data.charts, i18n.language]
+   );
    const [tableSearch, setTableSearch] = useState('');
    const [page, setPage] = useState(1);
    const [exportingPdf, setExportingPdf] = useState(false);
@@ -362,14 +372,14 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
             <h3 className="text-sm font-bold text-primary">{t('reports.equipment.calibration_activities_by_month')}</h3>
          </div>
          <div className={`${heightClass} w-full`}>
-            {data.charts.activities_by_month.length === 0 ? (
+            {charts.activities_by_month.length === 0 ? (
                <div className="h-full flex items-center justify-center text-xs text-secondary">
                   {t('reports.equipment.no_calibration_activities')}
                </div>
             ) : (
                <ResponsiveContainer width="100%" height="100%">
                   <BarChart
-                     data={data.charts.activities_by_month}
+                     data={charts.activities_by_month}
                      margin={{ top: 25, right: 10, left: -20, bottom: 20 }}
                   >
                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
@@ -420,7 +430,7 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
 
    // Chart: Calibration Status Breakdown (Donut Chart) Component
    const renderStatusBreakdownChart = (heightClass = 'h-64') => {
-      const totalEvaluated = data.charts.status_breakdown.reduce((sum, item) => sum + item.count, 0);
+      const totalEvaluated = charts.status_breakdown.reduce((sum, item) => sum + item.count, 0);
 
       return (
          <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
@@ -437,7 +447,7 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
                   <ResponsiveContainer width="100%" height="100%">
                      <PieChart>
                         <Pie
-                           data={data.charts.status_breakdown}
+                           data={charts.status_breakdown}
                            cx="30%"
                            cy="50%"
                            innerRadius={45}
@@ -447,7 +457,7 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
                            nameKey="name"
                            isAnimationActive={false}
                         >
-                           {data.charts.status_breakdown.map((entry, index) => (
+                           {charts.status_breakdown.map((entry, index) => (
                               <Cell
                                  key={`status-cell-${index}`}
                                  fill={STATUS_COLORS[entry.status] || '#718096'}
@@ -478,7 +488,7 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
                            }}
                            formatter={(val, entry: any) => {
                               const item =
-                                 data.charts.status_breakdown.find(
+                                 charts.status_breakdown.find(
                                     (u) => u.name === val || u.status === val
                                  ) || entry?.payload;
                               const count = item?.count ?? 0;
@@ -509,7 +519,7 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
 
    // 2nd Row Right: Next Calibration Due List (All Equipment: Top 4)
    const renderNextCalibrationDueSection = () => {
-      const list = data.charts.next_calibration_due || [];
+      const list = charts.next_calibration_due || [];
 
       return (
          <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs flex flex-col justify-between">
@@ -553,7 +563,11 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
                                        : 'text-teal'
                                     }`}
                               >
-                                 {item.due_text}
+                                 {item.diff_days < 0
+                                    ? t('reports.equipment.days_overdue', { count: Math.abs(item.diff_days) })
+                                    : item.diff_days === 0
+                                      ? t('reports.equipment.due_today')
+                                      : t('reports.equipment.days_left', { count: item.diff_days })}
                               </p>
                            </div>
                         </div>
