@@ -465,7 +465,7 @@ export default function BookingApplications() {
                            }}
                            className="ml-1 font-bold text-red hover:text-red-max cursor-pointer text-xs shrink-0"
                         >
-                           Clear
+                           {t('common.clear')}
                         </button>
                      )}
                   </div>

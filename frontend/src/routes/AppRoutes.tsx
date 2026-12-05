@@ -41,6 +41,12 @@ import {
    PTJ_ADMIN_ROLES,
    SUPER_ADMIN_ROLES,
 } from '../config/navigation';
+import { useTranslation } from 'react-i18next';
+
+function UserManagementPlaceholder() {
+   const { t } = useTranslation();
+   return <div className="rounded-2xl bg-white p-8 shadow-sm">{t('nav.user_management')}</div>;
+}
 
 type RoleGateProps = {
    allowedRoles: AuthRole[];
@@ -175,7 +181,7 @@ const AppRoutes = () => {
                   <Route
                      path="/user-management"
                      element={
-                        <div className="rounded-2xl bg-white p-8 shadow-sm">User Management</div>
+                        <UserManagementPlaceholder />
                      }
                   />
                   <Route path="/result-management/surveys" element={<SurveyQuestionsManagement />} />

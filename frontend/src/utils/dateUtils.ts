@@ -69,6 +69,10 @@ export const isMalayLanguage = (lang?: string): boolean => {
    return active === 'ms' || active === 'bm' || active.startsWith('ms-') || active.startsWith('bm-');
 };
 
+/** Weekday name of a date in the active language ("Isnin" / "Monday"; short: "Isn" / "Mon"). */
+export const formatWeekday = (date: Date, style: 'long' | 'short' = 'long', lang?: string): string =>
+   date.toLocaleDateString(isMalayLanguage(lang) ? 'ms-MY' : 'en-US', { weekday: style });
+
 /** Format an ISO date string or Date as a human-readable date, automatically localized to BM or EN. */
 export const formatDate = (val?: string | null | Date, lang?: string): string => {
    if (!val) return '-';

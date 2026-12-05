@@ -373,7 +373,12 @@
          "no_rules_desc": "Klik butang di atas untuk menambah peraturan kredit pertama.",
          "no_periods_title": "Belum ada tempoh akademik dikonfigurasikan",
          "no_periods_desc": "Klik butang di atas untuk menambah tempoh akademik pertama.",
-         "filter_by_workflow": "Tapis mengikut aliran kerja"
+         "filter_by_workflow": "Tapis mengikut aliran kerja",
+         "invalid_credit_limit": "Sila masukkan had kredit yang sah.",
+         "invalid_max_applications": "Sila masukkan bilangan maksimum permohonan yang sah.",
+         "invalid_max_lifetime_grants": "Sila masukkan bilangan maksimum geran sepanjang hayat yang sah.",
+         "period_name_required": "Sila masukkan nama tempoh.",
+         "period_dates_required": "Sila nyatakan tarikh mula dan tarikh tamat."
       }
    },
    "lab": {
@@ -528,7 +533,7 @@
          "preventive": "Pencegahan",
          "scheduled": "Dijadualkan",
          "load_failed": "Gagal mendapatkan sejarah penyelenggaraan.",
-         "performed_by_placeholder": "cth. Nama Juruteknik / Agensi"
+         "performed_by_placeholder": "e.g. Nama Juruteknik / Agensi"
       },
       "calibration": {
          "add_calibration_record": "Tambah Rekod Penentukuran",
@@ -823,10 +828,10 @@
          "survey_comment_placeholder": "Sila tambah sebarang maklum balas atau cadangan...",
          "survey_intro": "Tinjauan ini bertujuan untuk membantu usaha penambahbaikan berterusan kami, khususnya berkaitan peranan kami sebagai penyedia perkhidmatan ujian. Bagi menyesuaikan perkhidmatan kami mengikut keperluan anda, kami menggalakkan penilaian dan maklum balas yang jujur. Sila nilaikan kriteria berikut pada skala 1 - 5. Bahagian komen turut disediakan untuk input tambahan.",
          "type_of_services_facilities": "Jenis Perkhidmatan/Kemudahan:",
-         "section_service": "Perkhidmatan",
-         "section_general": "Umum",
-         "section_overall_service_satisfactory": "Kepuasan Perkhidmatan Keseluruhan",
-         "section_staff": "Kakitangan"
+         "section_service": "Service",
+         "section_general": "General",
+         "section_overall_service_satisfactory": "Overall Service Satisfactory",
+         "section_staff": "Staff"
       },
       "survey_questions": {
          "action_failed": "Tindakan Gagal",
@@ -836,7 +841,7 @@
          "back_to_result_management": "Kembali ke Pengurusan Keputusan",
          "create_custom_section": "+ Cipta Bahagian Tersuai...",
          "custom_section_name": "Nama Bahagian Tersuai",
-         "custom_section_placeholder": "cth. KEMUDAHAN / PERSEKITARAN",
+         "custom_section_placeholder": "e.g. KEMUDAHAN / PERSEKITARAN",
          "custom_section_required": "Nama bahagian tersuai diperlukan.",
          "deactivate_question": "Nyahaktifkan Soalan",
          "edit_question": "Kemas Kini Soalan",
@@ -854,7 +859,7 @@
          "question_added": "Soalan Ditambah",
          "question_added_msg": "Soalan tinjauan baharu telah berjaya dicipta.",
          "question_description": "Penerangan Soalan",
-         "question_description_placeholder": "cth. Kualiti pelaporan / Ketepatan masa kerja yang dilaksanakan",
+         "question_description_placeholder": "e.g. Kualiti pelaporan / Ketepatan masa kerja yang dilaksanakan",
          "question_updated": "Soalan Dikemas Kini",
          "question_updated_msg": "Soalan tinjauan telah berjaya dikemas kini.",
          "question_used_notice": "Soalan ini telah digunakan dalam tinjauan sedia ada. Perubahan hanya akan terpakai untuk tinjauan akan datang. Respons sedia ada akan mengekalkan teks soalan asal.",
@@ -1087,7 +1092,6 @@
          "previous_validity_period": "Tempoh Sah Terdahulu",
          "proposed_rating": "Penarafan Dicadangkan",
          "rating_range": "Julat Penarafan",
-         "response": "Respons",
          "safety_compliance_item_req": "Keperluan Item Pematuhan Keselamatan",
          "search_star_placeholder": "Cari makmal, fakulti, status...",
          "self_audit_in_progress": "Audit Kendiri sedang dijalankan",
@@ -1304,7 +1308,8 @@
          "rtp": "RTP",
          "sc_item": "Item Pematuhan Keselamatan",
          "sub_element": "Sub-Elemen",
-         "timeline": "Garis Masa"
+         "timeline": "Garis Masa",
+         "response": "Respons"
       },
       "hub": {
          "awarded_rating_title": "PENARAFAN DIANUGERAHKAN",
@@ -1465,7 +1470,7 @@
          "meeting_date": "Tarikh Mesyuarat Jawatankuasa",
          "meeting_details": "Butiran Mesyuarat Jawatankuasa",
          "open_link": "Buka pautan",
-         "rating_example": "cth. 4.50",
+         "rating_example": "e.g. 4.50",
          "remarks_placeholder": "Masukkan sebarang ulasan tambahan...",
          "record_decision": "Rekod Keputusan Jawatankuasa",
          "super_admin_only": "Hanya Super Admin boleh merekodkan keputusan jawatankuasa.",

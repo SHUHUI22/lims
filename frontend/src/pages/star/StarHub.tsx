@@ -1390,11 +1390,11 @@ export default function StarHub() {
                               <h2 className="text-xl font-bold text-primary">{t('star.stages.stage_4_name')}</h2>
                               {isDecisionExpired ? (
                                  <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border border-red/20 bg-light-red text-red whitespace-nowrap">
-                                    Expired
+                                    {t('common.status_expired')}
                                  </span>
                               ) : (
                                  <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border border-green/20 bg-light-green text-green whitespace-nowrap">
-                                    Active
+                                    {t('common.active')}
                                  </span>
                               )}
                            </div>
@@ -1416,7 +1416,7 @@ export default function StarHub() {
                                  <span className="font-bold text-primary">
                                     {formatCommitteeDate(decisionToShow.valid_from)}
                                  </span>
-                                 <span className="text-secondary">to</span>
+                                 <span className="text-secondary">{t('star.common.to_connector')}</span>
                                  <span className="font-bold text-primary">
                                     {formatCommitteeDate(decisionToShow.valid_until)}
                                  </span>
@@ -1490,7 +1490,7 @@ export default function StarHub() {
                                     })()}
                                  </div>
                                  <div className="space-y-1">
-                                    <span className="block text-xs font-semibold text-secondary">Remark</span>
+                                    <span className="block text-xs font-semibold text-secondary">{t('common.remark')}</span>
                                     {decisionToShow.remarks?.trim() ? (
                                        <span className="block whitespace-pre-wrap text-sm font-medium leading-relaxed text-primary">
                                           {decisionToShow.remarks.trim()}
@@ -1538,7 +1538,7 @@ export default function StarHub() {
                            onClick={() => setIsCommitteeDecisionOpen(false)}
                            className="cursor-pointer rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white shadow-xs transition hover:bg-selected active:scale-95"
                         >
-                           Close
+                           {t('common.close')}
                         </button>
                      </div>
                   </div>

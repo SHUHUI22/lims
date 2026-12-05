@@ -370,7 +370,7 @@ export default function MyBookings() {
                            }}
                            className="ml-1 font-bold text-red hover:text-red-max cursor-pointer text-xs shrink-0"
                         >
-                           Clear
+                           {t('common.clear')}
                         </button>
                      )}
                   </div>
@@ -383,7 +383,7 @@ export default function MyBookings() {
                         className="bg-primary text-white hover:bg-selected px-5 py-2.5 rounded-xl font-bold text-xs shadow-xs hover:shadow-md transition cursor-pointer shrink-0 active:scale-95"
                         title={t('common.reset_all_filters')}
                      >
-                        <span>Reset</span>
+                        <span>{t('common.reset')}</span>
                      </button>
                   )}
                </div>

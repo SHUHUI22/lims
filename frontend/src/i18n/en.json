@@ -373,7 +373,12 @@
          "no_rules_desc": "Click the button above to add the first credit rule.",
          "no_periods_title": "No academic periods configured yet",
          "no_periods_desc": "Click the button above to add the first academic period.",
-         "filter_by_workflow": "Filter by workflow"
+         "filter_by_workflow": "Filter by workflow",
+         "invalid_credit_limit": "Please enter a valid credit limit.",
+         "invalid_max_applications": "Please enter a valid maximum number of applications.",
+         "invalid_max_lifetime_grants": "Please enter a valid maximum number of lifetime grants.",
+         "period_name_required": "Please enter a period name.",
+         "period_dates_required": "Please specify the start and end dates."
       }
    },
    "lab": {
@@ -1087,7 +1092,6 @@
          "previous_validity_period": "Previous Validity Period",
          "proposed_rating": "Proposed Rating",
          "rating_range": "Rating Range",
-         "response": "Response",
          "safety_compliance_item_req": "Safety Compliance Item Requirement",
          "search_star_placeholder": "Search laboratory, faculty, status...",
          "self_audit_in_progress": "Self-Audit in progress",
@@ -1304,7 +1308,8 @@
          "rtp": "RTP",
          "sc_item": "Safety Compliance Item",
          "sub_element": "Sub-Element",
-         "timeline": "Timeline"
+         "timeline": "Timeline",
+         "response": "Response"
       },
       "hub": {
          "awarded_rating_title": "AWARDED RATING",

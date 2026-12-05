@@ -15,7 +15,7 @@ import {
    parsePaymentProof,
 } from '../services/booking';
 import { getAvailableLabs } from '../services/manage.labs';
-import { formatDate } from '../utils/dateUtils';
+import { formatDate, formatWeekday } from '../utils/dateUtils';
 import { Search, MapPin, Calendar, Clock, ChevronLeft, ChevronRight, FileText, CircleAlert, ChevronDown, User, Microscope, DollarSign, TestTubeDiagonal, Timer, FileUp, CreditCard, Receipt, CheckCircle2, Paperclip, ExternalLink, X, Plus } from 'lucide-react';
 import ImagePreviewModal from '../components/ImagePreviewModal';
 import { resolveAssetUrl } from '../services/auth.api';
@@ -1399,7 +1399,7 @@ export default function BookEquipment() {
                               const isSelected = selectedSlot && selectedSlot.date.toDateString() === day.toDateString();
                               const isToday = new Date().toDateString() === day.toDateString();
                               const dayNum = day.getDate();
-                              const dayName = day.toLocaleDateString(isBm ? 'ms-MY' : 'en-US', { weekday: 'short' }).toUpperCase();
+                              const dayName = formatWeekday(day);
                               return (
                                  <div
                                     key={dIdx}
@@ -1413,7 +1413,7 @@ export default function BookEquipment() {
                                     ) : (
                                        <div className="text-xs text-primary font-semibold h-6 flex items-center justify-center">{dayNum}</div>
                                     )}
-                                    <div className={`text-xs uppercase mt-0.5 ${isToday ? 'text-primary font-bold' : 'text-secondary font-semibold'}`}>
+                                    <div className={`text-xs mt-0.5 ${isToday ? 'text-primary font-bold' : 'text-secondary font-semibold'}`}>
                                        {dayName}
                                     </div>
                                  </div>

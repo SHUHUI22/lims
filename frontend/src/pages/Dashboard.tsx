@@ -12,7 +12,13 @@ import {
 } from '../services/booking';
 import { getAdminStats, type DashboardStats } from '../services/dashboard';
 import { getAvailableLabs, type LaboratorySummary } from '../services/manage.labs';
-import { formatDate } from '../utils/dateUtils';
+import {
+   ENGLISH_MONTHS_SHORT,
+   MALAY_MONTHS_SHORT,
+   formatDate,
+   formatWeekday,
+   isMalayLanguage,
+} from '../utils/dateUtils';
 import {
    LineChart,
    Line,
@@ -45,6 +51,8 @@ import {
    Building2,
 } from 'lucide-react';
 
+const WEEKDAYS_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
 const ADMIN_ROLES: AuthRole[] = ['LAB_ADMIN', 'PTJ_ADMIN', 'SUPER_ADMIN'];
 
 const USER_TYPE_COLORS: Record<string, string> = {
@@ -64,6 +72,16 @@ const EQUIPMENT_HEALTH_COLORS: Record<string, string> = {
 
 const Dashboard = () => {
    const { t } = useTranslation();
+
+   // Chart period labels come from the API in English ("Jan".."Dec", "Mon".."Sun")
+   const periodLabel = (label: string) => {
+      const month = ENGLISH_MONTHS_SHORT.indexOf(label);
+      if (month >= 0) return (isMalayLanguage() ? MALAY_MONTHS_SHORT : ENGLISH_MONTHS_SHORT)[month];
+      // 1 Jan 2024 was a Monday
+      const day = WEEKDAYS_SHORT.indexOf(label);
+      if (day >= 0) return formatWeekday(new Date(2024, 0, 1 + day));
+      return label;
+   };
    const navigate = useNavigate();
    const user = getUser();
    const displayName = user?.full_name?.trim();
@@ -250,7 +268,7 @@ const Dashboard = () => {
       const usageTrendData = (usageData.labels || []).map((lbl, idx) => {
          const hours = Number(usageData.data?.[idx] ?? 0);
          return {
-            period: lbl,
+            period: periodLabel(lbl),
             hours,
          };
       });
@@ -269,7 +287,7 @@ const Dashboard = () => {
          const credit = Number(rawCreditSeries.data?.[idx] ?? 0);
          const payment_proof = Number(rawProofSeries.data?.[idx] ?? 0);
          return {
-            period: lbl,
+            period: periodLabel(lbl),
             credit,
             payment_proof,
             total: credit + payment_proof,

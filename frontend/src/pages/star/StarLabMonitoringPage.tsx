@@ -2616,7 +2616,7 @@ export default function StarLabMonitoringPage() {
                                     <th className="py-3.5 px-4 min-w-[160px] max-w-[240px] border-x border-light-gray/50">
                                        {t('star.table.expected_evidence', 'Expected Evidence')}
                                     </th>
-                                    <th className="py-3.5 px-3 w-24 text-center">Response</th>
+                                    <th className="py-3.5 px-3 w-24 text-center">{t('star.table.response')}</th>
                                     <th className="py-3.5 px-3.5 w-[260px] min-w-[240px] border-l border-light-gray/50">
                                        {t('star.table.evidence_remark', 'Evidence & Remark')}
                                     </th>

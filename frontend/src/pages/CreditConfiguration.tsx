@@ -275,15 +275,15 @@ export default function CreditConfiguration() {
          : parseInt(ruleForm.max_lifetime_grants, 10);
 
       if (isNaN(limit) || limit < 0) {
-         alert('Please enter a valid credit limit');
+         alert(t('credit.config.invalid_credit_limit'));
          return;
       }
       if (isNaN(appCap) || appCap < 0) {
-         alert('Please enter a valid max application count');
+         alert(t('credit.config.invalid_max_applications'));
          return;
       }
       if (!ruleForm.isLifetimeGrantsUnlimited && (lifetimeCap === null || isNaN(lifetimeCap) || lifetimeCap < 0)) {
-         alert('Please enter a valid max lifetime grants count');
+         alert(t('credit.config.invalid_max_lifetime_grants'));
          return;
       }
 
@@ -364,11 +364,11 @@ export default function CreditConfiguration() {
    const handlePeriodSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
       if (!periodForm.period_name.trim()) {
-         alert('Please enter a period name');
+         alert(t('credit.config.period_name_required'));
          return;
       }
       if (!periodForm.start_date || !periodForm.end_date) {
-         alert('Please specify start and end dates');
+         alert(t('credit.config.period_dates_required'));
          return;
       }
 
@@ -1466,7 +1466,7 @@ export default function CreditConfiguration() {
                            <label className="text-sm font-semibold text-secondary">{t('credit.config.period_name')} <span className="text-red">*</span></label>
                            <input
                               type="text"
-                              placeholder="e.g., Semester 1 2026/2027"
+                              placeholder="e.g. Semester 1 2026/2027"
                               required
                               value={periodForm.period_name}
                               onChange={(e) => setPeriodForm({ ...periodForm, period_name: e.target.value })}

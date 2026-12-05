@@ -1437,10 +1437,10 @@ export default function StarReportView({
                   { content: t('star.common.auditor_assessment'), colSpan: 3, styles: { halign: 'center' } },
                ];
                const clHeaderRow2 = [
-                  t('reports.star.response'),
+                  t('star.table.response'),
                   t('common.remark'),
                   t('star.common.evidence'),
-                  t('reports.star.response'),
+                  t('star.table.response'),
                   t('common.remark'),
                   t('star.common.evidence'),
                ];

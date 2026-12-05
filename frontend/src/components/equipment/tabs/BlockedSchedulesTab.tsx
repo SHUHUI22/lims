@@ -7,7 +7,7 @@ import {
    deleteEquipmentBlockedSchedule,
    type BlockedSchedule,
 } from '../../../services/equipment.management';
-import { formatDatetime } from '../../../utils/dateUtils';
+import { formatDatetime, formatWeekday } from '../../../utils/dateUtils';
 import { getUser } from '../../../services/auth.storage';
 import {
    Trash2,
@@ -638,7 +638,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                                  selectedCalSlot.date.toDateString() === day.toDateString();
                               const isToday = new Date().toDateString() === day.toDateString();
                               const dayNum = day.getDate();
-                              const dayName = day.toLocaleDateString(calendarLocale, { weekday: 'short' }).toUpperCase();
+                              const dayName = formatWeekday(day);
                               return (
                                  <div
                                     key={idx}
@@ -655,7 +655,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                                        </div>
                                     )}
                                     <div
-                                       className={`text-xs uppercase mt-0.5 ${isToday ? 'text-primary font-bold' : 'text-secondary font-semibold'
+                                       className={`text-xs mt-0.5 ${isToday ? 'text-primary font-bold' : 'text-secondary font-semibold'
                                           }`}
                                     >
                                        {dayName}
