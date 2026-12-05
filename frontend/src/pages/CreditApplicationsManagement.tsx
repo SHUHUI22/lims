@@ -1008,7 +1008,7 @@ export default function CreditApplicationsManagement() {
                                              />
                                              <div>
                                                 <span className="font-semibold">
-                                                   {t('common.remark', 'Remarks')}:{' '}
+                                                   {t('common.remark', 'Remark')}:{' '}
                                                 </span>
                                                 <span
                                                    className={

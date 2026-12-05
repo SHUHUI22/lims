@@ -1031,10 +1031,10 @@ export default function CreditConfiguration() {
                      <select
                         value={approverFilterStage}
                         onChange={(e) => setApproverFilterStage(e.target.value)}
-                        aria-label={t('star.monitoring.filter_by_stage')}
+                        aria-label={t('common.filter_by_stage')}
                         className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                      >
-                        <option value="ALL">{t('credit.common.all_stages', 'All Stages')}</option>
+                        <option value="ALL">{t('common.all_stages', 'All Stages')}</option>
                         <option value="1">{t('credit.config.stage_label', { stage: 1 })}</option>
                         <option value="2">{t('credit.config.stage_label', { stage: 2 })}</option>
                         <option value="3">{t('credit.config.stage_label', { stage: 3 })}</option>
@@ -1098,7 +1098,7 @@ export default function CreditConfiguration() {
                                  <th className="px-6 py-3.5">{t('common.faculty')}</th>
                                  <th className="px-6 py-3.5">{t('common.department')}</th>
                                  <th className="px-6 py-3.5">{t('credit.config.workflow')}</th>
-                                 <th className="px-6 py-3.5 whitespace-nowrap min-w-[110px]">{t('credit.common.stage')}</th>
+                                 <th className="px-6 py-3.5 whitespace-nowrap min-w-[110px]">{t('common.stage')}</th>
                                  <th className="px-6 py-3.5">{t('credit.common.position')}</th>
                                  <th className="px-6 py-3.5">{t('credit.common.approver')}</th>
                                  <th className="px-6 py-3.5 text-right">{t('common.actions')}</th>
@@ -1651,7 +1651,7 @@ export default function CreditConfiguration() {
 
                            {/* Select Stage */}
                            <div className="flex flex-col gap-2">
-                              <label className="text-sm font-semibold text-secondary">{t('credit.common.stage')} <span className="text-red">*</span></label>
+                              <label className="text-sm font-semibold text-secondary">{t('common.stage')} <span className="text-red">*</span></label>
                               <div className="relative">
                                  <select
                                     required

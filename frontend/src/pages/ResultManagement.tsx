@@ -400,7 +400,7 @@ export default function ResultManagement() {
                      <button
                         onClick={() => setSearchParams({})}
                         className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center shrink-0"
-                        title={t('equipment.common.back_to_list')}
+                        title={t('results.management.back_to_list')}
                      >
                         <ChevronLeft size={20} />
                      </button>
@@ -656,7 +656,7 @@ export default function ResultManagement() {
                                                       type="button"
                                                       onClick={() => setUploadFile(null)}
                                                       className="text-secondary/70 hover:text-red transition p-1 rounded hover:bg-light-red/30 cursor-pointer ml-1"
-                                                      title={t('booking.common.remove_file')}
+                                                      title={t('common.remove_file')}
                                                    >
                                                       <X size={13} />
                                                    </button>
@@ -764,7 +764,7 @@ export default function ResultManagement() {
                                        </div>
                                        <div className="space-y-2 flex-1 min-w-0">
                                           <span className="block text-xs text-secondary font-semibold">
-                                             {activeBooking.result.classification === 'NON_ISO' ? t('results.common.remark') : t('results.common.result_description')}
+                                             {activeBooking.result.classification === 'NON_ISO' ? t('common.remark') : t('results.common.result_description')}
                                           </span>
                                           <div className="p-3.5 bg-field/60 border border-slate-200/80 rounded-xl shadow-2xs text-sm font-medium text-primary h-[110px] overflow-y-auto thin-scrollbar whitespace-pre-wrap break-words max-w-full">
                                              {activeBooking.result.remark || <span className="text-xs text-secondary/40 font-medium">—</span>}
@@ -904,7 +904,7 @@ export default function ResultManagement() {
                               <div>
                                  <h3 className="text-base font-bold text-primary">{t('results.common.customer_feedback_survey')}</h3>
                                  <p className="text-xs text-secondary font-medium mt-0.5">
-                                    {t('results.common.submitted_on', { date: formatDatetime(activeBooking.survey_response.submitted_at) })}
+                                    {t('common.submitted_on', { date: formatDatetime(activeBooking.survey_response.submitted_at) })}
                                  </p>
                               </div>
 

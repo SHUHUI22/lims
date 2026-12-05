@@ -369,7 +369,7 @@ export default function RtpModal({
                      </span>
                   ) : isCompleted ? (
                      <span className="inline-flex items-center justify-center font-bold text-purple bg-light-purple px-3 py-1.5 leading-none rounded-full text-xs border border-purple/20 whitespace-nowrap">
-                        {t('results.common.submitted', 'Submitted')}
+                        {t('common.submitted', 'Submitted')}
                      </span>
                   ) : (
                      <span className="inline-flex items-center justify-center font-bold text-orange bg-light-orange px-3 py-1.5 leading-none rounded-full text-xs border border-orange/20 whitespace-nowrap">
@@ -440,7 +440,7 @@ export default function RtpModal({
                       return (
                          <div className="pt-2 border-t border-light-gray text-xs text-secondary">
                             <span className="font-semibold text-primary">
-                               {t('results.common.remark', 'Remark')}:
+                               {t('common.remark', 'Remark')}:
                             </span>{' '}
                             {clean}
                          </div>
@@ -465,7 +465,7 @@ export default function RtpModal({
                   {/* Issue Description */}
                   <div className="flex flex-col gap-2">
                      <label className="text-sm font-semibold text-secondary flex items-center gap-1">
-                        <span>{t('equipment.common.issue', 'Issue')}</span>
+                        <span>{t('common.issue', 'Issue')}</span>
                         {!isVerified && !isRfacReviewer && <span className="text-red">*</span>}
                      </label>
                      <textarea
@@ -506,7 +506,7 @@ export default function RtpModal({
                   <div className="flex flex-col gap-2">
                         <div className="flex items-center justify-between min-h-[20px]">
                            <label className="text-sm font-semibold text-secondary flex items-center gap-1">
-                              <span>{t('equipment.common.assigned_pic', 'Assigned PIC')}</span>
+                              <span>{t('common.assigned_pic', 'Assigned PIC')}</span>
                               {!isVerified && !isRfacReviewer && <span className="text-red">*</span>}
                            </label>
                            {!isVerified && !isRfacReviewer && (
@@ -850,7 +850,7 @@ export default function RtpModal({
                   {/* Completion Remarks */}
                   <div className="flex flex-col gap-2">
                      <label className="text-sm font-semibold text-secondary">
-                        {t('results.common.remark', 'Remark')}
+                        {t('common.remark', 'Remark')}
                      </label>
                      <textarea
                         rows={4}
@@ -941,7 +941,7 @@ export default function RtpModal({
                      </div>
                      <div className="flex flex-col gap-2">
                         <label className="text-sm font-semibold text-secondary flex items-center gap-1">
-                           <span>{t('common.remark', 'Remarks')}</span>
+                           <span>{t('common.remark', 'Remark')}</span>
                            <span className="text-red">*</span>
                         </label>
                         <textarea

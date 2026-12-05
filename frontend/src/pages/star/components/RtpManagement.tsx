@@ -220,7 +220,7 @@ export default function RtpManagement({
                {/* Submitted */}
                <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-purple text-purple text-xs font-bold leading-none border border-purple/20 whitespace-nowrap">
                   <span className="w-1.5 h-1.5 rounded-full bg-purple shrink-0" />
-                  <span className="font-medium text-secondary">{t('results.common.submitted', 'Submitted')}:</span>
+                  <span className="font-medium text-secondary">{t('common.submitted', 'Submitted')}:</span>
                   <span>{stats.completed}</span>
                </div>
 
@@ -264,7 +264,7 @@ export default function RtpManagement({
                >
                   <option value="ALL">{t('common.all_statuses', 'All Statuses')}</option>
                   <option value="OPEN">{t('star.rtp.status_open', 'Open')}</option>
-                  <option value="COMPLETED">{t('results.common.submitted', 'Submitted')}</option>
+                  <option value="COMPLETED">{t('common.submitted', 'Submitted')}</option>
                   <option value="VERIFIED">{t('star.common.status_verified', 'Verified')}</option>
                </select>
                <span className="absolute inset-y-0 right-3 flex items-center text-secondary pointer-events-none">
@@ -443,7 +443,7 @@ export default function RtpManagement({
                                        </span>
                                     ) : isCompleted ? (
                                        <span className="inline-flex items-center justify-center font-bold text-purple bg-light-purple w-28 py-1.5 leading-none rounded-full text-xs border border-purple/20 whitespace-nowrap">
-                                          {t('results.common.submitted', 'Submitted')}
+                                          {t('common.submitted', 'Submitted')}
                                        </span>
                                     ) : (
                                        <span className="inline-flex items-center justify-center font-bold text-orange bg-light-orange w-28 py-1.5 leading-none rounded-full text-xs border border-orange/20 whitespace-nowrap">

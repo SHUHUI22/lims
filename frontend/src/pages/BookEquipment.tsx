@@ -1867,7 +1867,7 @@ export default function BookEquipment() {
                                              type="button"
                                              onClick={() => setSupportingDocs((prev) => prev.filter((_, i) => i !== idx))}
                                              className="text-secondary/70 hover:text-red transition p-1 rounded hover:bg-light-red/30 cursor-pointer ml-1"
-                                             title={t('booking.common.remove_file', 'Remove file')}
+                                             title={t('common.remove_file', 'Remove file')}
                                           >
                                              <X size={13} />
                                           </button>
@@ -2084,7 +2084,7 @@ export default function BookEquipment() {
                                        type="button"
                                        onClick={() => setPaymentProof(null)}
                                        className="text-secondary/70 hover:text-red transition p-1 rounded hover:bg-light-red/30 cursor-pointer ml-1"
-                                       title={t('booking.common.remove_file', 'Remove file')}
+                                       title={t('common.remove_file', 'Remove file')}
                                     >
                                        <X size={13} />
                                     </button>

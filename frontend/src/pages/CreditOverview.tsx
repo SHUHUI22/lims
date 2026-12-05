@@ -1868,7 +1868,7 @@ export default function CreditOverview() {
                                                                                     />
                                                                                     <div>
                                                                                        <span className="font-semibold">
-                                                                                          {t('common.remark', 'Remarks')}:{' '}
+                                                                                          {t('common.remark', 'Remark')}:{' '}
                                                                                        </span>
                                                                                        <span
                                                                                           className={

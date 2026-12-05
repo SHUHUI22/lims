@@ -208,7 +208,7 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
                   <thead>
                      <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
                         <th className="px-6 py-3.5">{t('equipment.breakdown.date_reported')}</th>
-                        <th className="px-4 py-3.5">{t('equipment.common.issue')}</th>
+                        <th className="px-4 py-3.5">{t('common.issue')}</th>
                         <th className="px-4 py-3.5">{t('equipment.breakdown.action_taken')}</th>
                         <th className="px-4 py-3.5">{t('equipment.breakdown.resolved_date')}</th>
                         <th className="px-4 py-3.5 text-center">{t('common.status')}</th>
@@ -340,7 +340,7 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
 
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('equipment.common.issue_description')} <span className="text-red">*</span>
+                              {t('common.issue_description')} <span className="text-red">*</span>
                            </label>
                            <textarea
                               required

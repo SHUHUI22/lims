@@ -116,7 +116,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
          t('equipment.breakdown.date_reported'),
          t('common.laboratory'),
          t('equipment.common.equipment'),
-         t('equipment.common.issue'),
+         t('common.issue'),
          t('equipment.breakdown.action_taken'),
          t('equipment.breakdown.resolved_date'),
          t('reports.equipment.days_to_resolve'),
@@ -269,7 +269,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
                t('equipment.breakdown.date_reported'),
                t('common.laboratory'),
                t('equipment.common.equipment'),
-               t('equipment.common.issue'),
+               t('common.issue'),
                t('equipment.breakdown.action_taken'),
                t('equipment.breakdown.resolved_date'),
                t('reports.equipment.days_to_resolve'),
@@ -754,7 +754,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
                            <th className="px-4 py-4">{t('equipment.breakdown.date_reported')}</th>
                            <th className="px-4 py-4">{t('common.laboratory')}</th>
                            <th className="px-4 py-4">{t('equipment.common.equipment')}</th>
-                           <th className="px-4 py-4">{t('equipment.common.issue')}</th>
+                           <th className="px-4 py-4">{t('common.issue')}</th>
                            <th className="px-4 py-4">{t('equipment.breakdown.action_taken')}</th>
                            <th className="px-4 py-4">{t('equipment.breakdown.resolved_date')}</th>
                            <th className="px-4 py-4 text-center">{t('reports.equipment.days_to_resolve')}</th>

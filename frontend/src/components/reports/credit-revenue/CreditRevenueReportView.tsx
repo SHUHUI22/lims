@@ -130,7 +130,7 @@ export const CreditRevenueReportView: React.FC<CreditRevenueReportViewProps> = (
          t('reports.credit_revenue.total_allocated_rm'),
          t('reports.credit_revenue.total_used_rm'),
          t('reports.credit_revenue.remaining_balance_rm'),
-         t('reports.common.valid_until'),
+         t('common.valid_until'),
       ];
 
       const rows = filteredRecords.map((r) => [
@@ -273,7 +273,7 @@ export const CreditRevenueReportView: React.FC<CreditRevenueReportViewProps> = (
                t('reports.credit_revenue.total_allocated_rm'),
                t('reports.credit_revenue.total_used_rm'),
                t('reports.credit_revenue.remaining_balance_rm'),
-               t('reports.common.valid_until'),
+               t('common.valid_until'),
             ];
 
             const tableData = filteredRecords.map((r) => [
@@ -731,7 +731,7 @@ export const CreditRevenueReportView: React.FC<CreditRevenueReportViewProps> = (
                            <th className="px-4 py-4 text-right">{t('reports.credit_revenue.total_allocated_rm')}</th>
                            <th className="px-4 py-4 text-right">{t('reports.credit_revenue.total_used_rm')}</th>
                            <th className="px-4 py-4 text-right">{t('reports.credit_revenue.remaining_balance_rm')}</th>
-                           <th className="px-4 py-4 text-center">{t('reports.common.valid_until')}</th>
+                           <th className="px-4 py-4 text-center">{t('common.valid_until')}</th>
                         </tr>
                      </thead>
                      {/* On-screen view (paginated) */}

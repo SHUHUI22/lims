@@ -111,7 +111,7 @@ export const SelfAuditTable: React.FC<SelfAuditTableProps> = ({
                      ) : (
                         <>
                            <th className="py-3.5 px-3 w-[200px] min-w-[180px] max-w-[200px] border-l border-light-gray/50">{t('star.common.evidence', 'Upload Evidence')}</th>
-                           <th className="py-3.5 px-4 w-[245px] min-w-[220px] border-l border-light-gray/50">{t('results.common.remark', 'Remarks')}</th>
+                           <th className="py-3.5 px-4 w-[245px] min-w-[220px] border-l border-light-gray/50">{t('common.remark', 'Remark')}</th>
                         </>
                      )}
                   </tr>
@@ -287,7 +287,7 @@ export const SelfAuditTable: React.FC<SelfAuditTableProps> = ({
                                           <div className={`text-[11px] text-secondary leading-snug break-words bg-slate-50/80 border border-slate-200/80 border-l-2 border-l-slate-400 p-2 rounded-r-lg shadow-2xs ${evidenceFiles.length > 0 ? 'mt-1.5' : ''}`}>
                                              <div className="flex items-center gap-1 font-semibold text-slate-700 mb-0.5">
                                                 <MessageSquare size={11} className="text-slate-600 shrink-0" />
-                                                <span>{t('results.common.remark', 'Remark')}:</span>
+                                                <span>{t('common.remark', 'Remark')}:</span>
                                              </div>
                                              <p className="text-secondary pl-3">{resp.remark.trim()}</p>
                                           </div>

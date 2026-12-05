@@ -393,7 +393,7 @@ export default function Result() {
                         <span>{t('results.common.survey_response')}</span>
                         {activeBooking.survey_response ? (
                            <span className="inline-flex items-center justify-center font-bold bg-light-green text-green px-2.5 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
-                              {t('results.common.submitted')}
+                              {t('common.submitted')}
                            </span>
                         ) : (
                            <span className="inline-flex items-center justify-center font-bold bg-light-yellow text-yellow px-2.5 py-1.5 leading-none rounded-full text-xs border border-yellow/20 whitespace-nowrap">
@@ -557,7 +557,7 @@ export default function Result() {
                                     </div>
                                     <div className="space-y-2 flex-1 min-w-0">
                                        <span className="block text-xs text-secondary font-semibold">
-                                          {activeResultDetails.classification === 'NON_ISO' ? t('results.common.remark') : t('results.common.result_description')}
+                                          {activeResultDetails.classification === 'NON_ISO' ? t('common.remark') : t('results.common.result_description')}
                                        </span>
                                        <div className="p-3.5 bg-field/60 border border-slate-200/80 rounded-xl shadow-2xs text-sm font-medium text-primary max-h-40 overflow-y-auto thin-scrollbar whitespace-pre-wrap break-words max-w-full">
                                           {activeResultDetails.remark || <span className="text-xs text-secondary/40 font-medium">—</span>}
@@ -697,7 +697,7 @@ export default function Result() {
                               <div>
                                  <h3 className="text-base font-bold text-primary">{t('results.common.customer_feedback_survey')}</h3>
                                  <p className="text-xs text-secondary font-medium mt-0.5">
-                                    {t('results.common.submitted_on', { date: formatDatetime(activeBooking.survey_response.submitted_at) })}
+                                    {t('common.submitted_on', { date: formatDatetime(activeBooking.survey_response.submitted_at) })}
                                  </p>
                               </div>
 

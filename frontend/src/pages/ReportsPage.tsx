@@ -713,7 +713,7 @@ export default function ReportsPage() {
                         onClick={handleResetFilters}
                         disabled={reportLoading}
                         className="inline-flex items-center justify-center rounded-xl border border-light-gray bg-white hover:bg-field px-4 py-2.5 text-xs font-bold text-primary transition active:scale-95 cursor-pointer"
-                        title={t('reports.common.reset_filters')}
+                        title={t('common.reset_all_filters')}
                      >
                         <span>{t('common.reset')}</span>
                      </button>
@@ -791,7 +791,7 @@ export default function ReportsPage() {
                            onClick={handleResetFilters}
                            disabled={reportLoading}
                            className="inline-flex items-center justify-center rounded-xl border border-light-gray bg-white hover:bg-field px-3.5 py-2.5 text-xs font-bold text-primary transition active:scale-95 cursor-pointer"
-                           title={t('reports.common.reset_filters')}
+                           title={t('common.reset_all_filters')}
                         >
                            <span>{t('common.reset')}</span>
                         </button>

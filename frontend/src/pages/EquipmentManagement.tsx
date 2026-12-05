@@ -304,7 +304,7 @@ export default function EquipmentManagement() {
                            <th className="px-6 py-3.5">{t('equipment.common.equipment_name')}</th>
                            <th className="px-4 py-3.5">{t('equipment.common.category')}</th>
                            {isSuperAdmin && <th className="px-4 py-3.5">{t('common.lab', 'Lab')}</th>}
-                           <th className="px-4 py-3.5">{t('equipment.common.assigned_pic', 'Assigned PIC')}</th>
+                           <th className="px-4 py-3.5">{t('common.assigned_pic', 'Assigned PIC')}</th>
                            <th className="px-4 py-3.5 text-center">{t('common.status')}</th>
                            <th className="px-6 py-3.5 text-right">{t('common.actions')}</th>
                         </tr>

@@ -422,7 +422,7 @@ export default function StarHub() {
                      ? t('star.stages.stage_1_badge_rfac_action', { count: rtpSummary.sc_open, defaultValue: '1 Violation Flagged by RFaC' })
                      : t('star.stages.stage_1_badge_rfac_action_plural', { count: rtpSummary.sc_open, defaultValue: `${rtpSummary.sc_open} Violations Flagged by RFaC` })
                   : isScPassed || isScSubmitted
-                     ? t('results.common.submitted', 'Submitted')
+                     ? t('common.submitted', 'Submitted')
                      : t('star.stages.stage_1_badge', 'Action Required'),
          footer: isInitiateAvailable
             ? t('star.common.initiate_first_hint', 'Click Initiate New Audit above to begin')
@@ -451,7 +451,7 @@ export default function StarHub() {
             : !isScPassed
                ? t('star.stages.locked', 'Locked')
                : isSelfAuditSubmitted
-                  ? t('results.common.submitted', 'Submitted')
+                  ? t('common.submitted', 'Submitted')
                   : t('star.stages.stage_1_badge', 'Action Required'),
          footer: isScRtpPending
             ? t(
@@ -981,7 +981,7 @@ export default function StarHub() {
                            {rtpSummary.completed > 0 && (
                               <span className="inline-flex items-center gap-1.5 font-semibold text-purple bg-light-purple border border-purple/25 px-2 py-0.5 rounded-md text-[10.5px]">
                                  <span className="h-1.5 w-1.5 rounded-full bg-purple" />
-                                 <span>{rtpSummary.completed} {t('results.common.submitted', 'Submitted')}</span>
+                                 <span>{rtpSummary.completed} {t('common.submitted', 'Submitted')}</span>
                               </span>
                            )}
                            {rtpSummary.verified > 0 && (

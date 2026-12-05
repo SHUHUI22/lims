@@ -153,19 +153,19 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
       ];
       if (serviceQuestions.length > 0) {
          categoryHeaders.push({
-            text: t('reports.survey.service'),
+            text: t('results.survey.section_service'),
             mergeAcross: serviceQuestions.length - 1,
          });
       }
       if (staffQuestions.length > 0) {
          categoryHeaders.push({
-            text: t('roles.staff'),
+            text: t('results.survey.section_staff'),
             mergeAcross: staffQuestions.length - 1,
          });
       }
       if (generalQuestions.length > 0) {
          categoryHeaders.push({
-            text: t('reports.survey.general'),
+            text: t('results.survey.section_general'),
             mergeAcross: generalQuestions.length - 1,
          });
       }
@@ -324,21 +324,21 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
             ];
             if (serviceQuestions.length > 0) {
                headerRow1.push({
-                  content: t('reports.survey.service'),
+                  content: t('results.survey.section_service'),
                   colSpan: serviceQuestions.length,
                   styles: { halign: 'center', fontStyle: 'bold', fillColor: [0, 51, 102], textColor: 255 },
                });
             }
             if (staffQuestions.length > 0) {
                headerRow1.push({
-                  content: t('roles.staff'),
+                  content: t('results.survey.section_staff'),
                   colSpan: staffQuestions.length,
                   styles: { halign: 'center', fontStyle: 'bold', fillColor: [0, 51, 102], textColor: 255 },
                });
             }
             if (generalQuestions.length > 0) {
                headerRow1.push({
-                  content: t('reports.survey.general'),
+                  content: t('results.survey.section_general'),
                   colSpan: generalQuestions.length,
                   styles: { halign: 'center', fontStyle: 'bold', fillColor: [0, 51, 102], textColor: 255 },
                });
@@ -808,7 +808,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                            <Tooltip
                               formatter={(val: any, _name: any, item: any) => [
                                  `${Number(val).toFixed(2)} / 5.00 (${t('reports.survey.responses_count', { count: item.payload.total_responses })})`,
-                                 t('reports.survey.overall_service_satisfactory'),
+                                 t('results.survey.section_overall_service_satisfactory'),
                               ]}
                               contentStyle={{
                                  fontSize: '12px',
@@ -820,7 +820,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                            <Line
                               type="monotone"
                               dataKey="average_rating"
-                              name={t('reports.survey.overall_service_satisfactory')}
+                              name={t('results.survey.section_overall_service_satisfactory')}
                               stroke="#003366"
                               strokeWidth={2.5}
                               dot={{ r: 4, fill: '#003366', strokeWidth: 0 }}
@@ -896,7 +896,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                                  colSpan={serviceQuestions.length}
                                  className="px-3 py-2.5 text-center border-r border-b border-light-gray bg-primary/5 text-primary text-xs font-bold"
                               >
-                                 {t('reports.survey.service')}
+                                 {t('results.survey.section_service')}
                               </th>
                            )}
                            {staffQuestions.length > 0 && (
@@ -904,7 +904,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                                  colSpan={staffQuestions.length}
                                  className="px-3 py-2.5 text-center border-r border-b border-light-gray bg-primary/5 text-primary text-xs font-bold"
                               >
-                                 {t('roles.staff')}
+                                 {t('results.survey.section_staff')}
                               </th>
                            )}
                            {generalQuestions.length > 0 && (
@@ -912,7 +912,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                                  colSpan={generalQuestions.length}
                                  className="px-3 py-2.5 text-center border-r border-b border-light-gray bg-primary/5 text-primary text-xs font-bold"
                               >
-                                 {t('reports.survey.general')}
+                                 {t('results.survey.section_general')}
                               </th>
                            )}
                            {overallQuestions.length > 0 && (

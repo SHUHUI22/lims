@@ -110,7 +110,17 @@
       "declaration_confirm_text": "Saya dengan ini mengesahkan bahawa semua maklumat yang diberikan adalah benar dan tepat.",
       "reset_all_filters": "Tetapkan semula semua penapis",
       "ongoing": "Sedang Berlangsung",
-      "open_file_new_tab": "Buka fail dalam tab baharu"
+      "open_file_new_tab": "Buka fail dalam tab baharu",
+      "submitted": "Dihantar",
+      "submitted_on": "Dihantar pada {{date}}",
+      "remove_file": "Alih keluar fail",
+      "stage": "Peringkat",
+      "all_stages": "Semua Peringkat",
+      "filter_by_stage": "Tapis mengikut peringkat",
+      "valid_until": "Sah Hingga",
+      "issue": "Isu",
+      "issue_description": "Penerangan Isu",
+      "assigned_pic": "PIC Ditugaskan"
    },
    "auth": {
       "login": "Log Masuk",
@@ -155,7 +165,6 @@
    "credit": {
       "common": {
          "study_period": "Tempoh Pengajian",
-         "all_stages": "Semua Peringkat",
          "amount_expired": "RM {{amount}} telah tamat tempoh",
          "amount_on_hold": "RM {{amount}} diperuntukkan",
          "approved_amount_rm": "Jumlah Diluluskan (RM)",
@@ -175,7 +184,6 @@
          "semester": "Semester",
          "skipped": "Ditinggalkan",
          "staff_id": "ID Kakitangan",
-         "stage": "Peringkat",
          "submitted_date": "Tarikh Dihantar",
          "credit_application_id": "ID Permohonan Kredit",
          "requested_amount_rm": "Jumlah Dimohon (RM)"
@@ -402,13 +410,10 @@
          "click_to_preview_image": "Klik untuk pratonton gambar",
          "add_equipment": "Tambah Peralatan",
          "add_record": "Tambah Rekod",
-         "assigned_pic": "PIC Ditugaskan",
          "avg_duration_per_sample": "Purata Tempoh / Sampel (Jam)",
          "back_to_list": "Kembali ke Senarai Peralatan",
          "breakdown_history": "Sejarah Kerosakan",
          "calibration_history": "Sejarah Penentukuran",
-         "issue": "Isu",
-         "issue_description": "Penerangan Isu",
          "loading_equipment": "Memuatkan peralatan...",
          "maintenance_history": "Sejarah Penyelenggaraan",
          "manage_availability": "Urus Ketersediaan",
@@ -567,7 +572,6 @@
          "method": "Kaedah",
          "num_samples": "Bilangan Sampel",
          "payment_method": "Kaedah Pembayaran",
-         "remove_file": "Alih keluar fail",
          "sample": "Sampel",
          "search_booking_placeholder": "Cari menggunakan ID Tempahan, Peralatan, Pengguna",
          "session_date": "Tarikh Sesi",
@@ -718,14 +722,11 @@
          "non_iso": "Bukan ISO",
          "question_plural": "Soalan",
          "question_singular": "Soalan",
-         "remark": "Ulasan",
          "result_classification": "Klasifikasi Keputusan",
          "result_description": "Penerangan Keputusan",
          "result_info": "Maklumat Keputusan",
          "result_submission_details": "Butiran Penyerahan Keputusan",
          "result_survey_details": "Butiran Keputusan & Tinjauan",
-         "submitted": "Dihantar",
-         "submitted_on": "Dihantar pada {{date}}",
          "survey_response": "Respons Tinjauan",
          "uploaded_at": "Dimuat Naik Pada",
          "uploaded_by": "Dimuat Naik Oleh",
@@ -794,7 +795,8 @@
          "upload_result_submission": "Muat Naik Penyerahan Keputusan",
          "upload_success_msg": "Keputusan ujian telah berjaya dihantar.",
          "upload_successful": "Muat Naik Berjaya",
-         "uploaded": "Dimuat Naik"
+         "uploaded": "Dimuat Naik",
+         "back_to_list": "Kembali ke Senarai"
       },
       "survey": {
          "booking_date_label": "Tarikh Tempahan",
@@ -814,7 +816,11 @@
          "scale_very_poor": "Sangat Lemah",
          "survey_comment_placeholder": "Sila tambah sebarang maklum balas atau cadangan...",
          "survey_intro": "Tinjauan ini bertujuan untuk membantu usaha penambahbaikan berterusan kami, khususnya berkaitan peranan kami sebagai penyedia perkhidmatan ujian. Bagi menyesuaikan perkhidmatan kami mengikut keperluan anda, kami menggalakkan penilaian dan maklum balas yang jujur. Sila nilaikan kriteria berikut pada skala 1 - 5. Bahagian komen turut disediakan untuk input tambahan.",
-         "type_of_services_facilities": "Jenis Perkhidmatan/Kemudahan:"
+         "type_of_services_facilities": "Jenis Perkhidmatan/Kemudahan:",
+         "section_service": "Perkhidmatan",
+         "section_general": "Umum",
+         "section_overall_service_satisfactory": "Kepuasan Perkhidmatan Keseluruhan",
+         "section_staff": "Kakitangan"
       },
       "survey_questions": {
          "action_failed": "Tindakan Gagal",
@@ -886,7 +892,6 @@
          "report_selection": "Pemilihan Laporan",
          "report_selection_subtitle": "Tetapkan penapis untuk menjana laporan yang diperlukan.",
          "report_type": "Jenis Laporan",
-         "reset_filters": "Set semula penapis",
          "select_both_dates": "Sila pilih tarikh mula dan tarikh tamat.",
          "time": "Masa",
          "total_bookings": "Jumlah Tempahan",
@@ -896,7 +901,6 @@
          "type_maintenance_history": "Sejarah Penyelenggaraan Peralatan",
          "type_usage_logs": "Log Penggunaan Peralatan",
          "user_email": "Emel Pengguna",
-         "valid_until": "Sah Hingga",
          "view_report": "Lihat Laporan"
       },
       "booking": {
@@ -1090,7 +1094,6 @@
          "customer_survey_report": "Laporan Tinjauan Pelanggan",
          "customer_survey_responses": "Respons Tinjauan Pelanggan",
          "excellent_5": "Cemerlang (5)",
-         "general": "Umum",
          "good_4": "Baik (4)",
          "highest_rated_category": "Kategori Penilaian Tertinggi",
          "lowest_rated_category": "Kategori Penilaian Terendah",
@@ -1101,7 +1104,6 @@
          "no_survey_responses_chart": "Tiada respons tinjauan tersedia untuk taburan penilaian",
          "other": "Lain-lain",
          "overall": "Keseluruhan",
-         "overall_service_satisfactory": "Kepuasan Perkhidmatan Keseluruhan",
          "poor_2": "Lemah (2)",
          "rating_plural": "{{count}} penilaian",
          "rating_singular": "{{count}} penilaian",
@@ -1110,7 +1112,6 @@
          "satisfaction_rating_distribution": "Taburan Penilaian Kepuasan",
          "satisfied_3": "Memuaskan (3)",
          "search_booking_lab_placeholder": "Cari ID tempahan atau makmal...",
-         "service": "Perkhidmatan",
          "sheet_survey_report": "Laporan Tinjauan",
          "survey_response_rate": "Kadar Respons Tinjauan",
          "total_responses": "Jumlah Respons",
@@ -1557,7 +1558,6 @@
          "current_attempt_label": "Percubaan {{attempt}} (Aktif)",
          "failed_at": "Gagal pada",
          "filter_all_star_ratings": "Semua Penarafan Bintang",
-         "filter_by_stage": "Tapis mengikut peringkat",
          "filter_by_star_rating": "Tapis mengikut penarafan bintang",
          "filter_in_progress_unrated": "Sedang berjalan / Belum dinilai",
          "history_banner_title": "Melihat Percubaan {{attempt}} (Diarkibkan)",
