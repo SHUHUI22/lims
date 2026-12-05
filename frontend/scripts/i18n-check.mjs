@@ -25,7 +25,7 @@ const NAMESPACES = new Set([
    'profile',
    'nav',
    'roles',
-   'errors',
+   'api',
    'dashboard',
    'credit',
    'lab',
@@ -100,6 +100,8 @@ const tCallRegex = /\bt\(\s*['"]([a-zA-Z0-9_.-]+)['"]\s*[,)]/g;
 // Dynamic keys: t(`a.${x}`) and t('a.' + x)
 const dynamicTRegex = /\bt\(\s*`([^`]+)`/g;
 const concatTRegex = /\bt\(\s*['"]([a-zA-Z0-9_.-]+)['"]\s*\+/g;
+// Namespaced key prefix built outside t(), e.g. const key = `api.${code}` (needs a dot to avoid noise)
+const namespacedTemplateRegex = /`([a-z][a-zA-Z0-9_]*\.[a-zA-Z0-9_.]*)\$\{/g;
 
 for (const file of sourceFiles) {
    const content = fs.readFileSync(file, 'utf8');
@@ -114,6 +116,9 @@ for (const file of sourceFiles) {
       const tpl = match[1];
       const prefix = tpl.split('${')[0];
       if (prefix) dynamicPrefixes.push(prefix);
+   }
+   while ((match = namespacedTemplateRegex.exec(content)) !== null) {
+      dynamicPrefixes.push(match[1]);
    }
    while ((match = concatTRegex.exec(content)) !== null) {
       dynamicPrefixes.push(match[1]);
