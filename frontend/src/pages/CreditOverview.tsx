@@ -36,6 +36,7 @@ import StatusModal from '../components/StatusModal';
 import { getCredits, getBookingDetails, type BookingRow } from '../services/booking';
 import BookingDetailsModal from '../components/BookingDetailsModal';
 import { getMockUmStaffList, type MockUmStaff } from '../services/mockUm';
+import { getApiErrorMessage } from '../utils/apiMessage';
 
 type TabType = 'eligibility' | 'history';
 type EligibilityFilter = 'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED';
@@ -528,24 +529,7 @@ export default function CreditOverview() {
             message: t('credit.credit_app_success', 'Your credit application submitted successfully for review!'),
          });
       } catch (err: any) {
-         const errorCode = err.response?.data?.code;
-         let errorMsg =
-            err.response?.data?.message ||
-            t('credit.credit_app_error', 'Failed to submit credit application. Please try again.');
-
-         if (errorCode === 'missing_approver_configuration') {
-            errorMsg = t('credit.missing_approver_configuration_msg',
-               'Your application cannot be submitted because one or more required approvers for your faculty are not configured. Please contact the administrator or try again later.'
-            );
-         } else if (errorCode === 'pending_application_exists') {
-            errorMsg = t('credit.pending_app_exists_err',
-               'You already have a credit application pending review.'
-            );
-         } else if (errorCode === 'has_remaining_balance') {
-            errorMsg = t('credit.has_remaining_balance_err',
-               'You cannot apply for credit while you have an active balance.'
-            );
-         }
+         const errorMsg = getApiErrorMessage(t, err, 'credit.credit_app_error');
 
          setStatusModal({
             open: true,

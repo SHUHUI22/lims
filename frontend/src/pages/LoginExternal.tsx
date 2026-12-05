@@ -5,6 +5,7 @@ import AuthLayout from '../components/layouts/AuthLayout';
 import { useTranslation } from 'react-i18next';
 import { loginExternalUser } from '../services/auth.api';
 import { getToken, setAuthSession } from '../services/auth.storage';
+import { apiCodeKey, getApiCode } from '../utils/apiMessage';
 
 const LoginExternal = () => {
    const { t } = useTranslation();
@@ -47,7 +48,7 @@ const LoginExternal = () => {
             navigate('/dashboard');
          }
       } catch (err: any) {
-         setErrorMessage(err.response?.data?.code || t('auth.login_failed'));
+         setErrorMessage(apiCodeKey(getApiCode(err)) ?? 'auth.login_failed');
       }
    };
 

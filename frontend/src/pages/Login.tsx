@@ -3,6 +3,7 @@ import AuthLayout from '../components/layouts/AuthLayout';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { getToken } from '../services/auth.storage';
+import { apiCodeKey } from '../utils/apiMessage';
 
 const Login = () => {
    const { t } = useTranslation();
@@ -23,7 +24,7 @@ const Login = () => {
       }
 
       const ssoError = searchParams.get('error');
-      setErrorMessage(ssoError || '');
+      setErrorMessage(ssoError ? (apiCodeKey(ssoError) ?? 'auth.login_failed') : '');
    }, [navigate, searchParams]);
 
    const handleSSOLogin = () => {

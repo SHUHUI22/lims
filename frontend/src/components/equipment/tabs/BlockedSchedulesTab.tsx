@@ -24,6 +24,7 @@ import TabError from './shared/TabError';
 import TablePagination from './shared/TablePagination';
 import ConfirmModal from '../../ConfirmModal';
 import { getEquipmentAvailability } from '../../../services/booking';
+import { getApiErrorMessage } from '../../../utils/apiMessage';
 
 const PAGE_SIZE = 4;
 
@@ -297,14 +298,13 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
          }
          closeCalendarModal();
       } catch (err: any) {
-         const code = err?.response?.data?.code;
-         if (code === 'blocked_schedule_overlap') {
-            setCalBlockError('This timeframe overlaps with an existing blocked schedule.');
-         } else {
-            setCalBlockError(
-               `Failed to ${editingRecord ? 'update' : 'create'} blocked schedule. Please try again.`
-            );
-         }
+         setCalBlockError(
+            getApiErrorMessage(
+               t,
+               err,
+               editingRecord ? 'equipment.blocked_schedule_update_failed' : 'equipment.blocked_schedule_create_failed'
+            )
+         );
       } finally {
          setCalBlockSubmitting(false);
       }

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import { registerUser } from '../services/auth.api';
+import { apiCodeKey, getApiCode } from '../utils/apiMessage';
 
 const Register = () => {
    const { t } = useTranslation();
@@ -83,14 +84,14 @@ const Register = () => {
             password: password,
          });
 
-         setSuccessMessage(res.data.code);
+         setSuccessMessage(apiCodeKey(getApiCode(res)) ?? 'api.register_success');
 
          setName('');
          setEmail('');
          setPassword('');
          setConfirmPassword('');
       } catch (err: any) {
-         setErrorMessage(err.response?.data?.code || t('auth.register_failed'));
+         setErrorMessage(apiCodeKey(getApiCode(err)) ?? 'auth.register_failed');
       }
    };
 

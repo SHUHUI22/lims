@@ -19,6 +19,7 @@ import {
    ChevronDown,
    Inbox,
 } from 'lucide-react';
+import { apiCodeKey, getApiCode } from '../utils/apiMessage';
 
 const PAGE_SIZE = 10;
 
@@ -132,10 +133,10 @@ export default function MyBookings() {
                   }
                });
             } catch (err: any) {
-               const code = err.response?.data?.code || err.response?.data?.message || 'error';
-               const errMsg = code === 'cancellation_too_late'
-                  ? t('booking.cancellation_too_late_err')
-                  : t('booking.cancellation_failed_err', { error: code });
+               const codeKey = apiCodeKey(getApiCode(err));
+               const errMsg = codeKey
+                  ? t(codeKey)
+                  : t('booking.cancellation_failed_err', { error: err.response?.data?.message || 'error' });
                setStatusModal({
                   open: true,
                   type: 'error',

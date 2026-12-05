@@ -48,20 +48,15 @@ import {
 import ConfirmModal from '../components/ConfirmModal';
 import StatusModal from '../components/StatusModal';
 import { formatDate } from '../utils/dateUtils';
+import { getApiErrorMessage } from '../utils/apiMessage';
 
 type ActiveTab = 'rules' | 'approvers' | 'periods';
 
 export default function CreditConfiguration() {
-   const { t, i18n } = useTranslation();
+   const { t } = useTranslation();
    const [activeTab, setActiveTab] = useState<ActiveTab>('rules');
 
-   const getErrorMessage = (err: any) => {
-      const code = err.response?.data?.code;
-      if (code && i18n.exists(code)) {
-         return t(code);
-      }
-      return err.response?.data?.message || (code ? `${t('credit.action_failed')}: ${code}` : t('credit.action_failed'));
-   };
+   const getErrorMessage = (err: any) => getApiErrorMessage(t, err, 'credit.action_failed');
 
    // Loading & Errors
    const [loadingRules, setLoadingRules] = useState(false);

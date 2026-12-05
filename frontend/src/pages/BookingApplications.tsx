@@ -8,6 +8,7 @@ import StatusModal from '../components/StatusModal';
 import ConfirmModal from '../components/ConfirmModal';
 import BookingDetailsModal from '../components/BookingDetailsModal';
 import { formatDate } from '../utils/dateUtils';
+import { getApiCode, getApiErrorMessage } from '../utils/apiMessage';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
 import { ShieldAlert, Eye, AlertCircle, Search, Trash2, ChevronDown, Inbox, Clock, ClipboardList } from 'lucide-react';
 
@@ -139,7 +140,7 @@ export default function BookingApplications() {
             } catch (err: any) {
                setConfirmModal(null);
                const errData = err.response?.data;
-               const code = errData?.code || errData?.message || 'error';
+               const code = getApiCode(err);
                if (code === 'insufficient_credits_for_approval' || code === 'insufficient_credits') {
                   const req = errData?.required !== undefined ? Number(errData.required).toFixed(2) : '0.00';
                   const avail = errData?.available !== undefined ? Number(errData.available).toFixed(2) : '0.00';
@@ -147,14 +148,14 @@ export default function BookingApplications() {
                      open: true,
                      type: 'error',
                      title: t('booking.cannot_approve_booking', 'Cannot approve booking'),
-                     message: errData?.message || `Applicant has insufficient remaining credit balance (Required: RM ${req}, Available: RM ${avail}).`,
+                     message: t('api.insufficient_credits_for_approval', { required: req, available: avail }),
                   });
                } else {
                   setStatusModal({
                      open: true,
                      type: 'error',
                      title: t('booking.approve_failed_title'),
-                     message: `${t('booking.booking_action_failed')}: ${code}`,
+                     message: getApiErrorMessage(t, err, 'booking.booking_action_failed'),
                   });
                }
             } finally {
@@ -183,12 +184,11 @@ export default function BookingApplications() {
                });
             } catch (err: any) {
                setConfirmModal(null);
-               const code = err.response?.data?.code || err.response?.data?.message || 'error';
                setStatusModal({
                   open: true,
                   type: 'error',
                   title: t('booking.delete_failed_title'),
-                  message: `${t('booking.booking_action_failed')}: ${code}`,
+                  message: getApiErrorMessage(t, err, 'booking.booking_action_failed'),
                });
             } finally {
                setActionLoading(false);
@@ -230,12 +230,11 @@ export default function BookingApplications() {
             onClose: () => loadApplications(),
          });
       } catch (err: any) {
-         const code = err.response?.data?.code || err.response?.data?.message || 'error';
          setStatusModal({
             open: true,
             type: 'error',
             title: t('booking.reject_failed_title'),
-            message: `${t('booking.booking_action_failed')}: ${code}`,
+            message: getApiErrorMessage(t, err, 'booking.booking_action_failed'),
          });
       } finally {
          setActionLoading(false);

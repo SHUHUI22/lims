@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import EquipmentForm, { type EquipmentFormValues } from '../components/equipment/EquipmentForm';
 import { createEquipment } from '../services/equipment.management';
+import { getApiErrorMessage } from '../utils/apiMessage';
 
 export default function AddEquipment() {
    const navigate = useNavigate();
@@ -27,8 +28,7 @@ export default function AddEquipment() {
          await createEquipment(payload as any);
          navigate('/equipment-management');
       } catch (createError: any) {
-         const code = createError?.response?.data?.code;
-         setError(code ? t(code) : t('equipment.unable_to_add_equipment'));
+         setError(getApiErrorMessage(t, createError, 'equipment.unable_to_add_equipment'));
       } finally {
          setSaving(false);
       }

@@ -18,6 +18,7 @@ import { listLabAdmins, assignLabAdmin, unassignLabAdmin } from '../services/man
 import { searchInternalUsers, type InternalUserSearchItem } from '../services/people-directory';
 import ConfirmModal from '../components/ConfirmModal';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
+import { getApiErrorMessage } from '../utils/apiMessage';
 
 type LabAdminListItem = {
    user_id: string;
@@ -119,8 +120,7 @@ function ManageLabs() {
             setLabs(response.data.data);
             setTotal(response.data.total);
          } catch (loadError: any) {
-            const code = loadError?.response?.data?.code;
-            setError(code ? t(code) : t('lab.unable_to_load_laboratories'));
+            setError(getApiErrorMessage(t, loadError, 'lab.unable_to_load_laboratories'));
          } finally {
             setLoading(false);
          }
@@ -274,8 +274,7 @@ function ManageLabs() {
 
          setDeletingLab(null);
       } catch (deleteError: any) {
-         const code = deleteError?.response?.data?.code;
-         setError(code ? t(code) : t('lab.unable_to_delete_laboratory'));
+         setError(getApiErrorMessage(t, deleteError, 'lab.unable_to_delete_laboratory'));
       } finally {
          setIsDeleting(false);
       }
@@ -405,8 +404,7 @@ function ManageLabs() {
          closeCreateDialog();
          setEditingId(null);
       } catch (createLabError: any) {
-         const code = createLabError?.response?.data?.code;
-         setError(code ? t(code) : t('lab.unable_to_create_laboratory'));
+         setError(getApiErrorMessage(t, createLabError, 'lab.unable_to_create_laboratory'));
       } finally {
          setIsCreating(false);
       }

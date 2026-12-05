@@ -5,6 +5,7 @@ import { getToken } from '../services/auth.storage';
 import { getCheckInStatus, checkInEquipment } from '../services/booking';
 import { QrCode, CheckCircle, XCircle, Loader2, ArrowRight, AlertCircle, LogIn } from 'lucide-react';
 import AuthLayout from '../components/layouts/AuthLayout';
+import { getApiErrorMessage } from '../utils/apiMessage';
 
 type CheckInState =
    | 'LOADING'
@@ -83,7 +84,7 @@ export default function ScanCheckIn() {
          if (errCode === 'invalid_qr_code') {
             setCheckInState('INVALID_QR');
          } else {
-            setErrorMessage(err.response?.data?.message || 'Failed to load check-in details.');
+            setErrorMessage(getApiErrorMessage(t, err, 'booking.checkin_load_failed'));
             setCheckInState('ERROR');
          }
       }
@@ -102,7 +103,7 @@ export default function ScanCheckIn() {
             localStorage.removeItem('pending_check_in_token');
          } else {
             setCheckInState('ERROR');
-            setErrorMessage(res.data.message || 'An unexpected error occurred during check-in.');
+            setErrorMessage(getApiErrorMessage(t, res, 'booking.checkin_failed_try_again'));
          }
       } catch (err: any) {
          const errCode = err.response?.data?.code;
@@ -110,7 +111,7 @@ export default function ScanCheckIn() {
             setCheckInState('INVALID_QR');
          } else {
             setCheckInState('ERROR');
-            setErrorMessage(err.response?.data?.message || 'Check-in failed. Please try again.');
+            setErrorMessage(getApiErrorMessage(t, err, 'booking.checkin_failed_try_again'));
          }
       } finally {
          setCheckingIn(false);

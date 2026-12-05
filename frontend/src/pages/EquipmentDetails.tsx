@@ -16,6 +16,7 @@ import MaintenanceHistoryTab from '../components/equipment/tabs/MaintenanceHisto
 import CalibrationHistoryTab from '../components/equipment/tabs/CalibrationHistoryTab';
 import BreakdownHistoryTab from '../components/equipment/tabs/BreakdownHistoryTab';
 import BlockedSchedulesTab from '../components/equipment/tabs/BlockedSchedulesTab';
+import { getApiErrorMessage } from '../utils/apiMessage';
 
 export default function EquipmentDetails() {
    const { t } = useTranslation();
@@ -46,8 +47,7 @@ export default function EquipmentDetails() {
             }
          } catch (err: any) {
             if (mounted) {
-               const code = err?.response?.data?.code;
-               setError(code ? t(code) : t('unable_to_load_equipment'));
+               setError(getApiErrorMessage(t, err, 'unable_to_load_equipment'));
             }
          } finally {
             if (mounted) {
@@ -92,8 +92,7 @@ export default function EquipmentDetails() {
          setShowDeleteModal(false);
          navigate('/equipment-management');
       } catch (err: any) {
-         const code = err?.response?.data?.code;
-         setError(code ? t(code) : t('lab.unable_to_delete_laboratory'));
+         setError(getApiErrorMessage(t, err, 'lab.unable_to_delete_laboratory'));
          setShowDeleteModal(false);
       } finally {
          setDeleting(false);

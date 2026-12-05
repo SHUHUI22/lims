@@ -11,6 +11,7 @@ import {
 import { getAvailableLabs, type LaboratorySummary } from '../services/manage.labs';
 import { getUser } from '../services/auth.storage';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
+import { getApiErrorMessage } from '../utils/apiMessage';
 
 export default function EquipmentManagement() {
    const { t } = useTranslation();
@@ -140,8 +141,7 @@ export default function EquipmentManagement() {
          setEquipmentRows(equipmentResponse.data || []);
          setLabs(labsResponse.data || []);
       } catch (loadError: any) {
-         const code = loadError?.response?.data?.code;
-         setError(code ? t(code) : t('unable_to_load_equipment'));
+         setError(getApiErrorMessage(t, loadError, 'unable_to_load_equipment'));
       } finally {
          setLoading(false);
       }
@@ -165,8 +165,7 @@ export default function EquipmentManagement() {
          setDeleteTarget(null);
          await loadEquipment();
       } catch (deleteError: any) {
-         const code = deleteError?.response?.data?.code;
-         setError(code ? t(code) : t('unable_to_load_equipment'));
+         setError(getApiErrorMessage(t, deleteError, 'unable_to_load_equipment'));
       } finally {
          setDeleting(false);
       }

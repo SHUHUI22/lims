@@ -22,6 +22,7 @@ import { resolveAssetUrl } from '../services/auth.api';
 import StatusModal from '../components/StatusModal';
 import { getMockUmStaffList, type MockUmStaff } from '../services/mockUm';
 import { getProfile, type ProfileResponse } from '../services/profile.api';
+import { getApiErrorMessage } from '../utils/apiMessage';
 
 const STUDENT_AND_STAFF_ROLES = ['UG_STUDENT', 'PG_COURSEWORK_STUDENT', 'PG_RESEARCH_STUDENT', 'STAFF'];
 const TIME_SLOTS = [
@@ -898,13 +899,13 @@ export default function BookEquipment() {
             });
          }
       } catch (err: any) {
-         const code = err.response?.data?.code || err.response?.data?.message || 'error';
-         setFormError(`${t('booking.booking_failed_message')}: ${code}`);
+         const errMsg = getApiErrorMessage(t, err, 'booking.booking_failed_message');
+         setFormError(errMsg);
          setStatusModal({
             open: true,
             type: 'error',
             title: t('booking.booking_failed_title'),
-            message: `${t('booking.booking_failed_message')}: ${code}`,
+            message: errMsg,
          });
       } finally {
          setSubmitting(false);

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { getProfile, updateProfile, type ProfileResponse } from '../services/profile.api';
 import { getUser, setAuthUser, type AuthRole } from '../services/auth.storage';
 import { useTranslation } from 'react-i18next';
+import { apiCodeKey, getApiCode } from '../utils/apiMessage';
 
 const contactNumberPattern = /^[0-9]{9,12}$/;
 
@@ -29,7 +30,7 @@ const Profile = () => {
             setProfile(response.data);
             setContactNumber(response.data.contact_number || '');
          } catch (error: any) {
-            setErrorMessage(error.response?.data?.code || 'profile.failed_to_load');
+            setErrorMessage(apiCodeKey(getApiCode(error)) ?? 'profile.failed_to_load');
          } finally {
             setLoading(false);
          }
@@ -74,7 +75,7 @@ const Profile = () => {
             role: response.data.profile.role as AuthRole,
          });
       } catch (error: any) {
-         setErrorMessage(error.response?.data?.code || 'profile.update_failed');
+         setErrorMessage(apiCodeKey(getApiCode(error)) ?? 'profile.update_failed');
       } finally {
          setSaving(false);
       }

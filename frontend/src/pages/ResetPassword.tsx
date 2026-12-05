@@ -5,6 +5,7 @@ import AuthLayout from '../components/layouts/AuthLayout';
 import { Link } from 'react-router-dom';
 import { resetPassword } from '../services/auth.api';
 import { useTranslation } from 'react-i18next';
+import { apiCodeKey, getApiCode } from '../utils/apiMessage';
 
 const ResetPassword = () => {
    const { t } = useTranslation();
@@ -94,7 +95,7 @@ const ResetPassword = () => {
             newPassword: newPassword,
          });
 
-         setSuccessMessage(res.data.code);
+         setSuccessMessage(apiCodeKey(getApiCode(res)) ?? 'api.password_reset_success');
 
          // clear form
          setNewPassword('');
@@ -105,7 +106,7 @@ const ResetPassword = () => {
             navigate('/login-external');
          }, 3000);
       } catch (err: any) {
-         setErrorMessage(err.response?.data?.code || 'auth.invalid_or_expired_token');
+         setErrorMessage(apiCodeKey(getApiCode(err)) ?? 'auth.invalid_or_expired_token');
       }
    };
 
