@@ -143,7 +143,7 @@ const Profile = () => {
                      {t('profile.role')}
                   </label>
                   <input
-                     value={profile?.role ? t(`role_${profile.role.toLowerCase()}`) : '-'}
+                     value={profile?.role ? t(`roles.${profile.role.toLowerCase()}`) : '-'}
                      disabled
                      className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium disabled:bg-field disabled:cursor-not-allowed"
                   />

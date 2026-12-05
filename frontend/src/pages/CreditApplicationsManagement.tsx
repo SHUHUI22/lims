@@ -372,7 +372,7 @@ export default function CreditApplicationsManagement() {
 
    const formatUserCategory = (cat?: string | null): string => {
       if (!cat) return '-';
-      const key = `role_${cat.toLowerCase()}`;
+      const key = `roles.${cat.toLowerCase()}`;
       const translated = t(key);
       if (translated && translated !== key) {
          return translated;

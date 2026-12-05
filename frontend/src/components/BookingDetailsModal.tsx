@@ -54,7 +54,7 @@ const getUserRoleName = (booking?: BookingRow | null, t?: any) => {
    if (!rawRole) return 'N/A';
 
    const cleanRole = String(rawRole).trim();
-   const key = `role_${cleanRole.toLowerCase()}`;
+   const key = `roles.${cleanRole.toLowerCase()}`;
    if (t) {
       const translated = t(key);
       if (translated && translated !== key) {

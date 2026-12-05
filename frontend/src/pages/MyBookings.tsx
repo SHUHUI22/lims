@@ -238,7 +238,7 @@ export default function MyBookings() {
       <div className="space-y-4 flex-1 flex flex-col">
          {/* Header */}
          <div>
-            <h1 className="text-3xl font-bold text-primary">{t('menu_my_bookings')}</h1>
+            <h1 className="text-3xl font-bold text-primary">{t('nav.my_bookings')}</h1>
             <p className="mt-1 text-secondary">
                {t('booking.my_bookings_desc')}
             </p>

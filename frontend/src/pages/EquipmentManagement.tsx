@@ -176,7 +176,7 @@ export default function EquipmentManagement() {
       <div className="space-y-4 flex-1 flex flex-col">
          {/* Page Header */}
          <div>
-            <h1 className="text-3xl font-bold text-primary">{t('menu_equipment_management')}</h1>
+            <h1 className="text-3xl font-bold text-primary">{t('nav.equipment_management')}</h1>
             <p className="mt-2 text-secondary">{t('equipment.equipment_management_message')}</p>
          </div>
 

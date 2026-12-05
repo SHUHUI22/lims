@@ -795,7 +795,7 @@ export default function CreditConfiguration() {
          {/* Page Header */}
          <div className="flex flex-col gap-4">
             <div className="max-w-2xl">
-               <h1 className="text-3xl font-bold text-primary">{t('menu_credit_configuration')}</h1>
+               <h1 className="text-3xl font-bold text-primary">{t('nav.credit_configuration')}</h1>
                <p className="mt-2 text-secondary">
                   {t('credit.credit_configuration_desc')}
                </p>
@@ -901,7 +901,7 @@ export default function CreditConfiguration() {
                            <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
                               {rules.map((rule) => (
                                  <tr key={rule.config_id} className="hover:bg-slate-50/50 transition">
-                                    <td className="px-6 py-3.5 align-middle font-semibold text-xs text-primary whitespace-nowrap">{t(`role_${rule.user_category.toLowerCase()}`) || rule.user_category}</td>
+                                    <td className="px-6 py-3.5 align-middle font-semibold text-xs text-primary whitespace-nowrap">{t(`roles.${rule.user_category.toLowerCase()}`) || rule.user_category}</td>
                                     <td className="px-6 py-3.5 align-middle font-semibold text-xs text-primary whitespace-nowrap">RM {parseFloat(String(rule.max_credit_limit)).toFixed(2)}</td>
                                     <td className="px-6 py-3.5 align-middle font-semibold text-xs text-primary whitespace-nowrap">{getRenewalPeriodLabel(rule.validity_type)}</td>
                                     <td className="px-6 py-3.5 align-middle">
@@ -1322,10 +1322,10 @@ export default function CreditConfiguration() {
                                  onChange={(e) => setRuleForm({ ...ruleForm, user_category: e.target.value })}
                                  className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer disabled:bg-field disabled:cursor-not-allowed"
                               >
-                                 <option value="UG_STUDENT">{t('role_ug_student') || 'Undergraduate Student'}</option>
-                                 <option value="PG_COURSEWORK_STUDENT">{t('role_pg_coursework_student') || 'PG Coursework Student'}</option>
-                                 <option value="PG_RESEARCH_STUDENT">{t('role_pg_research_student') || 'PG Research Student'}</option>
-                                 <option value="STAFF">{t('role_staff') || 'Staff'}</option>
+                                 <option value="UG_STUDENT">{t('roles.ug_student') || 'Undergraduate Student'}</option>
+                                 <option value="PG_COURSEWORK_STUDENT">{t('roles.pg_coursework_student') || 'PG Coursework Student'}</option>
+                                 <option value="PG_RESEARCH_STUDENT">{t('roles.pg_research_student') || 'PG Research Student'}</option>
+                                 <option value="STAFF">{t('roles.staff') || 'Staff'}</option>
                               </select>
                               <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
                                  <ChevronDown size={16} />

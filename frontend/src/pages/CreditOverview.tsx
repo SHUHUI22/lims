@@ -973,7 +973,7 @@ export default function CreditOverview() {
       return true;
    });
 
-   const roleNameKey = currentUser?.role ? `role_${currentUser.role.toLowerCase()}` : '';
+   const roleNameKey = currentUser?.role ? `roles.${currentUser.role.toLowerCase()}` : '';
    const userCategoryLabel = roleNameKey && t(roleNameKey) !== roleNameKey
       ? t(roleNameKey)
       : (currentUser?.role
@@ -1472,7 +1472,7 @@ export default function CreditOverview() {
 
          {/* Page Header */}
          <div className="shrink-0">
-            <h1 className="text-3xl font-bold text-primary">{t('menu_credit_overview', 'Credit Overview')}</h1>
+            <h1 className="text-3xl font-bold text-primary">{t('nav.credit_overview', 'Credit Overview')}</h1>
          </div>
 
          {/* Dashboard Top Widget */}
@@ -2301,7 +2301,7 @@ export default function CreditOverview() {
                   }}
                   className="px-4 py-2 bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer active:scale-95 transition"
                >
-                  {t('menu_my_bookings', 'View in My Bookings')}
+                  {t('nav.my_bookings', 'View in My Bookings')}
                </button>
             )}
          </BookingDetailsModal>

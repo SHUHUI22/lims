@@ -291,7 +291,7 @@ export default function BookingApplications() {
       <div className="space-y-4 flex-1 flex flex-col">
          {/* Page Header */}
          <div>
-            <h1 className="text-3xl font-bold text-primary">{t('menu_booking_applications')}</h1>
+            <h1 className="text-3xl font-bold text-primary">{t('nav.booking_applications')}</h1>
          </div>
 
          {/* Navigation Tabs Bar */}

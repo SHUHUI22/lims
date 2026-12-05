@@ -925,7 +925,7 @@ export default function BookEquipment() {
          <div className="space-y-4 flex-1 flex flex-col h-[calc(100vh-105px)] min-h-0">
             {/* Header */}
             <div>
-               <h1 className="text-3xl font-bold text-primary">{t('menu_book_equipment')}</h1>
+               <h1 className="text-3xl font-bold text-primary">{t('nav.book_equipment')}</h1>
                <p className="mt-1 text-secondary">
                   {t('booking.book_equipment_description')}
                </p>
