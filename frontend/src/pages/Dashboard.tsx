@@ -144,7 +144,7 @@ const Dashboard = () => {
             }
          } catch (err) {
             console.error('Failed to load dashboard data', err);
-            setError(t('equipment.unable_to_load_equipment'));
+            setError(t('equipment.common.unable_to_load_equipment'));
          } finally {
             setLoading(false);
          }
@@ -338,19 +338,19 @@ const Dashboard = () => {
          },
          {
             key: 'maintenance',
-            name: t('equipment.maintenance'),
+            name: t('equipment.common.maintenance'),
             count: Number(stats.charts.equipmentHealth?.maintenance ?? 0),
             fill: EQUIPMENT_HEALTH_COLORS.maintenance,
          },
          {
             key: 'calibration',
-            name: t('equipment.calibration'),
+            name: t('equipment.common.calibration'),
             count: Number(stats.charts.equipmentHealth?.calibration ?? 0),
             fill: EQUIPMENT_HEALTH_COLORS.calibration,
          },
          {
             key: 'breakdown',
-            name: t('equipment.breakdown'),
+            name: t('equipment.common.breakdown'),
             count: Number(stats.charts.equipmentHealth?.breakdown ?? 0),
             fill: EQUIPMENT_HEALTH_COLORS.breakdown,
          },
@@ -978,7 +978,7 @@ const Dashboard = () => {
                                  onClick={() => navigate('/book-equipment')}
                                  className="mt-1 px-4 py-2 bg-primary hover:bg-selected text-white text-xs font-bold rounded-lg cursor-pointer transition active:scale-95 flex items-center gap-1.5 shadow-sm"
                               >
-                                 {t('booking.book_now')} <ArrowRight size={12} />
+                                 {t('booking.common.book_now')} <ArrowRight size={12} />
                               </button>
                            </div>
                         )}
@@ -1024,7 +1024,7 @@ const Dashboard = () => {
                                                 size={10}
                                                 className="text-secondary shrink-0"
                                              />
-                                             {isCredit ? t('common.credit') : t('booking.payment_proof')}
+                                             {isCredit ? t('common.credit') : t('booking.common.payment_proof')}
                                           </div>
                                        </div>
 
@@ -1056,7 +1056,7 @@ const Dashboard = () => {
                                  onClick={() => navigate('/book-equipment')}
                                  className="mt-1 px-4 py-2 bg-primary hover:bg-selected text-white text-xs font-bold rounded-lg cursor-pointer transition active:scale-95 flex items-center gap-1.5 shadow-sm"
                               >
-                                 {t('booking.book_now')} <ArrowRight size={12} />
+                                 {t('booking.common.book_now')} <ArrowRight size={12} />
                               </button>
                            </div>
                         )}
@@ -1124,7 +1124,7 @@ const Dashboard = () => {
                                           onClick={() => navigate('/book-equipment', { state: { equipmentId: eq.equipment_id } })}
                                           className="px-3.5 py-2 rounded-lg bg-primary hover:bg-selected text-white text-sm font-bold transition flex items-center gap-1.5 active:scale-95 cursor-pointer shadow-sm"
                                        >
-                                          {t('booking.book_again')} <ArrowRight size={12} />
+                                          {t('booking.common.book_again')} <ArrowRight size={12} />
                                        </button>
                                     </div>
                                  </div>

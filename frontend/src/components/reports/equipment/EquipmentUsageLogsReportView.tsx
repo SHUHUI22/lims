@@ -90,8 +90,8 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
          t('common.date'),
          t('reports.common.time'),
          t('common.laboratory'),
-         t('equipment.equipment'),
-         t('booking.booking_id'),
+         t('equipment.common.equipment'),
+         t('booking.common.booking_id'),
          t('common.user'),
          t('reports.common.user_email'),
          t('common.hours'),
@@ -187,7 +187,7 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
          const periodFormatted = `${formatDateFullMonth(metadata.dateFrom)} - ${formatDateFullMonth(metadata.dateTo)}`;
-         const equipText = resolvedNames.equipment ? `   |   ${t('equipment.equipment')}: ${resolvedNames.equipment}` : '';
+         const equipText = resolvedNames.equipment ? `   |   ${t('equipment.common.equipment')}: ${resolvedNames.equipment}` : '';
          const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('common.laboratory')}: ${resolvedNames.lab}${equipText}   |   ${t('reports.common.period')}: ${periodFormatted}`;
          doc.text(paramText, margin + 4, 33.5);
 
@@ -233,8 +233,8 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
                t('common.date'),
                t('reports.common.time'),
                t('common.laboratory'),
-               t('equipment.equipment'),
-               t('booking.booking_id'),
+               t('equipment.common.equipment'),
+               t('booking.common.booking_id'),
                t('common.user'),
                t('common.hours'),
             ];
@@ -632,8 +632,8 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
                            <th className="px-4 py-4">{t('common.date')}</th>
                            <th className="px-4 py-4">{t('reports.common.time')}</th>
                            <th className="px-4 py-4">{t('common.laboratory')}</th>
-                           <th className="px-4 py-4">{t('equipment.equipment')}</th>
-                           <th className="px-4 py-4">{t('booking.booking_id')}</th>
+                           <th className="px-4 py-4">{t('equipment.common.equipment')}</th>
+                           <th className="px-4 py-4">{t('booking.common.booking_id')}</th>
                            <th className="px-4 py-4">{t('common.user')}</th>
                            <th className="px-4 py-4 text-center">{t('common.hours')}</th>
                         </tr>

@@ -103,12 +103,12 @@ const getFormattedRemark = (remark?: string | null, status?: string, t?: any) =>
    const clean = (remark || '').trim();
    if (!clean) {
       if (status === 'EXPIRED') {
-         return t ? t('booking.expired_before_approval', 'Booking session passed before approval.') : 'Booking session passed before approval.';
+         return t ? t('booking.details.expired_before_approval', 'Booking session passed before approval.') : 'Booking session passed before approval.';
       }
       return null;
    }
    if (clean.toLowerCase() === 'booking_expired' || clean.toLowerCase() === 'booking_expired_remark') {
-      return t ? t('booking.expired_before_approval', 'Booking session passed before approval.') : 'Booking session passed before approval.';
+      return t ? t('booking.details.expired_before_approval', 'Booking session passed before approval.') : 'Booking session passed before approval.';
    }
    if (/^[a-z0-9_]+$/.test(clean) && t) {
       const translated = t(clean);
@@ -170,7 +170,7 @@ export default function BookingDetailsModal({
                   </div>
                   <div>
                      <h2 className="text-xl font-bold text-primary">
-                        {t('booking.booking_details') || 'Booking Details'}
+                        {t('booking.details.booking_details') || 'Booking Details'}
                      </h2>
                   </div>
                </div>
@@ -203,7 +203,7 @@ export default function BookingDetailsModal({
                               </div>
                               <div className="space-y-0.5 min-w-0">
                                  <span className="block text-xs text-secondary font-semibold">
-                                    {t('booking.booking_id') || 'Booking ID'}
+                                    {t('booking.common.booking_id') || 'Booking ID'}
                                  </span>
                                  <code className="text-xs font-mono text-primary font-bold select-all block pt-0.5">
                                     {booking.booking_id}
@@ -235,7 +235,7 @@ export default function BookingDetailsModal({
                               </div>
                               <div className="space-y-0.5 min-w-0">
                                  <span className="block text-xs text-secondary font-semibold">
-                                    {t('equipment.equipment') || 'Equipment'}
+                                    {t('equipment.common.equipment') || 'Equipment'}
                                  </span>
                                  <span className="text-sm font-bold text-primary block leading-snug">
                                     {booking.equipment?.equipment_name || 'N/A'}
@@ -250,7 +250,7 @@ export default function BookingDetailsModal({
                               </div>
                               <div className="space-y-0.5 min-w-0">
                                  <span className="block text-xs text-secondary font-semibold">
-                                    {t('booking.lab_and_location', 'Lab & Location')}
+                                    {t('booking.common.lab_and_location', 'Lab & Location')}
                                  </span>
                                  <span className="text-sm font-bold text-primary block">
                                     {booking.equipment?.lab?.lab_name || 'N/A'}
@@ -270,7 +270,7 @@ export default function BookingDetailsModal({
                               type="button"
                               onClick={() => setShowImagePreview(true)}
                               className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border border-light-gray bg-white shrink-0 shadow-2xs overflow-hidden cursor-zoom-in hover:border-primary hover:shadow-md active:scale-95 transition group self-start sm:self-center"
-                              title={t('equipment.click_to_preview_image') || 'Click to preview image'}
+                              title={t('equipment.common.click_to_preview_image') || 'Click to preview image'}
                               aria-label={booking.equipment.equipment_name ? `${booking.equipment.equipment_name} image preview` : 'Image preview'}
                            >
                               <img
@@ -291,7 +291,7 @@ export default function BookingDetailsModal({
                         {/* Session & Payment Details */}
                         <div className="bg-slate-50 rounded-2xl border border-light-gray p-4 shadow-sm space-y-3.5 flex flex-col h-full">
                            <h3 className="font-bold text-primary text-base border-b border-light-gray pb-2.5 shrink-0">
-                              {t('booking.session_details', 'Session & Payment')}
+                              {t('booking.details.session_details', 'Session & Payment')}
                            </h3>
                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5 flex-1">
                               {/* Session Date & Time */}
@@ -300,7 +300,7 @@ export default function BookingDetailsModal({
                                     <Calendar className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5 min-w-0">
-                                    <span className="block text-xs text-secondary font-semibold">{t('booking.session_date_time', 'Session Date & Time')}</span>
+                                    <span className="block text-xs text-secondary font-semibold">{t('booking.common.session_date_time', 'Session Date & Time')}</span>
                                     <span className="text-sm font-bold text-primary block">{formatDate(booking.start_time)}</span>
                                     <span className="text-secondary text-xs font-normal block">
                                        {new Date(booking.start_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })} - {new Date(booking.end_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}
@@ -315,12 +315,12 @@ export default function BookingDetailsModal({
                                  </div>
                                  <div className="space-y-0.5 min-w-0">
                                     <span className="block text-xs text-secondary font-semibold">
-                                       {t('equipment.charging_type', 'Charging Type')}
+                                       {t('equipment.common.charging_type', 'Charging Type')}
                                     </span>
                                     <span className="text-sm font-bold text-primary block">
                                        {booking.num_samples
-                                          ? `${t('equipment.per_sample', 'Per Sample')} (${booking.num_samples} ${booking.num_samples === 1 ? t('booking.sample', 'sample').toLowerCase() : t('booking.samples', 'samples').toLowerCase()})`
-                                          : t('equipment.per_hour', 'Per Hour')}
+                                          ? `${t('equipment.common.per_sample', 'Per Sample')} (${booking.num_samples} ${booking.num_samples === 1 ? t('booking.common.sample', 'sample').toLowerCase() : t('booking.details.samples', 'samples').toLowerCase()})`
+                                          : t('equipment.common.per_hour', 'Per Hour')}
                                     </span>
                                  </div>
                               </div>
@@ -331,7 +331,7 @@ export default function BookingDetailsModal({
                                     <DollarSign className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5 min-w-0">
-                                    <span className="block text-xs text-secondary font-semibold">{t('booking.cost', 'Cost')}</span>
+                                    <span className="block text-xs text-secondary font-semibold">{t('booking.common.cost', 'Cost')}</span>
                                     <span className="text-sm font-bold text-primary block">RM {Number(booking.cost).toFixed(2)}</span>
                                  </div>
                               </div>
@@ -342,9 +342,9 @@ export default function BookingDetailsModal({
                                     <CreditCard className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5 min-w-0">
-                                    <span className="block text-xs text-secondary font-semibold">{t('booking.payment_method', 'Payment Method')}</span>
+                                    <span className="block text-xs text-secondary font-semibold">{t('booking.common.payment_method', 'Payment Method')}</span>
                                     <span className="text-sm font-bold text-primary block">
-                                       {booking.booking_method === 'CREDIT' ? (t('common.credit') || 'Credit') : (t('booking.payment_proof') || 'Payment Proof')}
+                                       {booking.booking_method === 'CREDIT' ? (t('common.credit') || 'Credit') : (t('booking.common.payment_proof') || 'Payment Proof')}
                                     </span>
                                  </div>
                               </div>
@@ -354,7 +354,7 @@ export default function BookingDetailsModal({
                         {/* User & Academic Project */}
                         <div className="bg-slate-50 rounded-2xl border border-light-gray p-4 shadow-sm space-y-3.5 flex flex-col h-full">
                            <h3 className="font-bold text-primary text-base border-b border-light-gray pb-2.5 shrink-0">
-                              {t('booking.user_and_project', 'User & Project')}
+                              {t('booking.details.user_and_project', 'User & Project')}
                            </h3>
                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5 flex-1">
                               {/* User */}
@@ -392,7 +392,7 @@ export default function BookingDetailsModal({
                                     <BookOpen className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5 min-w-0">
-                                    <span className="block text-xs text-secondary font-semibold">{t('booking.project_title', 'Project Title')}</span>
+                                    <span className="block text-xs text-secondary font-semibold">{t('booking.details.project_title', 'Project Title')}</span>
                                     <span className="text-sm font-bold text-primary block break-words">{booking.project_title || '—'}</span>
                                  </div>
                               </div>
@@ -428,7 +428,7 @@ export default function BookingDetailsModal({
                         {/* Uploaded Documents */}
                         <div className="bg-slate-50 rounded-2xl border border-light-gray p-4 shadow-sm space-y-3.5 flex flex-col h-full">
                            <h3 className="font-bold text-primary text-base border-b border-light-gray pb-2.5 shrink-0">
-                              {t('booking.uploaded_documents', 'Uploaded Documents')}
+                              {t('booking.details.uploaded_documents', 'Uploaded Documents')}
                            </h3>
                            <div className="space-y-3 flex-1 min-h-0 max-h-34 sm:max-h-38 overflow-y-auto thin-scrollbar pr-1">
                               {/* Payment Proof */}
@@ -438,11 +438,11 @@ export default function BookingDetailsModal({
                                        <Receipt className="h-5 w-5 text-secondary" />
                                     </div>
                                     <div className="space-y-1.5 flex-1 min-w-0">
-                                       <span className="block text-xs text-secondary font-semibold">{t('booking.payment_proof', 'Payment Proof')}</span>
+                                       <span className="block text-xs text-secondary font-semibold">{t('booking.common.payment_proof', 'Payment Proof')}</span>
                                        {(() => {
                                           const proof = parsePaymentProof(booking.payment_proof_url);
                                           if (!proof) {
-                                             return <span className="text-xs text-red font-semibold block">{t('booking.missing_proof', 'Missing')}</span>;
+                                             return <span className="text-xs text-red font-semibold block">{t('booking.details.missing_proof', 'Missing')}</span>;
                                           }
                                           return (
                                              <div className="group flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-field/60 hover:bg-white px-3 py-2 text-sm text-primary transition shadow-2xs w-full min-w-0">
@@ -491,7 +491,7 @@ export default function BookingDetailsModal({
                                     <FileText className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-1.5 flex-1 min-w-0">
-                                    <span className="block text-xs text-secondary font-semibold">{t('booking.supporting_document', 'Supporting Document')}</span>
+                                    <span className="block text-xs text-secondary font-semibold">{t('booking.details.supporting_document', 'Supporting Document')}</span>
                                     {parseSupportingDocItems(booking.supporting_document_url).length > 0 ? (
                                        <div className="space-y-1.5 w-full min-w-0">
                                           {parseSupportingDocItems(booking.supporting_document_url).map((doc, idx) => (
@@ -531,7 +531,7 @@ export default function BookingDetailsModal({
                                           ))}
                                        </div>
                                     ) : (
-                                       <span className="text-xs text-secondary italic block">{t('booking.no_supporting_doc', 'None')}</span>
+                                       <span className="text-xs text-secondary italic block">{t('booking.details.no_supporting_doc', 'None')}</span>
                                     )}
 
                                  </div>
@@ -542,7 +542,7 @@ export default function BookingDetailsModal({
                         {/* Activity & Timeline Card */}
                         <div className="bg-slate-50 rounded-2xl border border-light-gray p-4 shadow-sm space-y-3.5 flex flex-col h-full">
                            <h3 className="font-bold text-primary text-base border-b border-light-gray pb-2.5 shrink-0">
-                              {t('booking.activity_timeline', 'Activity & Timeline')}
+                              {t('booking.details.activity_timeline', 'Activity & Timeline')}
                            </h3>
                            <div className="space-y-3 flex-1">
                               {/* Submitted At */}
@@ -551,7 +551,7 @@ export default function BookingDetailsModal({
                                     <Clock className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5 flex-1 min-w-0">
-                                    <span className="block text-xs text-secondary font-semibold">{t('booking.submitted_at', 'Submitted At')}</span>
+                                    <span className="block text-xs text-secondary font-semibold">{t('booking.details.submitted_at', 'Submitted At')}</span>
                                     <span className="text-sm font-bold text-primary block font-mono">{formatDatetime(booking.submitted_at)}</span>
                                  </div>
                               </div>
@@ -562,7 +562,7 @@ export default function BookingDetailsModal({
                                        <Check className="h-5 w-5 text-green" />
                                     </div>
                                     <div className="space-y-0.5 flex-1 min-w-0">
-                                       <span className="block text-xs text-secondary font-semibold">{t('booking.approved_at', 'Approved At')}</span>
+                                       <span className="block text-xs text-secondary font-semibold">{t('booking.details.approved_at', 'Approved At')}</span>
                                        <span className="text-sm font-bold text-primary block font-mono">{formatDatetime(booking.approved_at)}</span>
                                     </div>
                                  </div>
@@ -574,7 +574,7 @@ export default function BookingDetailsModal({
                                        <X className="h-5 w-5 text-red" />
                                     </div>
                                     <div className="space-y-1 flex-1 min-w-0">
-                                       <span className="block text-xs text-secondary font-semibold">{t('booking.rejected_at', 'Rejected At')}</span>
+                                       <span className="block text-xs text-secondary font-semibold">{t('booking.details.rejected_at', 'Rejected At')}</span>
                                        <span className="text-sm font-bold text-primary block font-mono">
                                           {booking.rejected_at ? formatDatetime(booking.rejected_at) : t('common.status_rejected', 'Rejected')}
                                        </span>
@@ -596,7 +596,7 @@ export default function BookingDetailsModal({
                                        <AlertCircle className="h-5 w-5 text-orange" />
                                     </div>
                                     <div className="space-y-0.5 flex-1 min-w-0">
-                                       <span className="block text-xs text-secondary font-semibold">{t('booking.cancelled_at', 'Cancelled At')}</span>
+                                       <span className="block text-xs text-secondary font-semibold">{t('booking.details.cancelled_at', 'Cancelled At')}</span>
                                        <span className="text-sm font-bold text-primary block font-mono">{formatDatetime(booking.cancelled_at)}</span>
                                     </div>
                                  </div>
@@ -608,7 +608,7 @@ export default function BookingDetailsModal({
                                        <AlertCircle className="h-5 w-5 text-slate-600" />
                                     </div>
                                     <div className="space-y-1 flex-1 min-w-0">
-                                       <span className="block text-xs text-secondary font-semibold">{t('booking.expired_at', 'Expired At')}</span>
+                                       <span className="block text-xs text-secondary font-semibold">{t('booking.common.expired_at', 'Expired At')}</span>
                                        <span className="text-sm font-bold text-primary block font-mono">
                                           {booking.expired_at ? formatDatetime(booking.expired_at) : t('common.status_expired', 'Expired')}
                                        </span>
@@ -649,7 +649,7 @@ export default function BookingDetailsModal({
                open={showImagePreview}
                src={resolveAssetUrl(booking.equipment.image_url)}
                alt={booking.equipment.equipment_name}
-               title={booking.equipment.equipment_name || t('equipment.image') || 'Image preview'}
+               title={booking.equipment.equipment_name || t('equipment.common.image') || 'Image preview'}
                onClose={() => setShowImagePreview(false)}
                zIndex="z-[120]"
             />

@@ -97,7 +97,7 @@ export default function MyBookings() {
             }
          }
       } catch (err: any) {
-         setError(t('booking.unable_to_load_bookings'));
+         setError(t('booking.common.unable_to_load_bookings'));
       } finally {
          setLoading(false);
       }
@@ -110,12 +110,12 @@ export default function MyBookings() {
    const handleCancel = (booking: BookingRow) => {
       const isApproved = booking.status === 'APPROVED';
       const confirmMsg = isApproved
-         ? t('booking.confirm_cancel_approved')
-         : t('booking.confirm_cancel_pending');
+         ? t('booking.my_bookings.confirm_cancel_approved')
+         : t('booking.my_bookings.confirm_cancel_pending');
 
       setConfirmModal({
          open: true,
-         title: t('booking.cancel_booking'),
+         title: t('booking.my_bookings.cancel_booking'),
          message: confirmMsg,
          onConfirm: async () => {
             setConfirmModal(null);
@@ -127,7 +127,7 @@ export default function MyBookings() {
                   open: true,
                   type: 'success',
                   title: t('common.status_cancelled'),
-                  message: t('booking.cancel_success'),
+                  message: t('booking.my_bookings.cancel_success'),
                   onClose: () => {
                      loadHistory();
                   }
@@ -136,11 +136,11 @@ export default function MyBookings() {
                const codeKey = apiCodeKey(getApiCode(err));
                const errMsg = codeKey
                   ? t(codeKey)
-                  : t('booking.cancellation_failed_err', { error: err.response?.data?.message || 'error' });
+                  : t('booking.my_bookings.cancellation_failed_err', { error: err.response?.data?.message || 'error' });
                setStatusModal({
                   open: true,
                   type: 'error',
-                  title: t('booking.cancel_booking'),
+                  title: t('booking.my_bookings.cancel_booking'),
                   message: errMsg,
                   onClose: () => {
                      loadHistory();
@@ -241,7 +241,7 @@ export default function MyBookings() {
          <div>
             <h1 className="text-3xl font-bold text-primary">{t('nav.my_bookings')}</h1>
             <p className="mt-1 text-secondary">
-               {t('booking.my_bookings_desc')}
+               {t('booking.my_bookings.my_bookings_desc')}
             </p>
          </div>
 
@@ -261,10 +261,10 @@ export default function MyBookings() {
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                <Inbox size={48} className="mb-2 opacity-40 text-primary" />
                <p className="text-lg font-bold text-secondary">
-                  {t('booking.no_bookings_found', 'No bookings found')}
+                  {t('booking.my_bookings.no_bookings_found', 'No bookings found')}
                </p>
                <p className="text-sm font-medium text-secondary mt-1">
-                  {t('booking.no_bookings_submitted_sub', "You haven't made any equipment bookings yet.")}
+                  {t('booking.my_bookings.no_bookings_submitted_sub', "You haven't made any equipment bookings yet.")}
                </p>
             </div>
          ) : (
@@ -280,7 +280,7 @@ export default function MyBookings() {
                            setSearchQuery(e.target.value);
                            setPage(1);
                         }}
-                        placeholder={t('booking.search_booking_placeholder')}
+                        placeholder={t('booking.common.search_booking_placeholder')}
                         className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
                      />
                      <Search
@@ -394,13 +394,13 @@ export default function MyBookings() {
                      <Inbox size={48} className="mb-2 opacity-40 text-primary" />
                      <p className="text-lg font-bold text-secondary">
                         {hasActiveFilters
-                           ? t('booking.no_bookings_match_filter', 'No bookings match the filter criteria.')
-                           : t('booking.no_bookings_found', 'No bookings found')}
+                           ? t('booking.my_bookings.no_bookings_match_filter', 'No bookings match the filter criteria.')
+                           : t('booking.my_bookings.no_bookings_found', 'No bookings found')}
                      </p>
                      <p className="text-sm font-medium text-secondary mt-1">
                         {hasActiveFilters
                            ? t('common.try_clearing_filters', 'Try clearing filters or changing your search term.')
-                           : t('booking.no_bookings_submitted_sub', "You haven't made any equipment bookings yet.")}
+                           : t('booking.my_bookings.no_bookings_submitted_sub', "You haven't made any equipment bookings yet.")}
                      </p>
                   </div>
                ) : (
@@ -409,11 +409,11 @@ export default function MyBookings() {
                         <table className="w-full text-left border-collapse">
                            <thead>
                               <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                                 <th className="px-4 py-4">{t('booking.booking_id') || 'Booking ID'}</th>
-                                 <th className="px-4 py-4">{t('booking.table_equipment_lab') || 'Equipment & Lab'}</th>
-                                 <th className="px-4 py-4">{t('booking.session_date_time') || 'Session Date & Time'}</th>
-                                 <th className="px-4 py-4">{t('booking.cost')}</th>
-                                 <th className="px-4 py-4">{t('booking.method')}</th>
+                                 <th className="px-4 py-4">{t('booking.common.booking_id') || 'Booking ID'}</th>
+                                 <th className="px-4 py-4">{t('booking.common.table_equipment_lab') || 'Equipment & Lab'}</th>
+                                 <th className="px-4 py-4">{t('booking.common.session_date_time') || 'Session Date & Time'}</th>
+                                 <th className="px-4 py-4">{t('booking.common.cost')}</th>
+                                 <th className="px-4 py-4">{t('booking.common.method')}</th>
                                  <th className="px-4 py-4 text-center">{t('common.status')}</th>
                                  <th className="px-4 py-4 text-center">{t('common.actions')}</th>
                               </tr>
@@ -465,7 +465,7 @@ export default function MyBookings() {
                                           RM {Number(b.cost).toFixed(2)}
                                        </td>
                                        <td className="px-4 py-4 align-middle font-semibold text-xs text-primary whitespace-nowrap">
-                                          {b.booking_method === 'CREDIT' ? t('common.credit') : t('booking.payment_proof')}
+                                          {b.booking_method === 'CREDIT' ? t('common.credit') : t('booking.common.payment_proof')}
                                        </td>
                                        <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
                                           <span className={`inline-flex items-center justify-center font-bold w-28 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${getStatusBadgeStyle(b.status)}`}>
@@ -520,7 +520,7 @@ export default function MyBookings() {
                   onClick={handleContactPic}
                   className="px-4 py-2 border border-primary/30 bg-white text-primary hover:bg-primary/5 hover:border-primary text-sm font-bold rounded-lg cursor-pointer flex items-center gap-1.5 active:scale-95 transition shadow-2xs"
                >
-                  <Mail size={14} /> {t('booking.contact_pic')}
+                  <Mail size={14} /> {t('booking.my_bookings.contact_pic')}
                </button>
             )}
 
@@ -531,7 +531,7 @@ export default function MyBookings() {
                    onClick={handleBookAgain}
                    className="px-4 py-2 bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer flex items-center gap-1.5 active:scale-95 transition"
                 >
-                   {t('booking.book_again')}
+                   {t('booking.common.book_again')}
                 </button>
              )}
 
@@ -541,7 +541,7 @@ export default function MyBookings() {
                    onClick={handleModalModify}
                    className="px-4 py-2 bg-light-indigo text-indigo hover:bg-light-gray text-sm font-bold rounded-lg cursor-pointer flex items-center gap-1.5 active:scale-95 transition"
                 >
-                   {t('booking.modify_booking')}
+                   {t('booking.my_bookings.modify_booking')}
                 </button>
              )}
 
@@ -552,7 +552,7 @@ export default function MyBookings() {
                    onClick={handleModalCancel}
                    className="px-4 py-2 bg-red-max text-white hover:bg-red text-sm font-bold rounded-lg cursor-pointer flex items-center gap-1.5 active:scale-95 transition"
                 >
-                   {t('booking.cancel_booking')}
+                   {t('booking.my_bookings.cancel_booking')}
                 </button>
              )}
           </BookingDetailsModal>

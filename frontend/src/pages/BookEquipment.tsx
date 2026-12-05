@@ -597,8 +597,8 @@ export default function BookEquipment() {
             setStatusModal({
                open: true,
                type: 'error',
-               title: t('booking.booking_failed_title'),
-               message: t('booking.booking_cannot_be_accommodated') || 'The selected booking cannot be accommodated. Please choose an earlier start time or different time slot or reduce the number of samples.',
+               title: t('booking.book.booking_failed_title'),
+               message: t('booking.book.booking_cannot_be_accommodated') || 'The selected booking cannot be accommodated. Please choose an earlier start time or different time slot or reduce the number of samples.',
             });
          }
       } else {
@@ -611,7 +611,7 @@ export default function BookEquipment() {
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('booking.booking_failed_title'),
+            title: t('booking.book.booking_failed_title'),
             message: 'This slot is no longer available. Please select another slot.',
          });
          return;
@@ -631,8 +631,8 @@ export default function BookEquipment() {
             setStatusModal({
                open: true,
                type: 'error',
-               title: t('booking.booking_failed_title'),
-               message: t('booking.booking_cannot_be_accommodated') || 'The selected booking cannot be accommodated. Please choose an earlier start time or different time slot or reduce the number of samples.',
+               title: t('booking.book.booking_failed_title'),
+               message: t('booking.book.booking_cannot_be_accommodated') || 'The selected booking cannot be accommodated. Please choose an earlier start time or different time slot or reduce the number of samples.',
             });
             return;
          }
@@ -643,8 +643,8 @@ export default function BookEquipment() {
             setStatusModal({
                open: true,
                type: 'error',
-               title: t('booking.booking_failed_title'),
-               message: t('booking.booking_cannot_be_accommodated') || 'The selected booking cannot be accommodated. Please choose an earlier start time or different time slot or reduce the number of samples.',
+               title: t('booking.book.booking_failed_title'),
+               message: t('booking.book.booking_cannot_be_accommodated') || 'The selected booking cannot be accommodated. Please choose an earlier start time or different time slot or reduce the number of samples.',
             });
             return;
          }
@@ -663,8 +663,8 @@ export default function BookEquipment() {
             setStatusModal({
                open: true,
                type: 'error',
-               title: t('booking.booking_failed_title'),
-               message: t('booking.booking_cannot_be_accommodated') || 'The selected booking cannot be accommodated. Please choose an earlier start time or different time slot or reduce the number of samples.',
+               title: t('booking.book.booking_failed_title'),
+               message: t('booking.book.booking_cannot_be_accommodated') || 'The selected booking cannot be accommodated. Please choose an earlier start time or different time slot or reduce the number of samples.',
             });
             return;
          }
@@ -675,8 +675,8 @@ export default function BookEquipment() {
                setStatusModal({
                   open: true,
                   type: 'error',
-                  title: t('booking.booking_failed_title'),
-                  message: t('booking.range_contains_unavailable_err') || 'The selected range contains unavailable time slots.',
+                  title: t('booking.book.booking_failed_title'),
+                  message: t('booking.book.range_contains_unavailable_err') || 'The selected range contains unavailable time slots.',
                });
                return;
             }
@@ -712,8 +712,8 @@ export default function BookEquipment() {
             setStatusModal({
                open: true,
                type: 'error',
-               title: t('booking.booking_failed_title'),
-               message: t('booking.max_hours_limit_err', { max: maxHours }),
+               title: t('booking.book.booking_failed_title'),
+               message: t('booking.book.max_hours_limit_err', { max: maxHours }),
             });
             return;
          }
@@ -724,8 +724,8 @@ export default function BookEquipment() {
                setStatusModal({
                   open: true,
                   type: 'error',
-                  title: t('booking.booking_failed_title'),
-                  message: t('booking.range_contains_unavailable_err'),
+                  title: t('booking.book.booking_failed_title'),
+                  message: t('booking.book.range_contains_unavailable_err'),
                });
                return;
             }
@@ -745,8 +745,8 @@ export default function BookEquipment() {
             setStatusModal({
                open: true,
                type: 'error',
-               title: t('booking.booking_failed_title'),
-               message: t('booking.max_hours_limit_err', { max: maxHours }),
+               title: t('booking.book.booking_failed_title'),
+               message: t('booking.book.max_hours_limit_err', { max: maxHours }),
             });
             return;
          }
@@ -757,8 +757,8 @@ export default function BookEquipment() {
                setStatusModal({
                   open: true,
                   type: 'error',
-                  title: t('booking.booking_failed_title'),
-                  message: t('booking.range_contains_unavailable_err'),
+                  title: t('booking.book.booking_failed_title'),
+                  message: t('booking.book.range_contains_unavailable_err'),
                });
                return;
             }
@@ -825,15 +825,15 @@ export default function BookEquipment() {
    const handleBookNowSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
       if (!agreedTerms) {
-         setFormError(t('booking.agree_terms_err'));
+         setFormError(t('booking.book.agree_terms_err'));
          return;
       }
       if (!projectTitle.trim() || (isInternal && !supervisor.trim())) {
-         setFormError(t('booking.project_title_supervisor_req_err'));
+         setFormError(t('booking.book.project_title_supervisor_req_err'));
          return;
       }
       if (bookingMethod === 'PAYMENT_PROOF' && !paymentProof) {
-         setFormError(t('booking.payment_receipt_req_err'));
+         setFormError(t('booking.book.payment_receipt_req_err'));
          return;
       }
 
@@ -886,25 +886,25 @@ export default function BookEquipment() {
             setStatusModal({
                open: true,
                type: 'success',
-               title: t('booking.modify_success_title'),
-               message: t('booking.modify_success'),
+               title: t('booking.book.modify_success_title'),
+               message: t('booking.book.modify_success'),
             });
          } else {
             await createBooking(formData);
             setStatusModal({
                open: true,
                type: 'success',
-               title: t('booking.booking_success_title'),
-               message: t('booking.booking_success_message'),
+               title: t('booking.book.booking_success_title'),
+               message: t('booking.book.booking_success_message'),
             });
          }
       } catch (err: any) {
-         const errMsg = getApiErrorMessage(t, err, 'booking.booking_failed_message');
+         const errMsg = getApiErrorMessage(t, err, 'booking.book.booking_failed_message');
          setFormError(errMsg);
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('booking.booking_failed_title'),
+            title: t('booking.book.booking_failed_title'),
             message: errMsg,
          });
       } finally {
@@ -928,7 +928,7 @@ export default function BookEquipment() {
             <div>
                <h1 className="text-3xl font-bold text-primary">{t('nav.book_equipment')}</h1>
                <p className="mt-1 text-secondary">
-                  {t('booking.book_equipment_description')}
+                  {t('booking.book.book_equipment_description')}
                </p>
             </div>
 
@@ -938,7 +938,7 @@ export default function BookEquipment() {
                <div className="relative flex-1 min-w-[240px]">
                   <input
                      type="text"
-                     placeholder={t('booking.search_equipment')}
+                     placeholder={t('booking.book.search_equipment')}
                      value={searchQuery}
                      onChange={(e) => setSearchQuery(e.target.value)}
                      className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
@@ -973,7 +973,7 @@ export default function BookEquipment() {
             {/* Equipment Grid */}
             {filteredEquipments.length === 0 ? (
                <div className="flex h-64 flex-col items-center justify-center rounded-2xl bg-white shadow-sm text-secondary border border-light-gray">
-                  <p className="text-lg">{t('equipment.no_equipment_found')}</p>
+                  <p className="text-lg">{t('equipment.common.no_equipment_found')}</p>
                </div>
             ) : (
                <div className="thin-scrollbar flex-1 overflow-y-auto min-h-0 pr-1 py-1">
@@ -998,8 +998,8 @@ export default function BookEquipment() {
                         const getStatusLabel = (status: string) => {
                            switch (status) {
                               case 'ACTIVE': return t('common.active', 'Active');
-                              case 'MAINTENANCE': return t('equipment.maintenance', 'Maintenance');
-                              case 'CALIBRATION': return t('equipment.calibration', 'Calibration');
+                              case 'MAINTENANCE': return t('equipment.common.maintenance', 'Maintenance');
+                              case 'CALIBRATION': return t('equipment.common.calibration', 'Calibration');
                               case 'IN_BREAKDOWN': return 'In Breakdown';
                               default:
                                  return status
@@ -1038,8 +1038,8 @@ export default function BookEquipment() {
                                  </div>
                                  <div className="flex items-center justify-between pt-2.5">
                                     <div>
-                                       <div className="text-xs text-secondary font-semibold">{t('booking.rate')}</div>
-                                       <div className="font-bold text-primary">RM {Number(rate || 0).toFixed(2)} <span className="text-xs text-secondary font-medium">/ {isEquipSample ? (t('booking.sample') || 'Sample') : (t('booking.hour') || 'Hour')}</span></div>
+                                       <div className="text-xs text-secondary font-semibold">{t('booking.book.rate')}</div>
+                                       <div className="font-bold text-primary">RM {Number(rate || 0).toFixed(2)} <span className="text-xs text-secondary font-medium">/ {isEquipSample ? (t('booking.common.sample') || 'Sample') : (t('booking.book.hour') || 'Hour')}</span></div>
                                     </div>
                                     <button
                                        onClick={() => {
@@ -1052,7 +1052,7 @@ export default function BookEquipment() {
                                        disabled={disabled}
                                        className={`px-5 py-2.5 rounded-xl font-bold text-sm shadow-xs transition-all ${disabled ? 'bg-light-gray text-secondary cursor-not-allowed shadow-none' : 'bg-primary text-white hover:bg-selected active:scale-95 cursor-pointer'}`}
                                     >
-                                       {t('booking.book')}
+                                       {t('booking.book.book')}
                                     </button>
                                  </div>
                               </div>
@@ -1099,8 +1099,8 @@ export default function BookEquipment() {
                   <ChevronLeft size={20} />
                </button>
                <div>
-                  <h1 className="text-3xl font-bold text-primary mb-1">{t('booking.step_1_title')}</h1>
-                  <p className="text-sm text-secondary">{t('booking.step_1_desc')}</p>
+                  <h1 className="text-3xl font-bold text-primary mb-1">{t('booking.book.step_1_title')}</h1>
+                  <p className="text-sm text-secondary">{t('booking.book.step_1_desc')}</p>
                </div>
             </div>
 
@@ -1118,7 +1118,7 @@ export default function BookEquipment() {
                                  disabled={!selectedEquipment.image_url}
                                  className="h-[74px] w-[74px] shrink-0 overflow-hidden rounded-2xl border border-light-gray bg-field flex items-center justify-center transition hover:border-primary hover:shadow-md active:scale-95 disabled:cursor-default disabled:hover:border-light-gray disabled:hover:shadow-none cursor-zoom-in shadow-2xs group"
                                  aria-label={selectedEquipment.image_url ? `${selectedEquipment.equipment_name} image preview` : 'No image available'}
-                                 title={t('equipment.click_to_preview_image')}
+                                 title={t('equipment.common.click_to_preview_image')}
                               >
                                  <img
                                     src={resolveAssetUrl(selectedEquipment.image_url)}
@@ -1148,15 +1148,15 @@ export default function BookEquipment() {
                            {/* Rate & Max Samples Card */}
                            <div className="grid grid-cols-2 gap-3">
                               <div className="bg-field p-2.5 rounded-lg text-center">
-                                 <div className="text-xs text-secondary font-semibold">{t('booking.rate')}</div>
+                                 <div className="text-xs text-secondary font-semibold">{t('booking.book.rate')}</div>
                                  <div className="font-bold text-primary text-sm mt-0.5">
-                                    RM {Number(rate || 0).toFixed(2)} / {t('booking.sample') || 'Sample'}
+                                    RM {Number(rate || 0).toFixed(2)} / {t('booking.common.sample') || 'Sample'}
                                  </div>
                               </div>
                               <div className="bg-field p-2.5 rounded-lg text-center">
-                                 <div className="text-xs text-secondary font-semibold">{t('equipment.max_samples_per_day')}</div>
+                                 <div className="text-xs text-secondary font-semibold">{t('equipment.common.max_samples_per_day')}</div>
                                  <div className="font-bold text-primary text-sm mt-0.5">
-                                    {selectedEquipment.max_samples_per_day ? `${selectedEquipment.max_samples_per_day}` : t('booking.no_limit')}
+                                    {selectedEquipment.max_samples_per_day ? `${selectedEquipment.max_samples_per_day}` : t('booking.book.no_limit')}
                                  </div>
                               </div>
                            </div>
@@ -1165,7 +1165,7 @@ export default function BookEquipment() {
                            <div className="grid grid-cols-2 gap-3">
                               <div className="bg-field p-2.5 rounded-lg text-center flex flex-col justify-between">
                                  <label className="block text-xs font-semibold text-secondary">
-                                    {t('booking.num_samples')}
+                                    {t('booking.common.num_samples')}
                                  </label>
                                  <div className="flex items-center gap-1.5 justify-center w-full mt-1.5">
                                     <button
@@ -1190,7 +1190,7 @@ export default function BookEquipment() {
                                  </div>
                               </div>
                               <div className="bg-field p-2.5 rounded-lg text-center flex flex-col justify-between">
-                                 <div className="text-xs text-secondary font-semibold">{t('equipment.avg_duration_per_sample')}</div>
+                                 <div className="text-xs text-secondary font-semibold">{t('equipment.common.avg_duration_per_sample')}</div>
                                  <div className="font-bold text-primary text-sm mt-1.5 h-7 flex items-center justify-center">
                                     {selectedEquipment.avg_duration_per_sample ? `${selectedEquipment.avg_duration_per_sample}h` : '-'}
                                  </div>
@@ -1204,15 +1204,15 @@ export default function BookEquipment() {
                            return (
                               <div className="mb-4">
                                  <div className="text-xs text-secondary font-semibold mb-1.5">
-                                    {t('booking.available_processing_slots')}
+                                    {t('booking.book.available_processing_slots')}
                                  </div>
                                  <div className="overflow-x-auto rounded-xl border border-light-gray bg-white max-h-28 overflow-y-auto thin-scrollbar">
                                     <table className="w-full text-left text-xs">
                                        <thead>
                                           <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                                             <th className="px-3 py-2">{t('booking.time_range')}</th>
-                                             <th className="px-3 py-2 text-center">{t('equipment.max_sample_capacity')}</th>
-                                             <th className="px-3 py-2 text-center">{t('booking.remaining')}</th>
+                                             <th className="px-3 py-2">{t('booking.book.time_range')}</th>
+                                             <th className="px-3 py-2 text-center">{t('equipment.common.max_sample_capacity')}</th>
+                                             <th className="px-3 py-2 text-center">{t('booking.book.remaining')}</th>
                                           </tr>
                                        </thead>
                                        <tbody className="divide-y divide-light-gray/60 text-xs text-primary font-semibold">
@@ -1254,9 +1254,9 @@ export default function BookEquipment() {
 
                         {/* Fixed 6-row Description for Sample */}
                         <div className="flex flex-col">
-                           <h3 className="text-xs text-secondary font-semibold mb-1.5">{t('equipment.item_description')}</h3>
+                           <h3 className="text-xs text-secondary font-semibold mb-1.5">{t('equipment.common.item_description')}</h3>
                            <div className="thin-scrollbar h-[125px] max-h-[125px] text-xs text-primary font-mono overflow-y-auto bg-field/60 p-3 rounded-xl border border-light-gray leading-relaxed">
-                              {selectedEquipment.item_description || t('equipment.no_description_available')}
+                              {selectedEquipment.item_description || t('equipment.common.no_description_available')}
                            </div>
                         </div>
                      </div>
@@ -1270,7 +1270,7 @@ export default function BookEquipment() {
                               disabled={!selectedEquipment.image_url}
                               className="w-full h-44 shrink-0 overflow-hidden rounded-2xl border border-light-gray bg-field flex items-center justify-center transition hover:border-primary hover:shadow-md active:scale-98 disabled:cursor-default disabled:hover:border-light-gray disabled:hover:shadow-none cursor-zoom-in shadow-2xs group"
                               aria-label={selectedEquipment.image_url ? `${selectedEquipment.equipment_name} image preview` : 'No image available'}
-                              title={t('equipment.click_to_preview_image')}
+                              title={t('equipment.common.click_to_preview_image')}
                            >
                               <img
                                  src={resolveAssetUrl(selectedEquipment.image_url)}
@@ -1297,24 +1297,24 @@ export default function BookEquipment() {
                         {/* Rate & Max Hours Card */}
                         <div className="grid grid-cols-2 gap-3 py-2">
                            <div className="bg-field p-2.5 rounded-lg text-center">
-                              <div className="text-xs text-secondary font-semibold">{t('booking.rate')}</div>
+                              <div className="text-xs text-secondary font-semibold">{t('booking.book.rate')}</div>
                               <div className="font-bold text-primary text-sm mt-0.5">
-                                 RM {Number(rate || 0).toFixed(2)} / {t('booking.hour') || 'Hour'}
+                                 RM {Number(rate || 0).toFixed(2)} / {t('booking.book.hour') || 'Hour'}
                               </div>
                            </div>
                            <div className="bg-field p-2.5 rounded-lg text-center">
-                              <div className="text-xs text-secondary font-semibold">{t('equipment.max_hours_slot')}</div>
+                              <div className="text-xs text-secondary font-semibold">{t('equipment.common.max_hours_slot')}</div>
                               <div className="font-bold text-primary text-sm mt-0.5">
-                                 {selectedEquipment.max_hours_slot ? `${selectedEquipment.max_hours_slot}h` : t('booking.no_limit')}
+                                 {selectedEquipment.max_hours_slot ? `${selectedEquipment.max_hours_slot}h` : t('booking.book.no_limit')}
                               </div>
                            </div>
                         </div>
 
                         {/* Fixed 10-row Description for Hourly */}
                         <div className="flex flex-col">
-                           <h3 className="text-xs text-secondary font-semibold mb-1.5">{t('equipment.item_description')}</h3>
+                           <h3 className="text-xs text-secondary font-semibold mb-1.5">{t('equipment.common.item_description')}</h3>
                            <div className="thin-scrollbar h-[175px] max-h-[175px] text-xs text-primary font-mono overflow-y-auto bg-field/60 p-3 rounded-xl border border-light-gray leading-relaxed">
-                              {selectedEquipment.item_description || t('equipment.no_description_available')}
+                              {selectedEquipment.item_description || t('equipment.common.no_description_available')}
                            </div>
                         </div>
                      </div>
@@ -1323,7 +1323,7 @@ export default function BookEquipment() {
                   {selectedEquipment.pic_name && (
                      <div className="mt-4 bg-field p-2.5 rounded-lg text-center">
                         <div className="text-xs text-secondary font-semibold">
-                           {t('booking.responsible_pic', 'Responsible PIC')}
+                           {t('booking.book.responsible_pic', 'Responsible PIC')}
                         </div>
                         <div className="font-bold text-primary text-xs mt-1 flex items-center justify-center gap-1.5 flex-wrap">
                            <User size={13} className="shrink-0 text-secondary" />
@@ -1495,7 +1495,7 @@ export default function BookEquipment() {
                            </div>
                            <div className="flex items-center gap-1.5">
                               <span className="w-6 h-4 rounded bg-amber-50 border border-amber-300 inline-flex items-center justify-center shrink-0 text-[10px] text-amber-700 font-bold">⚠️</span>
-                              <span className="text-secondary">{t('booking.previous_selected_unavailable')}</span>
+                              <span className="text-secondary">{t('booking.book.previous_selected_unavailable')}</span>
                            </div>
                         </>
                      )}
@@ -1520,7 +1520,7 @@ export default function BookEquipment() {
                            <Calendar size={22} />
                         </div>
                         <div>
-                           <div className="text-xs text-light-gray font-medium">{t('booking.selected_schedule')}</div>
+                           <div className="text-xs text-light-gray font-medium">{t('booking.book.selected_schedule')}</div>
                            {selectedSlot ? (
                               <div className="font-bold text-yellow text-sm mt-0.5">
                                  {formatDate(selectedSlot.date.toISOString())} @ {getSelectedTimeRangeStr()}
@@ -1559,7 +1559,7 @@ export default function BookEquipment() {
                open={showImagePreview}
                src={resolveAssetUrl(selectedEquipment?.image_url)}
                alt={selectedEquipment?.equipment_name || ''}
-               title={t('equipment.image') || 'Image preview'}
+               title={t('equipment.common.image') || 'Image preview'}
                onClose={() => setShowImagePreview(false)}
             />
          </div>
@@ -1585,8 +1585,8 @@ export default function BookEquipment() {
                <ChevronLeft size={20} />
             </button>
             <div>
-               <h1 className="text-3xl font-bold text-primary mb-1">{t('booking.step_2_title')}</h1>
-               <p className="text-sm text-secondary">{t('booking.step_2_desc')}</p>
+               <h1 className="text-3xl font-bold text-primary mb-1">{t('booking.book.step_2_title')}</h1>
+               <p className="text-sm text-secondary">{t('booking.book.step_2_desc')}</p>
             </div>
          </div>
 
@@ -1595,7 +1595,7 @@ export default function BookEquipment() {
             <div className="bg-white rounded-2xl p-5 shadow-sm border border-light-gray flex flex-col justify-between h-full min-h-0">
                <div className="overflow-y-auto thin-scrollbar pr-1">
                   <h3 className="font-bold text-primary text-lg border-b border-light-gray pb-3">
-                     {t('booking.booking_summary')}
+                     {t('booking.book.booking_summary')}
                   </h3>
 
                   <div className="space-y-4 mt-4">
@@ -1605,7 +1605,7 @@ export default function BookEquipment() {
                            <Microscope className="h-5 w-5 text-secondary" />
                         </div>
                         <div className="space-y-0.5">
-                           <span className="block text-xs text-secondary font-semibold">{t('equipment.equipment')}</span>
+                           <span className="block text-xs text-secondary font-semibold">{t('equipment.common.equipment')}</span>
                            <span className="text-sm font-bold text-primary block">{selectedEquipment.equipment_name}</span>
                         </div>
                      </div>
@@ -1616,7 +1616,7 @@ export default function BookEquipment() {
                            <MapPin className="h-5 w-5 text-secondary" />
                         </div>
                         <div className="space-y-0.5">
-                           <span className="block text-xs text-secondary font-semibold">{t('booking.lab_and_location', 'Lab & Location')}</span>
+                           <span className="block text-xs text-secondary font-semibold">{t('booking.common.lab_and_location', 'Lab & Location')}</span>
                            <span className="text-sm font-bold text-primary block">
                               {selectedEquipment.lab_name || 'N/A'}
                               {selectedEquipment.lab_location ? ` @ ${selectedEquipment.lab_location}` : ''}
@@ -1630,7 +1630,7 @@ export default function BookEquipment() {
                            <Calendar className="h-5 w-5 text-secondary" />
                         </div>
                         <div className="space-y-0.5">
-                           <span className="block text-xs text-secondary font-semibold">{t('booking.session_date', 'Session Date')}</span>
+                           <span className="block text-xs text-secondary font-semibold">{t('booking.common.session_date', 'Session Date')}</span>
                            <span className="text-sm font-bold text-primary block">{formatDate(selectedSlot!.date.toISOString())}</span>
                         </div>
                      </div>
@@ -1641,7 +1641,7 @@ export default function BookEquipment() {
                            <Clock className="h-5 w-5 text-secondary" />
                         </div>
                         <div className="space-y-0.5">
-                           <span className="block text-xs text-secondary font-semibold">{t('booking.session_time', 'Session Time')}</span>
+                           <span className="block text-xs text-secondary font-semibold">{t('booking.common.session_time', 'Session Time')}</span>
                            <span className="text-sm font-bold text-primary block">{getSelectedTimeRangeStr()}</span>
                         </div>
                      </div>
@@ -1652,9 +1652,9 @@ export default function BookEquipment() {
                            <DollarSign className="h-5 w-5 text-secondary" />
                         </div>
                         <div className="space-y-0.5">
-                           <span className="block text-xs text-secondary font-semibold">{t('booking.rate')}</span>
+                           <span className="block text-xs text-secondary font-semibold">{t('booking.book.rate')}</span>
                            <span className="text-sm font-bold text-primary block">
-                              RM {getRate().toFixed(2)} / {isSampleType ? (t('booking.sample') || 'Sample') : (t('booking.hour') || 'Hour')}
+                              RM {getRate().toFixed(2)} / {isSampleType ? (t('booking.common.sample') || 'Sample') : (t('booking.book.hour') || 'Hour')}
                            </span>
                         </div>
                      </div>
@@ -1666,7 +1666,7 @@ export default function BookEquipment() {
                               <TestTubeDiagonal className="h-5 w-5 text-secondary" />
                            </div>
                            <div className="space-y-0.5">
-                              <span className="block text-xs text-secondary font-semibold">{t('booking.num_samples', 'Number of Samples')}</span>
+                              <span className="block text-xs text-secondary font-semibold">{t('booking.common.num_samples', 'Number of Samples')}</span>
                               <span className="text-sm font-bold text-primary block">{effectiveNumSamples}</span>
                            </div>
                         </div>
@@ -1676,9 +1676,9 @@ export default function BookEquipment() {
                               <Timer className="h-5 w-5 text-secondary" />
                            </div>
                            <div className="space-y-0.5">
-                              <span className="block text-xs text-secondary font-semibold">{t('booking.duration', 'Duration')}</span>
+                              <span className="block text-xs text-secondary font-semibold">{t('booking.common.duration', 'Duration')}</span>
                               <span className="text-sm font-bold text-primary block">
-                                 {getSelectedHours()} {getSelectedHours() === 1 ? (t('booking.hour') || 'Hour') : (t('common.hours') || 'Hours')}
+                                 {getSelectedHours()} {getSelectedHours() === 1 ? (t('booking.book.hour') || 'Hour') : (t('common.hours') || 'Hours')}
                               </span>
                            </div>
                         </div>
@@ -1688,7 +1688,7 @@ export default function BookEquipment() {
 
                <div className="border-t border-light-gray pt-4 mt-6 shrink-0">
                   <div>
-                     <div className="text-xs text-secondary font-semibold">{t('booking.total_amount')}</div>
+                     <div className="text-xs text-secondary font-semibold">{t('booking.book.total_amount')}</div>
                      <div className="text-2xl font-bold text-primary mt-0.5">RM {totalCost.toFixed(2)}</div>
                   </div>
                </div>
@@ -1833,7 +1833,7 @@ export default function BookEquipment() {
                      {/* Supporting Document */}
                      <div className="space-y-2">
                         <label className="block text-xs text-secondary font-semibold">
-                           {t('booking.supporting_document_opt')}
+                           {t('booking.book.supporting_document_opt')}
                         </label>
                         {supportingDocs.length > 0 ? (
                            <div className="space-y-2">
@@ -1859,7 +1859,7 @@ export default function BookEquipment() {
                                              type="button"
                                              onClick={() => handleOpenInNewTab(doc)}
                                              className="text-secondary/70 hover:text-primary transition p-1 rounded hover:bg-light-gray/60 cursor-pointer"
-                                             title={t('booking.open_file_new_tab', 'Open file in new tab')}
+                                             title={t('booking.common.open_file_new_tab', 'Open file in new tab')}
                                           >
                                              <ExternalLink size={13} />
                                           </button>
@@ -1867,7 +1867,7 @@ export default function BookEquipment() {
                                              type="button"
                                              onClick={() => setSupportingDocs((prev) => prev.filter((_, i) => i !== idx))}
                                              className="text-secondary/70 hover:text-red transition p-1 rounded hover:bg-light-red/30 cursor-pointer ml-1"
-                                             title={t('booking.remove_file', 'Remove file')}
+                                             title={t('booking.common.remove_file', 'Remove file')}
                                           >
                                              <X size={13} />
                                           </button>
@@ -1880,7 +1880,7 @@ export default function BookEquipment() {
                                  <div className="relative border border-dashed border-light-gray hover:border-primary rounded-xl px-3 py-2 flex items-center justify-center gap-2 transition bg-slate-50/50 hover:bg-slate-50 cursor-pointer group">
                                     <Plus size={14} className="text-secondary group-hover:text-primary transition-colors shrink-0" />
                                     <span className="text-xs font-semibold text-secondary group-hover:text-primary transition-colors">
-                                       {t('booking.add_more_files', 'Add more documents')}
+                                       {t('booking.book.add_more_files', 'Add more documents')}
                                     </span>
                                     <input
                                        type="file"
@@ -1922,7 +1922,7 @@ export default function BookEquipment() {
                      {/* Payment Method */}
                      <div className="space-y-2">
                         <label className="block text-xs text-secondary font-semibold">
-                           {t('booking.payment_method')} <span className="text-red">*</span>
+                           {t('booking.common.payment_method')} <span className="text-red">*</span>
                         </label>
 
                         {/* Interactive Method Selection Cards */}
@@ -1947,7 +1947,7 @@ export default function BookEquipment() {
                                        </span>
                                        {!isCreditSufficient && (
                                           <span className="inline-flex items-center justify-center font-bold px-2 py-0.5 leading-none rounded-full text-xs border whitespace-nowrap bg-light-red text-red border-red/20 shrink-0">
-                                             {t('booking.insufficient')}
+                                             {t('booking.book.insufficient')}
                                           </span>
                                        )}
                                     </div>
@@ -1976,7 +1976,7 @@ export default function BookEquipment() {
                                     <Receipt size={16} />
                                  </div>
                                  <span className="text-xs font-bold text-primary truncate">
-                                    {t('booking.upload_payment_receipt')}
+                                    {t('booking.book.upload_payment_receipt')}
                                  </span>
                               </div>
                               <input
@@ -2000,7 +2000,7 @@ export default function BookEquipment() {
                            >
                               <div className="flex justify-between items-center">
                                  <span className="text-xs text-secondary font-semibold">
-                                    {t('booking.credit_balance_label', 'Credit Balance')}
+                                    {t('booking.book.credit_balance_label', 'Credit Balance')}
                                  </span>
                                  <span
                                     className={`inline-flex items-center justify-center font-bold px-3 py-1 leading-none rounded-full text-xs border whitespace-nowrap ${isCreditSufficient
@@ -2008,7 +2008,7 @@ export default function BookEquipment() {
                                        : 'bg-light-red text-red border border-red/20'
                                        }`}
                                  >
-                                    {t(isCreditSufficient ? 'booking.sufficient' : 'booking.insufficient')}
+                                    {t(isCreditSufficient ? 'booking.book.sufficient' : 'booking.book.insufficient')}
                                  </span>
                               </div>
 
@@ -2018,12 +2018,12 @@ export default function BookEquipment() {
                                        RM {availableCredit.toFixed(2)}
                                     </span>
                                     <span className="text-xs text-secondary font-medium ml-1.5">
-                                       {t('booking.available_lower', 'available')}
+                                       {t('booking.book.available_lower', 'available')}
                                     </span>
                                  </div>
                                  {pendingHold > 0 && (
                                     <span className="text-xs text-secondary font-medium">
-                                       RM {pendingHold.toFixed(2)} {t('booking.on_hold', 'on hold')}
+                                       RM {pendingHold.toFixed(2)} {t('booking.book.on_hold', 'on hold')}
                                     </span>
                                  )}
                               </div>
@@ -2046,7 +2046,7 @@ export default function BookEquipment() {
                               {pendingHold > 0 && (
                                  <div className="pt-2 border-t border-light-gray/60 flex items-center gap-1.5 text-xs text-amber-900">
                                     <CircleAlert size={13} className="text-amber-600 shrink-0" />
-                                    <span>{t('booking.credit_on_hold_notice', 'RM {{amount}} is currently on hold for your pending booking(s).', { amount: pendingHold.toFixed(2) })}</span>
+                                    <span>{t('booking.book.credit_on_hold_notice', 'RM {{amount}} is currently on hold for your pending booking(s).', { amount: pendingHold.toFixed(2) })}</span>
                                  </div>
                               )}
                            </div>
@@ -2056,7 +2056,7 @@ export default function BookEquipment() {
                      {bookingMethod === 'PAYMENT_PROOF' && (
                         <div className="space-y-2">
                            <label className="block text-xs text-secondary font-semibold">
-                              {t('booking.payment_proof')} <span className="text-red">*</span>
+                              {t('booking.common.payment_proof')} <span className="text-red">*</span>
                            </label>
                            {paymentProof ? (
                               <div className="flex items-center justify-between gap-2 rounded-xl border border-primary/20 bg-field/60 hover:bg-white hover:border-primary/40 px-3 py-2.5 text-xs text-primary transition shadow-2xs">
@@ -2076,7 +2076,7 @@ export default function BookEquipment() {
                                        type="button"
                                        onClick={() => handleOpenInNewTab(paymentProof)}
                                        className="text-secondary/70 hover:text-primary transition p-1 rounded hover:bg-light-gray/60 cursor-pointer"
-                                       title={t('booking.open_file_new_tab', 'Open file in new tab')}
+                                       title={t('booking.common.open_file_new_tab', 'Open file in new tab')}
                                     >
                                        <ExternalLink size={13} />
                                     </button>
@@ -2084,7 +2084,7 @@ export default function BookEquipment() {
                                        type="button"
                                        onClick={() => setPaymentProof(null)}
                                        className="text-secondary/70 hover:text-red transition p-1 rounded hover:bg-light-red/30 cursor-pointer ml-1"
-                                       title={t('booking.remove_file', 'Remove file')}
+                                       title={t('booking.common.remove_file', 'Remove file')}
                                     >
                                        <X size={13} />
                                     </button>
@@ -2136,14 +2136,14 @@ export default function BookEquipment() {
                         onClick={() => setStep(1)}
                         className="flex-1 py-3 border border-light-gray text-secondary hover:text-primary hover:bg-slate-50 font-bold rounded-xl text-sm transition cursor-pointer active:scale-95"
                      >
-                        {t('booking.back')}
+                        {t('booking.book.back')}
                      </button>
                      <button
                         type="submit"
                         disabled={submitting}
                         className="flex-1 py-3 bg-primary text-white hover:bg-selected font-bold rounded-xl shadow-md hover:shadow-lg transition cursor-pointer text-sm disabled:opacity-50 active:scale-95"
                      >
-                        {submitting ? t('common.submitting') : t('booking.book_now')}
+                        {submitting ? t('common.submitting') : t('booking.common.book_now')}
                      </button>
                   </div>
                </form>

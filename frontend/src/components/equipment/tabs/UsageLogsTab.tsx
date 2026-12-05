@@ -127,7 +127,7 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
    return (
       <div className="space-y-4">
          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <h3 className="text-lg font-bold text-primary">{t('equipment.usage_logs')}</h3>
+            <h3 className="text-lg font-bold text-primary">{t('equipment.common.usage_logs')}</h3>
             <div className="flex flex-wrap items-center gap-3">
                <DateRangeFilter
                   fromDate={fromDate}
@@ -154,19 +154,19 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
                <table className="w-full text-left border-collapse">
                   <thead>
                      <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                        <th className="px-6 py-3.5 whitespace-nowrap">{t('booking.booking_id')}</th>
+                        <th className="px-6 py-3.5 whitespace-nowrap">{t('booking.common.booking_id')}</th>
                         <th className="px-4 py-3.5">{t('common.user')}</th>
                         <th className="px-4 py-3.5 whitespace-nowrap">{t('common.date')}</th>
-                        <th className="px-4 py-3.5 whitespace-nowrap">{t('booking.session_time')}</th>
-                        <th className="px-4 py-3.5 whitespace-nowrap">{t('booking.checked_in_at') || 'Checked In At'}</th>
-                        <th className="px-6 py-3.5 text-right whitespace-nowrap">{t('equipment.duration_hours')}</th>
+                        <th className="px-4 py-3.5 whitespace-nowrap">{t('booking.common.session_time')}</th>
+                        <th className="px-4 py-3.5 whitespace-nowrap">{t('booking.common.checked_in_at') || 'Checked In At'}</th>
+                        <th className="px-6 py-3.5 text-right whitespace-nowrap">{t('equipment.usage.duration_hours')}</th>
                      </tr>
                   </thead>
                   <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
                      {paginatedLogs.length === 0 ? (
                         <tr>
                            <td className="px-6 py-8 text-center text-secondary font-medium" colSpan={6}>
-                              {t('equipment.no_usage_logs')}
+                              {t('equipment.usage.no_usage_logs')}
                            </td>
                         </tr>
                      ) : (

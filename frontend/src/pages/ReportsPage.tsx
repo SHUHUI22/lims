@@ -554,7 +554,7 @@ export default function ReportsPage() {
                            className="w-full appearance-none rounded-xl border border-light-gray bg-white px-3 py-2.5 text-xs font-semibold text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer pr-8"
                         >
                            <option value="BOOKING">{t('reports.common.category_booking')}</option>
-                           <option value="EQUIPMENT">{t('equipment.equipment')}</option>
+                           <option value="EQUIPMENT">{t('equipment.common.equipment')}</option>
                            {!isLabAdmin && <option value="CREDIT_REVENUE">{t('common.credit')}</option>}
                            <option value="SURVEY">{t('reports.common.category_survey')}</option>
                            <option value="STAR">{t('nav.star')}</option>
@@ -645,7 +645,7 @@ export default function ReportsPage() {
                      !(reportCategory === 'EQUIPMENT' && equipmentReportType === 'EQUIPMENT_OVERVIEW') && (
                      <div>
                         <label className="block text-xs font-semibold text-secondary mb-2">
-                           {t('equipment.equipment')}
+                           {t('equipment.common.equipment')}
                         </label>
                         <div className="relative">
                            <select

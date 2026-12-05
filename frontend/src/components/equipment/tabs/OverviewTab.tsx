@@ -55,18 +55,18 @@ export default function OverviewTab({ equipment }: OverviewTabProps) {
 
    const details = [
       {
-         label: t('equipment.tag_number'),
+         label: t('equipment.fields.tag_number'),
          value: equipment.tag_number || '-',
          icon: <Tag className="h-5 w-5 text-secondary" />,
       },
       {
-         label: t('equipment.category'),
+         label: t('equipment.common.category'),
          value: equipment.category || '-',
          icon: <Layers className="h-5 w-5 text-secondary" />,
       },
       {
-         label: t('equipment.charging_type'),
-         value: equipment.charging_type === 'SAMPLE' ? t('equipment.per_sample') : t('equipment.per_hour'),
+         label: t('equipment.common.charging_type'),
+         value: equipment.charging_type === 'SAMPLE' ? t('equipment.common.per_sample') : t('equipment.common.per_hour'),
          icon: <Layers className="h-5 w-5 text-secondary" />,
       },
    ];
@@ -74,26 +74,26 @@ export default function OverviewTab({ equipment }: OverviewTabProps) {
    if (equipment.charging_type === 'SAMPLE') {
       details.push(
          {
-            label: t('equipment.max_samples_per_day'),
+            label: t('equipment.common.max_samples_per_day'),
             value: equipment.max_samples_per_day ? String(equipment.max_samples_per_day) : '-',
             icon: <Clock className="h-5 w-5 text-secondary" />,
          },
          {
-            label: t('equipment.rate_sample_internal'),
+            label: t('equipment.fields.rate_sample_internal'),
             value: equipment.rate_sample_internal
                ? `${formatCurrency(equipment.rate_sample_internal)} / Sample`
                : '-',
             icon: <DollarSign className="h-5 w-5 text-secondary" />,
          },
          {
-            label: t('equipment.rate_sample_external'),
+            label: t('equipment.fields.rate_sample_external'),
             value: equipment.rate_sample_external
                ? `${formatCurrency(equipment.rate_sample_external)} / Sample`
                : '-',
             icon: <DollarSign className="h-5 w-5 text-secondary" />,
          },
          {
-            label: t('equipment.avg_duration_per_sample'),
+            label: t('equipment.common.avg_duration_per_sample'),
             value: equipment.avg_duration_per_sample ? `${equipment.avg_duration_per_sample} Hours` : '-',
             icon: <Clock className="h-5 w-5 text-secondary" />,
          }
@@ -101,19 +101,19 @@ export default function OverviewTab({ equipment }: OverviewTabProps) {
    } else {
       details.push(
          {
-            label: t('equipment.max_hours_slot_hours') || 'Max Hours/Slot',
+            label: t('equipment.fields.max_hours_slot_hours') || 'Max Hours/Slot',
             value: equipment.max_hours_slot ? `${equipment.max_hours_slot} Hours` : '-',
             icon: <Clock className="h-5 w-5 text-secondary" />,
          },
          {
-            label: t('equipment.rate_hour_internal'),
+            label: t('equipment.fields.rate_hour_internal'),
             value: equipment.rate_hour_internal
                ? `${formatCurrency(equipment.rate_hour_internal)} / Hour`
                : '-',
             icon: <DollarSign className="h-5 w-5 text-secondary" />,
          },
          {
-            label: t('equipment.rate_hour_external'),
+            label: t('equipment.fields.rate_hour_external'),
             value: equipment.rate_hour_external
                ? `${formatCurrency(equipment.rate_hour_external)} / Hour`
                : '-',
@@ -124,22 +124,22 @@ export default function OverviewTab({ equipment }: OverviewTabProps) {
 
    details.push(
       {
-         label: t('equipment.responsible_staff'),
+         label: t('equipment.fields.responsible_staff'),
          value: equipment.pic_name || '-',
          icon: <User className="h-5 w-5 text-secondary" />,
       },
       {
-         label: t('equipment.purchase_date'),
+         label: t('equipment.fields.purchase_date'),
          value: formatDate(equipment.purchase_date),
          icon: <Calendar className="h-5 w-5 text-secondary" />,
       },
       {
-         label: t('equipment.purchase_value_rm') || 'Purchase Value (RM)',
+         label: t('equipment.fields.purchase_value_rm') || 'Purchase Value (RM)',
          value: formatCurrency(equipment.purchase_value),
          icon: <CircleDollarSign className="h-5 w-5 text-secondary" />,
       },
       {
-         label: t('equipment.serial_number'),
+         label: t('equipment.fields.serial_number'),
          value: equipment.serial_number || '-',
          icon: <Barcode className="h-5 w-5 text-secondary" />,
       }
@@ -171,7 +171,7 @@ export default function OverviewTab({ equipment }: OverviewTabProps) {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
          {/* Details Grid (Left) */}
          <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-sm lg:col-span-8">
-            <h3 className="font-bold text-primary text-lg border-b border-light-gray pb-3 mb-4">{t('equipment.specifications')}</h3>
+            <h3 className="font-bold text-primary text-lg border-b border-light-gray pb-3 mb-4">{t('equipment.fields.specifications')}</h3>
             <div className={`grid gap-4 ${hasCol3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
                {/* Left side: Grid of Column 1 & Column 2 (aligned row-by-row) */}
                <div className="sm:col-span-2 grid grid-cols-2 gap-4 self-start">
@@ -218,14 +218,14 @@ export default function OverviewTab({ equipment }: OverviewTabProps) {
          <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-sm lg:col-span-4 flex flex-col gap-5">
             {hasSlots && (
                <div>
-                  <h3 className="font-bold text-primary text-lg border-b border-light-gray pb-3 mb-3">{t('equipment.processing_slots')}</h3>
+                  <h3 className="font-bold text-primary text-lg border-b border-light-gray pb-3 mb-3">{t('equipment.fields.processing_slots')}</h3>
                   <div className="overflow-x-auto rounded-xl border border-light-gray bg-white">
                      <table className="w-full text-left text-sm">
                         <thead>
                            <tr className="border-b border-light-gray bg-field text-xs font-bold text-secondary">
                               <th className="px-4 py-2.5">{t('common.start_time')}</th>
                               <th className="px-4 py-2.5">{t('common.end_time')}</th>
-                              <th className="px-4 py-2.5">{t('equipment.capacity')}</th>
+                              <th className="px-4 py-2.5">{t('equipment.fields.capacity')}</th>
                            </tr>
                         </thead>
                         <tbody className="divide-y divide-light-gray bg-white">
@@ -245,7 +245,7 @@ export default function OverviewTab({ equipment }: OverviewTabProps) {
             <div className="flex-1 flex flex-col min-h-0">
                <h3 className="font-bold text-primary text-lg border-b border-light-gray pb-3 mb-3 flex items-center gap-2">
                   <FileText className="h-5 w-5 text-secondary" />
-                  {t('equipment.item_description')}
+                  {t('equipment.common.item_description')}
                </h3>
                <div className={`rounded-xl bg-field p-4 flex-1 overflow-y-auto calendar-scrollbar ${hasSlots ? 'max-h-[220px] min-h-[120px]' : 'min-h-[200px]'}`}>
                   {equipment.item_description ? (
@@ -253,7 +253,7 @@ export default function OverviewTab({ equipment }: OverviewTabProps) {
                         {equipment.item_description}
                      </p>
                   ) : (
-                     <p className="text-base italic text-secondary">{t('equipment.no_description_available')}</p>
+                     <p className="text-base italic text-secondary">{t('equipment.common.no_description_available')}</p>
                   )}
                </div>
             </div>

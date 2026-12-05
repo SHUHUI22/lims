@@ -111,7 +111,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
          setHistory((prev) => prev.filter((item) => item.calibration_id !== deleteTargetId));
          setDeleteTargetId(null);
       } catch (err) {
-         alert(t('equipment.failed_delete_calibration_record'));
+         alert(t('equipment.calibration.failed_delete_calibration_record'));
       } finally {
          setIsDeleting(false);
       }
@@ -146,7 +146,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
          }
          setShowModal(false);
       } catch (err) {
-         alert(t('equipment.failed_save_calibration_record'));
+         alert(t('equipment.calibration.failed_save_calibration_record'));
       }
    };
 
@@ -156,7 +156,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
    return (
       <div className="space-y-4">
          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <h3 className="text-lg font-bold text-primary">{t('equipment.calibration_history')}</h3>
+            <h3 className="text-lg font-bold text-primary">{t('equipment.common.calibration_history')}</h3>
             <div className="flex flex-wrap items-center gap-3">
                <DateRangeFilter
                   fromDate={fromDate}
@@ -181,7 +181,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
                   className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-selected active:scale-95 transition cursor-pointer"
                >
                   <Plus size={14} />
-                  {t('equipment.add_record')}
+                  {t('equipment.common.add_record')}
                </button>
             </div>
          </div>
@@ -191,10 +191,10 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
                <table className="w-full text-left border-collapse">
                   <thead>
                      <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                        <th className="px-6 py-3.5">{t('equipment.date_calibrated')}</th>
-                        <th className="px-4 py-3.5">{t('equipment.calibrated_by')}</th>
-                        <th className="px-4 py-3.5">{t('equipment.certificate_no')}</th>
-                        <th className="px-4 py-3.5">{t('equipment.next_calibration')}</th>
+                        <th className="px-6 py-3.5">{t('equipment.calibration.date_calibrated')}</th>
+                        <th className="px-4 py-3.5">{t('equipment.calibration.calibrated_by')}</th>
+                        <th className="px-4 py-3.5">{t('equipment.calibration.certificate_no')}</th>
+                        <th className="px-4 py-3.5">{t('equipment.calibration.next_calibration')}</th>
                         <th className="px-4 py-3.5 text-center">{t('common.status')}</th>
                         <th className="px-6 py-3.5 text-right">{t('common.actions')}</th>
                      </tr>
@@ -203,7 +203,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
                      {paginatedHistory.length === 0 ? (
                         <tr>
                            <td className="px-6 py-8 text-center text-secondary font-medium" colSpan={6}>
-                              {t('equipment.no_calibration_history')}
+                              {t('equipment.calibration.no_calibration_history')}
                            </td>
                         </tr>
                      ) : (
@@ -240,7 +240,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
                                  <span
                                     className={`inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${record.status === 'VALID' ? 'bg-light-green border-green/20 text-green' : 'bg-light-red border-red/20 text-red'}`}
                                  >
-                                    {record.status === 'VALID' ? t('equipment.valid', 'Valid') : t('common.status_expired', 'Expired')}
+                                    {record.status === 'VALID' ? t('equipment.calibration.valid', 'Valid') : t('common.status_expired', 'Expired')}
                                  </span>
                               </td>
                               <td className="px-6 py-3.5 align-middle text-right whitespace-nowrap">
@@ -297,7 +297,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
                   {/* Modal Header */}
                   <div className="p-5 border-b border-light-gray bg-field shrink-0">
                      <h3 className="text-2xl font-semibold text-primary">
-                        {editingRecord ? t('equipment.edit_calibration_record', 'Edit Calibration Record') : t('equipment.add_calibration_record', 'Add Calibration Record')}
+                        {editingRecord ? t('equipment.calibration.edit_calibration_record', 'Edit Calibration Record') : t('equipment.calibration.add_calibration_record', 'Add Calibration Record')}
                      </h3>
                   </div>
 
@@ -306,7 +306,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
                      <div className="p-6 space-y-4 overflow-y-auto flex-1">
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('equipment.date_calibrated')} <span className="text-red">*</span>
+                              {t('equipment.calibration.date_calibrated')} <span className="text-red">*</span>
                            </label>
                            <input
                               type="date"
@@ -319,7 +319,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
 
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('equipment.calibrated_by')} <span className="text-red">*</span>
+                              {t('equipment.calibration.calibrated_by')} <span className="text-red">*</span>
                            </label>
                            <input
                               type="text"
@@ -333,7 +333,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
 
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('equipment.certificate_no')} <span className="text-red">*</span>
+                              {t('equipment.calibration.certificate_no')} <span className="text-red">*</span>
                            </label>
                            <input
                               type="text"
@@ -347,7 +347,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
 
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('equipment.next_calibration')} <span className="text-red">*</span>
+                              {t('equipment.calibration.next_calibration')} <span className="text-red">*</span>
                            </label>
                            <input
                               type="date"
@@ -360,7 +360,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
 
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('equipment.upload_certificate_file')}
+                              {t('equipment.calibration.upload_certificate_file')}
                            </label>
                            {certificateFile || (editingRecord?.file_url && formFileName) ? (
                               <div className="flex items-center justify-between gap-3 rounded-xl border border-light-gray bg-field/60 hover:bg-white hover:border-primary/40 px-3 py-2 text-xs text-primary transition shadow-2xs">
@@ -392,7 +392,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
                                           target="_blank"
                                           rel="noreferrer"
                                           className="text-secondary hover:text-selected transition p-1.5 rounded-lg hover:bg-light-gray/60 cursor-pointer flex items-center gap-1 text-xs font-semibold"
-                                          title={t('equipment.preview', 'Preview')}
+                                          title={t('equipment.calibration.preview', 'Preview')}
                                        >
                                           <ExternalLink size={14} />
                                        </a>
@@ -464,7 +464,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
          <ConfirmModal
             open={deleteTargetId !== null}
             title={t('common.confirm_delete') || 'Confirm Delete'}
-            message={t('equipment.delete_calibration_record_confirmation')}
+            message={t('equipment.calibration.delete_calibration_record_confirmation')}
             confirmLabel={t('common.delete') || 'Delete'}
             cancelLabel={t('common.cancel') || 'Cancel'}
             loading={isDeleting}

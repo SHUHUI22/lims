@@ -271,7 +271,7 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                     <div className="text-[11px] text-secondary leading-snug break-words bg-slate-50/80 border border-slate-200/80 border-l-2 border-l-slate-400 p-2 rounded-r-lg shadow-2xs">
                                        <div className="flex items-center gap-1 font-semibold text-slate-700 mb-0.5">
                                           <MessageSquare size={11} className="text-slate-600" />
-                                          <span>{t('results.remark', 'Remark')}:</span>
+                                          <span>{t('results.common.remark', 'Remark')}:</span>
                                        </div>
                                        <p className="text-secondary pl-3">{selfResp.remark}</p>
                                     </div>
@@ -338,7 +338,7 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                        <div className="text-[11px] text-secondary leading-snug break-words bg-slate-50/80 border border-slate-200/80 border-l-2 border-l-slate-400 p-2 rounded-r-lg shadow-2xs">
                                           <div className="flex items-center gap-1 font-semibold text-slate-700 mb-0.5">
                                              <MessageSquare size={11} className="text-slate-600" />
-                                             <span>{t('results.remark', 'Remark')}:</span>
+                                             <span>{t('results.common.remark', 'Remark')}:</span>
                                           </div>
                                           <p className="text-secondary pl-3">{auditorResp?.remark || (item as any)?.remark}</p>
                                        </div>

@@ -846,7 +846,7 @@ export default function SafetyComplianceReview() {
                         ) : (
                            <>
                               <th className="py-3.5 px-3 w-[200px] min-w-[180px] max-w-[200px] border-l border-light-gray/50">{t('star.common.evidence', 'Upload Evidence')}</th>
-                              <th className="py-3.5 px-4 w-[240px] min-w-[210px] border-l border-light-gray/50">{t('results.remark', 'Remark')}</th>
+                              <th className="py-3.5 px-4 w-[240px] min-w-[210px] border-l border-light-gray/50">{t('results.common.remark', 'Remark')}</th>
                            </>
                         )}
                      </tr>
@@ -996,7 +996,7 @@ export default function SafetyComplianceReview() {
                                                    <div className={`text-[11px] text-secondary leading-snug break-words bg-slate-50/80 border border-slate-200/80 border-l-2 border-l-slate-400 p-2 rounded-r-lg shadow-2xs ${hasEv ? 'mt-1.5' : ''}`}>
                                                       <div className="flex items-center gap-1 font-semibold text-slate-700 mb-0.5">
                                                          <MessageSquare size={11} className="text-slate-600 shrink-0" />
-                                                         <span>{t('results.remark', 'Remark')}:</span>
+                                                         <span>{t('results.common.remark', 'Remark')}:</span>
                                                       </div>
                                                       <p className="text-secondary pl-3">{clean}</p>
                                                    </div>
@@ -1032,7 +1032,7 @@ export default function SafetyComplianceReview() {
                                              <Eye size={12} className="shrink-0" />
                                              <span>
                                                 {rtp.status === 'COMPLETED'
-                                                   ? t('results.submitted', 'Submitted')
+                                                   ? t('results.common.submitted', 'Submitted')
                                                    : rtp.status === 'VERIFIED'
                                                       ? t('star.common.status_verified', 'Verified')
                                                       : t('star.rtp.status_open', 'Open')}

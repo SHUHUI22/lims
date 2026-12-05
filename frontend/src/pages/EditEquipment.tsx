@@ -149,8 +149,8 @@ export default function EditEquipment() {
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('equipment.qr_generation_failed_title'),
-            message: t('equipment.qr_generation_failed'),
+            title: t('equipment.form.qr_generation_failed_title'),
+            message: t('equipment.form.qr_generation_failed'),
          });
       } finally {
          setIsGeneratingQr(false);
@@ -160,7 +160,7 @@ export default function EditEquipment() {
    return (
       <div className="flex h-full flex-col">
          {loading ? (
-            <div className="rounded-2xl bg-white p-8 shadow-sm">{t('equipment.loading_equipment')}</div>
+            <div className="rounded-2xl bg-white p-8 shadow-sm">{t('equipment.common.loading_equipment')}</div>
          ) : (
             <EquipmentForm
                mode="edit"
@@ -185,9 +185,9 @@ export default function EditEquipment() {
          {showConfirmQrModal && (
             <ConfirmModal
                open={showConfirmQrModal}
-               title={t('equipment.regenerate_qr_title') || 'Regenerate QR Code?'}
-               message={t('equipment.regenerate_qr_msg') || 'The current QR code will become invalid. Any previously printed QR code will no longer work.'}
-               confirmLabel={t('equipment.regenerate') || 'Regenerate'}
+               title={t('equipment.form.regenerate_qr_title') || 'Regenerate QR Code?'}
+               message={t('equipment.form.regenerate_qr_msg') || 'The current QR code will become invalid. Any previously printed QR code will no longer work.'}
+               confirmLabel={t('equipment.form.regenerate') || 'Regenerate'}
                cancelLabel={t('common.cancel')}
                onConfirm={executeGenerateQr}
                onCancel={() => setShowConfirmQrModal(false)}

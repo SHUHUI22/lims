@@ -28,7 +28,7 @@ export default function AddEquipment() {
          await createEquipment(payload as any);
          navigate('/equipment-management');
       } catch (createError: any) {
-         setError(getApiErrorMessage(t, createError, 'equipment.unable_to_add_equipment'));
+         setError(getApiErrorMessage(t, createError, 'equipment.form.unable_to_add_equipment'));
       } finally {
          setSaving(false);
       }

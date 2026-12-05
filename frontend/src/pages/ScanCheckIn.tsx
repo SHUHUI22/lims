@@ -84,7 +84,7 @@ export default function ScanCheckIn() {
          if (errCode === 'invalid_qr_code') {
             setCheckInState('INVALID_QR');
          } else {
-            setErrorMessage(getApiErrorMessage(t, err, 'booking.checkin_load_failed'));
+            setErrorMessage(getApiErrorMessage(t, err, 'booking.checkin.checkin_load_failed'));
             setCheckInState('ERROR');
          }
       }
@@ -103,7 +103,7 @@ export default function ScanCheckIn() {
             localStorage.removeItem('pending_check_in_token');
          } else {
             setCheckInState('ERROR');
-            setErrorMessage(getApiErrorMessage(t, res, 'booking.checkin_failed_try_again'));
+            setErrorMessage(getApiErrorMessage(t, res, 'booking.checkin.checkin_failed_try_again'));
          }
       } catch (err: any) {
          const errCode = err.response?.data?.code;
@@ -111,7 +111,7 @@ export default function ScanCheckIn() {
             setCheckInState('INVALID_QR');
          } else {
             setCheckInState('ERROR');
-            setErrorMessage(getApiErrorMessage(t, err, 'booking.checkin_failed_try_again'));
+            setErrorMessage(getApiErrorMessage(t, err, 'booking.checkin.checkin_failed_try_again'));
          }
       } finally {
          setCheckingIn(false);
@@ -174,8 +174,8 @@ export default function ScanCheckIn() {
                <div className="mx-auto w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center mb-4 backdrop-blur-md animate-[pulse_2s_infinite]">
                   <QrCode size={32} className="text-yellow" />
                </div>
-               <h1 className="text-2xl font-black tracking-tight">{t('booking.confirm_attendance') || 'Confirm Attendance'}</h1>
-               <p className="text-xs text-light-gray mt-1">{t('booking.qr_attendance_logging') || 'Log your session usage and verify attendance'}</p>
+               <h1 className="text-2xl font-black tracking-tight">{t('booking.checkin.confirm_attendance') || 'Confirm Attendance'}</h1>
+               <p className="text-xs text-light-gray mt-1">{t('booking.checkin.qr_attendance_logging') || 'Log your session usage and verify attendance'}</p>
             </div>
          )}
 
@@ -192,15 +192,15 @@ export default function ScanCheckIn() {
                   <div className="w-16 h-16 bg-yellow/10 rounded-full flex items-center justify-center mx-auto mb-4">
                      <LogIn size={28} className="text-yellow" />
                   </div>
-                  <h2 className="text-xl font-bold text-primary mb-2">{t('booking.login_required') || 'Authentication Required'}</h2>
+                  <h2 className="text-xl font-bold text-primary mb-2">{t('booking.checkin.login_required') || 'Authentication Required'}</h2>
                   <p className="text-sm text-secondary mb-6 leading-relaxed">
-                     {t('booking.login_required_checkin_msg') || 'Please log in to your account first so the system can verify your booking and record your attendance.'}
+                     {t('booking.checkin.login_required_checkin_msg') || 'Please log in to your account first so the system can verify your booking and record your attendance.'}
                   </p>
                   <button
                      onClick={handleGoToLogin}
                      className="w-full inline-flex items-center justify-center gap-2 bg-primary text-white font-bold py-3 px-6 rounded-xl hover:bg-selected active:scale-95 transition-all cursor-pointer shadow-md shadow-primary/20"
                   >
-                     <span>{t('booking.go_to_login') || 'Proceed to Login'}</span>
+                     <span>{t('booking.checkin.go_to_login') || 'Proceed to Login'}</span>
                      <ArrowRight size={16} />
                   </button>
                </div>
@@ -210,7 +210,7 @@ export default function ScanCheckIn() {
                <div>
                   <div className="bg-field rounded-2xl p-5 border border-light-gray mb-6 space-y-4">
                      <div>
-                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('equipment.equipment') || 'Equipment'}</div>
+                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('equipment.common.equipment') || 'Equipment'}</div>
                         <div className="font-extrabold text-lg text-primary">{equipment?.equipment_name}</div>
                         {equipment?.lab_name && (
                            <div className="text-xs text-secondary font-semibold mt-0.5">
@@ -220,7 +220,7 @@ export default function ScanCheckIn() {
                      </div>
 
                      <div className="pt-3 border-t border-light-gray">
-                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('booking.booking_date_time') || 'Booking Date & Time'}</div>
+                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('booking.checkin.booking_date_time') || 'Booking Date & Time'}</div>
                         <div className="font-extrabold text-md text-primary">{formatDate(booking?.start_time)}</div>
                         <div className="text-sm font-semibold text-secondary mt-0.5">
                            {formatTime(booking?.start_time)} - {formatTime(booking?.end_time)}
@@ -236,10 +236,10 @@ export default function ScanCheckIn() {
                      {checkingIn ? (
                         <>
                            <Loader2 size={18} className="animate-spin" />
-                           <span>{t('booking.checking_in') || 'Verifying...'}</span>
+                           <span>{t('booking.checkin.checking_in') || 'Verifying...'}</span>
                         </>
                      ) : (
-                        <span>{t('booking.confirm_checkin') || 'Confirm Check-In'}</span>
+                        <span>{t('booking.checkin.confirm_checkin') || 'Confirm Check-In'}</span>
                      )}
                   </button>
                   
@@ -247,7 +247,7 @@ export default function ScanCheckIn() {
                      onClick={handleCancel}
                      className="w-full text-center text-xs text-secondary font-bold mt-4 hover:text-primary transition cursor-pointer"
                   >
-                     {t('booking.cancel_go_dashboard') || 'Cancel & Go to Dashboard'}
+                     {t('booking.checkin.cancel_go_dashboard') || 'Cancel & Go to Dashboard'}
                   </button>
                </div>
             )}
@@ -257,14 +257,14 @@ export default function ScanCheckIn() {
                   <div className="w-16 h-16 bg-green/10 rounded-full flex items-center justify-center mx-auto mb-4 animate-[bounce_1s_ease-out]">
                      <CheckCircle size={36} className="text-green" />
                   </div>
-                  <h2 className="text-2xl font-black text-green mb-1">{t('booking.checkin_success_title') || 'Check-In Successful!'}</h2>
+                  <h2 className="text-2xl font-black text-green mb-1">{t('booking.checkin.checkin_success_title') || 'Check-In Successful!'}</h2>
                   <p className="text-sm text-secondary font-medium leading-relaxed mb-6">
-                     {t('booking.checkin_recorded') || 'Your attendance has been recorded.'}
+                     {t('booking.checkin.checkin_recorded') || 'Your attendance has been recorded.'}
                   </p>
 
                   <div className="bg-field rounded-2xl p-5 border border-light-gray mb-6 text-left space-y-4">
                      <div>
-                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('equipment.equipment') || 'Equipment'}</div>
+                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('equipment.common.equipment') || 'Equipment'}</div>
                         <div className="font-extrabold text-md text-primary">{equipment?.equipment_name || booking?.equipment_name}</div>
                         {equipment?.lab_name && (
                            <div className="text-xs text-secondary font-semibold mt-0.5">
@@ -274,12 +274,12 @@ export default function ScanCheckIn() {
                      </div>
 
                      <div className="pt-3 border-t border-light-gray">
-                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('booking.checked_in_at') || 'Checked In At'}</div>
+                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('booking.common.checked_in_at') || 'Checked In At'}</div>
                         <div className="font-extrabold text-md text-primary">{formatDateTime(log?.actual_check_in_at || new Date())}</div>
                      </div>
 
                      <div className="pt-3 border-t border-light-gray">
-                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('booking.booking_date_time') || 'Booking Date & Time'}</div>
+                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('booking.checkin.booking_date_time') || 'Booking Date & Time'}</div>
                         <div className="font-extrabold text-md text-primary">{formatDate(booking?.start_time)}</div>
                         <div className="text-sm font-semibold text-secondary mt-0.5">
                            {formatTime(booking?.start_time)} - {formatTime(booking?.end_time)}
@@ -287,7 +287,7 @@ export default function ScanCheckIn() {
                      </div>
 
                      <div className="pt-3 border-t border-light-gray">
-                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('booking.duration') || 'Duration'}</div>
+                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('booking.common.duration') || 'Duration'}</div>
                         <div className="font-extrabold text-md text-primary">{formatDuration(booking?.start_time, booking?.end_time)}</div>
                      </div>
                   </div>
@@ -296,7 +296,7 @@ export default function ScanCheckIn() {
                      onClick={() => navigate('/dashboard')}
                      className="w-full bg-primary text-white font-bold py-3 px-6 rounded-xl hover:bg-selected transition-all cursor-pointer shadow-md shadow-primary/20 active:scale-95"
                   >
-                     {t('booking.go_to_dashboard') || 'Go to Dashboard'}
+                     {t('booking.checkin.go_to_dashboard') || 'Go to Dashboard'}
                   </button>
                </div>
             )}
@@ -306,14 +306,14 @@ export default function ScanCheckIn() {
                   <div className="w-16 h-16 bg-red-max/10 rounded-full flex items-center justify-center mx-auto mb-4">
                      <XCircle size={36} className="text-red-max" />
                   </div>
-                  <h2 className="text-2xl font-black text-red-max mb-1">{t('booking.checkin_failed') || 'Check-In Failed'}</h2>
+                  <h2 className="text-2xl font-black text-red-max mb-1">{t('booking.checkin.checkin_failed') || 'Check-In Failed'}</h2>
                   <p className="text-sm text-secondary font-medium leading-relaxed mb-6">
-                     {t('booking.no_active_booking_msg') || 'You do not have an approved booking for this equipment during the current time slot.'}
+                     {t('booking.checkin.no_active_booking_msg') || 'You do not have an approved booking for this equipment during the current time slot.'}
                   </p>
 
                   <div className="bg-field rounded-2xl p-5 border border-light-gray mb-6 text-left space-y-4">
                      <div>
-                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('booking.equipments') || 'Equipments'}</div>
+                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('booking.checkin.equipments') || 'Equipments'}</div>
                         <div className="font-extrabold text-md text-primary">{equipment?.equipment_name || 'Unknown Equipment'}</div>
                         {equipment?.lab_name && (
                            <div className="text-xs text-secondary font-semibold mt-0.5">
@@ -323,7 +323,7 @@ export default function ScanCheckIn() {
                      </div>
 
                      <div className="pt-3 border-t border-light-gray">
-                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('booking.current_time') || 'Current Time'}</div>
+                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('booking.checkin.current_time') || 'Current Time'}</div>
                         <div className="font-extrabold text-md text-primary">{formatDateTime(currentTime)}</div>
                      </div>
                   </div>
@@ -332,7 +332,7 @@ export default function ScanCheckIn() {
                      onClick={() => navigate('/dashboard')}
                      className="w-full bg-primary text-white font-bold py-3 px-6 rounded-xl hover:bg-selected transition-all cursor-pointer shadow-md shadow-primary/20 active:scale-95"
                   >
-                     {t('booking.go_to_dashboard') || 'Go to Dashboard'}
+                     {t('booking.checkin.go_to_dashboard') || 'Go to Dashboard'}
                   </button>
                </div>
             )}
@@ -342,14 +342,14 @@ export default function ScanCheckIn() {
                   <div className="w-16 h-16 bg-blue-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
                      <AlertCircle size={36} className="text-primary" />
                   </div>
-                  <h2 className="text-2xl font-black text-primary mb-1">{t('booking.already_checked_in_title') || 'Already Checked In'}</h2>
+                  <h2 className="text-2xl font-black text-primary mb-1">{t('booking.checkin.already_checked_in_title') || 'Already Checked In'}</h2>
                   <p className="text-sm text-secondary font-medium leading-relaxed mb-6">
-                     {t('booking.already_checked_in_subtitle') || 'You have already checked in for this booking.'}
+                     {t('booking.checkin.already_checked_in_subtitle') || 'You have already checked in for this booking.'}
                   </p>
 
                   <div className="bg-field rounded-2xl p-5 border border-light-gray mb-6 text-left space-y-4">
                      <div>
-                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('equipment.equipment') || 'Equipment'}</div>
+                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('equipment.common.equipment') || 'Equipment'}</div>
                         <div className="font-extrabold text-md text-primary">{equipment?.equipment_name}</div>
                         {equipment?.lab_name && (
                            <div className="text-xs text-secondary font-semibold mt-0.5">
@@ -359,12 +359,12 @@ export default function ScanCheckIn() {
                      </div>
 
                      <div className="pt-3 border-t border-light-gray">
-                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('booking.checked_in_at') || 'Checked In At'}</div>
+                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('booking.common.checked_in_at') || 'Checked In At'}</div>
                         <div className="font-extrabold text-md text-primary">{formatDateTime(log?.actual_check_in_at)}</div>
                      </div>
 
                      <div className="pt-3 border-t border-light-gray">
-                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('booking.booking_date_time') || 'Booking Date & Time'}</div>
+                        <div className="text-xs text-secondary font-bold uppercase tracking-wider mb-1">{t('booking.checkin.booking_date_time') || 'Booking Date & Time'}</div>
                         <div className="font-extrabold text-md text-primary">{formatDate(booking?.start_time)}</div>
                         <div className="text-sm font-semibold text-secondary mt-0.5">
                            {formatTime(booking?.start_time)} - {formatTime(booking?.end_time)}
@@ -376,7 +376,7 @@ export default function ScanCheckIn() {
                      onClick={() => navigate('/dashboard')}
                      className="w-full bg-primary text-white font-bold py-3 px-6 rounded-xl hover:bg-selected transition-all cursor-pointer shadow-md shadow-primary/20 active:scale-95"
                   >
-                     {t('booking.go_to_dashboard') || 'Go to Dashboard'}
+                     {t('booking.checkin.go_to_dashboard') || 'Go to Dashboard'}
                   </button>
                </div>
             )}
@@ -386,16 +386,16 @@ export default function ScanCheckIn() {
                   <div className="w-16 h-16 bg-red-max/10 rounded-full flex items-center justify-center mx-auto mb-4">
                      <XCircle size={36} className="text-red-max" />
                   </div>
-                  <h2 className="text-2xl font-black text-red-max mb-1">{t('booking.invalid_qr_code') || 'Invalid QR Code'}</h2>
+                  <h2 className="text-2xl font-black text-red-max mb-1">{t('booking.checkin.invalid_qr_code') || 'Invalid QR Code'}</h2>
                   <p className="text-sm text-secondary font-medium leading-relaxed mb-6">
-                     {t('booking.invalid_qr_code_msg') || 'The scanned QR code is outdated or invalid. Please scan the updated QR code printed on the machine.'}
+                     {t('booking.checkin.invalid_qr_code_msg') || 'The scanned QR code is outdated or invalid. Please scan the updated QR code printed on the machine.'}
                   </p>
 
                   <button
                      onClick={handleCancel}
                      className="w-full bg-primary text-white font-bold py-3 px-6 rounded-xl hover:bg-selected transition-all cursor-pointer shadow-md shadow-primary/20 active:scale-95"
                   >
-                     {t('booking.go_to_dashboard') || 'Go to Dashboard'}
+                     {t('booking.checkin.go_to_dashboard') || 'Go to Dashboard'}
                   </button>
                </div>
             )}
@@ -419,7 +419,7 @@ export default function ScanCheckIn() {
                      onClick={handleCancel}
                      className="w-full text-center text-xs text-secondary font-bold mt-4 hover:text-primary transition"
                   >
-                     {t('booking.go_to_dashboard') || 'Go to Dashboard'}
+                     {t('booking.checkin.go_to_dashboard') || 'Go to Dashboard'}
                   </button>
                </div>
             )}

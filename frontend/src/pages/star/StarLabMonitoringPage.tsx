@@ -2134,7 +2134,7 @@ export default function StarLabMonitoringPage() {
                                                                className="text-slate-600 shrink-0"
                                                             />
                                                             <span>
-                                                               {t('results.remark', 'Remark')}:
+                                                               {t('results.common.remark', 'Remark')}:
                                                             </span>
                                                          </div>
                                                          <p className="text-secondary pl-3">
@@ -2187,7 +2187,7 @@ export default function StarLabMonitoringPage() {
                                                 <Eye size={12} className="shrink-0" />
                                                 <span>
                                                    {rtp.status === 'COMPLETED'
-                                                      ? t('results.submitted', 'Submitted')
+                                                      ? t('results.common.submitted', 'Submitted')
                                                       : rtp.status === 'VERIFIED'
                                                          ? t('star.common.status_verified', 'Verified')
                                                          : t('star.rtp.status_open', 'Open')}
@@ -2817,7 +2817,7 @@ export default function StarLabMonitoringPage() {
                                                             className="text-slate-600 shrink-0"
                                                          />
                                                          <span>
-                                                            {t('results.remark', 'Remark')}:
+                                                            {t('results.common.remark', 'Remark')}:
                                                          </span>
                                                       </div>
                                                       <p className="text-secondary pl-3">
@@ -2884,7 +2884,7 @@ export default function StarLabMonitoringPage() {
                                                    <span>
                                                       {rtp.status === 'COMPLETED'
                                                          ? t(
-                                                            'results.submitted',
+                                                            'results.common.submitted',
                                                             'Submitted'
                                                          )
                                                          : rtp.status === 'VERIFIED'
@@ -4314,7 +4314,7 @@ export default function StarLabMonitoringPage() {
                                           openCommitteeMinutesFile(committeeMinutesFile)
                                        }
                                        className="cursor-pointer rounded p-1 text-secondary/70 transition hover:bg-light-gray/60 hover:text-primary"
-                                       title={t('booking.open_file_new_tab', 'Open file in new tab')}
+                                       title={t('booking.common.open_file_new_tab', 'Open file in new tab')}
                                     >
                                        <ExternalLink size={13} />
                                     </button>
@@ -4322,7 +4322,7 @@ export default function StarLabMonitoringPage() {
                                        type="button"
                                        onClick={() => setCommitteeMinutesFile(null)}
                                        className="ml-1 cursor-pointer rounded p-1 text-secondary/70 transition hover:bg-light-red/30 hover:text-red"
-                                       title={t('booking.remove_file', 'Remove file')}
+                                       title={t('booking.common.remove_file', 'Remove file')}
                                     >
                                        <X size={13} />
                                     </button>

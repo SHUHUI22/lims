@@ -62,7 +62,7 @@ const formatStatusTitleCase = (
 ) => {
    switch (status?.toUpperCase()) {
       case 'RESOLVED':
-         return t('equipment.resolved');
+         return t('equipment.breakdown.resolved');
       case 'ONGOING':
       case 'PENDING':
          return t('common.ongoing');
@@ -113,12 +113,12 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
       if (!filteredRecords.length) return;
 
       const headers = [
-         t('equipment.date_reported'),
+         t('equipment.breakdown.date_reported'),
          t('common.laboratory'),
-         t('equipment.equipment'),
-         t('equipment.issue'),
-         t('equipment.action_taken'),
-         t('equipment.resolved_date'),
+         t('equipment.common.equipment'),
+         t('equipment.common.issue'),
+         t('equipment.breakdown.action_taken'),
+         t('equipment.breakdown.resolved_date'),
          t('reports.equipment.days_to_resolve'),
          t('common.status'),
       ];
@@ -144,7 +144,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
       });
 
       downloadXlsxWorkbook(
-         [{ name: t('equipment.breakdown_history'), headers, rows }],
+         [{ name: t('equipment.common.breakdown_history'), headers, rows }],
          buildReportExportFilename(
             'Equipment',
             metadata.dateFrom,
@@ -223,7 +223,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
          const periodFormatted = `${formatDateFullMonth(metadata.dateFrom)} - ${formatDateFullMonth(metadata.dateTo)}`;
-         const equipText = resolvedNames.equipment ? `   |   ${t('equipment.equipment')}: ${resolvedNames.equipment}` : '';
+         const equipText = resolvedNames.equipment ? `   |   ${t('equipment.common.equipment')}: ${resolvedNames.equipment}` : '';
          const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('common.laboratory')}: ${resolvedNames.lab}${equipText}   |   ${t('reports.common.period')}: ${periodFormatted}`;
          doc.text(paramText, margin + 4, 33.5);
 
@@ -266,12 +266,12 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
             );
 
             const tableHeaders = [
-               t('equipment.date_reported'),
+               t('equipment.breakdown.date_reported'),
                t('common.laboratory'),
-               t('equipment.equipment'),
-               t('equipment.issue'),
-               t('equipment.action_taken'),
-               t('equipment.resolved_date'),
+               t('equipment.common.equipment'),
+               t('equipment.common.issue'),
+               t('equipment.breakdown.action_taken'),
+               t('equipment.breakdown.resolved_date'),
                t('reports.equipment.days_to_resolve'),
                t('common.status'),
             ];
@@ -751,12 +751,12 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
                   <table className="w-full text-left border-collapse">
                      <thead>
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                           <th className="px-4 py-4">{t('equipment.date_reported')}</th>
+                           <th className="px-4 py-4">{t('equipment.breakdown.date_reported')}</th>
                            <th className="px-4 py-4">{t('common.laboratory')}</th>
-                           <th className="px-4 py-4">{t('equipment.equipment')}</th>
-                           <th className="px-4 py-4">{t('equipment.issue')}</th>
-                           <th className="px-4 py-4">{t('equipment.action_taken')}</th>
-                           <th className="px-4 py-4">{t('equipment.resolved_date')}</th>
+                           <th className="px-4 py-4">{t('equipment.common.equipment')}</th>
+                           <th className="px-4 py-4">{t('equipment.common.issue')}</th>
+                           <th className="px-4 py-4">{t('equipment.breakdown.action_taken')}</th>
+                           <th className="px-4 py-4">{t('equipment.breakdown.resolved_date')}</th>
                            <th className="px-4 py-4 text-center">{t('reports.equipment.days_to_resolve')}</th>
                            <th className="px-4 py-4 text-center">{t('common.status')}</th>
                         </tr>

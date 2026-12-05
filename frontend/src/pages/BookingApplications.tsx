@@ -94,7 +94,7 @@ export default function BookingApplications() {
          }
          setError('');
       } catch (err: any) {
-         setError(t('booking.unable_to_load_bookings'));
+         setError(t('booking.common.unable_to_load_bookings'));
       } finally {
          setLoading(false);
       }
@@ -122,8 +122,8 @@ export default function BookingApplications() {
    const handleApprove = (bookingId: string) => {
       setConfirmModal({
          open: true,
-         title: t('booking.confirm_booking'),
-         message: t('booking.confirm_approve_booking'),
+         title: t('booking.applications.confirm_booking'),
+         message: t('booking.applications.confirm_approve_booking'),
          onConfirm: async () => {
             setActionLoading(true);
             try {
@@ -133,8 +133,8 @@ export default function BookingApplications() {
                setStatusModal({
                   open: true,
                   type: 'success',
-                  title: t('booking.approve_success_title'),
-                  message: t('booking.decision_success'),
+                  title: t('booking.applications.approve_success_title'),
+                  message: t('booking.applications.decision_success'),
                   onClose: () => loadApplications(),
                });
             } catch (err: any) {
@@ -147,15 +147,15 @@ export default function BookingApplications() {
                   setStatusModal({
                      open: true,
                      type: 'error',
-                     title: t('booking.cannot_approve_booking', 'Cannot approve booking'),
+                     title: t('booking.applications.cannot_approve_booking', 'Cannot approve booking'),
                      message: t('api.insufficient_credits_for_approval', { required: req, available: avail }),
                   });
                } else {
                   setStatusModal({
                      open: true,
                      type: 'error',
-                     title: t('booking.approve_failed_title'),
-                     message: getApiErrorMessage(t, err, 'booking.booking_action_failed'),
+                     title: t('booking.applications.approve_failed_title'),
+                     message: getApiErrorMessage(t, err, 'booking.applications.booking_action_failed'),
                   });
                }
             } finally {
@@ -168,8 +168,8 @@ export default function BookingApplications() {
    const handleDelete = (bookingId: string) => {
       setConfirmModal({
          open: true,
-         title: t('booking.delete_booking'),
-         message: t('booking.confirm_delete_booking'),
+         title: t('booking.applications.delete_booking'),
+         message: t('booking.applications.confirm_delete_booking'),
          onConfirm: async () => {
             setActionLoading(true);
             try {
@@ -179,7 +179,7 @@ export default function BookingApplications() {
                   open: true,
                   type: 'success',
                   title: t('common.delete_successful'),
-                  message: t('booking.delete_success_msg'),
+                  message: t('booking.applications.delete_success_msg'),
                   onClose: () => loadApplications(),
                });
             } catch (err: any) {
@@ -188,7 +188,7 @@ export default function BookingApplications() {
                   open: true,
                   type: 'error',
                   title: t('common.delete_failed'),
-                  message: getApiErrorMessage(t, err, 'booking.booking_action_failed'),
+                  message: getApiErrorMessage(t, err, 'booking.applications.booking_action_failed'),
                });
             } finally {
                setActionLoading(false);
@@ -225,16 +225,16 @@ export default function BookingApplications() {
          setStatusModal({
             open: true,
             type: 'success',
-            title: t('booking.reject_success_title'),
-            message: t('booking.decision_success'),
+            title: t('booking.applications.reject_success_title'),
+            message: t('booking.applications.decision_success'),
             onClose: () => loadApplications(),
          });
       } catch (err: any) {
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('booking.reject_failed_title'),
-            message: getApiErrorMessage(t, err, 'booking.booking_action_failed'),
+            title: t('booking.applications.reject_failed_title'),
+            message: getApiErrorMessage(t, err, 'booking.applications.booking_action_failed'),
          });
       } finally {
          setActionLoading(false);
@@ -309,7 +309,7 @@ export default function BookingApplications() {
                      }`}
                >
                   <Clock size={15} className={activeTab === 'pending' ? 'text-primary' : 'text-secondary'} />
-                  <span>{t('booking.pending_approval', 'Pending Approval')}</span>
+                  <span>{t('booking.applications.pending_approval', 'Pending Approval')}</span>
                   {pendingCount > 0 && (
                      <span className="ml-2 inline-flex items-center justify-center min-w-5 h-5 px-1.5 text-xs font-semibold rounded-full bg-orange/20 text-orange leading-none">
                         {pendingCount}
@@ -330,7 +330,7 @@ export default function BookingApplications() {
                      }`}
                >
                   <ClipboardList size={15} className={activeTab === 'all' ? 'text-primary' : 'text-secondary'} />
-                  <span>{t('booking.all_bookings', 'All Bookings')}</span>
+                  <span>{t('booking.applications.all_bookings', 'All Bookings')}</span>
                   <span className="ml-2 inline-flex items-center justify-center min-w-5 h-5 px-1.5 text-xs font-semibold rounded-full bg-slate-100 text-secondary leading-none">
                      {bookings.length}
                   </span>
@@ -341,8 +341,8 @@ export default function BookingApplications() {
          {/* Tab Subtitle */}
          <p className="text-sm text-secondary">
             {activeTab === 'pending'
-               ? t('booking.pending_bookings_subtitle', 'Booking requests waiting for review and approval.')
-               : t('booking.all_bookings_subtitle', 'All booking applications across laboratories.')}
+               ? t('booking.applications.pending_bookings_subtitle', 'Booking requests waiting for review and approval.')
+               : t('booking.applications.all_bookings_subtitle', 'All booking applications across laboratories.')}
          </p>
 
          {/* Content Area */}
@@ -371,7 +371,7 @@ export default function BookingApplications() {
                            setSearchQuery(e.target.value);
                            setPage(1);
                         }}
-                        placeholder={t('booking.search_booking_placeholder')}
+                        placeholder={t('booking.common.search_booking_placeholder')}
                         className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
                      />
                      <Search
@@ -489,17 +489,17 @@ export default function BookingApplications() {
                      <Inbox size={48} className="mb-2 opacity-40 text-primary" />
                      <p className="text-lg font-bold text-secondary">
                         {hasActiveFilters
-                           ? t('booking.no_booking_apps_match_filter', 'No booking applications match the filter criteria.')
+                           ? t('booking.applications.no_booking_apps_match_filter', 'No booking applications match the filter criteria.')
                            : (activeTab === 'pending'
-                              ? t('booking.no_pending_bookings', 'No pending bookings awaiting your approval.')
-                              : t('booking.no_booking_apps', 'No booking applications'))}
+                              ? t('booking.applications.no_pending_bookings', 'No pending bookings awaiting your approval.')
+                              : t('booking.applications.no_booking_apps', 'No booking applications'))}
                      </p>
                      <p className="text-sm font-medium text-secondary mt-1">
                         {hasActiveFilters
                            ? t('common.try_clearing_filters', 'Try clearing filters or changing your search term.')
                            : (activeTab === 'pending'
-                              ? t('booking.all_caught_up_bookings', 'You are all caught up! New booking requests will appear here once submitted.')
-                              : t('booking.no_booking_apps_sub', 'New equipment booking requests will appear here once submitted.'))}
+                              ? t('booking.applications.all_caught_up_bookings', 'You are all caught up! New booking requests will appear here once submitted.')
+                              : t('booking.applications.no_booking_apps_sub', 'New equipment booking requests will appear here once submitted.'))}
                      </p>
                   </div>
                ) : (
@@ -508,12 +508,12 @@ export default function BookingApplications() {
                         <table className="w-full text-left border-collapse">
                            <thead>
                               <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                                 <th className="px-4 py-4">{t('booking.booking_id') || 'Booking ID'}</th>
+                                 <th className="px-4 py-4">{t('booking.common.booking_id') || 'Booking ID'}</th>
                                  <th className="px-4 py-4">{t('common.user') || 'User'}</th>
-                                 <th className="px-4 py-4">{t('booking.table_equipment_lab') || 'Equipment & Lab'}</th>
-                                 <th className="px-4 py-4">{t('booking.session_date_time') || 'Session Date & Time'}</th>
-                                 <th className="px-4 py-4">{t('booking.cost')}</th>
-                                 <th className="px-4 py-4">{t('booking.method')}</th>
+                                 <th className="px-4 py-4">{t('booking.common.table_equipment_lab') || 'Equipment & Lab'}</th>
+                                 <th className="px-4 py-4">{t('booking.common.session_date_time') || 'Session Date & Time'}</th>
+                                 <th className="px-4 py-4">{t('booking.common.cost')}</th>
+                                 <th className="px-4 py-4">{t('booking.common.method')}</th>
                                  <th className="px-4 py-4 text-center">{t('common.status')}</th>
                                  <th className="px-4 py-4 text-center">{t('common.actions')}</th>
                               </tr>
@@ -569,7 +569,7 @@ export default function BookingApplications() {
                                           RM {Number(b.cost).toFixed(2)}
                                        </td>
                                        <td className="px-4 py-4 align-middle font-semibold text-xs text-primary whitespace-nowrap">
-                                          {isCredit ? t('common.credit') : t('booking.payment_proof')}
+                                          {isCredit ? t('common.credit') : t('booking.common.payment_proof')}
                                        </td>
                                        <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
                                           <span className={`inline-flex items-center justify-center font-bold w-28 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${getStatusBadgeStyle(b.status)}`}>
@@ -633,7 +633,7 @@ export default function BookingApplications() {
                   {/* Modal Header */}
                   <div className="p-5 border-b border-light-gray bg-field shrink-0">
                      <h3 className="text-2xl font-semibold text-primary">
-                        {t('booking.reject_booking_title')}
+                        {t('booking.applications.reject_booking_title')}
                      </h3>
                   </div>
 
@@ -649,7 +649,7 @@ export default function BookingApplications() {
 
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('booking.rejection_reason_label')} <span className="text-red">*</span>
+                              {t('booking.applications.rejection_reason_label')} <span className="text-red">*</span>
                            </label>
                            <textarea
                               required
@@ -659,7 +659,7 @@ export default function BookingApplications() {
                                  setRejectionRemark(e.target.value);
                                  if (rejectionError) setRejectionError('');
                               }}
-                              placeholder={t('booking.specify_rejection_reason')}
+                              placeholder={t('booking.applications.specify_rejection_reason')}
                               className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
                            />
                         </div>

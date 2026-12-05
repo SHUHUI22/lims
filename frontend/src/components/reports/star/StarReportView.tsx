@@ -735,7 +735,7 @@ export default function StarReportView({
                      t('star.table.sc_item'),
                      t('star.table.evaluation'),
                      t('star.common.evidence'),
-                     t('results.remark'),
+                     t('results.common.remark'),
                   ],
                   rows: singleLabData.safety_compliance.items.map((it) => [
                      it.no,
@@ -897,13 +897,13 @@ export default function StarReportView({
                   name: t('star.rtp.banner_title'),
                   headers: [
                      t('star.table.code_source'),
-                     t('equipment.issue_description'),
+                     t('equipment.common.issue_description'),
                      t('star.rtp.corrective_action'),
-                     t('equipment.assigned_pic'),
+                     t('equipment.common.assigned_pic'),
                      t('reports.star.target_date'),
                      t('reports.star.completed_date'),
                      t('reports.star.fix_evidence'),
-                     t('results.remark'),
+                     t('results.common.remark'),
                      t('common.status'),
                   ],
                   rows: singleLabData.rtps.items.map((r) => [
@@ -1307,7 +1307,7 @@ export default function StarReportView({
                doc.setTextColor(113, 128, 150);
                doc.text(
                   singleLabData.safety_compliance.submitted_at
-                     ? t('results.submitted_on', { date: formatDateTime(singleLabData.safety_compliance.submitted_at) })
+                     ? t('results.common.submitted_on', { date: formatDateTime(singleLabData.safety_compliance.submitted_at) })
                      : t('reports.star.mandatory_safety_items'),
                   margin,
                   21
@@ -1318,7 +1318,7 @@ export default function StarReportView({
                   t('reports.star.safety_compliance_item_req'),
                   t('star.table.evaluation'),
                   t('star.common.evidence'),
-                  t('results.remark'),
+                  t('results.common.remark'),
                ];
                const scRows = singleLabData.safety_compliance.items.map((it) => {
                   const files = parseEvidenceFiles(it.evidence_url, t);
@@ -1426,10 +1426,10 @@ export default function StarReportView({
                ];
                const clHeaderRow2 = [
                   t('reports.star.response'),
-                  t('results.remark'),
+                  t('results.common.remark'),
                   t('star.common.evidence'),
                   t('reports.star.response'),
-                  t('results.remark'),
+                  t('results.common.remark'),
                   t('star.common.evidence'),
                ];
 
@@ -1582,13 +1582,13 @@ export default function StarReportView({
 
                const rtpHeaders = [
                   t('star.table.code_source'),
-                  t('equipment.issue_description'),
+                  t('equipment.common.issue_description'),
                   t('star.rtp.corrective_action'),
-                  t('equipment.assigned_pic'),
+                  t('equipment.common.assigned_pic'),
                   t('reports.star.target_date'),
                   t('reports.star.completed_date'),
                   t('reports.star.fix_evidence'),
-                  t('results.remark'),
+                  t('results.common.remark'),
                   t('common.status'),
                ];
                const rtpRows = singleLabData.rtps.items.map((r) => {
@@ -2556,7 +2556,7 @@ export default function StarReportView({
                         {singleLabData.safety_compliance.is_reached && singleLabData.safety_compliance.items.length > 0 && (
                            <p className="text-xs text-secondary mt-0.5">
                               {singleLabData.safety_compliance.submitted_at
-                                 ? t('results.submitted_on', { date: formatDateTime(singleLabData.safety_compliance.submitted_at) })
+                                 ? t('results.common.submitted_on', { date: formatDateTime(singleLabData.safety_compliance.submitted_at) })
                                  : t('reports.star.mandatory_safety_items')}
                            </p>
                         )}
@@ -2575,7 +2575,7 @@ export default function StarReportView({
                                     <th className="px-4 py-4 border-r border-light-gray">{t('star.table.sc_item')}</th>
                                     <th className="px-4 py-4 text-center whitespace-nowrap border-r border-light-gray">{t('star.table.evaluation')}</th>
                                     <th className="px-4 py-4 whitespace-nowrap border-r border-light-gray">{t('star.common.evidence')}</th>
-                                    <th className="px-4 py-4">{t('results.remark')}</th>
+                                    <th className="px-4 py-4">{t('results.common.remark')}</th>
                                  </tr>
                               </thead>
                               <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
@@ -2951,13 +2951,13 @@ export default function StarReportView({
                               <thead>
                                  <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
                                     <th className="px-4 py-4 whitespace-nowrap border-r border-light-gray">{t('star.table.code_source')}</th>
-                                    <th className="px-4 py-4 min-w-[160px] border-r border-light-gray">{t('equipment.issue')}</th>
+                                    <th className="px-4 py-4 min-w-[160px] border-r border-light-gray">{t('equipment.common.issue')}</th>
                                     <th className="px-4 py-4 min-w-[160px] border-r border-light-gray">{t('star.rtp.corrective_action')}</th>
-                                    <th className="px-4 py-4 whitespace-nowrap border-r border-light-gray">{t('equipment.assigned_pic')}</th>
+                                    <th className="px-4 py-4 whitespace-nowrap border-r border-light-gray">{t('equipment.common.assigned_pic')}</th>
                                     <th className="px-4 py-4 whitespace-nowrap border-r border-light-gray">{t('reports.star.target_date')}</th>
                                     <th className="px-4 py-4 whitespace-nowrap border-r border-light-gray">{t('reports.star.completed_date')}</th>
                                     <th className="px-4 py-4 whitespace-nowrap border-r border-light-gray">{t('reports.star.fix_evidence')}</th>
-                                    <th className="px-4 py-4 border-r border-light-gray">{t('results.remark')}</th>
+                                    <th className="px-4 py-4 border-r border-light-gray">{t('results.common.remark')}</th>
                                     <th className="px-4 py-4 text-center whitespace-nowrap">{t('common.status')}</th>
                                  </tr>
                               </thead>

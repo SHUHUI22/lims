@@ -424,7 +424,7 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
                                                       >
                                                          <div className="flex items-center gap-1 font-semibold text-slate-700 mb-0.5">
                                                             <MessageSquare size={11} className="text-slate-600 shrink-0" />
-                                                            <span>{t('results.remark', 'Remark')}:</span>
+                                                            <span>{t('results.common.remark', 'Remark')}:</span>
                                                          </div>
                                                          <p className="text-secondary pl-3">{clean}</p>
                                                       </div>
@@ -451,7 +451,7 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
                                                 <Eye size={12} className="shrink-0" />
                                                 <span>
                                                    {fullRtp.status === 'COMPLETED'
-                                                      ? t('results.submitted', 'Submitted')
+                                                      ? t('results.common.submitted', 'Submitted')
                                                       : fullRtp.status === 'VERIFIED'
                                                          ? t('star.common.status_verified', 'Verified')
                                                          : t('star.rtp.status_open', 'Open')}

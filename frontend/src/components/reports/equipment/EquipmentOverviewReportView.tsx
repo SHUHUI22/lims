@@ -95,7 +95,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
          case 'CALIBRATION':
             return t('reports.equipment.status_under_calibration');
          case 'IN_BREAKDOWN':
-            return t('equipment.breakdown');
+            return t('equipment.common.breakdown');
          default:
             return status;
       }
@@ -127,11 +127,11 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
       if (filteredEquipmentRecords.length === 0) return;
 
       const headers = [
-         t('equipment.equipment'),
+         t('equipment.common.equipment'),
          t('reports.equipment.tag_no'),
          t('common.laboratory'),
          t('common.status'),
-         t('equipment.charging_type'),
+         t('equipment.common.charging_type'),
          t('reports.equipment.rate_internal'),
          t('reports.equipment.rate_external'),
          t('reports.common.total_bookings'),
@@ -271,11 +271,11 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
             );
 
             const eqTableHeaders = [
-               t('equipment.equipment'),
+               t('equipment.common.equipment'),
                t('reports.equipment.tag_no'),
                t('common.laboratory'),
                t('common.status'),
-               t('equipment.charging_type'),
+               t('equipment.common.charging_type'),
                t('reports.equipment.rate_internal'),
                t('reports.equipment.rate_external'),
                t('reports.common.total_bookings'),
@@ -671,11 +671,11 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
                   <table className="w-full text-left border-collapse">
                      <thead>
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                           <th className="px-4 py-4">{t('equipment.equipment')}</th>
+                           <th className="px-4 py-4">{t('equipment.common.equipment')}</th>
                            <th className="px-4 py-4">{t('reports.equipment.tag_no')}</th>
                            <th className="px-4 py-4">{t('common.laboratory')}</th>
                            <th className="px-4 py-4 text-center">{t('common.status')}</th>
-                           <th className="px-4 py-4 text-center">{t('equipment.charging_type')}</th>
+                           <th className="px-4 py-4 text-center">{t('equipment.common.charging_type')}</th>
                            <th className="px-4 py-4 text-right">{t('reports.equipment.rate_internal')}</th>
                            <th className="px-4 py-4 text-right">{t('reports.equipment.rate_external')}</th>
                            <th className="px-4 py-4 text-center">{t('reports.common.total_bookings')}</th>

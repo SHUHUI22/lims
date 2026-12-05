@@ -53,11 +53,11 @@ export default function EquipmentManagement() {
          case 'ACTIVE':
             return t('common.active', 'Active');
          case 'MAINTENANCE':
-            return t('equipment.maintenance', 'Maintenance');
+            return t('equipment.common.maintenance', 'Maintenance');
          case 'CALIBRATION':
-            return t('equipment.calibration', 'Calibration');
+            return t('equipment.common.calibration', 'Calibration');
          case 'IN_BREAKDOWN':
-            return t('equipment.in_breakdown', 'In Breakdown');
+            return t('equipment.common.in_breakdown', 'In Breakdown');
          default:
             return status.replaceAll('_', ' ');
       }
@@ -127,7 +127,7 @@ export default function EquipmentManagement() {
    const loadEquipment = async () => {
       if (!canShowEquipment) {
          setLoading(false);
-         setError(t('equipment.forbidden'));
+         setError(t('equipment.management.forbidden'));
          return;
       }
 
@@ -141,7 +141,7 @@ export default function EquipmentManagement() {
          setEquipmentRows(equipmentResponse.data || []);
          setLabs(labsResponse.data || []);
       } catch (loadError: any) {
-         setError(getApiErrorMessage(t, loadError, 'equipment.unable_to_load_equipment'));
+         setError(getApiErrorMessage(t, loadError, 'equipment.common.unable_to_load_equipment'));
       } finally {
          setLoading(false);
       }
@@ -165,7 +165,7 @@ export default function EquipmentManagement() {
          setDeleteTarget(null);
          await loadEquipment();
       } catch (deleteError: any) {
-         setError(getApiErrorMessage(t, deleteError, 'equipment.unable_to_load_equipment'));
+         setError(getApiErrorMessage(t, deleteError, 'equipment.common.unable_to_load_equipment'));
       } finally {
          setDeleting(false);
       }
@@ -176,7 +176,7 @@ export default function EquipmentManagement() {
          {/* Page Header */}
          <div>
             <h1 className="text-3xl font-bold text-primary">{t('nav.equipment_management')}</h1>
-            <p className="mt-2 text-secondary">{t('equipment.equipment_management_message')}</p>
+            <p className="mt-2 text-secondary">{t('equipment.management.equipment_management_message')}</p>
          </div>
 
          {/* Filter Section & Add Equipment Action */}
@@ -191,7 +191,7 @@ export default function EquipmentManagement() {
                         setSearch(event.target.value);
                         setPage(1);
                      }}
-                     placeholder={t('equipment.search_equipment_placeholder', 'Search by equipment name, category, lab, or PIC...')}
+                     placeholder={t('equipment.management.search_equipment_placeholder', 'Search by equipment name, category, lab, or PIC...')}
                      className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
                   />
                   <Search
@@ -238,9 +238,9 @@ export default function EquipmentManagement() {
                   >
                      <option value="ALL">{t('common.all_statuses', 'All Statuses')}</option>
                      <option value="ACTIVE">{t('common.active', 'Active')}</option>
-                     <option value="MAINTENANCE">{t('equipment.maintenance', 'Maintenance')}</option>
-                     <option value="CALIBRATION">{t('equipment.calibration', 'Calibration')}</option>
-                     <option value="IN_BREAKDOWN">{t('equipment.in_breakdown', 'In Breakdown')}</option>
+                     <option value="MAINTENANCE">{t('equipment.common.maintenance', 'Maintenance')}</option>
+                     <option value="CALIBRATION">{t('equipment.common.calibration', 'Calibration')}</option>
+                     <option value="IN_BREAKDOWN">{t('equipment.common.in_breakdown', 'In Breakdown')}</option>
                   </select>
                   <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
                      <ChevronDown size={14} />
@@ -267,7 +267,7 @@ export default function EquipmentManagement() {
                className="flex items-center justify-center gap-2 bg-primary text-white hover:bg-selected px-5 py-3.5 rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition cursor-pointer active:scale-95 shrink-0 whitespace-nowrap self-stretch sm:self-auto"
             >
                <Plus size={18} />
-               {t('equipment.add_equipment')}
+               {t('equipment.common.add_equipment')}
             </button>
          </div>
 
@@ -275,7 +275,7 @@ export default function EquipmentManagement() {
          {loading ? (
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-12 text-center min-h-[360px]">
                <div className="h-8 w-8 animate-spin rounded-full border-3 border-primary border-t-transparent mb-3" />
-               <p className="text-sm font-semibold text-secondary">{t('equipment.loading_equipment')}</p>
+               <p className="text-sm font-semibold text-secondary">{t('equipment.common.loading_equipment')}</p>
             </div>
          ) : error ? (
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-red p-12 text-center min-h-[360px]">
@@ -286,13 +286,13 @@ export default function EquipmentManagement() {
                <Inbox size={48} className="mb-2 opacity-40 text-primary" />
                <p className="text-lg font-bold text-secondary">
                   {hasActiveFilters
-                     ? t('equipment.no_equipment_match_filter', 'No equipment matches the filter criteria.')
-                     : t('equipment.no_equipment_found', 'No equipment found.')}
+                     ? t('equipment.management.no_equipment_match_filter', 'No equipment matches the filter criteria.')
+                     : t('equipment.common.no_equipment_found', 'No equipment found.')}
                </p>
                <p className="text-sm font-medium text-secondary mt-1">
                   {hasActiveFilters
                      ? t('common.try_clearing_filters', 'Try clearing filters or changing your search term.')
-                     : t('equipment.no_equipment_sub', 'Add your first equipment to get started.')}
+                     : t('equipment.management.no_equipment_sub', 'Add your first equipment to get started.')}
                </p>
             </div>
          ) : (
@@ -301,10 +301,10 @@ export default function EquipmentManagement() {
                   <table className="w-full text-left border-collapse">
                      <thead>
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                           <th className="px-6 py-3.5">{t('equipment.equipment_name')}</th>
-                           <th className="px-4 py-3.5">{t('equipment.category')}</th>
+                           <th className="px-6 py-3.5">{t('equipment.common.equipment_name')}</th>
+                           <th className="px-4 py-3.5">{t('equipment.common.category')}</th>
                            {isSuperAdmin && <th className="px-4 py-3.5">{t('common.lab', 'Lab')}</th>}
-                           <th className="px-4 py-3.5">{t('equipment.assigned_pic', 'Assigned PIC')}</th>
+                           <th className="px-4 py-3.5">{t('equipment.common.assigned_pic', 'Assigned PIC')}</th>
                            <th className="px-4 py-3.5 text-center">{t('common.status')}</th>
                            <th className="px-6 py-3.5 text-right">{t('common.actions')}</th>
                         </tr>
@@ -397,7 +397,7 @@ export default function EquipmentManagement() {
             message={
                deleteTarget ? (
                   <span>
-                     {t('equipment.delete_equipment_confirmation_message', {
+                     {t('equipment.management.delete_equipment_confirmation_message', {
                         equipment_name: deleteTarget.equipment_name,
                      })}
                   </span>

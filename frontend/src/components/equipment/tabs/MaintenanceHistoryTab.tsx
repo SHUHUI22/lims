@@ -104,7 +104,7 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
          setHistory((prev) => prev.filter((item) => item.maintenance_id !== deleteTargetId));
          setDeleteTargetId(null);
       } catch (err) {
-         alert(t('equipment.failed_delete_maintenance_record'));
+         alert(t('equipment.maintenance.failed_delete_maintenance_record'));
       } finally {
          setIsDeleting(false);
       }
@@ -138,7 +138,7 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
          }
          setShowModal(false);
       } catch (err) {
-         alert(t('equipment.failed_save_maintenance_record'));
+         alert(t('equipment.maintenance.failed_save_maintenance_record'));
       }
    };
 
@@ -148,7 +148,7 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
    return (
       <div className="space-y-4">
          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <h3 className="text-lg font-bold text-primary">{t('equipment.maintenance_history')}</h3>
+            <h3 className="text-lg font-bold text-primary">{t('equipment.common.maintenance_history')}</h3>
             <div className="flex flex-wrap items-center gap-3">
                <DateRangeFilter
                   fromDate={fromDate}
@@ -173,7 +173,7 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
                   className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-selected active:scale-95 transition cursor-pointer"
                >
                   <Plus size={14} />
-                  {t('equipment.add_record')}
+                  {t('equipment.common.add_record')}
                </button>
             </div>
          </div>
@@ -184,8 +184,8 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
                   <thead>
                      <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
                         <th className="px-6 py-3.5">{t('common.date')}</th>
-                        <th className="px-4 py-3.5 text-center">{t('equipment.maintenance_type')}</th>
-                        <th className="px-4 py-3.5">{t('equipment.performed_by')}</th>
+                        <th className="px-4 py-3.5 text-center">{t('equipment.maintenance.maintenance_type')}</th>
+                        <th className="px-4 py-3.5">{t('equipment.maintenance.performed_by')}</th>
                         <th className="px-4 py-3.5">{t('common.description')}</th>
                         <th className="px-4 py-3.5 text-center">{t('common.status')}</th>
                         <th className="px-6 py-3.5 text-right">{t('common.actions')}</th>
@@ -195,7 +195,7 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
                      {paginatedHistory.length === 0 ? (
                         <tr>
                            <td className="px-6 py-8 text-center text-secondary font-medium" colSpan={6}>
-                              {t('equipment.no_maintenance_history')}
+                              {t('equipment.maintenance.no_maintenance_history')}
                            </td>
                         </tr>
                      ) : (
@@ -211,7 +211,7 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
                                  <span
                                     className={`inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${record.type === 'PREVENTIVE' ? 'bg-blue-50 border-selected/20 text-selected' : 'bg-light-orange border-orange/20 text-orange'}`}
                                  >
-                                    {record.type === 'PREVENTIVE' ? t('equipment.preventive', 'Preventive') : t('equipment.corrective', 'Corrective')}
+                                    {record.type === 'PREVENTIVE' ? t('equipment.maintenance.preventive', 'Preventive') : t('equipment.maintenance.corrective', 'Corrective')}
                                  </span>
                               </td>
                               <td className="px-4 py-3.5 align-middle font-semibold text-xs text-primary">{record.performed_by}</td>
@@ -220,7 +220,7 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
                                  <span
                                     className={`inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${record.status === 'COMPLETED' ? 'bg-light-green border-green/20 text-green' : 'bg-light-yellow border-yellow/20 text-yellow'}`}
                                  >
-                                    {record.status === 'COMPLETED' ? t('common.status_completed', 'Completed') : t('equipment.scheduled', 'Scheduled')}
+                                    {record.status === 'COMPLETED' ? t('common.status_completed', 'Completed') : t('equipment.maintenance.scheduled', 'Scheduled')}
                                  </span>
                               </td>
                               <td className="px-6 py-3.5 align-middle text-right whitespace-nowrap">
@@ -277,7 +277,7 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
                   {/* Modal Header */}
                   <div className="p-5 border-b border-light-gray bg-field shrink-0">
                      <h3 className="text-2xl font-semibold text-primary">
-                        {editingRecord ? t('equipment.edit_maintenance_record', 'Edit Maintenance Record') : t('equipment.add_maintenance_record', 'Add Maintenance Record')}
+                        {editingRecord ? t('equipment.maintenance.edit_maintenance_record', 'Edit Maintenance Record') : t('equipment.maintenance.add_maintenance_record', 'Add Maintenance Record')}
                      </h3>
                   </div>
 
@@ -299,7 +299,7 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
 
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('equipment.maintenance_type')} <span className="text-red">*</span>
+                              {t('equipment.maintenance.maintenance_type')} <span className="text-red">*</span>
                            </label>
                            <div className="relative">
                               <select
@@ -307,8 +307,8 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
                                  onChange={(e) => setFormType(e.target.value as any)}
                                  className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
                               >
-                                 <option value="PREVENTIVE">{t('equipment.preventive', 'Preventive')}</option>
-                                 <option value="CORRECTIVE">{t('equipment.corrective', 'Corrective')}</option>
+                                 <option value="PREVENTIVE">{t('equipment.maintenance.preventive', 'Preventive')}</option>
+                                 <option value="CORRECTIVE">{t('equipment.maintenance.corrective', 'Corrective')}</option>
                               </select>
                               <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
                                  <ChevronDown size={16} />
@@ -318,7 +318,7 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
 
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('equipment.performed_by')} <span className="text-red">*</span>
+                              {t('equipment.maintenance.performed_by')} <span className="text-red">*</span>
                            </label>
                            <input
                               type="text"
@@ -341,7 +341,7 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
                                  className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
                               >
                                  <option value="COMPLETED">{t('common.status_completed', 'Completed')}</option>
-                                 <option value="SCHEDULED">{t('equipment.scheduled', 'Scheduled')}</option>
+                                 <option value="SCHEDULED">{t('equipment.maintenance.scheduled', 'Scheduled')}</option>
                               </select>
                               <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
                                  <ChevronDown size={16} />
@@ -358,7 +358,7 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
                               rows={3}
                               value={formDescription}
                               onChange={(e) => setFormDescription(e.target.value)}
-                              placeholder={t('equipment.maintenance_description_placeholder')}
+                              placeholder={t('equipment.maintenance.maintenance_description_placeholder')}
                               className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
                            />
                         </div>
@@ -376,7 +376,7 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
          <ConfirmModal
             open={deleteTargetId !== null}
             title={t('common.confirm_delete') || 'Confirm Delete'}
-            message={t('equipment.delete_maintenance_record_confirmation')}
+            message={t('equipment.maintenance.delete_maintenance_record_confirmation')}
             confirmLabel={t('common.delete') || 'Delete'}
             cancelLabel={t('common.cancel') || 'Cancel'}
             loading={isDeleting}

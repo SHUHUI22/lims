@@ -47,7 +47,7 @@ export default function EquipmentDetails() {
             }
          } catch (err: any) {
             if (mounted) {
-               setError(getApiErrorMessage(t, err, 'equipment.unable_to_load_equipment'));
+               setError(getApiErrorMessage(t, err, 'equipment.common.unable_to_load_equipment'));
             }
          } finally {
             if (mounted) {
@@ -121,11 +121,11 @@ export default function EquipmentDetails() {
          case 'ACTIVE':
             return t('common.active', 'Active');
          case 'MAINTENANCE':
-            return t('equipment.maintenance', 'Maintenance');
+            return t('equipment.common.maintenance', 'Maintenance');
          case 'CALIBRATION':
-            return t('equipment.calibration', 'Calibration');
+            return t('equipment.common.calibration', 'Calibration');
          case 'IN_BREAKDOWN':
-            return t('equipment.in_breakdown', 'In Breakdown');
+            return t('equipment.common.in_breakdown', 'In Breakdown');
          default:
             return equipment.status.replaceAll('_', ' ');
       }
@@ -151,13 +151,13 @@ export default function EquipmentDetails() {
          <div className="flex h-full flex-col items-center justify-center space-y-4">
             <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-red-700 shadow-sm max-w-md">
                <h2 className="text-lg font-bold mb-2">{t('common.error')}</h2>
-               <p className="text-sm">{error || t('equipment.unable_to_load_equipment')}</p>
+               <p className="text-sm">{error || t('equipment.common.unable_to_load_equipment')}</p>
             </div>
             <button
                onClick={() => navigate('/equipment-management')}
                className="rounded-xl bg-primary px-6 py-2.5 font-semibold text-white transition hover:bg-selected cursor-pointer active:scale-95"
             >
-               {t('equipment.back_to_list')}
+               {t('equipment.common.back_to_list')}
             </button>
          </div>
       );
@@ -175,7 +175,7 @@ export default function EquipmentDetails() {
                >
                   <ChevronLeft size={20} />
                </button>
-               <h1 className="text-3xl font-bold text-primary">{t('equipment.view_equipment_title')}</h1>
+               <h1 className="text-3xl font-bold text-primary">{t('equipment.common.view_equipment_title')}</h1>
             </div>
 
             {/* Actions */}
@@ -276,7 +276,7 @@ export default function EquipmentDetails() {
                   className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-xl border border-light-gray bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-selected active:scale-95 transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                >
                   <Download size={18} />
-                  {t('equipment.download_qr')}
+                  {t('equipment.management.download_qr')}
                </button>
             </div>
          </div>
@@ -293,7 +293,7 @@ export default function EquipmentDetails() {
                      }`}
                >
                   <Info size={15} className={activeTab === 'overview' ? 'text-primary' : 'text-secondary'} />
-                  <span>{t('equipment.overview') || 'Overview'}</span>
+                  <span>{t('equipment.management.overview') || 'Overview'}</span>
                </button>
                <button
                   type="button"
@@ -304,7 +304,7 @@ export default function EquipmentDetails() {
                      }`}
                >
                   <Calendar size={15} className={activeTab === 'availability' ? 'text-primary' : 'text-secondary'} />
-                  <span>{t('equipment.manage_availability') || 'Manage Availability'}</span>
+                  <span>{t('equipment.common.manage_availability') || 'Manage Availability'}</span>
                </button>
                <button
                   type="button"
@@ -315,7 +315,7 @@ export default function EquipmentDetails() {
                      }`}
                >
                   <Clock size={15} className={activeTab === 'usage' ? 'text-primary' : 'text-secondary'} />
-                  <span>{t('equipment.usage_logs') || 'Usage Logs'}</span>
+                  <span>{t('equipment.common.usage_logs') || 'Usage Logs'}</span>
                </button>
                <button
                   type="button"
@@ -326,7 +326,7 @@ export default function EquipmentDetails() {
                      }`}
                >
                   <Wrench size={15} className={activeTab === 'maintenance' ? 'text-primary' : 'text-secondary'} />
-                  <span>{t('equipment.maintenance_history') || 'Maintenance'}</span>
+                  <span>{t('equipment.common.maintenance_history') || 'Maintenance'}</span>
                </button>
                <button
                   type="button"
@@ -337,7 +337,7 @@ export default function EquipmentDetails() {
                      }`}
                >
                   <Sliders size={15} className={activeTab === 'calibration' ? 'text-primary' : 'text-secondary'} />
-                  <span>{t('equipment.calibration_history') || 'Calibration'}</span>
+                  <span>{t('equipment.common.calibration_history') || 'Calibration'}</span>
                </button>
                <button
                   type="button"
@@ -348,7 +348,7 @@ export default function EquipmentDetails() {
                      }`}
                >
                   <AlertTriangle size={15} className={activeTab === 'breakdown' ? 'text-primary' : 'text-secondary'} />
-                  <span>{t('equipment.breakdown_history') || 'Breakdowns'}</span>
+                  <span>{t('equipment.common.breakdown_history') || 'Breakdowns'}</span>
                </button>
             </div>
          </div>
@@ -375,7 +375,7 @@ export default function EquipmentDetails() {
          <ConfirmModal
             open={showDeleteModal}
             title={t('common.confirm_delete')}
-            message={t('equipment.delete_equipment_confirmation_message', {
+            message={t('equipment.management.delete_equipment_confirmation_message', {
                equipment_name: equipment.equipment_name,
             })}
             confirmLabel={t('common.delete')}
@@ -389,7 +389,7 @@ export default function EquipmentDetails() {
             open={showImagePreview}
             src={resolveAssetUrl(equipment.image_url)}
             alt={equipment.equipment_name}
-            title={t('equipment.image') || 'Image preview'}
+            title={t('equipment.common.image') || 'Image preview'}
             onClose={() => setShowImagePreview(false)}
          />
 
@@ -397,7 +397,7 @@ export default function EquipmentDetails() {
             open={showQrPreview}
             src={resolveAssetUrl(equipment.qr_url)}
             alt="QR Code"
-            title={t('equipment.qr_information') || 'QR preview'}
+            title={t('equipment.common.qr_information') || 'QR preview'}
             onClose={() => setShowQrPreview(false)}
          />
       </div>

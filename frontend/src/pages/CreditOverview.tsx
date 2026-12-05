@@ -76,7 +76,7 @@ export default function CreditOverview() {
          const res = await getBookingDetails(bookingId);
          setSelectedBooking(res.data);
       } catch (err: any) {
-         setBookingDetailsError(err.response?.data?.message || t('booking.unable_to_load_bookings', 'Failed to load booking details'));
+         setBookingDetailsError(err.response?.data?.message || t('booking.common.unable_to_load_bookings', 'Failed to load booking details'));
       } finally {
          setLoadingBookingDetails(false);
       }
@@ -1546,7 +1546,7 @@ export default function CreditOverview() {
                      RM {totalApproved.toFixed(2)}
                   </span>
                   <span className="text-[10px] sm:text-xs text-slate-400 leading-tight flex items-center justify-center gap-1 flex-wrap">
-                     <span>{t('booking.expired_at', 'Expired At')}: {latestExpiryDate ? formatDate(latestExpiryDate) : '-'}</span>
+                     <span>{t('booking.common.expired_at', 'Expired At')}: {latestExpiryDate ? formatDate(latestExpiryDate) : '-'}</span>
                      {isCreditPeriodExpired && latestExpiryDate && (
                         <span className="text-red font-bold">({t('common.status_expired', 'Expired')})</span>
                      )}
@@ -2067,7 +2067,7 @@ export default function CreditOverview() {
                                              )}
                                              {(tx as any).bookingId && (
                                                 <div className="text-xs text-secondary mt-1 flex items-center gap-1.5 flex-wrap">
-                                                   <span>{t('booking.booking_id', 'Booking ID')}:</span>
+                                                   <span>{t('booking.common.booking_id', 'Booking ID')}:</span>
                                                    <span
                                                       onClick={(e) => {
                                                          e.stopPropagation();

@@ -170,7 +170,7 @@ export default function ResultManagement() {
             setLabs(labsResponse.data);
          }
       } catch (err: any) {
-         setError(t('results.failed_load_admin_results'));
+         setError(t('results.management.failed_load_admin_results'));
       } finally {
          setLoading(false);
       }
@@ -191,7 +191,7 @@ export default function ResultManagement() {
             open: true,
             type: 'success',
             title: t('common.delete_successful'),
-            message: t('results.delete_success_msg'),
+            message: t('results.management.delete_success_msg'),
          });
          void loadData();
       } catch (err: any) {
@@ -199,7 +199,7 @@ export default function ResultManagement() {
             open: true,
             type: 'error',
             title: t('common.delete_failed'),
-            message: err.response?.data?.message || t('results.failed_delete_result'),
+            message: err.response?.data?.message || t('results.management.failed_delete_result'),
          });
       } finally {
          setActionLoading(false);
@@ -242,12 +242,12 @@ export default function ResultManagement() {
          setStatusModal({
             open: true,
             type: 'success',
-            title: t('results.upload_successful'),
-            message: t('results.upload_success_msg'),
+            title: t('results.management.upload_successful'),
+            message: t('results.management.upload_success_msg'),
          });
          void loadData();
       } catch (err: any) {
-         setUploadError(err.response?.data?.message || t('results.failed_upload_result'));
+         setUploadError(err.response?.data?.message || t('results.management.failed_upload_result'));
       } finally {
          setUploadLoading(false);
       }
@@ -343,19 +343,19 @@ export default function ResultManagement() {
          case 'NON_ISO':
             return (
                <span className="inline-flex items-center justify-center font-bold bg-light-teal text-teal w-28 py-1.5 leading-none rounded-full text-xs border border-teal/20 whitespace-nowrap">
-                  {t('results.non_iso')}
+                  {t('results.common.non_iso')}
                </span>
             );
          case 'ISO':
             return (
                <span className="inline-flex items-center justify-center font-bold bg-light-indigo text-indigo w-28 py-1.5 leading-none rounded-full text-xs border border-indigo/20 whitespace-nowrap">
-                  {t('results.iso')}
+                  {t('results.common.iso')}
                </span>
             );
          case 'INDUSTRIAL':
             return (
                <span className="inline-flex items-center justify-center font-bold bg-light-orange text-orange w-28 py-1.5 leading-none rounded-full text-xs border border-orange/20 whitespace-nowrap">
-                  {t('results.industrial')}
+                  {t('results.common.industrial')}
                </span>
             );
          default:
@@ -400,13 +400,13 @@ export default function ResultManagement() {
                      <button
                         onClick={() => setSearchParams({})}
                         className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center shrink-0"
-                        title={t('equipment.back_to_list')}
+                        title={t('equipment.common.back_to_list')}
                      >
                         <ChevronLeft size={20} />
                      </button>
                      <div>
                         <h1 className="text-3xl font-bold text-primary">
-                           {!activeBooking.result ? t('results.upload_result') : t('results.result_survey_details')}
+                           {!activeBooking.result ? t('results.management.upload_result') : t('results.common.result_survey_details')}
                         </h1>
                      </div>
                   </div>
@@ -424,7 +424,7 @@ export default function ResultManagement() {
                               }`}
                         >
                            <FileText size={15} className={activeTab === 'result' ? 'text-primary' : 'text-secondary'} />
-                           <span>{t('results.result_info')}</span>
+                           <span>{t('results.common.result_info')}</span>
                         </button>
 
                         {/* Tab 2: Survey Response */}
@@ -437,14 +437,14 @@ export default function ResultManagement() {
                               }`}
                         >
                            <ClipboardCheck size={15} className={activeTab === 'survey' ? 'text-primary' : 'text-secondary'} />
-                           <span>{t('results.survey_response')}</span>
+                           <span>{t('results.common.survey_response')}</span>
                            {activeBooking.survey_response ? (
                               <span className="inline-flex items-center justify-center font-bold bg-light-green text-green px-2.5 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
                                  {t('common.status_completed')}
                               </span>
                            ) : (
                               <span className="inline-flex items-center justify-center font-bold bg-light-yellow text-yellow px-2.5 py-1.5 leading-none rounded-full text-xs border border-yellow/20 whitespace-nowrap">
-                                 {t('results.not_completed')}
+                                 {t('results.management.not_completed')}
                               </span>
                            )}
                         </button>
@@ -459,7 +459,7 @@ export default function ResultManagement() {
                      <div className="lg:col-span-1">
                         <div className="bg-white rounded-2xl p-5 shadow-sm border border-light-gray h-full">
                            <h3 className="font-bold text-primary text-lg border-b border-light-gray pb-3">
-                              {t('results.booking_information')}
+                              {t('results.common.booking_information')}
                            </h3>
 
                            <div className="space-y-4 mt-4">
@@ -469,7 +469,7 @@ export default function ResultManagement() {
                                     <Hash className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5">
-                                    <span className="block text-xs text-secondary font-semibold">{t('booking.booking_id')}</span>
+                                    <span className="block text-xs text-secondary font-semibold">{t('booking.common.booking_id')}</span>
                                     <button
                                        type="button"
                                        onClick={() => setDetailBooking(activeBooking)}
@@ -505,7 +505,7 @@ export default function ResultManagement() {
                                     <Microscope className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5">
-                                    <span className="block text-xs text-secondary font-semibold">{t('equipment.equipment')}</span>
+                                    <span className="block text-xs text-secondary font-semibold">{t('equipment.common.equipment')}</span>
                                     <span className="text-sm font-bold text-primary block">{activeBooking.equipment?.equipment_name || 'N/A'}</span>
                                  </div>
                               </div>
@@ -516,7 +516,7 @@ export default function ResultManagement() {
                                     <MapPin className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5">
-                                    <span className="block text-xs text-secondary font-semibold">{t('booking.lab_and_location')}</span>
+                                    <span className="block text-xs text-secondary font-semibold">{t('booking.common.lab_and_location')}</span>
                                     <span className="text-sm font-bold text-primary block">
                                        {activeBooking.equipment?.lab?.lab_name || 'N/A'}
                                        {activeBooking.equipment?.lab?.location ? ` @ ${activeBooking.equipment.lab.location}` : ''}
@@ -530,7 +530,7 @@ export default function ResultManagement() {
                                     <Calendar className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5">
-                                    <span className="block text-xs text-secondary font-semibold">{t('booking.session_date')}</span>
+                                    <span className="block text-xs text-secondary font-semibold">{t('booking.common.session_date')}</span>
                                     <span className="text-sm font-bold text-primary block">{formatDate(activeBooking.date)}</span>
                                  </div>
                               </div>
@@ -541,7 +541,7 @@ export default function ResultManagement() {
                                     <Clock className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5">
-                                    <span className="block text-xs text-secondary font-semibold">{t('booking.session_time')}</span>
+                                    <span className="block text-xs text-secondary font-semibold">{t('booking.common.session_time')}</span>
                                     <span className="text-sm font-bold text-primary block">
                                        {new Date(activeBooking.start_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })} -{' '}
                                        {new Date(activeBooking.end_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
@@ -556,7 +556,7 @@ export default function ResultManagement() {
                                        <TestTubeDiagonal className="h-5 w-5 text-secondary" />
                                     </div>
                                     <div className="space-y-0.5">
-                                       <span className="block text-xs text-secondary font-semibold">{t('booking.num_samples')}</span>
+                                       <span className="block text-xs text-secondary font-semibold">{t('booking.common.num_samples')}</span>
                                        <span className="text-sm font-bold text-primary block">{activeBooking.num_samples}</span>
                                     </div>
                                  </div>
@@ -570,7 +570,7 @@ export default function ResultManagement() {
                                     <DollarSign className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5">
-                                    <span className="block text-xs text-secondary font-semibold">{t('booking.cost')}</span>
+                                    <span className="block text-xs text-secondary font-semibold">{t('booking.common.cost')}</span>
                                     <span className="text-sm font-bold text-primary block">RM {activeBooking.cost}</span>
                                  </div>
                               </div>
@@ -582,7 +582,7 @@ export default function ResultManagement() {
                      <div className="lg:col-span-2 space-y-6">
                         <div className="bg-white rounded-2xl p-6 shadow-sm border border-light-gray h-full flex flex-col">
                            <h3 className="font-bold text-primary text-lg border-b border-light-gray pb-3 mb-5 shrink-0">
-                              {!activeBooking.result ? t('results.upload_result_submission') : t('results.result_submission_details')}
+                              {!activeBooking.result ? t('results.management.upload_result_submission') : t('results.common.result_submission_details')}
                            </h3>
 
                            {!activeBooking.result ? (
@@ -599,7 +599,7 @@ export default function ResultManagement() {
                                     {/* Classification Selection */}
                                     <div className="space-y-2">
                                        <label className="text-xs text-secondary font-semibold flex items-center gap-1">
-                                          <span>{t('results.result_classification')}</span>
+                                          <span>{t('results.common.result_classification')}</span>
                                           <span className="text-red">*</span>
                                        </label>
                                        <div className="relative flex">
@@ -613,9 +613,9 @@ export default function ResultManagement() {
                                              }}
                                              className="w-full rounded-lg border border-light-gray bg-white pl-4 pr-10 py-2.5 text-sm text-primary focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
                                           >
-                                             <option value="NON_ISO">{t('results.non_iso')}</option>
-                                             <option value="ISO">{t('results.iso')}</option>
-                                             <option value="INDUSTRIAL">{t('results.industrial')}</option>
+                                             <option value="NON_ISO">{t('results.common.non_iso')}</option>
+                                             <option value="ISO">{t('results.common.iso')}</option>
+                                             <option value="INDUSTRIAL">{t('results.common.industrial')}</option>
                                           </select>
                                           <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
                                              <ChevronDown size={16} />
@@ -627,7 +627,7 @@ export default function ResultManagement() {
                                     {uploadClassification === 'NON_ISO' ? (
                                        <div className="space-y-2">
                                           <label className="text-xs text-secondary font-semibold flex items-center gap-1">
-                                             <span>{t('results.result_file')}</span>
+                                             <span>{t('results.management.result_file')}</span>
                                              <span className="text-red">*</span>
                                           </label>
                                           {uploadFile ? (
@@ -648,7 +648,7 @@ export default function ResultManagement() {
                                                       type="button"
                                                       onClick={() => handleOpenInNewTab(uploadFile)}
                                                       className="text-secondary/70 hover:text-primary transition p-1 rounded hover:bg-light-gray/60 cursor-pointer"
-                                                      title={t('booking.open_file_new_tab')}
+                                                      title={t('booking.common.open_file_new_tab')}
                                                    >
                                                       <ExternalLink size={13} />
                                                    </button>
@@ -656,7 +656,7 @@ export default function ResultManagement() {
                                                       type="button"
                                                       onClick={() => setUploadFile(null)}
                                                       className="text-secondary/70 hover:text-red transition p-1 rounded hover:bg-light-red/30 cursor-pointer ml-1"
-                                                      title={t('booking.remove_file')}
+                                                      title={t('booking.common.remove_file')}
                                                    >
                                                       <X size={13} />
                                                    </button>
@@ -687,7 +687,7 @@ export default function ResultManagement() {
                                        <div className="flex items-start gap-2.5 p-3.5 bg-light-yellow/30 border border-yellow/30 rounded-xl text-xs leading-relaxed text-amber-900">
                                           <AlertTriangle size={16} className="text-yellow shrink-0 mt-0.5" />
                                           <p className="font-medium leading-relaxed text-xs text-amber-900">
-                                             {t('results.confidential_upload_notice')}
+                                             {t('results.management.confidential_upload_notice')}
                                           </p>
                                        </div>
                                     )}
@@ -696,7 +696,7 @@ export default function ResultManagement() {
                                     <div className="space-y-2">
                                        <label className="text-xs text-secondary font-semibold flex items-center gap-1">
                                           <span>
-                                             {uploadClassification === 'NON_ISO' ? t('results.remark_optional') : t('results.remark_result_description')}
+                                             {uploadClassification === 'NON_ISO' ? t('results.management.remark_optional') : t('results.management.remark_result_description')}
                                           </span>
                                           {uploadClassification !== 'NON_ISO' && <span className="text-red">*</span>}
                                        </label>
@@ -707,8 +707,8 @@ export default function ResultManagement() {
                                           onChange={(e) => setUploadRemark(e.target.value)}
                                           placeholder={
                                              uploadClassification === 'NON_ISO'
-                                                ? t('results.remark_placeholder_non_iso')
-                                                : t('results.remark_placeholder_confidential')
+                                                ? t('results.management.remark_placeholder_non_iso')
+                                                : t('results.management.remark_placeholder_confidential')
                                           }
                                           className="w-full rounded-lg border border-light-gray bg-white px-4 py-2.5 text-sm text-primary focus:border-primary focus:outline-none transition font-medium resize-none thin-scrollbar overflow-y-auto placeholder:text-secondary/60"
                                        />
@@ -729,7 +729,7 @@ export default function ResultManagement() {
                                        disabled={uploadLoading}
                                        className="flex-1 py-3 bg-primary text-white hover:bg-selected font-bold rounded-xl shadow-md hover:shadow-lg transition cursor-pointer text-sm disabled:opacity-50"
                                     >
-                                       {uploadLoading ? t('common.submitting') : t('results.submit_result')}
+                                       {uploadLoading ? t('common.submitting') : t('results.management.submit_result')}
                                     </button>
                                  </div>
                               </form>
@@ -743,7 +743,7 @@ export default function ResultManagement() {
                                           <ShieldAlert className="h-5 w-5 text-secondary" />
                                        </div>
                                        <div className="space-y-2">
-                                          <span className="block text-xs text-secondary font-semibold">{t('results.result_classification')}</span>
+                                          <span className="block text-xs text-secondary font-semibold">{t('results.common.result_classification')}</span>
                                           <span className={`inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${activeBooking.result.classification === 'NON_ISO'
                                              ? 'bg-light-teal text-teal border-teal/20'
                                              : activeBooking.result.classification === 'ISO'
@@ -752,7 +752,7 @@ export default function ResultManagement() {
                                                    ? 'bg-light-orange text-orange border-orange/20'
                                                    : 'bg-slate-100 text-slate-700 border-slate-200'
                                              }`}>
-                                             {activeBooking.result.classification === 'NON_ISO' ? t('results.non_iso') : activeBooking.result.classification === 'INDUSTRIAL' ? t('results.industrial') : activeBooking.result.classification}
+                                             {activeBooking.result.classification === 'NON_ISO' ? t('results.common.non_iso') : activeBooking.result.classification === 'INDUSTRIAL' ? t('results.common.industrial') : activeBooking.result.classification}
                                           </span>
                                        </div>
                                     </div>
@@ -764,7 +764,7 @@ export default function ResultManagement() {
                                        </div>
                                        <div className="space-y-2 flex-1 min-w-0">
                                           <span className="block text-xs text-secondary font-semibold">
-                                             {activeBooking.result.classification === 'NON_ISO' ? t('results.remark') : t('results.result_description')}
+                                             {activeBooking.result.classification === 'NON_ISO' ? t('results.common.remark') : t('results.common.result_description')}
                                           </span>
                                           <div className="p-3.5 bg-field/60 border border-slate-200/80 rounded-xl shadow-2xs text-sm font-medium text-primary h-[110px] overflow-y-auto thin-scrollbar whitespace-pre-wrap break-words max-w-full">
                                              {activeBooking.result.remark || <span className="text-xs text-secondary/40 font-medium">—</span>}
@@ -778,7 +778,7 @@ export default function ResultManagement() {
                                           <User className="h-5 w-5 text-secondary" />
                                        </div>
                                        <div className="space-y-2">
-                                          <span className="block text-xs text-secondary font-semibold">{t('results.uploaded_by')}</span>
+                                          <span className="block text-xs text-secondary font-semibold">{t('results.common.uploaded_by')}</span>
                                           <span className="text-sm font-bold text-primary block">
                                              {activeBooking.result.uploader?.full_name || 'Admin'}{' '}
                                              {activeBooking.result.uploader?.email && (
@@ -796,7 +796,7 @@ export default function ResultManagement() {
                                           <Clock className="h-5 w-5 text-secondary" />
                                        </div>
                                        <div className="space-y-2">
-                                          <span className="block text-xs text-secondary font-semibold">{t('results.uploaded_at')}</span>
+                                          <span className="block text-xs text-secondary font-semibold">{t('results.common.uploaded_at')}</span>
                                           <span className="text-sm font-bold text-primary block">
                                              {formatDatetime(activeBooking.result.submitted_at)}
                                           </span>
@@ -813,7 +813,7 @@ export default function ResultManagement() {
                                                 <FileUp className="h-5 w-5 text-secondary" />
                                              </div>
                                              <div className="space-y-2 flex-1 min-w-0">
-                                                <span className="block text-xs text-secondary font-semibold">{t('results.uploaded_document')}</span>
+                                                <span className="block text-xs text-secondary font-semibold">{t('results.common.uploaded_document')}</span>
                                                 <div className="group flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-field/60 hover:bg-white px-3 py-2 text-sm text-primary transition shadow-2xs w-full min-w-0">
                                                    <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
                                                       <Paperclip size={14} className="shrink-0 text-primary" />
@@ -833,7 +833,7 @@ export default function ResultManagement() {
                                                          target="_blank"
                                                          rel="noreferrer"
                                                          className="flex h-7 w-7 items-center justify-center rounded-lg border border-primary/25 bg-white text-primary shadow-2xs hover:bg-primary hover:text-white hover:border-primary active:scale-95 transition cursor-pointer shrink-0"
-                                                         title={t('booking.open_file_new_tab')}
+                                                         title={t('booking.common.open_file_new_tab')}
                                                       >
                                                          <ExternalLink size={13} />
                                                       </a>
@@ -841,7 +841,7 @@ export default function ResultManagement() {
                                                          type="button"
                                                          onClick={() => handleDownloadFile(doc.url, doc.name)}
                                                          className="flex h-7 w-7 items-center justify-center rounded-lg border border-primary/25 bg-white text-primary shadow-2xs hover:bg-primary hover:text-white hover:border-primary active:scale-95 transition cursor-pointer shrink-0"
-                                                         title={t('results.download_file')}
+                                                         title={t('results.common.download_file')}
                                                       >
                                                          <Download size={13} />
                                                       </button>
@@ -861,7 +861,7 @@ export default function ResultManagement() {
                                        className="flex-1 py-3 bg-red text-white hover:bg-red-max font-bold rounded-xl shadow-md hover:shadow-lg transition cursor-pointer text-sm flex items-center justify-center gap-2"
                                     >
                                        <Trash2 size={16} />
-                                       {t('results.delete_result_submission')}
+                                       {t('results.management.delete_result_submission')}
                                     </button>
                                  </div>
                               </div>
@@ -902,21 +902,21 @@ export default function ResultManagement() {
                            <div className="space-y-4">
                               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-light-gray pb-3">
                               <div>
-                                 <h3 className="text-base font-bold text-primary">{t('results.customer_feedback_survey')}</h3>
+                                 <h3 className="text-base font-bold text-primary">{t('results.common.customer_feedback_survey')}</h3>
                                  <p className="text-xs text-secondary font-medium mt-0.5">
-                                    {t('results.submitted_on', { date: formatDatetime(activeBooking.survey_response.submitted_at) })}
+                                    {t('results.common.submitted_on', { date: formatDatetime(activeBooking.survey_response.submitted_at) })}
                                  </p>
                               </div>
 
                               {/* Rating Scale Legend */}
                               <div className="px-3.5 py-1.5 bg-slate-50 border border-light-gray rounded-xl flex flex-wrap items-center gap-3 text-[10px] font-bold text-secondary shrink-0">
-                                 <span className="text-primary font-bold">{t('results.evaluation_scale')}</span>
+                                 <span className="text-primary font-bold">{t('results.survey.evaluation_scale')}</span>
                                  {[
-                                    t('results.scale_very_poor'),
-                                    t('results.scale_poor'),
-                                    t('results.scale_satisfied'),
-                                    t('results.scale_good'),
-                                    t('results.scale_excellent'),
+                                    t('results.survey.scale_very_poor'),
+                                    t('results.survey.scale_poor'),
+                                    t('results.survey.scale_satisfied'),
+                                    t('results.survey.scale_good'),
+                                    t('results.survey.scale_excellent'),
                                  ].map((label, idx) => (
                                     <div key={label} className="flex items-center gap-1">
                                        <span className="h-4 w-4 rounded-full bg-light-gray flex items-center justify-center text-primary font-bold text-[10px]">{idx + 1}</span>
@@ -937,7 +937,7 @@ export default function ResultManagement() {
                                              {sectionName}
                                           </span>
                                           <span className="text-xs font-bold text-secondary">
-                                             {answers.length} {answers.length === 1 ? t('results.question_singular') : t('results.question_plural')}
+                                             {answers.length} {answers.length === 1 ? t('results.common.question_singular') : t('results.common.question_plural')}
                                           </span>
                                        </div>
 
@@ -967,7 +967,7 @@ export default function ResultManagement() {
 
                               {/* Comments */}
                               <div className="space-y-1.5 w-full border-t border-light-gray pt-4">
-                                 <h4 className="text-sm font-bold text-secondary">{t('results.additional_comments_suggestions')}</h4>
+                                 <h4 className="text-sm font-bold text-secondary">{t('results.common.additional_comments_suggestions')}</h4>
                                  <div className="p-3.5 bg-field/60 border border-slate-200/80 rounded-xl shadow-2xs text-sm font-medium text-primary max-h-40 overflow-y-auto whitespace-pre-wrap break-words max-w-full">
                                     {activeBooking.survey_response.comment?.trim() || (
                                        <span className="text-xs text-secondary/40 font-medium">—</span>
@@ -982,9 +982,9 @@ export default function ResultManagement() {
                   /* EMPTY STATE FOR SURVEY */
                   <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px] animate-in fade-in duration-200">
                      <Inbox size={48} className="mb-2 opacity-40 text-primary" />
-                     <p className="text-lg font-bold text-secondary">{t('results.no_survey_feedback')}</p>
+                     <p className="text-lg font-bold text-secondary">{t('results.common.no_survey_feedback')}</p>
                      <p className="text-sm font-medium text-secondary mt-1">
-                        {t('results.no_survey_feedback_admin_desc')}
+                        {t('results.management.no_survey_feedback_admin_desc')}
                      </p>
                   </div>
                )}
@@ -996,7 +996,7 @@ export default function ResultManagement() {
                   <div>
                      <h1 className="text-3xl font-bold text-primary">{t('nav.result_management')}</h1>
                      <p className="mt-1.5 text-secondary">
-                        {t('results.result_management_subtitle')}
+                        {t('results.management.result_management_subtitle')}
                      </p>
                   </div>
 
@@ -1007,7 +1007,7 @@ export default function ResultManagement() {
                         className="flex items-center gap-2 bg-primary text-white hover:bg-selected px-5 py-3 rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition cursor-pointer"
                      >
                         <FileSpreadsheet size={18} />
-                        {t('results.manage_survey_questions')}
+                        {t('results.management.manage_survey_questions')}
                      </button>
                   )}
                </div>
@@ -1020,7 +1020,7 @@ export default function ResultManagement() {
                         <CheckCircle size={20} />
                      </div>
                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-secondary leading-normal pb-0.5 truncate">{t('results.total_completed_bookings')}</p>
+                        <p className="text-xs font-semibold text-secondary leading-normal pb-0.5 truncate">{t('results.management.total_completed_bookings')}</p>
                         <h3 className="text-2xl font-black text-primary leading-none mt-0.5">{totalCompleted}</h3>
                      </div>
                   </div>
@@ -1031,7 +1031,7 @@ export default function ResultManagement() {
                         <Clock size={20} />
                      </div>
                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-secondary leading-normal pb-0.5 truncate">{t('results.pending_upload')}</p>
+                        <p className="text-xs font-semibold text-secondary leading-normal pb-0.5 truncate">{t('results.management.pending_upload')}</p>
                         <h3 className="text-2xl font-black text-primary leading-none mt-0.5">{pendingUpload}</h3>
                      </div>
                   </div>
@@ -1042,7 +1042,7 @@ export default function ResultManagement() {
                         <FileUp size={20} />
                      </div>
                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-secondary leading-normal pb-0.5 truncate">{t('results.uploaded')}</p>
+                        <p className="text-xs font-semibold text-secondary leading-normal pb-0.5 truncate">{t('results.management.uploaded')}</p>
                         <h3 className="text-2xl font-black text-primary leading-none mt-0.5">{uploadedCount}</h3>
                      </div>
                   </div>
@@ -1059,7 +1059,7 @@ export default function ResultManagement() {
                            setSearchQuery(e.target.value);
                            setPage(1);
                         }}
-                        placeholder={t('results.search_admin_placeholder')}
+                        placeholder={t('results.management.search_admin_placeholder')}
                         className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
                      />
                      <Search
@@ -1076,13 +1076,13 @@ export default function ResultManagement() {
                            setFilterClassification(e.target.value as any);
                            setPage(1);
                         }}
-                        aria-label={t('results.filter_by_classification')}
+                        aria-label={t('results.management.filter_by_classification')}
                         className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                      >
-                        <option value="ALL">{t('results.all_classification')}</option>
-                        <option value="NON_ISO">{t('results.non_iso')}</option>
-                        <option value="ISO">{t('results.iso')}</option>
-                        <option value="INDUSTRIAL">{t('results.industrial')}</option>
+                        <option value="ALL">{t('results.management.all_classification')}</option>
+                        <option value="NON_ISO">{t('results.common.non_iso')}</option>
+                        <option value="ISO">{t('results.common.iso')}</option>
+                        <option value="INDUSTRIAL">{t('results.common.industrial')}</option>
                      </select>
                      <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
                         <ChevronDown size={14} />
@@ -1097,12 +1097,12 @@ export default function ResultManagement() {
                            setFilterStatus(e.target.value as any);
                            setPage(1);
                         }}
-                        aria-label={t('results.filter_by_result_status')}
+                        aria-label={t('results.management.filter_by_result_status')}
                         className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                      >
-                        <option value="ALL">{t('results.all_result_status')}</option>
-                        <option value="PENDING">{t('results.pending_upload')}</option>
-                        <option value="UPLOADED">{t('results.uploaded')}</option>
+                        <option value="ALL">{t('results.management.all_result_status')}</option>
+                        <option value="PENDING">{t('results.management.pending_upload')}</option>
+                        <option value="UPLOADED">{t('results.management.uploaded')}</option>
                      </select>
                      <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
                         <ChevronDown size={14} />
@@ -1117,12 +1117,12 @@ export default function ResultManagement() {
                            setFilterSurveyStatus(e.target.value as any);
                            setPage(1);
                         }}
-                        aria-label={t('results.filter_by_survey_status')}
+                        aria-label={t('results.management.filter_by_survey_status')}
                         className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                      >
-                        <option value="ALL">{t('results.all_survey_status')}</option>
+                        <option value="ALL">{t('results.management.all_survey_status')}</option>
                         <option value="COMPLETED">{t('common.status_completed')}</option>
-                        <option value="NOT_COMPLETED">{t('results.not_completed')}</option>
+                        <option value="NOT_COMPLETED">{t('results.management.not_completed')}</option>
                      </select>
                      <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
                         <ChevronDown size={14} />
@@ -1226,13 +1226,13 @@ export default function ResultManagement() {
                      <Inbox size={48} className="mb-2 opacity-40 text-primary" />
                      <p className="text-lg font-bold text-secondary">
                         {hasActiveFilters
-                           ? t('results.no_results_match_filter')
-                           : t('results.no_completed_bookings_found')}
+                           ? t('results.common.no_results_match_filter')
+                           : t('results.management.no_completed_bookings_found')}
                      </p>
                      <p className="text-sm font-medium text-secondary mt-1">
                         {hasActiveFilters
                            ? t('common.try_clearing_filters')
-                           : t('results.no_completed_bookings_desc')}
+                           : t('results.management.no_completed_bookings_desc')}
                      </p>
                   </div>
                ) : (
@@ -1241,14 +1241,14 @@ export default function ResultManagement() {
                         <table className="w-full text-left border-collapse">
                            <thead>
                               <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                                 <th className="px-4 py-4">{t('booking.booking_id')}</th>
+                                 <th className="px-4 py-4">{t('booking.common.booking_id')}</th>
                                  <th className="px-4 py-4">{t('common.user')}</th>
-                                 <th className="px-4 py-4">{t('booking.table_equipment_lab')}</th>
-                                 <th className="px-4 py-4">{t('booking.session_date_time')}</th>
-                                 <th className="px-4 py-4 text-center">{t('results.classification')}</th>
-                                 <th className="px-4 py-4 text-center">{t('results.result_status')}</th>
-                                 <th className="px-4 py-4 text-center">{t('results.survey_status')}</th>
-                                 {isSuperAdmin && <th className="px-4 py-4">{t('results.uploaded_by')}</th>}
+                                 <th className="px-4 py-4">{t('booking.common.table_equipment_lab')}</th>
+                                 <th className="px-4 py-4">{t('booking.common.session_date_time')}</th>
+                                 <th className="px-4 py-4 text-center">{t('results.management.classification')}</th>
+                                 <th className="px-4 py-4 text-center">{t('results.management.result_status')}</th>
+                                 <th className="px-4 py-4 text-center">{t('results.management.survey_status')}</th>
+                                 {isSuperAdmin && <th className="px-4 py-4">{t('results.common.uploaded_by')}</th>}
                                  <th className="px-4 py-4 text-center">{t('common.actions')}</th>
                               </tr>
                            </thead>
@@ -1307,11 +1307,11 @@ export default function ResultManagement() {
                                     <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
                                        {b.result ? (
                                           <span className="inline-flex items-center justify-center font-bold bg-light-green text-green min-w-32 px-4 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
-                                             {t('results.uploaded')}
+                                             {t('results.management.uploaded')}
                                           </span>
                                        ) : (
                                           <span className="inline-flex items-center justify-center font-bold bg-light-yellow text-yellow min-w-32 px-4 py-1.5 leading-none rounded-full text-xs border border-yellow/20 whitespace-nowrap">
-                                             {t('results.pending_upload')}
+                                             {t('results.management.pending_upload')}
                                           </span>
                                        )}
                                     </td>
@@ -1324,7 +1324,7 @@ export default function ResultManagement() {
                                           </span>
                                        ) : (
                                           <span className="inline-flex items-center justify-center font-bold bg-light-yellow text-yellow min-w-32 px-4 py-1.5 leading-none rounded-full text-xs border border-yellow/20 whitespace-nowrap">
-                                             {t('results.not_completed')}
+                                             {t('results.management.not_completed')}
                                           </span>
                                        )}
                                     </td>
@@ -1352,7 +1352,7 @@ export default function ResultManagement() {
                                                 className="flex items-center justify-center gap-1.5 bg-primary text-white hover:bg-selected font-bold px-3.5 py-2 rounded-lg text-xs transition cursor-pointer shadow-sm"
                                              >
                                                 <FileUp size={14} />
-                                                <span>{t('results.upload_result')}</span>
+                                                <span>{t('results.management.upload_result')}</span>
                                              </button>
                                           ) : (
                                              <button
@@ -1363,7 +1363,7 @@ export default function ResultManagement() {
                                                 className="flex items-center justify-center gap-1.5 bg-teal text-white hover:bg-green font-bold px-3.5 py-2 rounded-lg text-xs transition cursor-pointer shadow-sm"
                                              >
                                                 <Eye size={14} />
-                                                <span>{t('results.view_result')}</span>
+                                                <span>{t('results.common.view_result')}</span>
                                              </button>
                                           )}
                                        </div>
@@ -1396,8 +1396,8 @@ export default function ResultManagement() {
          {/* Delete Confirmation Modal */}
          <ConfirmModal
             open={!!deleteResultId}
-            title={t('results.delete_result')}
-            message={t('results.delete_result_confirm')}
+            title={t('results.management.delete_result')}
+            message={t('results.management.delete_result_confirm')}
             confirmLabel={t('common.delete')}
             loading={actionLoading}
             onConfirm={handleDeleteConfirm}

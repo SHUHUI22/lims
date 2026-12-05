@@ -148,7 +148,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
 
       // Row 1: Category Headers (Merged across columns as in web system)
       const categoryHeaders: any[] = [
-         { text: t('booking.booking_id'), mergeDown: 1 },
+         { text: t('booking.common.booking_id'), mergeDown: 1 },
          { text: t('common.laboratory'), mergeDown: 1 },
       ];
       if (serviceQuestions.length > 0) {
@@ -319,7 +319,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
 
             // Two-level header
             const headerRow1: any[] = [
-               { content: t('booking.booking_id'), rowSpan: 2, styles: { valign: 'middle', halign: 'left', fontStyle: 'bold', fillColor: [0, 51, 102], textColor: 255 } },
+               { content: t('booking.common.booking_id'), rowSpan: 2, styles: { valign: 'middle', halign: 'left', fontStyle: 'bold', fillColor: [0, 51, 102], textColor: 255 } },
                { content: t('common.laboratory'), rowSpan: 2, styles: { valign: 'middle', halign: 'left', fontStyle: 'bold', fillColor: [0, 51, 102], textColor: 255 } },
             ];
             if (serviceQuestions.length > 0) {
@@ -883,7 +883,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                               rowSpan={2}
                               className="px-4 py-3.5 whitespace-nowrap min-w-[130px] border-r border-b border-light-gray align-middle text-xs font-bold text-secondary bg-field"
                            >
-                              {t('booking.booking_id')}
+                              {t('booking.common.booking_id')}
                            </th>
                            <th
                               rowSpan={2}

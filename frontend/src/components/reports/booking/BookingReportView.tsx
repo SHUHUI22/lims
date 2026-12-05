@@ -137,16 +137,16 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
       if (filteredRecords.length === 0) return;
 
       const headers = [
-         t('booking.booking_id'),
+         t('booking.common.booking_id'),
          t('common.date'),
          t('reports.common.time'),
          t('common.laboratory'),
-         t('equipment.equipment'),
+         t('equipment.common.equipment'),
          t('common.user'),
          t('reports.common.user_email'),
          t('common.hours'),
          t('reports.booking.cost_rm'),
-         t('booking.payment_method'),
+         t('booking.common.payment_method'),
          t('common.status'),
       ];
 
@@ -243,7 +243,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
          const periodFormatted = `${formatDateFullMonth(metadata.dateFrom)} - ${formatDateFullMonth(metadata.dateTo)}`;
-         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('common.laboratory')}: ${resolvedNames.lab}   |   ${t('equipment.equipment')}: ${resolvedNames.equipment}   |   ${t('reports.common.period')}: ${periodFormatted}`;
+         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('common.laboratory')}: ${resolvedNames.lab}   |   ${t('equipment.common.equipment')}: ${resolvedNames.equipment}   |   ${t('reports.common.period')}: ${periodFormatted}`;
          doc.text(paramText, margin + 4, 33.5);
 
          // Wait brief moment to ensure all SVG charts and labels are settled
@@ -285,15 +285,15 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
             );
 
             const tableHeaders = [
-               t('booking.booking_id'),
+               t('booking.common.booking_id'),
                t('common.date'),
                t('reports.common.time'),
                t('common.laboratory'),
-               t('equipment.equipment'),
+               t('equipment.common.equipment'),
                t('common.user'),
                t('common.hours'),
                t('reports.booking.cost_rm'),
-               t('booking.method'),
+               t('booking.common.method'),
                t('common.status'),
             ];
 
@@ -306,7 +306,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                r.user_email ? `${r.user}\n${r.user_email}` : r.user,
                r.hours.toFixed(1),
                `RM ${Number(r.cost).toFixed(2)}`,
-               r.method === 'CREDIT' ? t('common.credit') : t('booking.payment_proof'),
+               r.method === 'CREDIT' ? t('common.credit') : t('booking.common.payment_proof'),
                formatStatusTitleCase(r.status),
             ]);
 
@@ -719,7 +719,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                                           <div className="flex items-center justify-between gap-4 text-slate-600">
                                              <span className="flex items-center gap-1.5">
                                                 <span className="w-2 h-2 rounded-full bg-[#f57c00]" />
-                                                <span>{t('booking.payment_proof')}:</span>
+                                                <span>{t('booking.common.payment_proof')}:</span>
                                              </span>
                                              <span className="font-semibold text-primary">RM {paymentProof.toFixed(2)}</span>
                                           </div>
@@ -733,7 +733,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                               />
                               <Legend
                                  wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }}
-                                 formatter={(val) => (val === 'credit' || val === 'Credit' || val === t('common.credit') ? t('common.credit') : val === 'payment_proof' || val === 'Payment Proof' || val === t('booking.payment_proof') ? t('booking.payment_proof') : val)}
+                                 formatter={(val) => (val === 'credit' || val === 'Credit' || val === t('common.credit') ? t('common.credit') : val === 'payment_proof' || val === 'Payment Proof' || val === t('booking.common.payment_proof') ? t('booking.common.payment_proof') : val)}
                               />
                               <Line
                                  type="monotone"
@@ -748,7 +748,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                               <Line
                                  type="monotone"
                                  dataKey="payment_proof"
-                                 name={t('booking.payment_proof')}
+                                 name={t('booking.common.payment_proof')}
                                  stroke="#f57c00"
                                  strokeWidth={2.5}
                                  dot={{ r: 3.5, fill: '#f57c00' }}
@@ -796,15 +796,15 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                   <table className="w-full text-left border-collapse">
                      <thead>
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                           <th className="px-4 py-4">{t('booking.booking_id')}</th>
+                           <th className="px-4 py-4">{t('booking.common.booking_id')}</th>
                            <th className="px-4 py-4">{t('common.date')}</th>
                            <th className="px-4 py-4">{t('reports.common.time')}</th>
                            <th className="px-4 py-4">{t('common.laboratory')}</th>
-                           <th className="px-4 py-4">{t('equipment.equipment')}</th>
+                           <th className="px-4 py-4">{t('equipment.common.equipment')}</th>
                            <th className="px-4 py-4">{t('common.user')}</th>
                            <th className="px-4 py-4 text-center">{t('common.hours')}</th>
                            <th className="px-4 py-4 text-right">{t('reports.booking.cost_rm')}</th>
-                           <th className="px-4 py-4 text-center">{t('booking.method')}</th>
+                           <th className="px-4 py-4 text-center">{t('booking.common.method')}</th>
                            <th className="px-4 py-4 text-center">{t('common.status')}</th>
                         </tr>
                      </thead>
@@ -850,7 +850,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                                        : 'bg-light-yellow text-amber-800 border border-yellow/30'
                                        }`}
                                  >
-                                    {r.method === 'CREDIT' ? t('common.credit') : t('booking.payment_proof')}
+                                    {r.method === 'CREDIT' ? t('common.credit') : t('booking.common.payment_proof')}
                                  </span>
                               </td>
                               <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
@@ -908,7 +908,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                                        : 'bg-light-yellow text-amber-800 border border-yellow/30'
                                        }`}
                                  >
-                                    {r.method === 'CREDIT' ? t('common.credit') : t('booking.payment_proof')}
+                                    {r.method === 'CREDIT' ? t('common.credit') : t('booking.common.payment_proof')}
                                  </span>
                               </td>
                               <td className="px-4 py-4 align-middle text-center whitespace-nowrap">

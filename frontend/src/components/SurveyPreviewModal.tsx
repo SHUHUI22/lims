@@ -40,11 +40,11 @@ export default function SurveyPreviewModal({ open, onClose, questions }: SurveyP
    }, {} as Record<string, SurveyQuestion[]>);
 
    const ratingLabels = [
-      t('results.scale_very_poor'),
-      t('results.scale_poor'),
-      t('results.scale_satisfied'),
-      t('results.scale_good'),
-      t('results.scale_excellent'),
+      t('results.survey.scale_very_poor'),
+      t('results.survey.scale_poor'),
+      t('results.survey.scale_satisfied'),
+      t('results.survey.scale_good'),
+      t('results.survey.scale_excellent'),
    ];
 
    return (
@@ -64,7 +64,7 @@ export default function SurveyPreviewModal({ open, onClose, questions }: SurveyP
                   </div>
                   <div>
                      <h2 className="text-xl font-bold text-primary">
-                        {t('results.preview_survey_form_title')}
+                        {t('results.survey.preview_survey_form_title')}
                      </h2>
                   </div>
                </div>
@@ -74,35 +74,35 @@ export default function SurveyPreviewModal({ open, onClose, questions }: SurveyP
             <form onSubmit={(e) => e.preventDefault()} className="flex-1 overflow-y-auto p-5 space-y-6">
                {/* Introductory Text */}
                <div className="text-xs text-secondary font-medium leading-relaxed w-full space-y-1">
-                  <p className="font-bold text-primary">{t('results.dear_valued_customer')}</p>
+                  <p className="font-bold text-primary">{t('results.survey.dear_valued_customer')}</p>
                   <p>
-                     {t('results.survey_intro')}
+                     {t('results.survey.survey_intro')}
                   </p>
                </div>
 
                {/* Meta Details */}
                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.2fr_0.9fr_1.6fr_1fr] gap-4 p-4 bg-slate-50 border border-light-gray rounded-xl shrink-0">
                   <div className="space-y-0.5 min-w-0">
-                     <span className="text-xs font-semibold text-secondary block whitespace-nowrap">{t('results.job_no_booking_id')}</span>
-                     <span className="text-sm font-bold text-primary block font-mono">{t('results.example_booking_ref')}</span>
+                     <span className="text-xs font-semibold text-secondary block whitespace-nowrap">{t('results.survey.job_no_booking_id')}</span>
+                     <span className="text-sm font-bold text-primary block font-mono">{t('results.survey.example_booking_ref')}</span>
                   </div>
                   <div className="space-y-0.5 min-w-0">
-                     <span className="text-xs font-semibold text-secondary block whitespace-nowrap">{t('results.booking_date_label')}:</span>
+                     <span className="text-xs font-semibold text-secondary block whitespace-nowrap">{t('results.survey.booking_date_label')}:</span>
                      <span className="text-sm font-bold text-primary block">{new Date().toLocaleDateString()}</span>
                   </div>
                   <div className="space-y-0.5 min-w-0">
-                     <span className="text-xs font-semibold text-secondary block whitespace-nowrap">{t('results.laboratory_label')}</span>
-                     <span className="text-sm font-bold text-primary block break-words">{t('results.example_lab_name')}</span>
+                     <span className="text-xs font-semibold text-secondary block whitespace-nowrap">{t('results.survey.laboratory_label')}</span>
+                     <span className="text-sm font-bold text-primary block break-words">{t('results.survey.example_lab_name')}</span>
                   </div>
                   <div className="space-y-0.5 min-w-0">
-                     <span className="text-xs font-semibold text-secondary block whitespace-nowrap">{t('results.type_of_services_facilities')}</span>
-                     <span className="text-sm font-bold text-primary block break-words">{t('results.example_equipment_name')}</span>
+                     <span className="text-xs font-semibold text-secondary block whitespace-nowrap">{t('results.survey.type_of_services_facilities')}</span>
+                     <span className="text-sm font-bold text-primary block break-words">{t('results.survey.example_equipment_name')}</span>
                   </div>
                </div>
 
                {/* Evaluation Scale Legend */}
                <div className="px-3.5 py-2 bg-slate-50 border border-light-gray rounded-xl flex flex-wrap items-center justify-between gap-2.5 text-xs shrink-0">
-                  <span className="font-bold text-primary shrink-0">{t('results.evaluation_scale')}</span>
+                  <span className="font-bold text-primary shrink-0">{t('results.survey.evaluation_scale')}</span>
                   <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-secondary font-semibold text-[11px]">
                      {ratingLabels.map((label, idx) => (
                         <div key={label} className="flex items-center gap-1.5">
@@ -172,12 +172,12 @@ export default function SurveyPreviewModal({ open, onClose, questions }: SurveyP
 
                   {/* Comments input */}
                   <div className="flex flex-col gap-2">
-                     <label className="text-sm font-semibold text-secondary">{t('results.comment_additional_input')}</label>
+                     <label className="text-sm font-semibold text-secondary">{t('results.survey.comment_additional_input')}</label>
                      <textarea
                         rows={3}
                         value={comment}
                         onChange={(e) => setComment(e.target.value)}
-                        placeholder={t('results.survey_comment_placeholder')}
+                        placeholder={t('results.survey.survey_comment_placeholder')}
                         className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
                      />
                   </div>

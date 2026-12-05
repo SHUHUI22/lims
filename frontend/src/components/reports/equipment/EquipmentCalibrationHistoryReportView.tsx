@@ -65,7 +65,7 @@ const formatCalibrationStatusLabel = (
 ) => {
    switch (status?.toUpperCase()) {
       case 'VALID':
-         return t('equipment.valid');
+         return t('equipment.calibration.valid');
       case 'DUE_SOON':
          return t('reports.equipment.due_soon');
       case 'EXPIRED':
@@ -120,12 +120,12 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
       if (!filteredRecords.length) return;
 
       const headers = [
-         t('equipment.date_calibrated'),
+         t('equipment.calibration.date_calibrated'),
          t('common.laboratory'),
-         t('equipment.equipment'),
-         t('equipment.calibrated_by'),
-         t('equipment.certificate_no'),
-         t('equipment.next_calibration'),
+         t('equipment.common.equipment'),
+         t('equipment.calibration.calibrated_by'),
+         t('equipment.calibration.certificate_no'),
+         t('equipment.calibration.next_calibration'),
          t('common.status'),
       ];
 
@@ -140,7 +140,7 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
       ]);
 
       downloadXlsxWorkbook(
-         [{ name: t('equipment.calibration_history'), headers, rows }],
+         [{ name: t('equipment.common.calibration_history'), headers, rows }],
          buildReportExportFilename(
             'Equipment',
             metadata.dateFrom,
@@ -222,7 +222,7 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
          const periodFormatted = `${formatDateFullMonth(metadata.dateFrom)} - ${formatDateFullMonth(metadata.dateTo)}`;
-         const equipText = resolvedNames.equipment ? `   |   ${t('equipment.equipment')}: ${resolvedNames.equipment}` : '';
+         const equipText = resolvedNames.equipment ? `   |   ${t('equipment.common.equipment')}: ${resolvedNames.equipment}` : '';
          const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('common.laboratory')}: ${resolvedNames.lab}${equipText}   |   ${t('reports.common.period')}: ${periodFormatted}`;
          doc.text(paramText, margin + 4, 33.5);
 
@@ -265,12 +265,12 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
             );
 
             const tableHeaders = [
-               t('equipment.date_calibrated'),
+               t('equipment.calibration.date_calibrated'),
                t('common.laboratory'),
-               t('equipment.equipment'),
-               t('equipment.calibrated_by'),
-               t('equipment.certificate_no'),
-               t('equipment.next_calibration'),
+               t('equipment.common.equipment'),
+               t('equipment.calibration.calibrated_by'),
+               t('equipment.calibration.certificate_no'),
+               t('equipment.calibration.next_calibration'),
                t('common.status'),
             ];
 
@@ -663,12 +663,12 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
                   <table className="w-full text-left border-collapse">
                      <thead>
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                           <th className="px-4 py-4">{t('equipment.date_calibrated')}</th>
+                           <th className="px-4 py-4">{t('equipment.calibration.date_calibrated')}</th>
                            <th className="px-4 py-4">{t('common.laboratory')}</th>
-                           <th className="px-4 py-4">{t('equipment.equipment')}</th>
-                           <th className="px-4 py-4">{t('equipment.calibrated_by')}</th>
-                           <th className="px-4 py-4">{t('equipment.certificate_no')}</th>
-                           <th className="px-4 py-4">{t('equipment.next_calibration')}</th>
+                           <th className="px-4 py-4">{t('equipment.common.equipment')}</th>
+                           <th className="px-4 py-4">{t('equipment.calibration.calibrated_by')}</th>
+                           <th className="px-4 py-4">{t('equipment.calibration.certificate_no')}</th>
+                           <th className="px-4 py-4">{t('equipment.calibration.next_calibration')}</th>
                            <th className="px-4 py-4 text-center">{t('common.status')}</th>
                         </tr>
                      </thead>
