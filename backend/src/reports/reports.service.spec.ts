@@ -622,7 +622,7 @@ describe('ReportsService - Module 9: Reporting Module', () => {
         date_from: '2026-12-31',
         date_to: '2026-01-01',
       }),
-    ).rejects.toThrow('Start date cannot be later than end date.');
+    ).rejects.toMatchObject({ response: { code: 'start_date_after_end_date' } });
   });
 
   // =========================================================================

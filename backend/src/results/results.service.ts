@@ -13,7 +13,7 @@ export class ResultsService {
    // 1. Fetch completed bookings for results listing (based on role filters)
    async getAdminCompletedBookings(user: any) {
       if (user.role !== 'SUPER_ADMIN' && user.role !== 'LAB_ADMIN') {
-         throw new ForbiddenException('Unauthorized access');
+         throw new ForbiddenException({ code: 'forbidden' });
       }
 
       const whereClause: any = {
@@ -113,25 +113,25 @@ export class ResultsService {
       });
 
       if (!booking) {
-         throw new NotFoundException('Booking not found');
+         throw new NotFoundException({ code: 'booking_not_found' });
       }
 
       if (booking.status !== 'COMPLETED') {
-         throw new BadRequestException('Results can only be uploaded for COMPLETED bookings');
+         throw new BadRequestException({ code: 'booking_not_completed' });
       }
 
       // Enforce classification and upload rules
       if (classification === ResultClassification.NON_ISO) {
          if (!fileUrl) {
-            throw new BadRequestException('File upload is required for NON-ISO results');
+            throw new BadRequestException({ code: 'result_file_required' });
          }
       } else {
          // ISO or INDUSTRIAL
          if (fileUrl) {
-            throw new BadRequestException('File upload is not allowed for ISO or INDUSTRIAL results');
+            throw new BadRequestException({ code: 'result_file_not_allowed' });
          }
          if (!remark || !remark.trim()) {
-            throw new BadRequestException('A remark/description is required for ISO and INDUSTRIAL results');
+            throw new BadRequestException({ code: 'result_remark_required' });
          }
       }
 
@@ -246,7 +246,7 @@ export class ResultsService {
       });
 
       if (!result) {
-         throw new NotFoundException('Result not found');
+         throw new NotFoundException({ code: 'result_not_found' });
       }
 
       // Authorization check
@@ -260,7 +260,7 @@ export class ResultsService {
          });
 
          if (!labAdmin) {
-            throw new ForbiddenException('You do not have permission to delete this result');
+            throw new ForbiddenException({ code: 'forbidden' });
          }
       }
 
@@ -305,11 +305,11 @@ export class ResultsService {
       });
 
       if (!booking) {
-         throw new NotFoundException('Booking not found');
+         throw new NotFoundException({ code: 'booking_not_found' });
       }
 
       if (!booking.result) {
-         throw new NotFoundException('Result has not been uploaded yet for this booking');
+         throw new NotFoundException({ code: 'result_not_uploaded' });
       }
 
       // Authorization check: Super Admin, Lab Admin of the lab, or Booking Owner
@@ -328,7 +328,7 @@ export class ResultsService {
       }
 
       if (!isOwner && !isAdmin && !isLabAdmin) {
-         throw new ForbiddenException('You do not have permission to access this result');
+         throw new ForbiddenException({ code: 'forbidden' });
       }
 
       // Check survey requirement: Only external/student users (owners) are required to complete survey

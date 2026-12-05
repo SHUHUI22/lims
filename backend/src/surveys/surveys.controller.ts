@@ -29,7 +29,7 @@ export class SurveysController {
    @UseGuards(AuthGuard('jwt'))
    getAllQuestionsForAdmin(@Req() req: any) {
       if (req.user.role !== 'SUPER_ADMIN') {
-         throw new ForbiddenException('Super Admin access required');
+         throw new ForbiddenException({ code: 'super_admin_required' });
       }
       return this.surveysService.getAllQuestionsForAdmin();
    }
@@ -42,7 +42,7 @@ export class SurveysController {
       @Body() body: { section: string; description: string; display_order?: number }
    ) {
       if (req.user.role !== 'SUPER_ADMIN') {
-         throw new ForbiddenException('Super Admin access required');
+         throw new ForbiddenException({ code: 'super_admin_required' });
       }
       return this.surveysService.createQuestion(body);
    }
@@ -56,7 +56,7 @@ export class SurveysController {
       @Body() body: { section?: string; description?: string; display_order?: number }
    ) {
       if (req.user.role !== 'SUPER_ADMIN') {
-         throw new ForbiddenException('Super Admin access required');
+         throw new ForbiddenException({ code: 'super_admin_required' });
       }
       return this.surveysService.updateQuestion(id, body);
    }
@@ -66,7 +66,7 @@ export class SurveysController {
    @UseGuards(AuthGuard('jwt'))
    toggleQuestionActive(@Req() req: any, @Param('id') id: string) {
       if (req.user.role !== 'SUPER_ADMIN') {
-         throw new ForbiddenException('Super Admin access required');
+         throw new ForbiddenException({ code: 'super_admin_required' });
       }
       return this.surveysService.toggleQuestionActive(id);
    }

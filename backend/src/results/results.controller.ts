@@ -58,7 +58,7 @@ export class ResultsController {
       @UploadedFile() file?: any
    ) {
       if (req.user.role !== 'SUPER_ADMIN' && req.user.role !== 'LAB_ADMIN') {
-         throw new ForbiddenException('Unauthorized access');
+         throw new ForbiddenException({ code: 'forbidden' });
       }
 
       const fileUrl = file

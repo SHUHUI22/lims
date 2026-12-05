@@ -83,7 +83,7 @@ export class SurveysService {
       });
 
       if (!question) {
-         throw new NotFoundException('Survey question not found');
+         throw new NotFoundException({ code: 'survey_question_not_found' });
       }
 
       return this.prisma.surveyQuestion.update({
@@ -103,7 +103,7 @@ export class SurveysService {
       });
 
       if (!question) {
-         throw new NotFoundException('Survey question not found');
+         throw new NotFoundException({ code: 'survey_question_not_found' });
       }
 
       return this.prisma.surveyQuestion.update({
@@ -130,16 +130,16 @@ export class SurveysService {
       });
 
       if (!booking) {
-         throw new NotFoundException('Booking not found');
+         throw new NotFoundException({ code: 'booking_not_found' });
       }
 
       if (booking.user_id !== userId) {
-         throw new BadRequestException('You do not own this booking');
+         throw new BadRequestException({ code: 'booking_not_owned' });
       }
 
       // Check if status is COMPLETED
       if (booking.status !== 'COMPLETED') {
-         throw new BadRequestException('Results are only available for COMPLETED bookings');
+         throw new BadRequestException({ code: 'booking_not_completed' });
       }
 
       // 2. Check if survey has already been submitted for this booking
@@ -148,7 +148,7 @@ export class SurveysService {
       });
 
       if (existingResponse) {
-         throw new BadRequestException('Survey has already been completed for this booking');
+         throw new BadRequestException({ code: 'survey_already_completed' });
       }
 
       // 3. Validate ratings
@@ -162,10 +162,10 @@ export class SurveysService {
       for (const questionId of activeQuestionIds) {
          const rating = ratings[questionId];
          if (rating === undefined || rating === null) {
-            throw new BadRequestException(`Rating is required for question: ${questionId}`);
+            throw new BadRequestException({ code: 'survey_rating_required' });
          }
          if (rating < 1 || rating > 5) {
-            throw new BadRequestException('Rating must be between 1 and 5');
+            throw new BadRequestException({ code: 'survey_rating_out_of_range' });
          }
       }
 

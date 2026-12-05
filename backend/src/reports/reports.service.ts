@@ -33,7 +33,7 @@ export class ReportsService {
          });
 
          if (!internalUser?.faculty_id) {
-            throw new ForbiddenException('No faculty assigned to this PTJ Administrator.');
+            throw new ForbiddenException({ code: 'no_faculty_assigned' });
          }
 
          const labs = await this.prisma.laboratory.findMany({
@@ -71,7 +71,7 @@ export class ReportsService {
          };
       }
 
-      throw new ForbiddenException('Access denied: You do not have permission to view reports.');
+      throw new ForbiddenException({ code: 'report_access_denied' });
    }
 
    /**
@@ -213,11 +213,11 @@ export class ReportsService {
       const toDate = new Date(`${dto.date_to}T23:59:59.999Z`);
 
       if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
-         throw new ForbiddenException('Invalid date range parameters provided.');
+         throw new ForbiddenException({ code: 'invalid_date_range' });
       }
 
       if (fromDate > toDate) {
-         throw new BadRequestException('Start date cannot be later than end date.');
+         throw new BadRequestException({ code: 'start_date_after_end_date' });
       }
 
       // Build database query conditions
@@ -242,7 +242,7 @@ export class ReportsService {
 
          if (dto.lab_id && dto.lab_id !== 'ALL') {
             if (!scope.allowedLabIds.includes(dto.lab_id)) {
-               throw new ForbiddenException('Access denied: You do not manage this laboratory.');
+               throw new ForbiddenException({ code: 'lab_not_managed' });
             }
             where.equipment.lab_id = dto.lab_id;
          } else {
@@ -250,12 +250,12 @@ export class ReportsService {
          }
       } else if (scope.isPtjAdmin) {
          if (dto.faculty_id && dto.faculty_id !== 'ALL' && dto.faculty_id !== scope.facultyId) {
-            throw new ForbiddenException('Access denied: You can only view reports for your faculty.');
+            throw new ForbiddenException({ code: 'report_faculty_only' });
          }
 
          if (dto.lab_id && dto.lab_id !== 'ALL') {
             if (!scope.allowedLabIds.includes(dto.lab_id)) {
-               throw new ForbiddenException('Access denied: Laboratory does not belong to your faculty.');
+               throw new ForbiddenException({ code: 'lab_not_in_faculty' });
             }
             where.equipment.lab_id = dto.lab_id;
          } else {
@@ -585,11 +585,11 @@ return {
       const toDate = new Date(`${dto.date_to}T23:59:59.999Z`);
 
       if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
-         throw new ForbiddenException('Invalid date range parameters provided.');
+         throw new ForbiddenException({ code: 'invalid_date_range' });
       }
 
       if (fromDate > toDate) {
-         throw new BadRequestException('Start date cannot be later than end date.');
+         throw new BadRequestException({ code: 'start_date_after_end_date' });
       }
 
       // Build equipment query conditions
@@ -605,7 +605,7 @@ return {
          }
          if (dto.lab_id && dto.lab_id !== 'ALL') {
             if (!scope.allowedLabIds.includes(dto.lab_id)) {
-               throw new ForbiddenException('Access denied: You do not manage this laboratory.');
+               throw new ForbiddenException({ code: 'lab_not_managed' });
             }
             equipmentWhere.lab_id = dto.lab_id;
          } else {
@@ -613,11 +613,11 @@ return {
          }
       } else if (scope.isPtjAdmin) {
          if (dto.faculty_id && dto.faculty_id !== 'ALL' && dto.faculty_id !== scope.facultyId) {
-            throw new ForbiddenException('Access denied: You can only view reports for your faculty.');
+            throw new ForbiddenException({ code: 'report_faculty_only' });
          }
          if (dto.lab_id && dto.lab_id !== 'ALL') {
             if (!scope.allowedLabIds.includes(dto.lab_id)) {
-               throw new ForbiddenException('Access denied: Laboratory does not belong to your faculty.');
+               throw new ForbiddenException({ code: 'lab_not_in_faculty' });
             }
             equipmentWhere.lab_id = dto.lab_id;
          } else {
@@ -822,11 +822,11 @@ return {
       const toDate = new Date(`${dto.date_to}T23:59:59.999Z`);
 
       if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
-         throw new ForbiddenException('Invalid date range parameters provided.');
+         throw new ForbiddenException({ code: 'invalid_date_range' });
       }
 
       if (fromDate > toDate) {
-         throw new BadRequestException('Start date cannot be later than end date.');
+         throw new BadRequestException({ code: 'start_date_after_end_date' });
       }
 
       // Build query conditions (COMPLETED bookings only)
@@ -849,7 +849,7 @@ return {
          }
          if (dto.lab_id && dto.lab_id !== 'ALL') {
             if (!scope.allowedLabIds.includes(dto.lab_id)) {
-               throw new ForbiddenException('Access denied: You do not manage this laboratory.');
+               throw new ForbiddenException({ code: 'lab_not_managed' });
             }
             where.equipment.lab_id = dto.lab_id;
          } else {
@@ -860,12 +860,12 @@ return {
             return this.buildEmptyEquipmentUsageLogsReport();
          }
          if (dto.faculty_id && dto.faculty_id !== 'ALL' && dto.faculty_id !== scope.facultyId) {
-            throw new ForbiddenException('Access denied: You can only view reports for your faculty.');
+            throw new ForbiddenException({ code: 'report_faculty_only' });
          }
 
          if (dto.lab_id && dto.lab_id !== 'ALL') {
             if (!scope.allowedLabIds.includes(dto.lab_id)) {
-               throw new ForbiddenException('Access denied: Laboratory does not belong to your faculty.');
+               throw new ForbiddenException({ code: 'lab_not_in_faculty' });
             }
             where.equipment.lab_id = dto.lab_id;
          } else {
@@ -1105,11 +1105,11 @@ return {
       const toDate = new Date(`${dto.date_to}T23:59:59.999Z`);
 
       if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
-         throw new ForbiddenException('Invalid date range parameters provided.');
+         throw new ForbiddenException({ code: 'invalid_date_range' });
       }
 
       if (fromDate > toDate) {
-         throw new BadRequestException('Start date cannot be later than end date.');
+         throw new BadRequestException({ code: 'start_date_after_end_date' });
       }
 
       // Build query conditions
@@ -1131,7 +1131,7 @@ return {
          }
          if (dto.lab_id && dto.lab_id !== 'ALL') {
             if (!scope.allowedLabIds.includes(dto.lab_id)) {
-               throw new ForbiddenException('Access to laboratory denied.');
+               throw new ForbiddenException({ code: 'lab_access_denied' });
             }
             where.equipment.lab_id = dto.lab_id;
          } else {
@@ -1296,11 +1296,11 @@ return {
       const toDate = new Date(`${dto.date_to}T23:59:59.999Z`);
 
       if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
-         throw new ForbiddenException('Invalid date range parameters provided.');
+         throw new ForbiddenException({ code: 'invalid_date_range' });
       }
 
       if (fromDate > toDate) {
-         throw new BadRequestException('Start date cannot be later than end date.');
+         throw new BadRequestException({ code: 'start_date_after_end_date' });
       }
 
       // Build query conditions
@@ -1322,7 +1322,7 @@ return {
          }
          if (dto.lab_id && dto.lab_id !== 'ALL') {
             if (!scope.allowedLabIds.includes(dto.lab_id)) {
-               throw new ForbiddenException('Access to laboratory denied.');
+               throw new ForbiddenException({ code: 'lab_access_denied' });
             }
             where.equipment.lab_id = dto.lab_id;
          } else {
@@ -1541,11 +1541,11 @@ return {
       const toDate = new Date(`${dto.date_to}T23:59:59.999Z`);
 
       if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
-         throw new ForbiddenException('Invalid date range parameters provided.');
+         throw new ForbiddenException({ code: 'invalid_date_range' });
       }
 
       if (fromDate > toDate) {
-         throw new BadRequestException('Start date cannot be later than end date.');
+         throw new BadRequestException({ code: 'start_date_after_end_date' });
       }
 
       const where: any = {
@@ -1566,7 +1566,7 @@ return {
          }
          if (dto.lab_id && dto.lab_id !== 'ALL') {
             if (!scope.allowedLabIds.includes(dto.lab_id)) {
-               throw new ForbiddenException('Access to laboratory denied.');
+               throw new ForbiddenException({ code: 'lab_access_denied' });
             }
             where.equipment.lab_id = dto.lab_id;
          } else {
@@ -1767,24 +1767,24 @@ return {
       const scope = await this.resolveUserScope(user);
 
       if (scope.isLabAdmin) {
-         throw new ForbiddenException('Access denied: Credit reports are not accessible by Laboratory Administrators.');
+         throw new ForbiddenException({ code: 'credit_report_lab_admin_denied' });
       }
 
       const fromDate = new Date(`${dto.date_from}T00:00:00.000Z`);
       const toDate = new Date(`${dto.date_to}T23:59:59.999Z`);
 
       if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
-         throw new ForbiddenException('Invalid date range parameters provided.');
+         throw new ForbiddenException({ code: 'invalid_date_range' });
       }
 
       if (fromDate > toDate) {
-         throw new BadRequestException('Start date cannot be later than end date.');
+         throw new BadRequestException({ code: 'start_date_after_end_date' });
       }
 
       let targetFacultyId: string | undefined = undefined;
       if (scope.isPtjAdmin) {
          if (dto.faculty_id && dto.faculty_id !== 'ALL' && dto.faculty_id !== scope.facultyId) {
-            throw new ForbiddenException('Access denied: You can only view reports for your faculty.');
+            throw new ForbiddenException({ code: 'report_faculty_only' });
          }
          targetFacultyId = scope.facultyId ?? undefined;
       } else if (dto.faculty_id && dto.faculty_id !== 'ALL') {
@@ -2362,7 +2362,7 @@ return {
          allowedLabIds = scope.allowedLabIds;
          if (query.lab_id && query.lab_id !== 'ALL') {
             if (!allowedLabIds.includes(query.lab_id)) {
-               throw new ForbiddenException('Access denied: You cannot view reports for this laboratory.');
+               throw new ForbiddenException({ code: 'lab_access_denied' });
             }
             targetLabId = query.lab_id;
          }
@@ -2666,11 +2666,11 @@ return {
                   select: { faculty_id: true },
                });
                if (lab?.faculty_id !== scope.facultyId) {
-                  throw new ForbiddenException('You do not have access to this laboratory.');
+                  throw new ForbiddenException({ code: 'lab_access_denied' });
                }
             } else if (scope.isLabAdmin) {
                if (!scope.allowedLabIds.includes(labId)) {
-                  throw new ForbiddenException('You do not have access to this laboratory.');
+                  throw new ForbiddenException({ code: 'lab_access_denied' });
                }
             }
          }
@@ -2684,7 +2684,7 @@ return {
          });
 
          if (!lab) {
-            throw new ForbiddenException('Laboratory not found.');
+            throw new ForbiddenException({ code: 'lab_not_found' });
          }
 
          // Fetch active cycle for this lab and cycle year
@@ -3319,7 +3319,7 @@ return {
     */
    exportReportToPdf(category: string, data: any) {
       if (!data) {
-         throw new BadRequestException('No report data available to export as PDF.');
+         throw new BadRequestException({ code: 'report_no_data_export' });
       }
       return {
          success: true,
@@ -3338,7 +3338,7 @@ return {
     */
    exportReportToXlsx(category: string, data: any) {
       if (!data) {
-         throw new BadRequestException('No report data available to export as Excel.');
+         throw new BadRequestException({ code: 'report_no_data_export' });
       }
       return {
          success: true,

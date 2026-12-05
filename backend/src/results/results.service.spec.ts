@@ -159,7 +159,7 @@ describe('ResultsService - Module 7: Result Management Module', () => {
         null,
         remark,
       ),
-    ).rejects.toThrow('File upload is required for NON-ISO results');
+    ).rejects.toMatchObject({ response: { code: 'result_file_required' } });
 
     expect(mockPrisma.result.upsert).not.toHaveBeenCalled();
   });
