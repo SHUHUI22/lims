@@ -297,7 +297,7 @@ export default function MyBookings() {
                            setFilterStatus(e.target.value as any);
                            setPage(1);
                         }}
-                        aria-label="Filter by booking status"
+                        aria-label={t('booking.common.filter_by_booking_status')}
                         className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                      >
                         <option value="ALL">{t('common.all_statuses', 'All Statuses')}</option>
@@ -322,7 +322,7 @@ export default function MyBookings() {
                            setSelectedLab(e.target.value);
                            setPage(1);
                         }}
-                        aria-label="Filter by lab"
+                        aria-label={t('lab.filter_by_lab')}
                         className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                      >
                         <option value="ALL">{t('lab.all_labs', 'All Labs')}</option>
@@ -346,7 +346,7 @@ export default function MyBookings() {
                            setStartDate(e.target.value);
                            setPage(1);
                         }}
-                        aria-label="Start date"
+                        aria-label={t('common.start_date')}
                         className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110 text-xs font-semibold"
                      />
                      <span className="text-secondary font-bold">-</span>
@@ -357,7 +357,7 @@ export default function MyBookings() {
                            setEndDate(e.target.value);
                            setPage(1);
                         }}
-                        aria-label="End date"
+                        aria-label={t('common.end_date')}
                         className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110 text-xs font-semibold"
                      />
                      {(startDate || endDate) && (
@@ -381,7 +381,7 @@ export default function MyBookings() {
                         type="button"
                         onClick={resetFilters}
                         className="bg-primary text-white hover:bg-selected px-5 py-2.5 rounded-xl font-bold text-xs shadow-xs hover:shadow-md transition cursor-pointer shrink-0 active:scale-95"
-                        title="Reset all filters"
+                        title={t('common.reset_all_filters')}
                      >
                         <span>Reset</span>
                      </button>

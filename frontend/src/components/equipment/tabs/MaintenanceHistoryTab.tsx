@@ -52,7 +52,7 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
          setHistory(response.data || []);
          setError(null);
       } catch (err: any) {
-         setError('Failed to fetch maintenance history.');
+         setError(t('equipment.maintenance.load_failed'));
       } finally {
          setLoading(false);
       }
@@ -325,7 +325,7 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
                               required
                               value={formPerformedBy}
                               onChange={(e) => setFormPerformedBy(e.target.value)}
-                              placeholder="e.g. Technician Name / Agency"
+                              placeholder={t('equipment.maintenance.performed_by_placeholder')}
                               className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
                            />
                         </div>

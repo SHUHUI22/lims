@@ -290,7 +290,9 @@
          "review_submitted": "Semakan Dihantar",
          "review_submitted_msg": "Keputusan anda telah berjaya dihantar.",
          "stage_n": "Peringkat {{n}}",
-         "supervisor_email_req": "E-mel Penyelia / Penyelidik Prinsipal (PI)"
+         "supervisor_email_req": "E-mel Penyelia / Penyelidik Prinsipal (PI)",
+         "filter_by_my_decision": "Tapis mengikut keputusan saya",
+         "filter_by_overall_status": "Tapis mengikut status keseluruhan permohonan"
       },
       "config": {
          "unable_to_load_periods": "Gagal memuatkan tempoh akademik",
@@ -352,7 +354,12 @@
          "workflow_student_desc": "Kelulusan Peringkat 1 akan dikendalikan oleh Penyelia yang dinyatakan oleh pelajar semasa penghantaran permohonan. Kelulusan Peringkat 3 dikendalikan oleh RFaC. Tetapkan pelulus Peringkat 2 di bawah.",
          "workflow_staff_title": "Aliran Kerja Kelulusan Staf",
          "workflow_staff_desc": "Kelulusan Peringkat 3 dikendalikan oleh RFaC. Tetapkan pelulus Peringkat 1 dan Peringkat 2 di bawah.",
-         "confirm_activate_period": "Adakah anda pasti mahu menetapkan \"{{name}}\" sebagai tempoh akademik AKTIF? Semua tempoh {{type}} lain akan ditandakan sebagai TAMAT."
+         "confirm_activate_period": "Adakah anda pasti mahu menetapkan \"{{name}}\" sebagai tempoh akademik AKTIF? Semua tempoh {{type}} lain akan ditandakan sebagai TAMAT.",
+         "no_rules_title": "Belum ada peraturan kredit dikonfigurasikan",
+         "no_rules_desc": "Klik butang di atas untuk menambah peraturan kredit pertama.",
+         "no_periods_title": "Belum ada tempoh akademik dikonfigurasikan",
+         "no_periods_desc": "Klik butang di atas untuk menambah tempoh akademik pertama.",
+         "filter_by_workflow": "Tapis mengikut aliran kerja"
       }
    },
    "lab": {
@@ -459,7 +466,8 @@
          "select_pic": "Pilih PIC",
          "slot_capacity_exceeds_max_daily": "Jumlah kapasiti semua slot pemprosesan tidak boleh melebihi had Maksimum Sampel / Hari.",
          "unable_to_add_equipment": "Gagal menambah peralatan. Sila cuba lagi.",
-         "qr_preview": "Pratonton QR"
+         "qr_preview": "Pratonton QR",
+         "image_preview_alt": "Pratonton peralatan"
       },
       "management": {
          "delete_equipment_confirmation_message": "Adakah anda pasti ingin memadam peralatan \"{{equipment_name}}\"? Tindakan ini tidak boleh dipulihkan.",
@@ -469,7 +477,8 @@
          "no_equipment_match_filter": "Tiada peralatan yang sepadan dengan kriteria penapis.",
          "no_equipment_sub": "Tambah peralatan pertama anda untuk bermula.",
          "overview": "Gambaran Keseluruhan",
-         "search_equipment_placeholder": "Cari berdasarkan nama peralatan, kategori, makmal, atau PIC..."
+         "search_equipment_placeholder": "Cari berdasarkan nama peralatan, kategori, makmal, atau PIC...",
+         "qr_code_alt": "Kod QR"
       },
       "blocked_schedule": {
          "blocking": "Menyekat...",
@@ -490,7 +499,9 @@
          "start_date_time": "Tarikh & Masa Mula",
          "view_calendar_block": "Lihat Kalendar & Blok",
          "blocked_schedule_create_failed": "Gagal mencipta jadual sekatan. Sila cuba lagi.",
-         "blocked_schedule_update_failed": "Gagal mengemas kini jadual sekatan. Sila cuba lagi."
+         "blocked_schedule_update_failed": "Gagal mengemas kini jadual sekatan. Sila cuba lagi.",
+         "range_unavailable": "Julat yang dipilih mengandungi slot yang tidak tersedia atau telah ditempah.",
+         "load_failed": "Gagal mendapatkan jadual sekatan."
       },
       "maintenance": {
          "add_maintenance_record": "Tambah Rekod Penyelenggaraan",
@@ -504,7 +515,9 @@
          "no_maintenance_history": "Tiada rekod sejarah penyelenggaraan.",
          "performed_by": "Dilakukan Oleh",
          "preventive": "Pencegahan",
-         "scheduled": "Dijadualkan"
+         "scheduled": "Dijadualkan",
+         "load_failed": "Gagal mendapatkan sejarah penyelenggaraan.",
+         "performed_by_placeholder": "cth. Nama Juruteknik / Agensi"
       },
       "calibration": {
          "add_calibration_record": "Tambah Rekod Penentukuran",
@@ -519,7 +532,8 @@
          "no_calibration_history": "Tiada rekod sejarah penentukuran.",
          "preview": "Pratonton",
          "upload_certificate_file": "Muat Naik Fail Sijil",
-         "valid": "Sah"
+         "valid": "Sah",
+         "load_failed": "Gagal mendapatkan sejarah kalibrasi."
       },
       "breakdown": {
          "action_taken": "Tindakan Diambil",
@@ -533,11 +547,13 @@
          "issue_description_placeholder": "Rekod penerangan tentang isu kerosakan ini...",
          "no_breakdown_history": "Tiada rekod sejarah kerosakan.",
          "resolved": "Diselesaikan",
-         "resolved_date": "Tarikh Diselesaikan"
+         "resolved_date": "Tarikh Diselesaikan",
+         "load_failed": "Gagal mendapatkan sejarah kerosakan."
       },
       "usage": {
          "duration_hours": "Tempoh (Jam)",
-         "no_usage_logs": "Tiada rekod log penggunaan."
+         "no_usage_logs": "Tiada rekod log penggunaan.",
+         "load_failed": "Gagal mendapatkan log penggunaan."
       }
    },
    "booking": {
@@ -562,7 +578,8 @@
          "booking_id": "ID Tempahan",
          "payment_proof": "Bukti Pembayaran",
          "book_now": "Tempah Sekarang",
-         "book_again": "Tempah Lagi"
+         "book_again": "Tempah Lagi",
+         "filter_by_booking_status": "Tapis mengikut status tempahan"
       },
       "book": {
          "add_more_files": "Tambah dokumen lagi",
@@ -604,7 +621,8 @@
          "supporting_document_opt": "Dokumen Sokongan (Pilihan)",
          "time_range": "Julat Masa",
          "total_amount": "Jumlah Keseluruhan",
-         "upload_payment_receipt": "Muat Naik Bukti Pembayaran"
+         "upload_payment_receipt": "Muat Naik Bukti Pembayaran",
+         "slot_no_longer_available": "Slot ini tidak lagi tersedia. Sila pilih slot lain."
       },
       "my_bookings": {
          "cancel_booking": "Batalkan Tempahan",
@@ -1725,6 +1743,7 @@
       "starts_today": "Bermula hari ini",
       "starts_tomorrow": "Bermula esok",
       "no_popular_equipment": "Tiada peralatan popular untuk dipaparkan.",
-      "view_all_bookings": "Lihat Semua Tempahan"
+      "view_all_bookings": "Lihat Semua Tempahan",
+      "usage_label": "Penggunaan"
    }
 }

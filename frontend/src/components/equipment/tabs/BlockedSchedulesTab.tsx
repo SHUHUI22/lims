@@ -233,7 +233,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
          for (let i = slotIdx; i < selectedCalSlot.startIndex; i++) {
             const s = getSlotStatus(day, i);
             if (s !== 'AVAILABLE' && s !== 'EDITING') {
-               setCalBlockError('The selected range contains unavailable or booked slots.');
+               setCalBlockError(t('equipment.blocked_schedule.range_unavailable'));
                return;
             }
          }
@@ -242,7 +242,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
          for (let i = selectedCalSlot.startIndex; i <= slotIdx; i++) {
             const s = getSlotStatus(day, i);
             if (s !== 'AVAILABLE' && s !== 'EDITING') {
-               setCalBlockError('The selected range contains unavailable or booked slots.');
+               setCalBlockError(t('equipment.blocked_schedule.range_unavailable'));
                return;
             }
          }
@@ -390,7 +390,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
          );
          setError(null);
       } catch (err: any) {
-         setError('Failed to fetch blocked schedules.');
+         setError(t('equipment.blocked_schedule.load_failed'));
       } finally {
          setLoading(false);
       }

@@ -61,7 +61,7 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
                setError(null);
             }
          } catch (err: any) {
-            if (mounted) setError('Failed to fetch breakdown history.');
+            if (mounted) setError(t('equipment.breakdown.load_failed'));
          } finally {
             if (mounted) setLoading(false);
          }

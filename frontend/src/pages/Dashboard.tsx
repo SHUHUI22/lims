@@ -483,7 +483,7 @@ const Dashboard = () => {
                                              <div className="flex items-center justify-between gap-4 text-slate-600">
                                                 <span className="flex items-center gap-1.5">
                                                    <span className="w-2 h-2 rounded-full bg-[#003366]" />
-                                                   <span>Usage:</span>
+                                                   <span>{t('dashboard.usage_label')}:</span>
                                                 </span>
                                                 <span className="font-semibold text-primary">{hours.toFixed(1)} hours</span>
                                              </div>
@@ -563,19 +563,19 @@ const Dashboard = () => {
                                              <div className="flex items-center justify-between gap-4 text-slate-600">
                                                 <span className="flex items-center gap-1.5">
                                                    <span className="w-2 h-2 rounded-full bg-[#003366]" />
-                                                   <span>Credit:</span>
+                                                   <span>{t('common.credit')}:</span>
                                                 </span>
                                                 <span className="font-semibold text-primary">RM {credit.toFixed(2)}</span>
                                              </div>
                                              <div className="flex items-center justify-between gap-4 text-slate-600">
                                                 <span className="flex items-center gap-1.5">
                                                    <span className="w-2 h-2 rounded-full bg-[#f57c00]" />
-                                                   <span>Payment Proof:</span>
+                                                   <span>{t('booking.common.payment_proof')}:</span>
                                                 </span>
                                                 <span className="font-semibold text-primary">RM {paymentProof.toFixed(2)}</span>
                                              </div>
                                              <div className="flex items-center justify-between gap-4 font-bold text-primary border-t border-light-gray/60 pt-1.5">
-                                                <span>Total Revenue:</span>
+                                                <span>{t('reports.booking.total_revenue')}:</span>
                                                 <span>RM {total.toFixed(2)}</span>
                                              </div>
                                           </div>

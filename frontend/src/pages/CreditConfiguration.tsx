@@ -874,9 +874,9 @@ export default function CreditConfiguration() {
                ) : rules.length === 0 ? (
                   <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Inbox size={48} className="mb-2 opacity-40 text-primary" />
-                     <p className="text-lg font-bold text-secondary">No credit rules configured yet</p>
+                     <p className="text-lg font-bold text-secondary">{t('credit.config.no_rules_title')}</p>
                      <p className="text-sm font-medium text-secondary mt-1">
-                        Click the button above to add the first credit rule.
+                        {t('credit.config.no_rules_desc')}
                      </p>
                   </div>
                ) : (
@@ -983,7 +983,7 @@ export default function CreditConfiguration() {
                      <select
                         value={approverFilterFaculty}
                         onChange={(e) => setApproverFilterFaculty(e.target.value)}
-                        aria-label="Filter by faculty"
+                        aria-label={t('lab.filter_by_faculty')}
                         className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                      >
                         <option value="ALL">{t('common.all_faculties', 'All Faculties')}</option>
@@ -1003,7 +1003,7 @@ export default function CreditConfiguration() {
                      <select
                         value={approverFilterWorkflow}
                         onChange={(e) => setApproverFilterWorkflow(e.target.value)}
-                        aria-label="Filter by workflow"
+                        aria-label={t('credit.config.filter_by_workflow')}
                         className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                      >
                         <option value="ALL">{t('credit.config.all_workflows', 'All Workflows')}</option>
@@ -1031,7 +1031,7 @@ export default function CreditConfiguration() {
                      <select
                         value={approverFilterStage}
                         onChange={(e) => setApproverFilterStage(e.target.value)}
-                        aria-label="Filter by stage"
+                        aria-label={t('star.monitoring.filter_by_stage')}
                         className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                      >
                         <option value="ALL">{t('credit.common.all_stages', 'All Stages')}</option>
@@ -1050,7 +1050,7 @@ export default function CreditConfiguration() {
                         type="button"
                         onClick={resetApproverFilters}
                         className="bg-primary text-white hover:bg-selected px-5 py-2.5 rounded-xl font-bold text-xs shadow-xs hover:shadow-md transition cursor-pointer shrink-0 active:scale-95"
-                        title="Reset all filters"
+                        title={t('common.reset_all_filters')}
                      >
                         <span>{t('common.reset', 'Reset')}</span>
                      </button>
@@ -1199,9 +1199,9 @@ export default function CreditConfiguration() {
                ) : periods.length === 0 ? (
                   <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Inbox size={48} className="mb-2 opacity-40 text-primary" />
-                     <p className="text-lg font-bold text-secondary">No academic periods configured yet</p>
+                     <p className="text-lg font-bold text-secondary">{t('credit.config.no_periods_title')}</p>
                      <p className="text-sm font-medium text-secondary mt-1">
-                        Click the button above to add the first academic period.
+                        {t('credit.config.no_periods_desc')}
                      </p>
                   </div>
                ) : (

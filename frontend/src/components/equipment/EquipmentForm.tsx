@@ -765,7 +765,7 @@ export default function EquipmentForm({
                                        >
                                           <img
                                              src={imagePreview}
-                                             alt="Equipment preview"
+                                             alt={t('equipment.form.image_preview_alt')}
                                              className="h-full w-full object-cover"
                                           />
                                        </button>
@@ -881,7 +881,7 @@ export default function EquipmentForm({
                <ImagePreviewModal
                   open={showImagePreview}
                   src={imagePreview}
-                  alt="Equipment preview"
+                  alt={t('equipment.form.image_preview_alt')}
                   title={t('equipment.common.image') || 'Image preview'}
                   onClose={() => setShowImagePreview(false)}
                />

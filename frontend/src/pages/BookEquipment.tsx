@@ -612,7 +612,7 @@ export default function BookEquipment() {
             open: true,
             type: 'error',
             title: t('booking.book.booking_failed_title'),
-            message: 'This slot is no longer available. Please select another slot.',
+            message: t('booking.book.slot_no_longer_available'),
          });
          return;
       }
@@ -954,7 +954,7 @@ export default function BookEquipment() {
                   <select
                      value={selectedLabId}
                      onChange={(e) => setSelectedLabId(e.target.value)}
-                     aria-label="Filter by lab"
+                     aria-label={t('lab.filter_by_lab')}
                      className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                   >
                      <option value="">{t('lab.all_labs', 'All Labs')}</option>
@@ -1000,7 +1000,7 @@ export default function BookEquipment() {
                               case 'ACTIVE': return t('common.active', 'Active');
                               case 'MAINTENANCE': return t('equipment.common.maintenance', 'Maintenance');
                               case 'CALIBRATION': return t('equipment.common.calibration', 'Calibration');
-                              case 'IN_BREAKDOWN': return 'In Breakdown';
+                              case 'IN_BREAKDOWN': return t('equipment.common.in_breakdown');
                               default:
                                  return status
                                     .toLowerCase()
@@ -1714,7 +1714,7 @@ export default function BookEquipment() {
                            type="text"
                            value={projectTitle}
                            onChange={(e) => setProjectTitle(e.target.value)}
-                           placeholder="e.g. Synthesis of Nanomaterials for Energy Storage"
+                           placeholder={t('credit.overview.research_title_placeholder')}
                            className="w-full rounded-lg border border-light-gray bg-white px-4 py-2.5 text-sm text-primary focus:border-primary focus:outline-none transition font-medium"
                         />
                      </div>

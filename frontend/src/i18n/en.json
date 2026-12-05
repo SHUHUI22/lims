@@ -290,7 +290,9 @@
          "review_submitted": "Review Submitted",
          "review_submitted_msg": "Your decision has been submitted successfully.",
          "stage_n": "Stage {{n}}",
-         "supervisor_email_req": "Supervisor / Principal Investigator (PI) Email"
+         "supervisor_email_req": "Supervisor / Principal Investigator (PI) Email",
+         "filter_by_my_decision": "Filter by my decision",
+         "filter_by_overall_status": "Filter by overall application status"
       },
       "config": {
          "unable_to_load_periods": "Unable to load academic periods",
@@ -352,7 +354,12 @@
          "workflow_student_desc": "Stage 1 approval will be Supervisor that is specified by the student during application submission. Stage 3 approval is handled by RFaC. Configure the Stage 2 approver below.",
          "workflow_staff_title": "Staff Approval Workflow",
          "workflow_staff_desc": "Stage 3 approval is handled by RFaC. Configure the Stage 1 and Stage 2 approvers below.",
-         "confirm_activate_period": "Are you sure you want to set \"{{name}}\" as the ACTIVE academic period? All other {{type}} periods will be marked as PASSED."
+         "confirm_activate_period": "Are you sure you want to set \"{{name}}\" as the ACTIVE academic period? All other {{type}} periods will be marked as PASSED.",
+         "no_rules_title": "No credit rules configured yet",
+         "no_rules_desc": "Click the button above to add the first credit rule.",
+         "no_periods_title": "No academic periods configured yet",
+         "no_periods_desc": "Click the button above to add the first academic period.",
+         "filter_by_workflow": "Filter by workflow"
       }
    },
    "lab": {
@@ -459,7 +466,8 @@
          "select_pic": "Select PIC",
          "slot_capacity_exceeds_max_daily": "Total capacity of all processing slots cannot exceed the Max Samples / Day limit.",
          "unable_to_add_equipment": "Unable to add equipment. Please try again.",
-         "qr_preview": "QR Preview"
+         "qr_preview": "QR Preview",
+         "image_preview_alt": "Equipment preview"
       },
       "management": {
          "delete_equipment_confirmation_message": "Delete equipment \"{{equipment_name}}\"? This action cannot be undone.",
@@ -469,7 +477,8 @@
          "no_equipment_match_filter": "No equipment matches the filter criteria.",
          "no_equipment_sub": "Add your first equipment to get started.",
          "overview": "Overview",
-         "search_equipment_placeholder": "Search by equipment name, category, lab, or PIC..."
+         "search_equipment_placeholder": "Search by equipment name, category, lab, or PIC...",
+         "qr_code_alt": "QR Code"
       },
       "blocked_schedule": {
          "blocking": "Blocking...",
@@ -490,7 +499,9 @@
          "start_date_time": "Start Date & Time",
          "view_calendar_block": "View Calendar & Block",
          "blocked_schedule_create_failed": "Failed to create blocked schedule. Please try again.",
-         "blocked_schedule_update_failed": "Failed to update blocked schedule. Please try again."
+         "blocked_schedule_update_failed": "Failed to update blocked schedule. Please try again.",
+         "range_unavailable": "The selected range contains unavailable or booked slots.",
+         "load_failed": "Failed to fetch blocked schedules."
       },
       "maintenance": {
          "add_maintenance_record": "Add Maintenance Record",
@@ -504,7 +515,9 @@
          "no_maintenance_history": "No maintenance history recorded.",
          "performed_by": "Performed By",
          "preventive": "Preventive",
-         "scheduled": "Scheduled"
+         "scheduled": "Scheduled",
+         "load_failed": "Failed to fetch maintenance history.",
+         "performed_by_placeholder": "e.g. Technician Name / Agency"
       },
       "calibration": {
          "add_calibration_record": "Add Calibration Record",
@@ -519,7 +532,8 @@
          "no_calibration_history": "No calibration history recorded.",
          "preview": "Preview",
          "upload_certificate_file": "Upload Certificate File",
-         "valid": "Valid"
+         "valid": "Valid",
+         "load_failed": "Failed to fetch calibration history."
       },
       "breakdown": {
          "action_taken": "Action Taken",
@@ -533,11 +547,13 @@
          "issue_description_placeholder": "Describe the breakdown issue...",
          "no_breakdown_history": "No breakdown history recorded.",
          "resolved": "Resolved",
-         "resolved_date": "Resolved Date"
+         "resolved_date": "Resolved Date",
+         "load_failed": "Failed to fetch breakdown history."
       },
       "usage": {
          "duration_hours": "Duration (Hours)",
-         "no_usage_logs": "No usage logs recorded."
+         "no_usage_logs": "No usage logs recorded.",
+         "load_failed": "Failed to fetch usage logs."
       }
    },
    "booking": {
@@ -562,7 +578,8 @@
          "booking_id": "Booking ID",
          "payment_proof": "Payment Proof",
          "book_now": "Book Now",
-         "book_again": "Book Again"
+         "book_again": "Book Again",
+         "filter_by_booking_status": "Filter by booking status"
       },
       "book": {
          "add_more_files": "Add more documents",
@@ -604,7 +621,8 @@
          "supporting_document_opt": "Supporting Document (Optional)",
          "time_range": "Time Range",
          "total_amount": "Total Amount",
-         "upload_payment_receipt": "Upload Payment Proof"
+         "upload_payment_receipt": "Upload Payment Proof",
+         "slot_no_longer_available": "This slot is no longer available. Please select another slot."
       },
       "my_bookings": {
          "cancel_booking": "Cancel Booking",
@@ -1725,6 +1743,7 @@
       "starts_today": "Starts today",
       "starts_tomorrow": "Starts tomorrow",
       "no_popular_equipment": "No popular equipment to display.",
-      "view_all_bookings": "View All Bookings"
+      "view_all_bookings": "View All Bookings",
+      "usage_label": "Usage"
    }
 }

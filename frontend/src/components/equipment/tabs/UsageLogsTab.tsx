@@ -42,7 +42,7 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
                setError(null);
             }
          } catch (err: any) {
-            if (mounted) setError('Failed to fetch usage logs.');
+            if (mounted) setError(t('equipment.usage.load_failed'));
          } finally {
             if (mounted) setLoading(false);
          }

@@ -261,7 +261,7 @@ export default function EquipmentDetails() {
                   {equipment.qr_url ? (
                      <img
                         src={resolveAssetUrl(equipment.qr_url)}
-                        alt="QR Code"
+                        alt={t('equipment.management.qr_code_alt')}
                         className="h-full w-full object-contain"
                      />
                   ) : (
@@ -396,7 +396,7 @@ export default function EquipmentDetails() {
          <ImagePreviewModal
             open={showQrPreview}
             src={resolveAssetUrl(equipment.qr_url)}
-            alt="QR Code"
+            alt={t('equipment.management.qr_code_alt')}
             title={t('equipment.common.qr_information') || 'QR preview'}
             onClose={() => setShowQrPreview(false)}
          />

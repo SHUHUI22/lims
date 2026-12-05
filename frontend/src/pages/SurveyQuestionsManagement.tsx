@@ -466,10 +466,10 @@ export default function SurveyQuestionsManagement() {
                                        }}
                                        className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
                                     >
-                                       <option value="SERVICE">1. SERVICE</option>
-                                       <option value="STAFF">2. STAFF</option>
-                                       <option value="GENERAL">3. GENERAL</option>
-                                       <option value="OVERALL">4. OVERALL SERVICE SATISFACTORY</option>
+                                       <option value="SERVICE">1. {t('reports.survey.service').toUpperCase()}</option>
+                                       <option value="STAFF">2. {t('roles.staff').toUpperCase()}</option>
+                                       <option value="GENERAL">3. {t('reports.survey.general').toUpperCase()}</option>
+                                       <option value="OVERALL">4. {t('reports.survey.overall_service_satisfactory').toUpperCase()}</option>
                                        {customSections.map((sec) => (
                                           <option key={sec} value={sec}>
                                              {sec}

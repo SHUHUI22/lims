@@ -55,7 +55,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
          setHistory(response.data || []);
          setError(null);
       } catch (err: any) {
-         setError('Failed to fetch calibration history.');
+         setError(t('equipment.calibration.load_failed'));
       } finally {
          setLoading(false);
       }

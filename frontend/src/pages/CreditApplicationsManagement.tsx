@@ -401,7 +401,7 @@ export default function CreditApplicationsManagement() {
 
       if (stageOrder === 1) {
          if (!rawName || rawName === 'Not assigned') {
-            return 'Not assigned';
+            return t('credit.overview.not_assigned');
          }
 
          const applicantRole =
@@ -437,7 +437,7 @@ export default function CreditApplicationsManagement() {
 
       if (stageOrder === 2) {
          if (!rawName || rawName === 'Not assigned') {
-            return 'Not assigned';
+            return t('credit.overview.not_assigned');
          }
          const name = rawName;
          const lower = name.toLowerCase();
@@ -776,7 +776,7 @@ export default function CreditApplicationsManagement() {
                   {/* Section A - Applicant Information */}
                   <div className="p-5 sm:p-6 bg-slate-50 border border-light-gray rounded-2xl space-y-4">
                      <h4 className="text-sm font-bold text-primary border-b border-light-gray pb-2.5">
-                        Section A - Applicant Information
+                        {t('credit.overview.section_a_applicant_info')}
                      </h4>
                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="flex flex-col gap-2">
@@ -850,7 +850,7 @@ export default function CreditApplicationsManagement() {
                   {/* Section B - Research Information */}
                   <div className="p-5 sm:p-6 bg-slate-50 border border-light-gray rounded-2xl space-y-4">
                      <h4 className="text-sm font-bold text-primary border-b border-light-gray pb-2.5">
-                        Section B - Research Information
+                        {t('credit.overview.section_b_research_info')}
                      </h4>
                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="flex flex-col gap-2 sm:col-span-2">
@@ -892,7 +892,7 @@ export default function CreditApplicationsManagement() {
                   {/* Section C - Credit Request Information */}
                   <div className="p-5 sm:p-6 bg-slate-50 border border-light-gray rounded-2xl space-y-4">
                      <h4 className="text-sm font-bold text-primary border-b border-light-gray pb-2.5">
-                        Section C - Credit Request Information
+                        {t('credit.overview.section_c_credit_info')}
                      </h4>
                      <div className="space-y-4">
                         <div className={`grid gap-4 ${currentActiveApp.status === 'APPROVED' && currentActiveApp.approvedAmount !== undefined && currentActiveApp.approvedAmount !== null ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'}`}>
@@ -1327,7 +1327,7 @@ export default function CreditApplicationsManagement() {
                         setDecisionFilter(e.target.value as DecisionFilter);
                         setPage(1);
                      }}
-                     aria-label="Filter by my decision"
+                     aria-label={t('credit.applications.filter_by_my_decision')}
                      className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer hover:border-slate-300 transition"
                   >
                      <option value="ALL">{t('credit.applications.my_decision_all', 'My Decision: All')}</option>
@@ -1349,7 +1349,7 @@ export default function CreditApplicationsManagement() {
                         setStatusFilter(e.target.value as FilterStatus);
                         setPage(1);
                      }}
-                     aria-label="Filter by overall application status"
+                     aria-label={t('credit.applications.filter_by_overall_status')}
                      className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer hover:border-slate-300 transition"
                   >
                      <option value="ALL">{t('credit.applications.current_status_all', 'Overall Application Status: All')}</option>
@@ -1373,7 +1373,7 @@ export default function CreditApplicationsManagement() {
                      setStartDate(e.target.value);
                      setPage(1);
                   }}
-                  aria-label="Start date"
+                  aria-label={t('common.start_date')}
                   className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer"
                />
                <span className="text-secondary font-bold">-</span>
@@ -1384,7 +1384,7 @@ export default function CreditApplicationsManagement() {
                      setEndDate(e.target.value);
                      setPage(1);
                   }}
-                  aria-label="End date"
+                  aria-label={t('common.end_date')}
                   className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer"
                />
                {(startDate || endDate) && (
@@ -1409,7 +1409,7 @@ export default function CreditApplicationsManagement() {
                   type="button"
                   onClick={resetFilters}
                   className="bg-primary text-white hover:bg-selected px-5 py-2.5 rounded-xl font-bold text-xs shadow-xs hover:shadow-md transition cursor-pointer shrink-0 active:scale-95"
-                  title="Reset all filters"
+                  title={t('common.reset_all_filters')}
                >
                   <span>{t('common.reset', 'Reset')}</span>
                </button>
