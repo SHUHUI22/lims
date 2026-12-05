@@ -76,7 +76,7 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                   </div>
                   <div>
                      <h2 className="text-xl font-bold text-primary">
-                        {title || t('star.score_modal_title', 'Live Star Rating Calculator')}
+                        {title || t('star.self_audit.score_modal_title', 'Live Star Rating Calculator')}
                      </h2>
                   </div>
                </div>
@@ -93,7 +93,7 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                         </div>
                         <div className="flex items-center gap-2">
                            <span className="text-xs font-bold uppercase tracking-wider text-white/85">
-                              {ratingLabel || t('star.current_rating', 'Estimated Final Star Rating')}:
+                              {ratingLabel || t('star.self_audit.current_rating', 'Estimated Final Star Rating')}:
                            </span>
                            <span className="text-2xl font-black text-yellow tracking-tight tabular-nums">
                               {Number(totalContribution || 0).toFixed(2)}
@@ -137,11 +137,11 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                      <Info size={14} className="text-yellow shrink-0 mt-0.5" />
                      <p>
                         <strong className="font-bold text-white">
-                           {ratingLabel || t('star.estimated_rating_title', 'Estimated Star Rating')}:
+                           {ratingLabel || t('star.self_audit.estimated_rating_title', 'Estimated Star Rating')}:
                         </strong>{' '}
                         {ratingHint ||
                            t(
-                              'star.estimated_rating_hint',
+                              'star.self_audit.estimated_rating_hint',
                               'Based on the current self-audit responses and subject to audit verification and committee approval.'
                            )}
                      </p>
@@ -152,7 +152,7 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                <div className={`rounded-2xl border border-light-gray bg-white shadow-2xs transition-all ${showFormula ? 'p-4 space-y-3' : 'px-4 py-2.5'}`}>
                   <div className={`flex items-center justify-between ${showFormula ? 'border-b border-light-gray/70 pb-2.5' : ''}`}>
                      <span className="font-extrabold text-xs text-primary uppercase tracking-wider">
-                        {t('star.formula_title', 'Formula')}
+                        {t('star.self_audit.formula_title', 'Formula')}
                      </span>
                      <button
                         type="button"
@@ -161,8 +161,8 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                      >
                         <span>
                            {showFormula
-                              ? t('star.formula_hide', 'Hide Formula')
-                              : t('star.formula_show', 'Show Formula')}
+                              ? t('star.self_audit.formula_hide', 'Hide Formula')
+                              : t('star.self_audit.formula_show', 'Show Formula')}
                         </span>
                         {showFormula ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
                      </button>
@@ -184,7 +184,7 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                                  </span>{' '}
                                  -{' '}
                                  <span className="text-primary">
-                                    {t('star.formula_count_of_na', 'Count of N/A')}
+                                    {t('star.self_audit.formula_count_of_na', 'Count of N/A')}
                                  </span>
                               </div>
                            </div>
@@ -192,13 +192,13 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                               <div className="mb-1.5 flex items-center gap-2">
                                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white">2</span>
                                  <span className="font-bold text-primary">
-                                    {t('star.formula_percentage_yes', 'Percentage Yes')}
+                                    {t('star.self_audit.formula_percentage_yes', 'Percentage Yes')}
                                  </span>
                               </div>
                               <div className="ml-7 font-mono text-[11px] text-secondary">
                                  (
                                  <span className="text-primary">
-                                    {t('star.formula_count_of_yes', 'Count of Yes')}
+                                    {t('star.self_audit.formula_count_of_yes', 'Count of Yes')}
                                  </span>{' '}
                                  /{' '}
                                  <span className="text-primary">
@@ -214,7 +214,7 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white">3</span>
                               <span className="font-bold text-primary">
                                  {t(
-                                    'star.formula_rating_based_on_percentage_yes',
+                                    'star.self_audit.formula_rating_based_on_percentage_yes',
                                     'Rating based on Percentage Yes'
                                  )}
                               </span>
@@ -250,7 +250,7 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                                  </span>{' '}
                                  x{' '}
                                  <span className="text-primary">
-                                    {t('star.formula_section_weightage', 'Section weightage')}
+                                    {t('star.self_audit.formula_section_weightage', 'Section weightage')}
                                  </span>
                               </div>
                            </div>
@@ -263,7 +263,7 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                               </div>
                               <div className="ml-7 font-mono text-[11px] text-secondary">
                                  {t(
-                                    'star.formula_total_contribution_ratings',
+                                    'star.self_audit.formula_total_contribution_ratings',
                                     'Sum of all 10 contribution ratings'
                                  )}
                               </div>
@@ -285,7 +285,7 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                            <th className="py-3 px-2.5 text-center">{t('reports.total_after_na', 'Total After N/A')}</th>
                            <th className="py-3 px-2.5 text-center">{t('reports.yes', 'Yes')}</th>
                            <th className="py-3 px-2.5 text-center">{t('reports.pct_yes', '% Yes')}</th>
-                           <th className="py-3 px-2.5 text-center">{t('star.formula_rating_1_to_6', 'Rating (1-6)')}</th>
+                           <th className="py-3 px-2.5 text-center">{t('star.self_audit.formula_rating_1_to_6', 'Rating (1-6)')}</th>
                            <th className="py-3 px-3.5 text-right">{t('reports.contribution_rating', 'Contribution Rating')}</th>
                         </tr>
                      </thead>
@@ -293,13 +293,13 @@ export const SelfAuditScoreModal: React.FC<SelfAuditScoreModalProps> = ({
                         {safeScores.length === 0 ? (
                            <tr>
                               <td colSpan={9} className="py-8 text-center text-secondary">
-                                 {t('star.no_scores_available', 'No score breakdown available.')}
+                                 {t('star.self_audit.no_scores_available', 'No score breakdown available.')}
                               </td>
                            </tr>
                         ) : (
                            safeScores.map((score) => {
                               const translatedElementName = t(
-                                 `star.element_${score.element_code.toLowerCase()}_name`,
+                                 `star.elements.${score.element_code.toLowerCase()}_name`,
                                  score.element_name
                               );
 

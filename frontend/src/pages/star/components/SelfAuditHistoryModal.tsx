@@ -621,7 +621,7 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
                   </div>
                   <div>
                      <h2 className="text-lg font-bold text-primary">
-                        {t('star.sa_archived_attempt_modal_title', 'Archived Self-Audit Attempt')}
+                        {t('star.self_audit.archived_attempt_modal_title', 'Archived Self-Audit Attempt')}
                      </h2>
                   </div>
                </div>
@@ -631,7 +631,7 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
             {historySnapshots.length > 0 && (
                <div className="px-6 py-2.5 bg-primary/5 border-b border-light-gray/80 flex items-center gap-3 shrink-0 overflow-x-auto">
                   <span className="text-xs font-bold text-secondary tracking-wider shrink-0">
-                     {t('star.select_attempt', 'Archived Attempts')}:
+                     {t('star.common.select_attempt', 'Archived Attempts')}:
                   </span>
                   <div className="flex items-center gap-1.5 bg-field p-1 rounded-xl border border-light-gray/60 shrink-0">
                      {historySnapshots.map((snap) => (
@@ -645,7 +645,7 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
                                  : 'text-secondary hover:text-primary hover:bg-white/80'
                            }`}
                         >
-                           {t('star.attempt', 'Attempt')} {snap.attempt}
+                           {t('star.common.attempt', 'Attempt')} {snap.attempt}
                         </button>
                      ))}
                   </div>
@@ -658,10 +658,10 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
                   <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Lock size={48} className="mb-2 opacity-40 text-primary" />
                      <p className="text-lg font-bold text-secondary">
-                        {t('star.sa_not_started_title', 'Self-Audit not started')}
+                        {t('star.self_audit.not_started_title', 'Self-Audit not started')}
                      </p>
                      <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
-                        {t('star.sa_not_started_desc', 'This attempt was archived before reaching the Self-Audit stage.')}
+                        {t('star.self_audit.not_started_desc', 'This attempt was archived before reaching the Self-Audit stage.')}
                      </p>
                   </div>
                ) : (
@@ -678,12 +678,12 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
                            <div>
                               <div className="flex items-center gap-2">
                                  <span className="text-xs font-bold text-primary">
-                                    {!isSnapshotSaSubmitted ? t('star.sa_incomplete_title', 'Self-Audit Incomplete') : t('star.sa_submitted_title', 'Self-Audit Submitted')}
+                                    {!isSnapshotSaSubmitted ? t('star.self_audit.incomplete_title', 'Self-Audit Incomplete') : t('star.self_audit.submitted_title', 'Self-Audit Submitted')}
                                  </span>
                               </div>
                               <p className="text-xs text-secondary mt-0.5">
                                  {submittedDateStr
-                                    ? `${!isSnapshotSaSubmitted ? `${t('star.archived_on', 'Archived on')}: ` : ''}${formatDatetime(submittedDateStr)}`
+                                    ? `${!isSnapshotSaSubmitted ? `${t('star.common.archived_on', 'Archived on')}: ` : ''}${formatDatetime(submittedDateStr)}`
                                     : '—'}
                               </p>
                            </div>
@@ -696,8 +696,8 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
                               <span className="text-secondary font-medium">{t('reports.total', 'Total')}:</span>
                               <span className="font-bold text-primary">
                                  {!isSnapshotSaSubmitted
-                                    ? t('star.items_answered_count', { answered: labStats.answered, total: labStats.total })
-                                    : `${labStats.total} ${t('star.items', 'Items')}`}
+                                    ? t('star.common.items_answered_count', { answered: labStats.answered, total: labStats.total })
+                                    : `${labStats.total} ${t('star.common.items', 'Items')}`}
                               </span>
                            </div>
 
@@ -728,7 +728,7 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
                         {/* Zone 3: Self-Audit Rating & Score Breakdown Button */}
                         <div className="flex items-center gap-2 shrink-0">
                            <div className="flex items-center gap-1.5 h-9 px-3 rounded-xl bg-gradient-to-r from-amber-50 to-yellow/10 border border-yellow/40 text-xs font-bold shrink-0">
-                              <span className="text-secondary font-medium text-[11px]">{t('star.self_audit_rating', 'Self-Audit Rating')}:</span>
+                              <span className="text-secondary font-medium text-[11px]">{t('star.common.self_audit_rating', 'Self-Audit Rating')}:</span>
                               {!isSnapshotSaSubmitted ? (
                                  <span className="text-secondary font-extrabold text-xs">—</span>
                               ) : (
@@ -748,7 +748,7 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
                                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-primary hover:bg-selected text-white text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
                               >
                                  <Calculator size={13} />
-                                 <span>{t('star.view_scores_btn', 'Rating Breakdown')}</span>
+                                 <span>{t('star.common.rating_breakdown', 'Rating Breakdown')}</span>
                               </button>
                            )}
                         </div>
@@ -763,7 +763,7 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
                      </span>
                      <input
                         type="text"
-                        placeholder={t('star.search_checklist_placeholder', 'Search checklist items, clauses...')}
+                        placeholder={t('star.common.search_checklist_placeholder', 'Search checklist items, clauses...')}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="w-full rounded-xl border border-light-gray bg-white pl-9 pr-4 py-1.5 text-primary text-xs focus:border-primary focus:outline-none transition"
@@ -786,7 +786,7 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
                         onChange={(e) => setSelectedElement(e.target.value)}
                         className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-1.5 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
                      >
-                        <option value="ALL">{t('star.all_10_elements', 'All 10 Elements')}</option>
+                        <option value="ALL">{t('star.common.all_10_elements', 'All 10 Elements')}</option>
                         {elements.map((el: any) => (
                            <option key={el.element_id} value={el.element_code || el.element_id}>
                               {el.element_code}: {el.element_name} ({Number(el.weightage) * 100}%)
@@ -805,17 +805,17 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
                         onChange={(e) => setResponseFilter(e.target.value as any)}
                         className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-1.5 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
                      >
-                        <option value="ALL">{t('star.all_responses', 'All Responses')}</option>
-                        <optgroup label={t('star.lab_self_audit', 'Lab Self-Audit')}>
-                           <option value="LAB_YES">{t('star.lab_yes_count', { count: labStats.yes })}</option>
-                           <option value="LAB_NO">{t('star.lab_no_count', { count: labStats.no })}</option>
-                           <option value="LAB_NA">{t('star.lab_na_count', { count: labStats.na })}</option>
+                        <option value="ALL">{t('star.common.all_responses', 'All Responses')}</option>
+                        <optgroup label={t('star.common.lab_self_audit', 'Lab Self-Audit')}>
+                           <option value="LAB_YES">{t('star.common.lab_yes_count', { count: labStats.yes })}</option>
+                           <option value="LAB_NO">{t('star.common.lab_no_count', { count: labStats.no })}</option>
+                           <option value="LAB_NA">{t('star.common.lab_na_count', { count: labStats.na })}</option>
                         </optgroup>
-                        <optgroup label={t('star.auditor_assessment', 'Auditor Assessment')}>
-                           <option value="AUDITOR_REVISED">{t('star.auditor_revised_count', { count: auditorStats.discrepancies })}</option>
-                           <option value="AUDITOR_YES">{t('star.auditor_yes_count', { count: auditorStats.yes })}</option>
-                           <option value="AUDITOR_NO">{t('star.auditor_no_count', { count: auditorStats.no })}</option>
-                           <option value="AUDITOR_NA">{t('star.auditor_na_count', { count: auditorStats.na })}</option>
+                        <optgroup label={t('star.common.auditor_assessment', 'Auditor Assessment')}>
+                           <option value="AUDITOR_REVISED">{t('star.common.auditor_revised_count', { count: auditorStats.discrepancies })}</option>
+                           <option value="AUDITOR_YES">{t('star.common.auditor_yes_count', { count: auditorStats.yes })}</option>
+                           <option value="AUDITOR_NO">{t('star.common.auditor_no_count', { count: auditorStats.no })}</option>
+                           <option value="AUDITOR_NA">{t('star.common.auditor_na_count', { count: auditorStats.na })}</option>
                         </optgroup>
                      </select>
                      <span className="absolute inset-y-0 right-3 flex items-center text-secondary pointer-events-none">
@@ -843,7 +843,7 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
                   <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Inbox size={48} className="mb-2 opacity-40 text-primary" />
                      <p className="text-lg font-bold text-secondary">
-                        {t('star.no_checklist_items_match', 'No checklist items match the filter criteria.')}
+                        {t('star.common.no_checklist_items_match', 'No checklist items match the filter criteria.')}
                      </p>
                      <p className="text-sm font-medium text-secondary mt-1">
                         {t('common.try_clearing_filters', 'Try clearing filters or changing your search term.')}
@@ -888,10 +888,10 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
                totalContribution={calculatedSelfAuditScores.total_contribution}
                starRating={calculatedSelfAuditScores.star_rating}
                starTier={`${calculatedSelfAuditScores.star_rating.toFixed(2)} ★`}
-               title={t('star.self_audit_breakdown_title', 'Self-Audit Rating Breakdown')}
-               ratingLabel={t('star.self_audit_rating', 'Self-Audit Rating')}
+               title={t('star.common.self_audit_breakdown_title', 'Self-Audit Rating Breakdown')}
+               ratingLabel={t('star.common.self_audit_rating', 'Self-Audit Rating')}
                ratingHint={t(
-                  'star.self_audit_rating_hint',
+                  'star.common.self_audit_rating_hint',
                   'Calculated based on the current self-audit responses and subject to audit verification and committee approval.'
                )}
             />

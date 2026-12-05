@@ -182,7 +182,7 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
                   </div>
                   <div>
                      <h2 className="text-lg font-bold text-primary">
-                        {t('star.sc_archived_attempt_modal_title', 'Archived Safety Compliance Attempt')}
+                        {t('star.sc.archived_attempt_modal_title', 'Archived Safety Compliance Attempt')}
                      </h2>
                   </div>
                </div>
@@ -192,7 +192,7 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
             {historySnapshots.length > 0 && (
                <div className="px-6 py-2.5 bg-primary/5 border-b border-light-gray/80 flex items-center gap-3 shrink-0 overflow-x-auto">
                   <span className="text-xs font-bold text-secondary tracking-wider shrink-0">
-                     {t('star.select_attempt', 'Archived Attempts')}:
+                     {t('star.common.select_attempt', 'Archived Attempts')}:
                   </span>
                   <div className="flex items-center gap-1.5 bg-field p-1 rounded-xl border border-light-gray/60 shrink-0">
                      {historySnapshots.map((snap) => (
@@ -208,7 +208,7 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
                                  : 'text-secondary hover:text-primary hover:bg-white/80'
                               }`}
                         >
-                           {t('star.attempt', 'Attempt')} {snap.attempt}
+                           {t('star.common.attempt', 'Attempt')} {snap.attempt}
                         </button>
                      ))}
                   </div>
@@ -229,12 +229,12 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
                      <div>
                         <div className="flex items-center gap-2">
                            <span className="text-xs font-bold text-primary">
-                              {!isSnapshotScSubmitted ? t('star.sc_incomplete_title', 'Safety Compliance Incomplete') : t('star.sc_submitted_title', 'Safety Compliance Submitted')}
+                              {!isSnapshotScSubmitted ? t('star.sc.incomplete_title', 'Safety Compliance Incomplete') : t('star.sc.submitted_title', 'Safety Compliance Submitted')}
                            </span>
                         </div>
                         <p className="text-xs text-secondary mt-0.5">
                            {passedDateStr
-                              ? `${!isSnapshotScSubmitted ? `${t('star.archived_on', 'Archived on')}: ` : ''}${formatDatetime(passedDateStr)}`
+                              ? `${!isSnapshotScSubmitted ? `${t('star.common.archived_on', 'Archived on')}: ` : ''}${formatDatetime(passedDateStr)}`
                               : '15 Safety Compliance Items Compliant'}
                         </p>
                      </div>
@@ -247,8 +247,8 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
                         <span className="text-secondary font-medium">Total:</span>
                         <span className="font-bold text-primary">
                            {!isSnapshotScSubmitted
-                              ? t('star.items_answered_count', { answered: metrics.answered, total: metrics.total })
-                              : `${metrics.total} ${t('star.items', 'Items')}`}
+                              ? t('star.common.items_answered_count', { answered: metrics.answered, total: metrics.total })
+                              : `${metrics.total} ${t('star.common.items', 'Items')}`}
                         </span>
                      </div>
 
@@ -257,21 +257,21 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
                      {/* Compliant */}
                      <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
                         <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
-                        <span className="font-medium text-secondary">{t('star.compliant_label', 'Compliant')}:</span>
+                        <span className="font-medium text-secondary">{t('star.common.compliant_label', 'Compliant')}:</span>
                         <span>{metrics.complied}</span>
                      </div>
 
                      {/* Violations */}
                      <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-red text-red text-xs font-bold leading-none border border-red/20 whitespace-nowrap">
                         <span className="w-1.5 h-1.5 rounded-full bg-red shrink-0" />
-                        <span className="font-medium text-secondary">{t('star.violations_label', 'Violations')}:</span>
+                        <span className="font-medium text-secondary">{t('star.common.violations_label', 'Violations')}:</span>
                         <span>{metrics.violated}</span>
                      </div>
 
                      {/* Open RTP */}
                      <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-orange text-orange text-xs font-bold leading-none border border-orange/20 whitespace-nowrap">
                         <span className="w-1.5 h-1.5 rounded-full bg-orange shrink-0" />
-                        <span className="font-medium text-secondary">{t('star.open_rtp_label', 'Open RTP')}:</span>
+                        <span className="font-medium text-secondary">{t('star.common.open_rtp_label', 'Open RTP')}:</span>
                         <span>{metrics.openRtps}</span>
                      </div>
                   </div>
@@ -284,18 +284,18 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
                         {/* Table Header */}
                         <thead>
                            <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                              <th className="py-3.5 px-3 w-12 text-center">{t('star.th_no', 'No.')}</th>
+                              <th className="py-3.5 px-3 w-12 text-center">{t('star.table.no', 'No.')}</th>
                               <th className="py-3.5 px-4 border-l border-light-gray/50">
-                                 {t('star.th_sc_item', 'Safety Compliance Item')}
+                                 {t('star.table.sc_item', 'Safety Compliance Item')}
                               </th>
                               <th className="py-3.5 px-3 w-[150px] min-w-[140px] text-center border-l border-light-gray/50">
-                                 {t('star.th_evaluation', 'Evaluation')}
+                                 {t('star.table.evaluation', 'Evaluation')}
                               </th>
                               <th className="py-3.5 px-3.5 min-w-[260px] border-l border-light-gray/50">
-                                 {t('star.th_evidence_remark', 'Evidence & Remark')}
+                                 {t('star.table.evidence_remark', 'Evidence & Remark')}
                               </th>
                               <th className="py-3.5 px-2 w-[115px] min-w-[105px] text-center border-l border-light-gray/50">
-                                 {t('star.th_rtp', 'RTP')}
+                                 {t('star.table.rtp', 'RTP')}
                               </th>
                            </tr>
                         </thead>
@@ -362,11 +362,11 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
                                           <div className="flex items-center justify-center">
                                              {hasViolation ? (
                                                 <span className="inline-flex items-center justify-center font-bold text-red bg-light-red w-[120px] py-1.5 leading-none rounded-full text-xs border border-red/20 whitespace-nowrap">
-                                                   <span>{t('star.violation', 'Violation')}</span>
+                                                   <span>{t('star.common.violation', 'Violation')}</span>
                                                 </span>
                                              ) : isNoViolation ? (
                                                 <span className="inline-flex items-center justify-center font-bold text-green bg-light-green w-[120px] py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
-                                                   <span>{t('star.no_violation', 'No Violation')}</span>
+                                                   <span>{t('star.common.no_violation', 'No Violation')}</span>
                                                 </span>
                                              ) : (
                                                 <span className="text-xs text-secondary/40 font-medium">—</span>
@@ -446,15 +446,15 @@ export const ScAuditHistoryModal: React.FC<ScAuditHistoryModalProps> = ({
                                                       ? 'bg-light-purple text-purple border-purple/30 hover:bg-purple/15'
                                                       : 'bg-light-orange text-orange border-orange/30 hover:bg-orange/15'
                                                    }`}
-                                                title={t('star.click_view_rtp', 'Click to view & manage Corrective Action Plan')}
+                                                title={t('star.common.click_view_rtp', 'Click to view & manage Corrective Action Plan')}
                                              >
                                                 <Eye size={12} className="shrink-0" />
                                                 <span>
                                                    {fullRtp.status === 'COMPLETED'
                                                       ? t('results.submitted', 'Submitted')
                                                       : fullRtp.status === 'VERIFIED'
-                                                         ? t('star.rtp_status_verified', 'Verified')
-                                                         : t('star.rtp_status_open', 'Open')}
+                                                         ? t('star.common.status_verified', 'Verified')
+                                                         : t('star.rtp.status_open', 'Open')}
                                                 </span>
                                              </button>
                                           ) : (

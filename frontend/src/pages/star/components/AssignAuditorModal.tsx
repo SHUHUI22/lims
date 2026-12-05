@@ -162,13 +162,13 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
 
    const handleSubmit = async () => {
       if (!selectedAuditorId && !currentAssignedAuditorId) {
-         setErrorMsg(t('star.select_auditor_error', 'Please select an auditor to assign.'));
+         setErrorMsg(t('star.auditor.select_auditor_error', 'Please select an auditor to assign.'));
          return;
       }
       if (isSubmitted) {
          setErrorMsg(
             t(
-               'star.already_submitted_no_reassign',
+               'star.auditor.already_submitted_no_reassign',
                'Verification has already been submitted to the Committee and cannot be re-assigned or unassigned.'
             )
          );
@@ -206,11 +206,11 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
             {/* Modal Header */}
             <div className="p-5 border-b border-light-gray bg-field shrink-0">
                <h3 className="text-2xl font-semibold text-primary">
-                  {t('star.assign_auditor_modal_title', 'Assign Auditor')}
+                  {t('star.auditor.assign_auditor', 'Assign Auditor')}
                </h3>
                <p className="text-xs text-secondary mt-1">
                   {t(
-                     'star.assign_auditor_modal_subtitle',
+                     'star.auditor.assign_auditor_modal_subtitle',
                      'Appoint an auditor from a different faculty to conduct verification'
                   )}
                </p>
@@ -221,7 +221,7 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
                {/* Laboratory Info Section */}
                <div className="flex flex-col gap-2">
                   <label className="text-sm font-semibold text-secondary">
-                     {t('star.lab_being_verified', 'Lab Being Verified')}
+                     {t('star.common.lab_being_verified', 'Lab Being Verified')}
                   </label>
                   <div className="rounded-2xl border border-light-gray bg-field/70 p-4">
                      <div className="flex items-start gap-3">
@@ -248,7 +248,7 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
                      <AlertCircle size={18} className="text-yellow shrink-0 mt-0.5" />
                      <p className="leading-relaxed">
                         {t(
-                           'star.already_submitted_no_reassign',
+                           'star.auditor.already_submitted_no_reassign',
                            'Verification has already been submitted to the Committee and cannot be re-assigned or unassigned.'
                         )}
                      </p>
@@ -262,12 +262,12 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
                      <p className="text-red font-medium leading-relaxed text-xs">
                         {isUnassigning
                            ? t(
-                                'star.unassign_reset_warning',
+                                'star.auditor.unassign_reset_warning',
                                 'The current auditor has already started verification ({{count}} of 158 items answered). Unassigning will reset all in-progress draft responses.',
                                 { count: answeredCount }
                              )
                            : t(
-                                'star.reassign_reset_warning',
+                                'star.auditor.reassign_reset_warning',
                                 'The current auditor has already started verification ({{count}} of 158 items answered). Re-assigning will reset all in-progress draft responses so the new auditor can conduct a new verification.',
                                 { count: answeredCount }
                              )}
@@ -286,7 +286,7 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
                {/* Appointed Auditor Search & Selection */}
                <div className="flex flex-col gap-2">
                   <label className="text-sm font-semibold text-secondary flex items-center gap-1">
-                     <span>{t('star.select_appointed_auditor', 'Appointed Auditor')}</span>
+                     <span>{t('star.common.appointed_auditor', 'Appointed Auditor')}</span>
                      <span className="text-red">*</span>
                   </label>
 
@@ -294,16 +294,16 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
                      <div className="rounded-2xl border border-light-gray bg-field p-8 flex flex-col items-center justify-center gap-2 text-secondary">
                         <Loader2 size={22} className="animate-spin text-teal" />
                         <span className="text-xs font-medium">
-                           {t('star.loading_auditors', 'Loading eligible auditors...')}
+                           {t('star.auditor.loading_auditors', 'Loading eligible auditors...')}
                         </span>
                      </div>
                   ) : auditors.length === 0 ? (
                      <div className="rounded-2xl border border-yellow/30 bg-light-yellow/30 p-4 text-center">
                         <p className="text-xs font-bold text-primary">
-                           {t('star.no_auditors_found', '⚠️ No eligible cross-faculty auditors found')}
+                           {t('star.auditor.no_auditors_found', '⚠️ No eligible cross-faculty auditors found')}
                         </p>
                         <p className="text-xs text-secondary mt-1">
-                           {t('star.no_auditors_desc', 'No lab administrators available from other faculties to serve as cross-faculty auditor.')}
+                           {t('star.auditor.no_auditors_desc', 'No lab administrators available from other faculties to serve as cross-faculty auditor.')}
                         </p>
                      </div>
                   ) : selectedAuditor ? (
@@ -355,7 +355,7 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
                                  setIsDropdownOpen(true);
                               }}
                               placeholder={t(
-                                 'star.search_auditor_placeholder',
+                                 'star.auditor.search_auditor_placeholder',
                                  'Search auditor by name or email (e.g. Ahmad or ahmad@um.edu.my)...'
                               )}
                               className="w-full rounded-xl border border-light-gray bg-white pl-10 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
@@ -404,7 +404,7 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
                                  ))
                               ) : (
                                  <div className="p-4 text-center text-xs text-secondary font-medium">
-                                    {t('star.no_matching_auditor_found', 'No matching eligible auditor found')}
+                                    {t('star.auditor.no_matching_auditor_found', 'No matching eligible auditor found')}
                                  </div>
                               )}
                            </div>
@@ -416,7 +416,7 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
                   <p className="text-[11px] font-medium text-secondary/80 flex items-center gap-1.5 mt-1">
                      <ShieldCheck size={13} className="text-teal shrink-0" />
                      <span>
-                        {t('star.filtered_automatically', 'Filtered automatically: Showing eligible lab administrators outside')}{' '}
+                        {t('star.auditor.filtered_automatically', 'Filtered automatically: Showing eligible lab administrators outside')}{' '}
                         <strong className="text-primary font-bold">{facultyName || 'target Faculty'}</strong>.
                      </span>
                   </p>
@@ -446,14 +446,14 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
                   {submitting ? (
                      <>
                         <Loader2 size={16} className="animate-spin mr-2" />
-                        <span>{isUnassigning ? t('star.unassigning', 'Unassigning...') : t('star.assigning', 'Assigning...')}</span>
+                        <span>{isUnassigning ? t('star.auditor.unassigning', 'Unassigning...') : t('star.auditor.assigning', 'Assigning...')}</span>
                      </>
                   ) : isUnassigning ? (
-                     <span>{t('star.unassign_auditor', 'Unassign Auditor')}</span>
+                     <span>{t('star.auditor.unassign_auditor', 'Unassign Auditor')}</span>
                   ) : currentAssignedAuditorId ? (
-                     <span>{t('star.update_auditor', 'Update Auditor')}</span>
+                     <span>{t('star.auditor.update_auditor', 'Update Auditor')}</span>
                   ) : (
-                     <span>{t('star.assign_auditor', 'Assign Auditor')}</span>
+                     <span>{t('star.auditor.assign_auditor', 'Assign Auditor')}</span>
                   )}
                </button>
             </div>

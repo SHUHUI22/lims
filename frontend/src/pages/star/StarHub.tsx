@@ -400,9 +400,9 @@ export default function StarHub() {
    const stages = [
       {
          stage_num: 1,
-         name: t('star.stage_1_name', 'Safety Compliance'),
+         name: t('star.stages.stage_1_name', 'Safety Compliance'),
          desc: t(
-            'star.stage_1_desc',
+            'star.stages.stage_1_desc',
             'Zero-tolerance gatekeeper rule with 15 critical safety checks'
          ),
          status: isInitiateAvailable
@@ -414,30 +414,30 @@ export default function StarHub() {
                   : 'ACTIVE',
          icon: ShieldAlert,
          badge: isInitiateAvailable
-            ? t('star.stage_1_badge_locked', 'Locked')
+            ? t('star.stages.locked', 'Locked')
             : isReAuditRevision && !isScSubmitted
-               ? t('star.badge_reaudit_required', 'Re-Audit Required')
+               ? t('star.common.re_audit_required', 'Re-Audit Required')
                : hasRfacScViolation
                   ? rtpSummary.sc_open === 1
-                     ? t('star.stage_1_badge_rfac_action', { count: rtpSummary.sc_open, defaultValue: '1 Violation Flagged by RFaC' })
-                     : t('star.stage_1_badge_rfac_action_plural', { count: rtpSummary.sc_open, defaultValue: `${rtpSummary.sc_open} Violations Flagged by RFaC` })
+                     ? t('star.stages.stage_1_badge_rfac_action', { count: rtpSummary.sc_open, defaultValue: '1 Violation Flagged by RFaC' })
+                     : t('star.stages.stage_1_badge_rfac_action_plural', { count: rtpSummary.sc_open, defaultValue: `${rtpSummary.sc_open} Violations Flagged by RFaC` })
                   : isScPassed || isScSubmitted
                      ? t('results.submitted', 'Submitted')
-                     : t('star.stage_1_badge', 'Action Required'),
+                     : t('star.stages.stage_1_badge', 'Action Required'),
          footer: isInitiateAvailable
-            ? t('star.stage_1_footer_initiate', 'Click Initiate New Audit above to begin')
+            ? t('star.common.initiate_first_hint', 'Click Initiate New Audit above to begin')
             : isReAuditRevision && !isScSubmitted
-               ? t('star.stage_1_footer_reaudit', 'Verify zero open violations')
+               ? t('star.stages.stage_1_footer_reaudit', 'Verify zero open violations')
                : hasRfacScViolation
-                  ? t('star.stage_1_footer_rfac_action', 'RTP Required to restore compliance')
+                  ? t('star.stages.stage_1_footer_rfac_action', 'RTP Required to restore compliance')
                   : isScPassed || isScSubmitted
-                     ? t('star.stage_1_footer_submitted', 'Safety Compliance check submitted')
-                     : t('star.stage_1_footer', 'Required to proceed'),
+                     ? t('star.stages.stage_1_footer_submitted', 'Safety Compliance check submitted')
+                     : t('star.stages.stage_1_footer', 'Required to proceed'),
       },
       {
          stage_num: 2,
-         name: t('star.stage_2_name', '10-Element Self-Audit'),
-         desc: t('star.stage_2_desc', 'Comprehensive lab safety, operational governance & quality self-assessment'),
+         name: t('star.stages.stage_2_name', '10-Element Self-Audit'),
+         desc: t('star.stages.stage_2_desc', 'Comprehensive lab safety, operational governance & quality self-assessment'),
          status: isScRtpPending
             ? 'ACTION_REQUIRED'
             : !isScPassed
@@ -447,27 +447,27 @@ export default function StarHub() {
                   : 'ACTIVE',
          icon: FileCheck,
          badge: isScRtpPending
-            ? t('star.stage_3_badge_rtp_pending', 'Corrective Actions Pending')
+            ? t('star.stages.stage_3_badge_rtp_pending', 'Corrective Actions Pending')
             : !isScPassed
-               ? t('star.stage_2_badge', 'Locked')
+               ? t('star.stages.locked', 'Locked')
                : isSelfAuditSubmitted
                   ? t('results.submitted', 'Submitted')
-                  : t('star.stage_1_badge', 'Action Required'),
+                  : t('star.stages.stage_1_badge', 'Action Required'),
          footer: isScRtpPending
             ? t(
-               'star.stage_2_footer_rtp_pending',
+               'star.stages.stage_2_footer_rtp_pending',
                'To proceed to Self-Audit, all required Corrective Action Plans (RTPs) must be submitted and verified.'
             )
             : !isScPassed
-               ? t('star.stage_2_footer', 'Complete Step 1 to unlock')
+               ? t('star.stages.stage_2_footer', 'Complete Step 1 to unlock')
                : isSelfAuditSubmitted
-                  ? t('star.stage_2_footer_submitted', 'Self-Audit evaluation submitted')
-                  : t('star.stage_2_footer_unlocked', 'Unlocked - Ready for Audit'),
+                  ? t('star.stages.stage_2_footer_submitted', 'Self-Audit evaluation submitted')
+                  : t('star.stages.stage_2_footer_unlocked', 'Unlocked - Ready for Audit'),
       },
       {
          stage_num: 3,
-         name: t('star.stage_3_name', 'Audit Verification'),
-         desc: t('star.stage_3_desc', 'Verify self-audit findings by auditor'),
+         name: t('star.stages.stage_3_name', 'Audit Verification'),
+         desc: t('star.stages.stage_3_desc', 'Verify self-audit findings by auditor'),
          status: isStage3Verified
             ? 'COMPLETED'
             : !isSelfAuditSubmitted
@@ -477,39 +477,39 @@ export default function StarHub() {
                   : 'ACTIVE',
          icon: UserCheck,
          badge: isStage3Verified
-            ? t('star.stage_3_badge_verified', 'Verified')
+            ? t('star.common.status_verified', 'Verified')
             : !isSelfAuditSubmitted
-               ? t('star.stage_3_badge', 'Locked')
+               ? t('star.stages.locked', 'Locked')
                : hasOpenOrUnverifiedRtps
-                  ? t('star.stage_3_badge_rtp_pending', 'Corrective Action Pending')
-                  : t('star.stage_3_badge_awaiting', 'Awaiting Auditor'),
+                  ? t('star.stages.stage_3_badge_rtp_pending', 'Corrective Action Pending')
+                  : t('star.stages.stage_3_badge_awaiting', 'Awaiting Auditor'),
          footer: isStage3Verified
-            ? t('star.stage_3_footer_verified', 'Audit verification completed')
+            ? t('star.stages.stage_3_footer_verified', 'Audit verification completed')
             : !isSelfAuditSubmitted
-               ? t('star.stage_3_footer', 'Complete Step 2 to unlock')
+               ? t('star.stages.stage_3_footer', 'Complete Step 2 to unlock')
                : hasOpenOrUnverifiedRtps
                   ? t(
-                     'star.stage_3_footer_rtp_pending',
+                     'star.stages.stage_3_footer_rtp_pending',
                      'To proceed to Audit Verification, all required Corrective Action Plans (RTPs) must be submitted and verified.'
                   )
-                  : t('star.stage_3_footer_awaiting', 'Awaiting verification by auditor'),
+                  : t('star.stages.stage_3_footer_awaiting', 'Awaiting verification by auditor'),
       },
       {
          stage_num: 4,
-         name: t('star.stage_4_name', 'Committee Decision'),
-         desc: t('star.stage_4_desc', 'Final star rating decision'),
+         name: t('star.stages.stage_4_name', 'Committee Decision'),
+         desc: t('star.stages.stage_4_desc', 'Final star rating decision'),
          status: !isStage3Verified ? 'LOCKED' : isStage4Completed ? 'COMPLETED' : 'ACTIVE',
          icon: Award,
          badge: !isStage3Verified
-            ? t('star.stage_4_badge', 'Locked')
+            ? t('star.stages.locked', 'Locked')
             : isStage4Completed
-               ? t('star.stage_4_badge_recorded', 'Decision Recorded')
-               : t('star.stage_4_badge_pending', 'Awaiting Committee Decision'),
+               ? t('star.stages.stage_4_badge_recorded', 'Decision Recorded')
+               : t('star.stages.stage_4_badge_pending', 'Awaiting Committee Decision'),
          footer: !isStage3Verified
-            ? t('star.stage_4_footer', 'Complete Step 3 to unlock')
+            ? t('star.stages.stage_4_footer', 'Complete Step 3 to unlock')
             : isStage4Completed
-               ? t('star.view_committee_decision', 'View Committee Decision')
-               : t('star.stage_4_footer_pending', 'Awaiting committee decision to be recorded'),
+               ? t('star.hub.view_committee_decision', 'View Committee Decision')
+               : t('star.stages.stage_4_footer_pending', 'Awaiting committee decision to be recorded'),
       },
    ];
 
@@ -560,7 +560,7 @@ export default function StarHub() {
                   className="inline-flex items-center gap-2 rounded-xl bg-field hover:bg-light-gray text-primary px-3.5 py-2 text-xs font-bold transition active:scale-95 cursor-pointer border border-light-gray"
                >
                   <ArrowLeft size={14} />
-                  <span>{t('star.back_to_monitoring', 'Back to Monitoring Dashboard')}</span>
+                  <span>{t('star.hub.back_to_monitoring', 'Back to Monitoring Dashboard')}</span>
                </button>
 
                <div className="flex items-center gap-2 text-xs text-secondary font-medium">
@@ -579,11 +579,11 @@ export default function StarHub() {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
                <div className="space-y-1.5 flex-1 min-w-0">
                   <h1 className="text-3xl md:text-[32px] font-extrabold text-yellow tracking-tight leading-tight">
-                     {t('star.module_title', 'UM Lab STAR')}
+                     {t('star.common.module_title', 'UM Lab STAR')}
                   </h1>
                   <p className="text-white/85 font-medium text-xs md:text-sm leading-relaxed max-w-2xl">
                      {t(
-                        'star.module_subtitle',
+                        'star.common.module_subtitle',
                         'Driving safety compliance, operational governance, and performance starring across laboratories'
                      )}
                   </p>
@@ -594,7 +594,7 @@ export default function StarHub() {
                   {labs.length > 1 && (
                      <div className="flex min-w-[200px] flex-col gap-1 rounded-xl border border-white/15 bg-white/10 p-2 relative z-10">
                         <label className="text-[10.5px] font-semibold uppercase tracking-wider text-white/75">
-                           {t('star.select_lab', 'Select Laboratory')}
+                           {t('star.hub.select_lab', 'Select Laboratory')}
                         </label>
                         <select
                            value={selectedLabId}
@@ -630,15 +630,15 @@ export default function StarHub() {
                         className="bg-white/10 hover:bg-white/15 border border-white/20 rounded-xl px-4 py-2 flex flex-col items-center justify-center text-center transition-all active:scale-95 shrink-0 group cursor-pointer shadow-xs"
                         title={
                            isPastRating
-                              ? t('star.view_past_committee_decision', 'View Past Committee Decision')
-                              : t('star.view_committee_decision', 'View Committee Decision')
+                              ? t('star.hub.view_past_committee_decision', 'View Past Committee Decision')
+                              : t('star.hub.view_committee_decision', 'View Committee Decision')
                         }
                      >
                         <span className="text-xs text-white font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 w-full">
                            <Award size={13} className="text-white shrink-0" />{' '}
                            {isPastRating
-                              ? t('star.past_rating_title', 'PAST RATING')
-                              : t('star.awarded_rating_title', 'AWARDED RATING')}
+                              ? t('star.hub.past_rating_title', 'PAST RATING')
+                              : t('star.hub.awarded_rating_title', 'AWARDED RATING')}
                         </span>
                         <div className="flex items-center justify-center gap-1 mt-0.5 w-full">
                            <span className="text-3xl font-black text-yellow leading-tight">
@@ -698,10 +698,10 @@ export default function StarHub() {
                   <div className="space-y-1 min-w-0">
                      <div className="flex flex-wrap items-center gap-2">
                         <h3 className="text-sm font-bold text-primary leading-tight">
-                           {t('star.assigned_audits_banner_title', 'Assigned Audit Verifications')}
+                           {t('star.auditor.assigned_audits_page_title', 'Assigned Audit Verifications')}
                         </h3>
                         <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-field border border-light-gray text-[10.5px] font-black text-primary tabular-nums shadow-2xs">
-                           {assignedAudits.length} {assignedAudits.length === 1 ? t('common.laboratory', 'Laboratory') : t('star.lab_plural', 'Laboratories')}
+                           {assignedAudits.length} {assignedAudits.length === 1 ? t('common.laboratory', 'Laboratory') : t('star.hub.lab_plural', 'Laboratories')}
                         </span>
                      </div>
                      <div className="flex flex-wrap items-center gap-1.5 text-xs">
@@ -715,13 +715,13 @@ export default function StarHub() {
                         {assignedVerifiedCount > 0 && (
                            <span className="inline-flex items-center gap-1.5 font-semibold text-teal bg-light-teal border border-teal/20 px-2 py-0.5 rounded-md text-[10.5px]">
                               <span className="h-1.5 w-1.5 rounded-full bg-teal" />
-                              <span>{assignedVerifiedCount} {t('star.status_verified', 'Verified')}</span>
+                              <span>{assignedVerifiedCount} {t('star.common.status_verified', 'Verified')}</span>
                            </span>
                         )}
                         {assignedReauditCount > 0 && (
                            <span className="inline-flex items-center gap-1.5 font-semibold text-orange bg-light-orange border border-orange/20 px-2 py-0.5 rounded-md text-[10.5px]">
                               <span className="h-1.5 w-1.5 rounded-full bg-orange" />
-                              <span>{assignedReauditCount} {t('star.re_audit_in_progress', 'Re-Audit in progress')}</span>
+                              <span>{assignedReauditCount} {t('star.reaudit.in_progress_title', 'Re-Audit in progress')}</span>
                            </span>
                         )}
                      </div>
@@ -735,7 +735,7 @@ export default function StarHub() {
                      className="inline-flex items-center justify-center gap-1.5 h-8.5 px-3 rounded-xl bg-primary hover:bg-selected text-xs font-bold leading-none text-white transition active:scale-95 cursor-pointer shadow-xs whitespace-nowrap"
                   >
                      <UserCheck size={13} />
-                     <span>{t('star.view_assigned_audits_btn', 'View Assigned Audits')}</span>
+                     <span>{t('star.hub.view_assigned_audits_btn', 'View Assigned Audits')}</span>
                      <ChevronRight size={13} />
                   </button>
                </div>
@@ -747,7 +747,7 @@ export default function StarHub() {
             <div className="flex items-center justify-between flex-wrap gap-3">
                <h3 className="text-base md:text-lg font-bold text-primary flex items-center gap-2">
                   <Award size={20} className="text-primary" />
-                  <span>{t('star.roadmap', 'Audit & Star Rating Roadmap')}</span>
+                  <span>{t('star.hub.roadmap', 'Audit & Star Rating Roadmap')}</span>
                </h3>
 
                <div className="flex items-center gap-2.5 flex-wrap">
@@ -818,16 +818,16 @@ export default function StarHub() {
                                     }
                                     const starVal = Number(c!.committee_decision!.awarded_star).toFixed(2);
                                     label = !isExpired
-                                       ? t('star.cycle_current_rating', { rating: starVal, year: yr })
-                                       : t('star.cycle_past_rating', { rating: starVal, year: yr });
+                                       ? t('star.common.cycle_current_rating', { rating: starVal, year: yr })
+                                       : t('star.common.cycle_past_rating', { rating: starVal, year: yr });
                                  } else {
                                     const isCycleActive = yr >= currentYear;
                                     const isStarted = yr === currentYear ? isCurrentCycleStarted : Boolean(c);
                                     label = isCycleActive
                                        ? (isStarted
-                                          ? t('star.cycle_audit_in_progress', { year: yr })
-                                          : t('star.cycle_audit_not_started', { year: yr }))
-                                       : t('star.cycle_past_audit_incomplete', { year: yr });
+                                          ? t('star.common.cycle_audit_in_progress', { year: yr })
+                                          : t('star.common.cycle_audit_not_started', { year: yr }))
+                                       : t('star.common.cycle_past_audit_incomplete', { year: yr });
                                  }
                                  return (
                                     <option key={yr} value={yr} className="bg-white text-primary">
@@ -853,8 +853,8 @@ export default function StarHub() {
                      disabled={!isInitiateAvailable || isInitiating}
                      title={
                         isInitiateAvailable
-                           ? t('star.initiate_audit_desc', 'Initiate new audit cycle for this laboratory')
-                           : t('star.initiate_audit_disabled', 'Audit cycle already initiated or in progress')
+                           ? t('star.hub.initiate_audit_desc', 'Initiate new audit cycle for this laboratory')
+                           : t('star.hub.initiate_audit_disabled', 'Audit cycle already initiated or in progress')
                      }
                      className={`inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-bold transition active:scale-95 ${isInitiateAvailable
                         ? 'bg-primary hover:bg-selected text-white shadow-xs cursor-pointer'
@@ -869,7 +869,7 @@ export default function StarHub() {
                            className={isInitiateAvailable ? 'fill-white text-white' : 'fill-secondary/40 text-secondary/40'}
                         />
                      )}
-                     <span>{t('star.initiate_new_audit', 'Initiate New Audit')}</span>
+                     <span>{t('star.hub.initiate_new_audit', 'Initiate New Audit')}</span>
                   </button>
                </div>
             </div>
@@ -883,13 +883,13 @@ export default function StarHub() {
                            <RotateCcw size={11} className="stroke-[2.5]" />
                         </span>
                         <span className="font-bold text-primary whitespace-nowrap">
-                           {t('star.re_audit', 'Re-Audit')} #{(selectedLab?.current_attempt || 2) - 1}:
+                           {t('star.reaudit.re_audit', 'Re-Audit')} #{(selectedLab?.current_attempt || 2) - 1}:
                         </span>
                         <span className="font-semibold text-primary break-words">
                            &ldquo;{selectedLab.reaudit_reason}&rdquo;
                         </span>
                         <span className="text-secondary font-normal whitespace-normal sm:whitespace-nowrap">
-                           &mdash; {t('star.requested_by_prefix', 'requested by')}{' '}
+                           &mdash; {t('star.common.requested_by_prefix', 'requested by')}{' '}
                            <strong className="text-primary font-semibold">
                               {selectedLab.reaudit_requester_name || t('roles.super_admin', 'Super Admin')}
                            </strong>
@@ -910,8 +910,8 @@ export default function StarHub() {
                         >
                            <span>
                               {showReauditHistory
-                                 ? t('star.hide_history', 'Hide History')
-                                 : t('star.view_history', 'View History')} ({pastReaudits.length})
+                                 ? t('star.common.hide_history', 'Hide History')
+                                 : t('star.common.view_history', 'View History')} ({pastReaudits.length})
                            </span>
                            {showReauditHistory ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                         </button>
@@ -928,13 +928,13 @@ export default function StarHub() {
                            >
                               <span className="text-secondary font-bold">&bull;</span>
                               <span className="font-bold text-primary">
-                                 {t('star.re_audit', 'Re-Audit')} #{snap.attempt}:
+                                 {t('star.reaudit.re_audit', 'Re-Audit')} #{snap.attempt}:
                               </span>
                               <span className="font-medium text-primary">
                                  &ldquo;{snap.reaudit_reason}&rdquo;
                               </span>
                               <span className="font-normal text-secondary">
-                                 &mdash; {t('star.requested_by_prefix', 'requested by')}{' '}
+                                 &mdash; {t('star.common.requested_by_prefix', 'requested by')}{' '}
                                  <strong className="text-primary font-medium">
                                     {snap.submitter?.full_name || t('roles.super_admin', 'Super Admin')}
                                  </strong>
@@ -964,10 +964,10 @@ export default function StarHub() {
                      <div className="space-y-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                            <h4 className="text-sm font-bold text-primary leading-tight">
-                              {t('star.rtp_banner_title', 'Corrective Action Plans (RTP)')}
+                              {t('star.rtp.banner_title', 'Corrective Action Plans (RTP)')}
                            </h4>
                            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-field border border-light-gray text-[10.5px] font-black text-primary tabular-nums shadow-2xs">
-                              {rtpSummary.total} {rtpSummary.total === 1 ? t('star.plan_singular', 'Plan') : t('star.plan_plural', 'Plans')}
+                              {rtpSummary.total} {rtpSummary.total === 1 ? t('star.hub.plan_singular', 'Plan') : t('star.hub.plan_plural', 'Plans')}
                            </span>
                         </div>
                         <div className="flex flex-wrap items-center gap-1.5 text-xs">
@@ -975,7 +975,7 @@ export default function StarHub() {
                            {rtpSummary.open > 0 && (
                               <span className="inline-flex items-center gap-1.5 font-semibold text-orange bg-light-orange border border-orange/25 px-2 py-0.5 rounded-md text-[10.5px]">
                                  <span className="h-1.5 w-1.5 rounded-full bg-orange" />
-                                 <span>{rtpSummary.open} {t('star.rtp_status_open', 'Open')}</span>
+                                 <span>{rtpSummary.open} {t('star.rtp.status_open', 'Open')}</span>
                               </span>
                            )}
                            {rtpSummary.completed > 0 && (
@@ -987,7 +987,7 @@ export default function StarHub() {
                            {rtpSummary.verified > 0 && (
                               <span className="inline-flex items-center gap-1.5 font-semibold text-green bg-light-green border border-green/25 px-2 py-0.5 rounded-md text-[10.5px]">
                                  <span className="h-1.5 w-1.5 rounded-full bg-green" />
-                                 <span>{rtpSummary.verified} {t('star.rtp_status_verified', 'Verified')}</span>
+                                 <span>{rtpSummary.verified} {t('star.common.status_verified', 'Verified')}</span>
                               </span>
                            )}
                         </div>
@@ -1006,7 +1006,7 @@ export default function StarHub() {
                         className="inline-flex items-center justify-center gap-1.5 h-8.5 px-3 rounded-xl bg-primary hover:bg-selected text-xs font-bold leading-none text-white transition active:scale-95 cursor-pointer shadow-xs whitespace-nowrap"
                      >
                         <FileSpreadsheet size={13} />
-                        <span>{t('star.rtp_manage_all_btn', 'Manage RTPs')}</span>
+                        <span>{t('star.rtp.manage_all_btn', 'Manage RTPs')}</span>
                         <ChevronRight size={13} />
                      </button>
                   </div>
@@ -1196,10 +1196,10 @@ export default function StarHub() {
                                        type="button"
                                        disabled
                                        className="w-full flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold leading-none bg-light-gray text-secondary/60 cursor-not-allowed border border-light-gray shadow-none"
-                                       title={t('star.initiate_first_hint', 'Click Initiate New Audit above to begin')}
+                                       title={t('star.common.initiate_first_hint', 'Click Initiate New Audit above to begin')}
                                     >
                                        <Lock size={14} className="text-secondary/60" />
-                                       <span>{t('star.start_sc', 'Safety Compliance Check')}</span>
+                                       <span>{t('star.common.start_sc', 'Safety Compliance Check')}</span>
                                     </button>
                                  ) : (
                                     <button
@@ -1218,10 +1218,10 @@ export default function StarHub() {
                                     >
                                        <span>
                                           {isReAuditRevision && !isScSubmitted
-                                             ? t('star.btn_revise_sc', 'Revise Safety Compliance')
+                                             ? t('star.hub.btn_revise_sc', 'Revise Safety Compliance')
                                              : isScPassed || isScSubmitted
-                                                ? t('star.view_sc', 'View Safety Compliance')
-                                                : t('star.start_sc', 'Safety Compliance Check')}
+                                                ? t('star.hub.view_sc', 'View Safety Compliance')
+                                                : t('star.common.start_sc', 'Safety Compliance Check')}
                                        </span>
                                        <ChevronRight size={15} />
                                     </button>
@@ -1233,7 +1233,7 @@ export default function StarHub() {
                                     <ShieldAlert size={14} className="shrink-0 text-yellow mt-0.5" />
                                     <span>
                                        {t(
-                                          'star.stage_2_footer_rtp_pending',
+                                          'star.stages.stage_2_footer_rtp_pending',
                                           'To proceed to Self-Audit, all required Corrective Action Plans (RTPs) must be submitted and verified.'
                                        )}
                                     </span>
@@ -1248,7 +1248,7 @@ export default function StarHub() {
                                     }
                                     className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-orange hover:bg-amber-600 px-3 py-2 text-xs font-bold leading-none text-white shadow-md shadow-orange/25 transition active:scale-95 cursor-pointer"
                                  >
-                                    <span>{t('star.rtp_resolve_action_btn', 'Go to Corrective Action Plan (RTP)')}</span>
+                                    <span>{t('star.common.go_to_rtp', 'Go to Corrective Action Plan (RTP)')}</span>
                                     <ArrowRight size={13} />
                                  </button>
                               </div>
@@ -1268,10 +1268,10 @@ export default function StarHub() {
                                  >
                                     <span>
                                        {isReAuditRevision && !isSelfAuditSubmitted
-                                          ? t('star.btn_revise_sa', 'Revise Self-Audit')
+                                          ? t('star.hub.btn_revise_sa', 'Revise Self-Audit')
                                           : isSelfAuditSubmitted
-                                             ? t('star.view_self_audit', 'View Self-Audit')
-                                             : t('star.start_self_audit', 'Start Self-Audit')}
+                                             ? t('star.hub.view_self_audit', 'View Self-Audit')
+                                             : t('star.hub.start_self_audit', 'Start Self-Audit')}
                                     </span>
                                     <ChevronRight size={15} />
                                  </button>
@@ -1283,7 +1283,7 @@ export default function StarHub() {
                                     onClick={() => setIsCommitteeDecisionOpen(true)}
                                     className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-green hover:bg-[#256629] px-4 py-2.5 text-xs font-bold leading-none text-white transition active:scale-95 cursor-pointer shadow-xs"
                                  >
-                                    <span>{t('star.view_committee_decision', 'View Committee Decision')}</span>
+                                    <span>{t('star.hub.view_committee_decision', 'View Committee Decision')}</span>
                                     <ChevronRight size={15} />
                                  </button>
                               ) : (
@@ -1305,7 +1305,7 @@ export default function StarHub() {
                                           }
                                           className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-green hover:bg-[#256629] px-4 py-2.5 text-xs font-bold leading-none text-white transition active:scale-95 cursor-pointer shadow-xs"
                                        >
-                                          <span>{t('star.btn_view_verification_findings', 'View Verification Findings')}</span>
+                                          <span>{t('star.common.view_verification_findings', 'View Verification Findings')}</span>
                                           <ChevronRight size={15} />
                                        </button>
                                     </div>
@@ -1315,7 +1315,7 @@ export default function StarHub() {
                                           <ShieldAlert size={14} className="shrink-0 text-yellow mt-0.5" />
                                           <span>
                                              {t(
-                                                'star.stage_3_footer_rtp_pending',
+                                                'star.stages.stage_3_footer_rtp_pending',
                                                 'To proceed to Audit Verification, all required Corrective Action Plans (RTPs) must be submitted and verified.'
                                              )}
                                           </span>
@@ -1330,7 +1330,7 @@ export default function StarHub() {
                                           }
                                           className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-orange hover:bg-amber-600 px-3 py-2 text-xs font-bold leading-none text-white shadow-md shadow-orange/25 transition active:scale-95 cursor-pointer"
                                        >
-                                          <span>{t('star.go_to_rtp', 'Go to Corrective Action Plan (RTP)')}</span>
+                                          <span>{t('star.common.go_to_rtp', 'Go to Corrective Action Plan (RTP)')}</span>
                                           <ArrowRight size={14} />
                                        </button>
                                     </div>
@@ -1338,7 +1338,7 @@ export default function StarHub() {
                                     <div className="flex items-center gap-1.5 text-xs font-medium text-secondary py-2">
                                        <Lock size={14} className="shrink-0" />
                                        <span>
-                                          {t('star.stage_3_footer_awaiting', 'Awaiting verification by auditor')}
+                                          {t('star.stages.stage_3_footer_awaiting', 'Awaiting verification by auditor')}
                                        </span>
                                     </div>
                                  )

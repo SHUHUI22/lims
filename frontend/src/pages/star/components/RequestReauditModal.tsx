@@ -64,7 +64,7 @@ export const RequestReauditModal: React.FC<RequestReauditModalProps> = ({
             {/* Modal Title */}
             <div className="text-center">
                <h3 className="text-xl font-bold text-primary">
-                  {t('star.request_reaudit_modal_title', 'Request Re-Audit')}
+                  {t('star.reaudit.request_reaudit_btn', 'Request Re-Audit')}
                </h3>
             </div>
 
@@ -94,7 +94,7 @@ export const RequestReauditModal: React.FC<RequestReauditModalProps> = ({
                   <AlertTriangle size={16} className="text-red shrink-0 mt-0.5" />
                   <p className="text-red font-medium leading-relaxed text-xs">
                      {t(
-                        'star.reaudit_impact_desc',
+                        'star.reaudit.impact_desc',
                         'This will archive the current audit record and restart the audit process from Stage 1: Safety Compliance.'
                      )}
                   </p>
@@ -103,7 +103,7 @@ export const RequestReauditModal: React.FC<RequestReauditModalProps> = ({
                {/* Reason Textarea (Styled as in Add Survey Question modal) */}
                <div className="flex flex-col gap-2">
                   <label className="text-sm font-semibold text-secondary flex items-center gap-1">
-                     <span>{t('star.reaudit_reason_label', 'Reason for Re-Audit')}</span>
+                     <span>{t('star.reaudit.reason_label', 'Reason for Re-Audit')}</span>
                      <span className="text-red">*</span>
                   </label>
                   <textarea
@@ -111,7 +111,7 @@ export const RequestReauditModal: React.FC<RequestReauditModalProps> = ({
                      value={reason}
                      onChange={(e) => setReason(e.target.value)}
                      placeholder={t(
-                        'star.reaudit_reason_placeholder',
+                        'star.reaudit.reason_placeholder',
                         'Specify the reason for requiring a re-audit...'
                      )}
                      required
@@ -141,7 +141,7 @@ export const RequestReauditModal: React.FC<RequestReauditModalProps> = ({
                            <span>{t('common.submitting', 'Submitting...')}</span>
                         </>
                      ) : (
-                        <span>{t('star.confirm_request_reaudit_btn', 'Request Re-Audit')}</span>
+                        <span>{t('star.reaudit.request_reaudit_btn', 'Request Re-Audit')}</span>
                      )}
                   </button>
                </div>

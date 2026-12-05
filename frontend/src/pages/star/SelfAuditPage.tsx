@@ -156,7 +156,7 @@ export default function SelfAuditPage() {
 
          isDirtyRef.current = false;
          if (!silent) {
-            setSuccessMsg(t('star.save_draft', 'Save Draft') + ' successful!');
+            setSuccessMsg(t('star.common.save_draft', 'Save Draft') + ' successful!');
             setTimeout(() => setSuccessMsg(''), 4000);
          }
       } catch (err: any) {
@@ -565,13 +565,13 @@ export default function SelfAuditPage() {
                </div>
                <h2 className="text-xl md:text-2xl font-black text-primary">
                   {isStageLocked
-                     ? t('star.sa_locked_title', 'Stage 02: Self-Audit is Locked')
-                     : t('star.sa_error_title', 'Unable to Access Self-Audit')}
+                     ? t('star.self_audit.locked_title', 'Stage 02: Self-Audit is Locked')
+                     : t('star.self_audit.error_title', 'Unable to Access Self-Audit')}
                </h2>
                <p className="mt-2.5 text-sm text-secondary font-medium max-w-md leading-relaxed">
                   {errorMsg ||
                      t(
-                        'star.sa_locked_default_desc',
+                        'star.self_audit.locked_default_desc',
                         'Stage 01: Safety Compliance must be completed and passed before you can access Stage 02: 10-Element Self-Audit.'
                      )}
                </p>
@@ -589,7 +589,7 @@ export default function SelfAuditPage() {
                         }
                         className="inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-selected px-5 py-2.5 text-sm font-bold text-white transition active:scale-95 cursor-pointer shadow-sm"
                      >
-                        <span>{t('star.go_to_sc_btn', 'Go to Safety Compliance (Stage 01)')}</span>
+                        <span>{t('star.self_audit.go_to_sc_btn', 'Go to Safety Compliance (Stage 01)')}</span>
                         <ArrowRight size={16} />
                      </button>
                   )}
@@ -599,7 +599,7 @@ export default function SelfAuditPage() {
                      className="inline-flex items-center gap-2 rounded-xl border border-light-gray bg-field hover:bg-light-gray/60 px-5 py-2.5 text-sm font-bold text-primary transition active:scale-95 cursor-pointer"
                   >
                      <ChevronLeft size={16} />
-                     <span>{t('star.back_to_hub_btn', 'Back to STAR Hub')}</span>
+                     <span>{t('star.common.back_to_star_hub', 'Back to STAR Hub')}</span>
                   </button>
                </div>
             </div>
@@ -622,7 +622,7 @@ export default function SelfAuditPage() {
                </button>
                <div>
                   <h1 className="text-2xl md:text-3xl font-bold text-primary flex items-center gap-2">
-                     <span>{t('star.stage_2_name', '10-Element Self-Audit')}</span>
+                     <span>{t('star.stages.stage_2_name', '10-Element Self-Audit')}</span>
                   </h1>
                </div>
             </div>
@@ -632,10 +632,10 @@ export default function SelfAuditPage() {
                   type="button"
                   onClick={() => setIsHistoryModalOpen(true)}
                   className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-primary/20 bg-primary/5 hover:bg-primary/10 text-primary text-xs font-bold transition active:scale-95 cursor-pointer shadow-2xs"
-                  title={t('star.view_archived_attempt', 'View Archived Attempt')}
+                  title={t('star.common.view_archived_attempt', 'View Archived Attempt')}
                >
                   <FileClock size={15} />
-                  <span>{t('star.view_archived_attempt', 'View Archived Attempt')}</span>
+                  <span>{t('star.common.view_archived_attempt', 'View Archived Attempt')}</span>
                </button>
             )}
          </div>
@@ -652,7 +652,7 @@ export default function SelfAuditPage() {
                      <div>
                         <div className="flex items-center gap-2">
                            <span className="text-xs font-bold text-primary">
-                              {t('star.sa_submitted_title', 'Self-Audit Submitted')}
+                              {t('star.self_audit.submitted_title', 'Self-Audit Submitted')}
                            </span>
                         </div>
                         <p className="text-xs text-secondary mt-0.5">
@@ -697,7 +697,7 @@ export default function SelfAuditPage() {
                      {/* Open RTP */}
                      <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-orange text-orange text-xs font-bold leading-none border border-orange/20 whitespace-nowrap">
                         <span className="w-1.5 h-1.5 rounded-full bg-orange shrink-0" />
-                        <span className="font-medium text-secondary">{t('star.open_rtp_label', 'Open RTP')}:</span>
+                        <span className="font-medium text-secondary">{t('star.common.open_rtp_label', 'Open RTP')}:</span>
                         <span>{rtpStats.open}</span>
                      </div>
                   </div>
@@ -705,7 +705,7 @@ export default function SelfAuditPage() {
                   {/* Zone 3: Self-Audit Rating, Rating Breakdown Trigger & Next Step Action */}
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                      <div className="flex items-center gap-1.5 h-9 px-3 rounded-xl bg-gradient-to-r from-amber-50 to-yellow/10 border border-yellow/40 text-xs font-bold shrink-0">
-                        <span className="text-secondary font-medium text-[11px]">{t('star.self_audit_rating', 'Self-Audit Rating')}:</span>
+                        <span className="text-secondary font-medium text-[11px]">{t('star.common.self_audit_rating', 'Self-Audit Rating')}:</span>
                         <Star size={13} className="text-yellow fill-yellow shrink-0" />
                         <span className="text-amber-950 font-extrabold text-xs">
                            {data?.summary?.total_contribution?.toFixed(2) || '0.00'}
@@ -718,7 +718,7 @@ export default function SelfAuditPage() {
                         className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-primary hover:bg-selected text-white text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
                      >
                         <Calculator size={13} />
-                        <span>{t('star.view_scores_btn', 'Rating Breakdown')}</span>
+                        <span>{t('star.common.rating_breakdown', 'Rating Breakdown')}</span>
                      </button>
 
                      {rtpStats.open > 0 && (
@@ -733,7 +733,7 @@ export default function SelfAuditPage() {
                            }
                            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-orange hover:bg-amber-600 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer shrink-0"
                         >
-                           <span>{t('star.go_to_rtp', 'Go to Corrective Action Plan (RTP)')}</span>
+                           <span>{t('star.common.go_to_rtp', 'Go to Corrective Action Plan (RTP)')}</span>
                            <ArrowRight size={14} />
                         </button>
                      )}
@@ -766,12 +766,12 @@ export default function SelfAuditPage() {
                   <div className="space-y-1.5 flex-1 min-w-0">
                      <div className="flex items-center gap-3 flex-wrap">
                         <span className="text-sm font-bold text-primary">
-                           {t('star.sa_progress', 'Self-Audit Progress')}
+                           {t('star.self_audit.progress', 'Self-Audit Progress')}
                         </span>
 
                         {/* Answered Count Badge */}
                         <span className="rounded-full bg-field px-2.5 py-0.5 text-xs font-bold text-primary border border-light-gray">
-                           {liveStats.answered} / {liveStats.total} {t('star.answered', 'Answered')}
+                           {liveStats.answered} / {liveStats.total} {t('star.common.answered', 'Answered')}
                         </span>
 
                         {/* Items Requiring RTP Count Badge */}
@@ -792,8 +792,8 @@ export default function SelfAuditPage() {
                                  {rtpStats.verified === rtpStats.total
                                     ? `${rtpStats.verified} / ${rtpStats.total} RTP Verified`
                                     : rtpStats.total - rtpStats.verified === 1
-                                       ? t('star.sa_items_requiring_rtp_single', '1 Item Requiring RTP')
-                                       : t('star.sa_items_requiring_rtp_plural', {
+                                       ? t('star.common.items_requiring_rtp_single', '1 Item Requiring RTP')
+                                       : t('star.common.items_requiring_rtp_plural', {
                                           count: rtpStats.total - rtpStats.verified,
                                           defaultValue: `${rtpStats.total - rtpStats.verified} Items Requiring RTP`,
                                        })}
@@ -802,7 +802,7 @@ export default function SelfAuditPage() {
                         ) : liveStats.isAllAnswered ? (
                            <span className="inline-flex items-center gap-1.5 rounded-full bg-light-green px-3 py-0.5 text-xs font-bold text-green">
                               <CheckCircle2 size={14} className="shrink-0" />
-                              <span>{t('star.sa_all_completed', 'All Items Compliant')}</span>
+                              <span>{t('star.self_audit.all_completed', 'All Items Compliant')}</span>
                            </span>
                         ) : null}
 
@@ -810,7 +810,7 @@ export default function SelfAuditPage() {
                         <div
                            className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500/10 to-yellow-500/20 border border-yellow/40 px-3 py-0.5 text-xs font-bold text-amber-900 shadow-2xs"
                         >
-                           <span className="text-secondary font-medium text-[11px]">{t('star.self_audit_rating', 'Self-Audit Rating')}:</span>
+                           <span className="text-secondary font-medium text-[11px]">{t('star.common.self_audit_rating', 'Self-Audit Rating')}:</span>
                            <Star size={13} className="text-yellow fill-yellow shrink-0" />
                            <span className="text-amber-950 font-extrabold text-xs tabular-nums">{data?.summary?.total_contribution?.toFixed(2) || '0.00'}</span>
                         </div>
@@ -832,7 +832,7 @@ export default function SelfAuditPage() {
 
                      {/* Description subtitle below progress bar */}
                      <p className="text-xs text-secondary leading-snug">
-                        {t('star.sa_in_progress_desc', 'Answer all questions across the 10 elements to complete this self-assessment.')}
+                        {t('star.self_audit.in_progress_desc', 'Answer all questions across the 10 elements to complete this self-assessment.')}
                      </p>
                   </div>
 
@@ -843,10 +843,10 @@ export default function SelfAuditPage() {
                         type="button"
                         onClick={() => setIsScoreModalOpen(true)}
                         className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-field px-4 py-2 text-xs font-semibold text-primary transition hover:bg-light-gray/60 active:scale-95 cursor-pointer"
-                        title={t('star.view_scores_tooltip', 'Click to view full rating breakdown')}
+                        title={t('star.common.view_scores_tooltip', 'Click to view full rating breakdown')}
                      >
                         <Calculator size={15} />
-                        <span>{t('star.view_scores_btn', 'Rating Breakdown')}</span>
+                        <span>{t('star.common.rating_breakdown', 'Rating Breakdown')}</span>
                      </button>
 
                      {/* Save Draft Button */}
@@ -857,7 +857,7 @@ export default function SelfAuditPage() {
                         className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-field px-4 py-2 text-xs font-semibold text-primary transition hover:bg-light-gray/60 active:scale-95 cursor-pointer disabled:opacity-50"
                      >
                         {savingDraft ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
-                        <span>{t('star.save_draft', 'Save Draft')}</span>
+                        <span>{t('star.common.save_draft', 'Save Draft')}</span>
                      </button>
 
                      {/* Submit Button */}
@@ -867,7 +867,7 @@ export default function SelfAuditPage() {
                         onClick={() => setIsConfirmSubmitOpen(true)}
                         title={
                            !liveStats.isAllAnswered
-                              ? t('star.submit_sa_disabled_tip', 'Answer all 158 questions across all 10 elements to submit')
+                              ? t('star.self_audit.submit_sa_disabled_tip', 'Answer all 158 questions across all 10 elements to submit')
                               : 'Submit 10-Element Self-Audit'
                         }
                         className={`inline-flex items-center gap-2 rounded-xl px-5 py-2 text-xs font-bold text-white shadow-md transition active:scale-95 cursor-pointer disabled:cursor-not-allowed ${liveStats.isAllAnswered
@@ -876,7 +876,7 @@ export default function SelfAuditPage() {
                            }`}
                      >
                         {submitting ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
-                        <span>{t('star.submit_audit', 'Submit Self-Audit')}</span>
+                        <span>{t('star.self_audit.submit_audit', 'Submit Self-Audit')}</span>
                      </button>
                   </div>
                </div>
@@ -911,7 +911,7 @@ export default function SelfAuditPage() {
                </span>
                <input
                   type="text"
-                  placeholder={t('star.search_checklist_placeholder', 'Search checklist items, clauses...')}
+                  placeholder={t('star.common.search_checklist_placeholder', 'Search checklist items, clauses...')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full rounded-xl border border-light-gray bg-white pl-9 pr-4 py-2 text-primary text-xs focus:border-primary focus:outline-none transition"
@@ -925,7 +925,7 @@ export default function SelfAuditPage() {
                   onChange={(e) => setSelectedElement(e.target.value)}
                   className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
                >
-                  <option value="ALL">{t('star.all_10_elements', 'All 10 Elements')}</option>
+                  <option value="ALL">{t('star.common.all_10_elements', 'All 10 Elements')}</option>
                   {(data.elements || []).map((el) => {
                      const answeredInEl = el.checklist_items.filter(
                         (item) => localResponses[item.checklist_item_id]?.audit_response != null
@@ -949,10 +949,10 @@ export default function SelfAuditPage() {
                   onChange={(e) => setResponseFilter(e.target.value as any)}
                   className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
                >
-                  <option value="ALL">{t('star.all_responses', 'All Responses')}</option>
+                  <option value="ALL">{t('star.common.all_responses', 'All Responses')}</option>
                   {(!isLocked || liveStats.unanswered > 0) && (
                      <option value="UNANSWERED">
-                        {t('star.unanswered', 'Unanswered')} ({liveStats.unanswered})
+                        {t('star.self_audit.unanswered', 'Unanswered')} ({liveStats.unanswered})
                      </option>
                   )}
                   <option value="NO">
@@ -1006,7 +1006,7 @@ export default function SelfAuditPage() {
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                <Inbox size={48} className="mb-2 opacity-40 text-primary" />
                <p className="text-lg font-bold text-secondary">
-                  {t('star.no_checklist_items_match', 'No checklist items match the filter criteria.')}
+                  {t('star.common.no_checklist_items_match', 'No checklist items match the filter criteria.')}
                </p>
                <p className="text-sm font-medium text-secondary mt-1">
                   {t('common.try_clearing_filters', 'Try clearing filters or changing your search term.')}
@@ -1033,10 +1033,10 @@ export default function SelfAuditPage() {
             totalContribution={data.summary.total_contribution}
             starRating={data.summary.star_rating}
             starTier={data.summary.star_tier}
-            title={t('star.self_audit_breakdown_title', 'Self-Audit Rating Breakdown')}
-            ratingLabel={t('star.self_audit_rating', 'Self-Audit Rating')}
+            title={t('star.common.self_audit_breakdown_title', 'Self-Audit Rating Breakdown')}
+            ratingLabel={t('star.common.self_audit_rating', 'Self-Audit Rating')}
             ratingHint={t(
-               'star.self_audit_rating_hint',
+               'star.common.self_audit_rating_hint',
                'Calculated based on the current self-audit responses and subject to audit verification and committee approval.'
             )}
          />
@@ -1047,17 +1047,17 @@ export default function SelfAuditPage() {
             variant="warning"
             title={
                pendingRemoveRtpItem?.isVerified
-                  ? t('star.confirm_change_verified_rtp_title', 'Change Answer to {{answer}}?', {
+                  ? t('star.rtp.confirm_change_verified_title', 'Change Answer to {{answer}}?', {
                        answer: pendingRemoveRtpItem.nextAnswer || 'YES',
                     })
-                  : t('star.confirm_discard_rtp_title', 'Discard Corrective Action Plan?')
+                  : t('star.rtp.confirm_discard_title', 'Discard Corrective Action Plan?')
             }
             message={
                pendingRemoveRtpItem ? (
                   <span>
                      {pendingRemoveRtpItem.isVerified
                         ? t(
-                             'star.confirm_change_verified_rtp_desc',
+                             'star.rtp.confirm_change_verified_desc',
                              'Changing #{{code}} from “NO” to “{{answer}}” will mark this item as compliant for the current attempt. The previously verified Corrective Action Plan (RTP) will remain preserved in your Manage All RTP records. Do you want to proceed?',
                              {
                                 code: pendingRemoveRtpItem.itemNumber,
@@ -1065,7 +1065,7 @@ export default function SelfAuditPage() {
                              }
                           )
                         : t(
-                             'star.confirm_discard_rtp_desc',
+                             'star.rtp.confirm_discard_desc',
                              'Changing #{{code}} from “NO” to “{{answer}}” will discard the associated Corrective Action Plan (RTP). Do you want to proceed?',
                              {
                                 code: pendingRemoveRtpItem.itemNumber,
@@ -1077,10 +1077,10 @@ export default function SelfAuditPage() {
             }
             confirmLabel={
                pendingRemoveRtpItem?.isVerified
-                  ? t('star.confirm_change_verified_rtp_btn', 'Yes, Change to {{answer}}', {
+                  ? t('star.rtp.confirm_change_verified_btn', 'Yes, Change to {{answer}}', {
                        answer: pendingRemoveRtpItem.nextAnswer || 'YES',
                     })
-                  : t('star.confirm_discard_rtp_btn', 'Yes, Discard')
+                  : t('star.rtp.confirm_discard_btn', 'Yes, Discard')
             }
             cancelLabel={t('common.cancel', 'Cancel')}
             onCancel={() => setPendingRemoveRtpItem(null)}
@@ -1096,12 +1096,12 @@ export default function SelfAuditPage() {
          <ConfirmModal
             open={isConfirmSubmitOpen}
             variant="primary"
-            title={t('star.confirm_submit_audit_title', 'Submit 10-Element Self-Audit?')}
+            title={t('star.self_audit.confirm_submit_audit_title', 'Submit 10-Element Self-Audit?')}
             message={
                <div className="space-y-2.5 text-secondary leading-relaxed">
                   <p>
                      {t(
-                        'star.confirm_submit_audit_question',
+                        'star.self_audit.confirm_submit_audit_question',
                         "Are you sure you want to submit your laboratory's 10-Element Self-Audit evaluation?"
                      )}
                   </p>
@@ -1111,8 +1111,8 @@ export default function SelfAuditPage() {
                            <ClipboardList size={14} className="text-orange" />
                            <span>
                               {rtpStats.newCount === 1
-                                 ? t('star.confirm_submit_rtp_warning_single', '1 Item Requiring RTP')
-                                 : t('star.confirm_submit_rtp_warning_plural', {
+                                 ? t('star.common.items_requiring_rtp_single', '1 Item Requiring RTP')
+                                 : t('star.common.items_requiring_rtp_plural', {
                                     count: rtpStats.newCount,
                                     defaultValue: `${rtpStats.newCount} Items Requiring RTP`,
                                  })}
@@ -1121,22 +1121,22 @@ export default function SelfAuditPage() {
                         <p className="text-secondary leading-snug">
                            {rtpStats.existingCount > 0
                               ? (rtpStats.newCount === 1
-                                 ? t('star.confirm_submit_rtp_mixed_single', {
+                                 ? t('star.rtp.confirm_submit_mixed_single', {
                                     count: rtpStats.newCount,
                                     existingCount: rtpStats.existingCount,
                                     defaultValue: `Submitting will create 1 new Corrective Action Plan (RTP) record. ${rtpStats.existingCount} existing RTP records will be retained.`,
                                  })
-                                 : t('star.confirm_submit_rtp_mixed_plural', {
+                                 : t('star.rtp.confirm_submit_mixed_plural', {
                                     count: rtpStats.newCount,
                                     existingCount: rtpStats.existingCount,
                                     defaultValue: `Submitting will create ${rtpStats.newCount} new Corrective Action Plan (RTP) records. ${rtpStats.existingCount} existing RTP records will be retained.`,
                                  }))
                               : (rtpStats.newCount === 1
                                  ? t(
-                                    'star.confirm_submit_rtp_desc_single',
+                                    'star.rtp.confirm_submit_desc_single',
                                     'Submitting will automatically create 1 Corrective Action Plan (RTP) record that must be addressed.'
                                  )
-                                 : t('star.confirm_submit_rtp_desc_plural', {
+                                 : t('star.rtp.confirm_submit_desc_plural', {
                                     count: rtpStats.newCount,
                                     defaultValue: `Submitting will automatically create ${rtpStats.newCount} Corrective Action Plan (RTP) records that must be addressed.`,
                                  }))}
@@ -1145,7 +1145,7 @@ export default function SelfAuditPage() {
                   )}
                </div>
             }
-            confirmLabel={t('star.confirm_submit_audit_btn', 'Yes, Submit Self-Audit')}
+            confirmLabel={t('star.self_audit.confirm_submit_audit_btn', 'Yes, Submit Self-Audit')}
             cancelLabel={t('common.cancel', 'Cancel')}
             loading={submitting}
             onCancel={() => setIsConfirmSubmitOpen(false)}
@@ -1162,16 +1162,16 @@ export default function SelfAuditPage() {
 
                   <div className="space-y-2">
                      <h2 className="text-2xl font-extrabold text-primary">
-                        {t('star.audit_submitted_title', 'Self-Audit Submitted Successfully')}
+                        {t('star.self_audit.audit_submitted_title', 'Self-Audit Submitted Successfully')}
                      </h2>
                      <p className="text-sm text-secondary leading-relaxed">
                         {liveStats.no > 0
                            ? t(
-                              'star.audit_submitted_with_no_desc',
+                              'star.self_audit.audit_submitted_with_no_desc',
                               "Your laboratory's self-evaluation has been submitted and recorded. To proceed to Audit Verification, please complete and submit the Corrective Action Plan (RTP)."
                            )
                            : t(
-                              'star.audit_submitted_no_no_desc',
+                              'star.self_audit.audit_submitted_no_no_desc',
                               "Your laboratory's self-evaluation has been submitted and recorded. Self-Audit is now complete and ready for Audit Verification."
                            )}
                      </p>
@@ -1183,14 +1183,14 @@ export default function SelfAuditPage() {
                         <span className="font-bold text-primary">{data.lab.lab_name}</span>
                      </div>
                      <div className="flex justify-between py-1 border-b border-light-gray">
-                        <span className="text-secondary">{t('star.self_audit_rating', 'Self-Audit Rating')}:</span>
+                        <span className="text-secondary">{t('star.common.self_audit_rating', 'Self-Audit Rating')}:</span>
                         <span className="font-bold text-primary flex items-center gap-1">
                            <Star size={13} className="text-yellow fill-yellow shrink-0" />
                            <span>{Number(data.summary.total_contribution || 0).toFixed(2)}</span>
                         </span>
                      </div>
                      <div className="flex justify-between py-1">
-                        <span className="text-secondary">{t('star.submitted_timestamp', 'Submitted Timestamp')}:</span>
+                        <span className="text-secondary">{t('star.common.submitted_timestamp', 'Submitted Timestamp')}:</span>
                         <span className="font-bold text-primary">
                            {formatAuditTimestamp(data.audit?.submitted_at || new Date().toISOString())}
                         </span>
@@ -1201,7 +1201,7 @@ export default function SelfAuditPage() {
                      onClick={returnToStarHub}
                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary hover:bg-selected px-6 py-3.5 text-sm font-bold text-white shadow-lg transition active:scale-95 cursor-pointer"
                   >
-                     <span>{t('star.return_to_hub', 'Return to STAR Dashboard')}</span>
+                     <span>{t('star.common.return_to_hub', 'Return to STAR Dashboard')}</span>
                      <ArrowRight size={16} />
                   </button>
                </div>
