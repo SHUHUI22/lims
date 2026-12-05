@@ -465,7 +465,7 @@ export default function MyBookings() {
                                           RM {Number(b.cost).toFixed(2)}
                                        </td>
                                        <td className="px-4 py-4 align-middle font-semibold text-xs text-primary whitespace-nowrap">
-                                          {b.booking_method === 'CREDIT' ? t('lims_credit') : t('payment_proof')}
+                                          {b.booking_method === 'CREDIT' ? t('booking.lims_credit') : t('booking.payment_proof')}
                                        </td>
                                        <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
                                           <span className={`inline-flex items-center justify-center font-bold w-28 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${getStatusBadgeStyle(b.status)}`}>
@@ -531,7 +531,7 @@ export default function MyBookings() {
                    onClick={handleBookAgain}
                    className="px-4 py-2 bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer flex items-center gap-1.5 active:scale-95 transition"
                 >
-                   {t('book_again')}
+                   {t('booking.book_again')}
                 </button>
              )}
 

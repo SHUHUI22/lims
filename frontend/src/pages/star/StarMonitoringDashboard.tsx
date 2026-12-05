@@ -267,7 +267,7 @@ export default function StarMonitoringDashboard() {
       if (isNotStarted) {
          return (
             <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border border-slate-200 bg-slate-100 text-secondary whitespace-nowrap">
-               {t('not_started', 'Not Started')}
+               {t('common.not_started', 'Not Started')}
             </span>
          );
       }
@@ -855,7 +855,7 @@ export default function StarMonitoringDashboard() {
                   className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                >
                   <option value="ALL">{t('credit.all_stages', 'All Stages')}</option>
-                  <option value="NOT_STARTED">{t('not_started', 'Not Started')}</option>
+                  <option value="NOT_STARTED">{t('common.not_started', 'Not Started')}</option>
                   <option value="SAFETY_COMPLIANCE">{t('star.stage_1_safety_compliance', 'Stage 1: Safety Compliance')}</option>
                   <option value="SELF_AUDIT">{t('star.stage_2_self_audit', 'Stage 2: 10-Element Audit')}</option>
                   <option value="VERIFICATION_AUDIT">{t('star.stage_3_audit_verification', 'Stage 3: Audit Verification')}</option>
@@ -908,7 +908,7 @@ export default function StarMonitoringDashboard() {
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center p-12 text-center min-h-[360px]">
                <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
                <p className="mt-4 text-sm text-secondary font-medium">
-                  {t('loading_details') || 'Loading laboratories...'}
+                  {t('common.loading_details') || 'Loading laboratories...'}
                </p>
             </div>
          ) : error ? (

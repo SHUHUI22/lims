@@ -541,7 +541,7 @@ export default function ResultManagement() {
                                     <Clock className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5">
-                                    <span className="block text-xs text-secondary font-semibold">{t('session_time')}</span>
+                                    <span className="block text-xs text-secondary font-semibold">{t('booking.session_time')}</span>
                                     <span className="text-sm font-bold text-primary block">
                                        {new Date(activeBooking.start_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })} -{' '}
                                        {new Date(activeBooking.end_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}

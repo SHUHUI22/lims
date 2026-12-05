@@ -53,9 +53,9 @@ export default function EquipmentManagement() {
          case 'ACTIVE':
             return t('common.active', 'Active');
          case 'MAINTENANCE':
-            return t('maintenance', 'Maintenance');
+            return t('equipment.maintenance', 'Maintenance');
          case 'CALIBRATION':
-            return t('calibration', 'Calibration');
+            return t('equipment.calibration', 'Calibration');
          case 'IN_BREAKDOWN':
             return t('equipment.in_breakdown', 'In Breakdown');
          default:
@@ -141,7 +141,7 @@ export default function EquipmentManagement() {
          setEquipmentRows(equipmentResponse.data || []);
          setLabs(labsResponse.data || []);
       } catch (loadError: any) {
-         setError(getApiErrorMessage(t, loadError, 'unable_to_load_equipment'));
+         setError(getApiErrorMessage(t, loadError, 'equipment.unable_to_load_equipment'));
       } finally {
          setLoading(false);
       }
@@ -165,7 +165,7 @@ export default function EquipmentManagement() {
          setDeleteTarget(null);
          await loadEquipment();
       } catch (deleteError: any) {
-         setError(getApiErrorMessage(t, deleteError, 'unable_to_load_equipment'));
+         setError(getApiErrorMessage(t, deleteError, 'equipment.unable_to_load_equipment'));
       } finally {
          setDeleting(false);
       }
@@ -238,8 +238,8 @@ export default function EquipmentManagement() {
                   >
                      <option value="ALL">{t('common.all_statuses', 'All Statuses')}</option>
                      <option value="ACTIVE">{t('common.active', 'Active')}</option>
-                     <option value="MAINTENANCE">{t('maintenance', 'Maintenance')}</option>
-                     <option value="CALIBRATION">{t('calibration', 'Calibration')}</option>
+                     <option value="MAINTENANCE">{t('equipment.maintenance', 'Maintenance')}</option>
+                     <option value="CALIBRATION">{t('equipment.calibration', 'Calibration')}</option>
                      <option value="IN_BREAKDOWN">{t('equipment.in_breakdown', 'In Breakdown')}</option>
                   </select>
                   <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
@@ -287,7 +287,7 @@ export default function EquipmentManagement() {
                <p className="text-lg font-bold text-secondary">
                   {hasActiveFilters
                      ? t('equipment.no_equipment_match_filter', 'No equipment matches the filter criteria.')
-                     : t('no_equipment_found', 'No equipment found.')}
+                     : t('equipment.no_equipment_found', 'No equipment found.')}
                </p>
                <p className="text-sm font-medium text-secondary mt-1">
                   {hasActiveFilters
@@ -301,8 +301,8 @@ export default function EquipmentManagement() {
                   <table className="w-full text-left border-collapse">
                      <thead>
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                           <th className="px-6 py-3.5">{t('equipment_name')}</th>
-                           <th className="px-4 py-3.5">{t('category')}</th>
+                           <th className="px-6 py-3.5">{t('equipment.equipment_name')}</th>
+                           <th className="px-4 py-3.5">{t('equipment.category')}</th>
                            {isSuperAdmin && <th className="px-4 py-3.5">{t('lab.lab', 'Lab')}</th>}
                            <th className="px-4 py-3.5">{t('equipment.assigned_pic', 'Assigned PIC')}</th>
                            <th className="px-4 py-3.5 text-center">{t('common.status')}</th>

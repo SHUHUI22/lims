@@ -586,7 +586,7 @@ export default function RtpModal({
                                     }}
                                     placeholder={
                                        loadingStaff
-                                          ? t('loading_details') || 'Loading staff...'
+                                          ? t('common.loading_details') || 'Loading staff...'
                                           : t(
                                                'star.rtp_search_pic_placeholder',
                                                'Search PIC by name or email...'

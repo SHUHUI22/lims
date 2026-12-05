@@ -60,13 +60,13 @@ export default function OverviewTab({ equipment }: OverviewTabProps) {
          icon: <Tag className="h-5 w-5 text-secondary" />,
       },
       {
-         label: t('category'),
+         label: t('equipment.category'),
          value: equipment.category || '-',
          icon: <Layers className="h-5 w-5 text-secondary" />,
       },
       {
-         label: t('charging_type'),
-         value: equipment.charging_type === 'SAMPLE' ? t('per_sample') : t('per_hour'),
+         label: t('equipment.charging_type'),
+         value: equipment.charging_type === 'SAMPLE' ? t('equipment.per_sample') : t('equipment.per_hour'),
          icon: <Layers className="h-5 w-5 text-secondary" />,
       },
    ];
@@ -74,7 +74,7 @@ export default function OverviewTab({ equipment }: OverviewTabProps) {
    if (equipment.charging_type === 'SAMPLE') {
       details.push(
          {
-            label: t('max_samples_per_day'),
+            label: t('equipment.max_samples_per_day'),
             value: equipment.max_samples_per_day ? String(equipment.max_samples_per_day) : '-',
             icon: <Clock className="h-5 w-5 text-secondary" />,
          },
@@ -223,8 +223,8 @@ export default function OverviewTab({ equipment }: OverviewTabProps) {
                      <table className="w-full text-left text-sm">
                         <thead>
                            <tr className="border-b border-light-gray bg-field text-xs font-bold text-secondary">
-                              <th className="px-4 py-2.5">{t('start_time')}</th>
-                              <th className="px-4 py-2.5">{t('end_time')}</th>
+                              <th className="px-4 py-2.5">{t('common.start_time')}</th>
+                              <th className="px-4 py-2.5">{t('common.end_time')}</th>
                               <th className="px-4 py-2.5">{t('equipment.capacity')}</th>
                            </tr>
                         </thead>
@@ -245,7 +245,7 @@ export default function OverviewTab({ equipment }: OverviewTabProps) {
             <div className="flex-1 flex flex-col min-h-0">
                <h3 className="font-bold text-primary text-lg border-b border-light-gray pb-3 mb-3 flex items-center gap-2">
                   <FileText className="h-5 w-5 text-secondary" />
-                  {t('item_description')}
+                  {t('equipment.item_description')}
                </h3>
                <div className={`rounded-xl bg-field p-4 flex-1 overflow-y-auto calendar-scrollbar ${hasSlots ? 'max-h-[220px] min-h-[120px]' : 'min-h-[200px]'}`}>
                   {equipment.item_description ? (
@@ -253,7 +253,7 @@ export default function OverviewTab({ equipment }: OverviewTabProps) {
                         {equipment.item_description}
                      </p>
                   ) : (
-                     <p className="text-base italic text-secondary">{t('no_description_available')}</p>
+                     <p className="text-base italic text-secondary">{t('equipment.no_description_available')}</p>
                   )}
                </div>
             </div>

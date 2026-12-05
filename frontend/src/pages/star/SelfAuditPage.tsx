@@ -541,7 +541,7 @@ export default function SelfAuditPage() {
          <div className="flex h-96 flex-col items-center justify-center gap-3">
             <Loader2 className="h-10 w-10 animate-spin text-primary" />
             <p className="text-sm font-medium text-secondary">
-               {t('loading_details', 'Loading 10-Element Self-Audit checklist...')}
+               {t('common.loading_details', 'Loading 10-Element Self-Audit checklist...')}
             </p>
          </div>
       );

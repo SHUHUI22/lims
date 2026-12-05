@@ -68,8 +68,8 @@ const Dashboard = () => {
    const user = getUser();
    const displayName = user?.full_name?.trim();
    const welcomeText = displayName
-      ? t('welcome_message', { name: displayName })
-      : t('welcome_back');
+      ? t('dashboard.welcome_message', { name: displayName })
+      : t('dashboard.welcome_back');
    const isAdmin = user?.role ? ADMIN_ROLES.includes(user.role) : false;
    const isExternalUser = user?.role === 'EXTERNAL_USER';
    const showCredits = !isExternalUser;
@@ -144,7 +144,7 @@ const Dashboard = () => {
             }
          } catch (err) {
             console.error('Failed to load dashboard data', err);
-            setError(t('unable_to_load_equipment'));
+            setError(t('equipment.unable_to_load_equipment'));
          } finally {
             setLoading(false);
          }
@@ -159,7 +159,7 @@ const Dashboard = () => {
       if (endDateStr) {
          const endDate = new Date(endDateStr);
          if (now >= targetDate && now <= endDate) {
-            return t('ongoing');
+            return t('dashboard.ongoing');
          }
       }
 
@@ -175,20 +175,20 @@ const Dashboard = () => {
       );
 
       if (diffDays > 1) {
-         return t('starts_in_days', { count: diffDays });
+         return t('dashboard.starts_in_days', { count: diffDays });
       } else if (diffDays === 1) {
-         return t('starts_tomorrow');
+         return t('dashboard.starts_tomorrow');
       } else {
          const diffMs = targetDate.getTime() - now.getTime();
          const diffMins = Math.floor(diffMs / (1000 * 60));
          const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
 
          if (diffHours >= 1) {
-            return t('starts_in_hours', { count: diffHours });
+            return t('dashboard.starts_in_hours', { count: diffHours });
          } else if (diffMins >= 1) {
-            return t('starts_in_mins', { count: diffMins });
+            return t('dashboard.starts_in_mins', { count: diffMins });
          } else {
-            return t('starts_today');
+            return t('dashboard.starts_today');
          }
       }
    };
@@ -284,7 +284,7 @@ const Dashboard = () => {
       const userCategoryChartData = [
          {
             type: 'undergraduate',
-            name: t('undergraduate'),
+            name: t('dashboard.undergraduate'),
             count: userDistributionData.breakdown?.undergraduate ?? 0,
             percentage:
                userDistributionData.total > 0
@@ -293,7 +293,7 @@ const Dashboard = () => {
          },
          {
             type: 'postgraduate_coursework',
-            name: t('postgraduate_coursework'),
+            name: t('dashboard.postgraduate_coursework'),
             count: userDistributionData.breakdown?.postgraduateCoursework ?? 0,
             percentage:
                userDistributionData.total > 0
@@ -302,7 +302,7 @@ const Dashboard = () => {
          },
          {
             type: 'postgraduate_research',
-            name: t('postgraduate_research'),
+            name: t('dashboard.postgraduate_research'),
             count: userDistributionData.breakdown?.postgraduateResearch ?? 0,
             percentage:
                userDistributionData.total > 0
@@ -311,7 +311,7 @@ const Dashboard = () => {
          },
          {
             type: 'staff',
-            name: t('staff'),
+            name: t('dashboard.staff'),
             count: userDistributionData.breakdown?.staff ?? 0,
             percentage:
                userDistributionData.total > 0
@@ -320,7 +320,7 @@ const Dashboard = () => {
          },
          {
             type: 'external_user',
-            name: t('external_user'),
+            name: t('dashboard.external_user'),
             count: userDistributionData.breakdown?.external ?? 0,
             percentage:
                userDistributionData.total > 0
@@ -332,25 +332,25 @@ const Dashboard = () => {
       const equipmentHealthChartData = [
          {
             key: 'active',
-            name: t('active'),
+            name: t('common.active'),
             count: Number(stats.charts.equipmentHealth?.active ?? 0),
             fill: EQUIPMENT_HEALTH_COLORS.active,
          },
          {
             key: 'maintenance',
-            name: t('maintenance'),
+            name: t('equipment.maintenance'),
             count: Number(stats.charts.equipmentHealth?.maintenance ?? 0),
             fill: EQUIPMENT_HEALTH_COLORS.maintenance,
          },
          {
             key: 'calibration',
-            name: t('calibration'),
+            name: t('equipment.calibration'),
             count: Number(stats.charts.equipmentHealth?.calibration ?? 0),
             fill: EQUIPMENT_HEALTH_COLORS.calibration,
          },
          {
             key: 'breakdown',
-            name: t('breakdown'),
+            name: t('equipment.breakdown'),
             count: Number(stats.charts.equipmentHealth?.breakdown ?? 0),
             fill: EQUIPMENT_HEALTH_COLORS.breakdown,
          },
@@ -373,7 +373,7 @@ const Dashboard = () => {
                               onChange={(e) => setSelectedLab(e.target.value)}
                               className="bg-white border border-light-gray rounded-xl px-4 py-2 pr-10 font-extrabold text-primary focus:outline-none focus:border-primary cursor-pointer shadow-sm appearance-none text-base"
                            >
-                              <option value="ALL">{t('all_lab')}</option>
+                              <option value="ALL">{t('dashboard.all_lab')}</option>
                               {labs.map((lab) => (
                                  <option key={lab.lab_id} value={lab.lab_id}>
                                     {lab.lab_name}
@@ -387,7 +387,7 @@ const Dashboard = () => {
                      ) : (
                         <div>
                            <h1 className="text-xl font-extrabold text-primary leading-tight">
-                              {stats.metrics.labName || t('no_lab_assigned')}
+                              {stats.metrics.labName || t('dashboard.no_lab_assigned')}
                            </h1>
                            {stats.metrics.location && (
                               <p className="text-xs text-secondary font-bold mt-0.5">
@@ -403,7 +403,7 @@ const Dashboard = () => {
                <div className="flex gap-4 self-end md:self-auto w-full md:w-auto">
                   <div className="bg-white px-6 py-3 rounded-2xl border border-light-gray shadow-sm text-center flex flex-col items-center justify-center flex-1 md:flex-initial md:min-w-[180px]">
                      <span className="text-xs font-bold text-secondary mb-1">
-                        {isGlobalView ? t('total_labs') : t('pending_booking_application')}
+                        {isGlobalView ? t('dashboard.total_labs') : t('dashboard.pending_booking_application')}
                      </span>
                      <span className="text-xl font-black text-primary leading-none">
                         {isGlobalView ? stats.metrics.totalLabs : stats.metrics.pendingBookings}
@@ -412,8 +412,8 @@ const Dashboard = () => {
                   <div className="bg-white px-6 py-3 rounded-2xl border border-light-gray shadow-sm text-center flex flex-col items-center justify-center flex-1 md:flex-initial md:min-w-[180px]">
                      <span className="text-xs font-bold text-secondary mb-1">
                         {isGlobalView
-                           ? t('pending_credit_application')
-                           : t('pending_result_upload')}
+                           ? t('dashboard.pending_credit_application')
+                           : t('dashboard.pending_result_upload')}
                      </span>
                      <span className="text-xl font-black text-primary leading-none">
                         {isGlobalView
@@ -436,20 +436,20 @@ const Dashboard = () => {
                      <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col h-80 lg:flex-1 min-h-0 hover:shadow-md transition duration-200 chart-fade-in delay-75">
                         <div className="px-6 py-4 border-b border-light-gray bg-field flex items-center justify-between shrink-0">
                            <h2 className="text-sm font-extrabold text-primary">
-                              {t('laboratory_equipment_usage')}
+                              {t('dashboard.laboratory_equipment_usage')}
                            </h2>
                            <div className="flex items-center bg-light-indigo p-0.5 rounded-lg border border-light-gray text-xs font-bold">
                               <button
                                  onClick={() => setUsagePeriod('weekly')}
                                  className={`px-2.5 py-1 inline-flex items-center justify-center leading-none rounded-md transition cursor-pointer ${usagePeriod === 'weekly' ? 'bg-white text-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
                               >
-                                 {t('weekly')}
+                                 {t('dashboard.weekly')}
                               </button>
                               <button
                                  onClick={() => setUsagePeriod('monthly')}
                                  className={`px-2.5 py-1 inline-flex items-center justify-center leading-none rounded-md transition cursor-pointer ${usagePeriod === 'monthly' ? 'bg-white text-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
                               >
-                                 {t('monthly')}
+                                 {t('dashboard.monthly')}
                               </button>
                            </div>
                         </div>
@@ -514,20 +514,20 @@ const Dashboard = () => {
                      <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col h-80 lg:flex-1 min-h-0 hover:shadow-md transition duration-200 chart-fade-in delay-150">
                         <div className="px-6 py-4 border-b border-light-gray bg-field flex items-center justify-between shrink-0">
                            <h2 className="text-sm font-extrabold text-primary">
-                              {t('revenue_overview')}
+                              {t('dashboard.revenue_overview')}
                            </h2>
                            <div className="flex items-center bg-light-indigo p-0.5 rounded-lg border border-light-gray text-xs font-bold">
                               <button
                                  onClick={() => setRevenuePeriod('weekly')}
                                  className={`px-2.5 py-1 inline-flex items-center justify-center leading-none rounded-md transition cursor-pointer ${revenuePeriod === 'weekly' ? 'bg-white text-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
                               >
-                                 {t('weekly')}
+                                 {t('dashboard.weekly')}
                               </button>
                               <button
                                  onClick={() => setRevenuePeriod('monthly')}
                                  className={`px-2.5 py-1 inline-flex items-center justify-center leading-none rounded-md transition cursor-pointer ${revenuePeriod === 'monthly' ? 'bg-white text-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
                               >
-                                 {t('monthly')}
+                                 {t('dashboard.monthly')}
                               </button>
                            </div>
                         </div>
@@ -624,20 +624,20 @@ const Dashboard = () => {
                      <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col h-96 lg:flex-[3] min-h-0 hover:shadow-md transition duration-200 chart-fade-in delay-225">
                         <div className="px-6 py-4 border-b border-light-gray bg-field flex items-center justify-between shrink-0">
                            <h2 className="text-sm font-extrabold text-primary">
-                              {t('user_type_distribution')}
+                              {t('dashboard.user_type_distribution')}
                            </h2>
                            <div className="flex items-center bg-light-indigo p-0.5 rounded-lg border border-light-gray text-xs font-bold">
                               <button
                                  onClick={() => setUserPeriod('weekly')}
                                  className={`px-2.5 py-1 inline-flex items-center justify-center leading-none rounded-md transition cursor-pointer ${userPeriod === 'weekly' ? 'bg-white text-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
                               >
-                                 {t('weekly')}
+                                 {t('dashboard.weekly')}
                               </button>
                               <button
                                  onClick={() => setUserPeriod('monthly')}
                                  className={`px-2.5 py-1 inline-flex items-center justify-center leading-none rounded-md transition cursor-pointer ${userPeriod === 'monthly' ? 'bg-white text-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
                               >
-                                 {t('monthly')}
+                                 {t('dashboard.monthly')}
                               </button>
                            </div>
                         </div>
@@ -645,7 +645,7 @@ const Dashboard = () => {
                            {userDistributionData.total === 0 || !userCategoryChartData.some((u) => u.count > 0) ? (
                               <div className="h-full flex flex-col items-center justify-center text-secondary p-4">
                                  <Inbox size={32} className="opacity-40 text-primary mb-1" />
-                                 <p className="text-xs text-secondary">{t('no_data_available')}</p>
+                                 <p className="text-xs text-secondary">{t('dashboard.no_data_available')}</p>
                               </div>
                            ) : (
                               <ResponsiveContainer width="100%" height="100%">
@@ -725,7 +725,7 @@ const Dashboard = () => {
                      <div className="bg-white rounded-2xl border border-light-gray shadow-sm overflow-hidden flex flex-col h-64 lg:flex-[2] min-h-0 hover:shadow-md transition duration-200 chart-fade-in delay-75">
                         <div className="px-6 py-4 border-b border-light-gray bg-field flex items-center justify-between shrink-0">
                            <h2 className="text-sm font-extrabold text-primary">
-                              {t('equipment_health')}
+                              {t('dashboard.equipment_health')}
                            </h2>
                         </div>
                         <div className="p-3 flex-1 min-h-0 w-full">
@@ -852,7 +852,7 @@ const Dashboard = () => {
                <h1 className="text-4xl font-extrabold text-yellow tracking-tight leading-none">
                   {welcomeText}
                </h1>
-               <p className="text-white font-medium">{t('dashboard_message')}</p>
+               <p className="text-white font-medium">{t('dashboard.message')}</p>
             </div>
 
             {showCredits && credits && (
@@ -861,7 +861,7 @@ const Dashboard = () => {
                   className="bg-white/10 hover:bg-white/15 border border-white/20 rounded-2xl p-5 flex flex-col items-start transition-all active:scale-95 duration-200 relative z-10 shrink-0 group hover:shadow-lg"
                >
                   <span className="text-xs text-white font-bold uppercase tracking-wider flex items-center gap-1.5 mb-1">
-                     <CreditCard size={14} /> {t('available_credit')}
+                     <CreditCard size={14} /> {t('dashboard.available_credit')}
                   </span>
                   <div className="flex items-baseline gap-1">
                      <span className="text-3xl font-black text-yellow">
@@ -874,11 +874,11 @@ const Dashboard = () => {
                   </div>
                   {credits.is_expired ? (
                      <span className="text-xs text-slate-300 font-medium mt-1">
-                        {t('amount_expired', 'RM {{amount}} expired', { amount: Number(credits.expired_amount || 0).toFixed(2) })}
+                        {t('dashboard.amount_expired', 'RM {{amount}} expired', { amount: Number(credits.expired_amount || 0).toFixed(2) })}
                      </span>
                   ) : Number(credits.pending_hold) > 0 ? (
                      <span className="text-xs text-slate-300 font-medium mt-1">
-                        {t('amount_on_hold', 'RM {{amount}} on hold', { amount: Number(credits.pending_hold).toFixed(2) })}
+                        {t('dashboard.amount_on_hold', 'RM {{amount}} on hold', { amount: Number(credits.pending_hold).toFixed(2) })}
                      </span>
                   ) : null}
                </Link>
@@ -903,7 +903,7 @@ const Dashboard = () => {
                      <div className="px-6 py-4 border-b border-light-gray bg-field flex items-center gap-2">
                         <Calendar size={18} className="text-primary" />
                         <h2 className="text-sm font-bold text-primary">
-                           {t('upcoming_session')}
+                           {t('dashboard.upcoming_session')}
                         </h2>
                      </div>
 
@@ -956,7 +956,7 @@ const Dashboard = () => {
                                        nextSession.status
                                     )}`}
                                  >
-                                    {t('status_' + nextSession.status.toLowerCase(), nextSession.status)}
+                                    {t('common.status_' + nextSession.status.toLowerCase(), nextSession.status)}
                                  </span>
 
                                  <div className="text-right">
@@ -971,14 +971,14 @@ const Dashboard = () => {
                               <Calendar size={36} className="text-secondary opacity-40 animate-pulse" />
                               <div>
                                  <p className="text-sm font-bold text-secondary">
-                                    {t('no_upcoming_sessions')}
+                                    {t('dashboard.no_upcoming_sessions')}
                                  </p>
                               </div>
                               <button
                                  onClick={() => navigate('/book-equipment')}
                                  className="mt-1 px-4 py-2 bg-primary hover:bg-selected text-white text-xs font-bold rounded-lg cursor-pointer transition active:scale-95 flex items-center gap-1.5 shadow-sm"
                               >
-                                 {t('book_now')} <ArrowRight size={12} />
+                                 {t('booking.book_now')} <ArrowRight size={12} />
                               </button>
                            </div>
                         )}
@@ -990,13 +990,13 @@ const Dashboard = () => {
                      <div className="px-6 py-4 border-b border-light-gray bg-field flex items-center justify-between">
                         <div className="flex items-center gap-2">
                            <History size={18} className="text-primary" />
-                           <h2 className="text-sm font-bold text-primary">{t('recent_bookings')}</h2>
+                           <h2 className="text-sm font-bold text-primary">{t('dashboard.recent_bookings')}</h2>
                         </div>
                         <Link
                            to="/my-bookings"
                            className="text-xs text-primary font-bold hover:text-selected transition flex items-center gap-0.5 active:scale-95"
                         >
-                           {t('view_all_bookings')} <ChevronRight size={14} />
+                           {t('dashboard.view_all_bookings')} <ChevronRight size={14} />
                         </Link>
                      </div>
 
@@ -1015,16 +1015,16 @@ const Dashboard = () => {
                                              {tx.equipment?.equipment_name}
                                           </h4>
                                           <div className="flex items-center gap-2 text-xs text-secondary font-semibold">
-                                             <span>{t('submitted_on', { date: formatDate(tx.submitted_at) })}</span>
+                                             <span>{t('dashboard.submitted_on', { date: formatDate(tx.submitted_at) })}</span>
                                              <span className="text-secondary">•</span>
-                                             <span>{t('scheduled_for', { date: formatDate(tx.start_time) })}</span>
+                                             <span>{t('dashboard.scheduled_for', { date: formatDate(tx.start_time) })}</span>
                                           </div>
                                           <div className="flex items-center gap-1 text-[10px] font-bold text-secondary bg-field w-fit px-1.5 py-0.5 rounded border border-light-gray">
                                              <CircleDollarSign
                                                 size={10}
                                                 className="text-secondary shrink-0"
                                              />
-                                             {isCredit ? t('lims_credit') : t('payment_proof')}
+                                             {isCredit ? t('booking.lims_credit') : t('booking.payment_proof')}
                                           </div>
                                        </div>
 
@@ -1037,7 +1037,7 @@ const Dashboard = () => {
                                                 tx.status
                                              )}`}
                                           >
-                                             {t('status_' + tx.status.toLowerCase(), tx.status)}
+                                             {t('common.status_' + tx.status.toLowerCase(), tx.status)}
                                           </span>
                                        </div>
                                     </div>
@@ -1049,14 +1049,14 @@ const Dashboard = () => {
                               <History size={36} className="text-secondary opacity-40" />
                               <div>
                                  <p className="text-sm font-bold text-secondary">
-                                    {t('no_recent_bookings')}
+                                    {t('dashboard.no_recent_bookings')}
                                  </p>
                               </div>
                               <button
                                  onClick={() => navigate('/book-equipment')}
                                  className="mt-1 px-4 py-2 bg-primary hover:bg-selected text-white text-xs font-bold rounded-lg cursor-pointer transition active:scale-95 flex items-center gap-1.5 shadow-sm"
                               >
-                                 {t('book_now')} <ArrowRight size={12} />
+                                 {t('booking.book_now')} <ArrowRight size={12} />
                               </button>
                            </div>
                         )}
@@ -1070,7 +1070,7 @@ const Dashboard = () => {
                      <div className="flex items-center gap-2">
                         <TrendingUp size={18} className="text-primary" />
                         <h2 className="text-sm font-bold text-primary">
-                           {t('most_frequently_booked')}
+                           {t('dashboard.most_frequently_booked')}
                         </h2>
                      </div>
                   </div>
@@ -1111,8 +1111,8 @@ const Dashboard = () => {
                                                    <div>
                                                       <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary/10 text-primary">
                                                          {count === 1
-                                                            ? t('booked_time_one')
-                                                      : t('booked_times', {count})}
+                                                            ? t('dashboard.booked_time_one')
+                                                      : t('dashboard.booked_times', {count})}
                                              </span>
                                           </div>
                                           )}
@@ -1124,7 +1124,7 @@ const Dashboard = () => {
                                           onClick={() => navigate('/book-equipment', { state: { equipmentId: eq.equipment_id } })}
                                           className="px-3.5 py-2 rounded-lg bg-primary hover:bg-selected text-white text-sm font-bold transition flex items-center gap-1.5 active:scale-95 cursor-pointer shadow-sm"
                                        >
-                                          {t('book_again')} <ArrowRight size={12} />
+                                          {t('booking.book_again')} <ArrowRight size={12} />
                                        </button>
                                     </div>
                                  </div>
@@ -1134,7 +1134,7 @@ const Dashboard = () => {
                      ) : (
                         <div className="flex flex-col items-center justify-center text-center h-full gap-3 py-12 text-secondary">
                            <Sparkles size={48} className="opacity-30" />
-                           <p className="text-sm font-semibold">{t('no_popular_equipment')}</p>
+                           <p className="text-sm font-semibold">{t('dashboard.no_popular_equipment')}</p>
                         </div>
                      )}
                   </div>

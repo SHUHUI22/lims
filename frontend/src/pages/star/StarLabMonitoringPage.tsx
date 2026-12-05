@@ -1255,7 +1255,7 @@ export default function StarLabMonitoringPage() {
          <div className="flex h-96 flex-col items-center justify-center gap-3">
             <Loader2 className="h-10 w-10 animate-spin text-primary" />
             <p className="text-sm font-medium text-secondary">
-               {t('loading_details') || 'Loading laboratory monitoring dossier...'}
+               {t('common.loading_details') || 'Loading laboratory monitoring dossier...'}
             </p>
          </div>
       );
@@ -2260,7 +2260,7 @@ export default function StarLabMonitoringPage() {
                <div className="flex h-64 flex-col items-center justify-center gap-3 bg-white rounded-2xl border border-light-gray p-8">
                   <div className="h-8 w-8 animate-spin rounded-full border-3 border-primary border-t-transparent" />
                   <p className="text-xs font-medium text-secondary">
-                     {t('loading_details') || 'Loading Self-Audit data...'}
+                     {t('common.loading_details') || 'Loading Self-Audit data...'}
                   </p>
                </div>
             ) : activeSnapshot && activeSnapshot.reaudit_stage === 'SAFETY_COMPLIANCE' ? (
@@ -2990,7 +2990,7 @@ export default function StarLabMonitoringPage() {
                <div className="flex h-64 flex-col items-center justify-center gap-3 bg-white rounded-2xl border border-light-gray p-8">
                   <div className="h-8 w-8 animate-spin rounded-full border-3 border-primary border-t-transparent" />
                   <p className="text-xs font-medium text-secondary">
-                     {t('loading_details') || 'Loading Verification Audit data...'}
+                     {t('common.loading_details') || 'Loading Verification Audit data...'}
                   </p>
                </div>
             ) : (

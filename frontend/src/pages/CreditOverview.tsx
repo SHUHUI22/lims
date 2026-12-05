@@ -76,7 +76,7 @@ export default function CreditOverview() {
          const res = await getBookingDetails(bookingId);
          setSelectedBooking(res.data);
       } catch (err: any) {
-         setBookingDetailsError(err.response?.data?.message || t('unable_to_load_bookings', 'Failed to load booking details'));
+         setBookingDetailsError(err.response?.data?.message || t('credit.unable_to_load_bookings', 'Failed to load booking details'));
       } finally {
          setLoadingBookingDetails(false);
       }
@@ -703,7 +703,7 @@ export default function CreditOverview() {
             return `${cleaned} (${t('credit.head_of_department', 'Head of Department')})`;
          }
 
-         return `${cleaned} (${t('supervisor', 'Supervisor')})`;
+         return `${cleaned} (${t('common.supervisor', 'Supervisor')})`;
       }
 
       if (stageOrder === 2) {
@@ -864,7 +864,7 @@ export default function CreditOverview() {
          case 'WAITING':
          default:
             return {
-               label: t('not_started', 'Not started'),
+               label: t('common.not_started', 'Not started'),
                icon: <Circle size={20} className="text-slate-300 fill-white stroke-[2.5] shrink-0 z-10 bg-white" />,
                badgeClass: 'text-secondary font-medium text-xs',
             };
@@ -1087,7 +1087,7 @@ export default function CreditOverview() {
                         <UserCheck size={20} />
                      </div>
                      <div className="min-w-0">
-                        <span className="text-xs font-semibold text-secondary block">{t('user_category', 'User Category')}</span>
+                        <span className="text-xs font-semibold text-secondary block">{t('common.user_category', 'User Category')}</span>
                         <span className="text-sm font-bold text-primary truncate block">{userCategoryLabel}</span>
                      </div>
                   </div>
@@ -1192,7 +1192,7 @@ export default function CreditOverview() {
                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="flex flex-col gap-2 sm:col-span-2">
                            <label className="text-sm font-semibold text-secondary flex items-center gap-1">
-                              <span>{t('research_title_req', 'Research / Project Title')}</span>
+                              <span>{t('common.research_title_req', 'Research / Project Title')}</span>
                               <span className="text-red">*</span>
                            </label>
                            <input
@@ -1236,7 +1236,7 @@ export default function CreditOverview() {
                                     onClick={handleClearSupervisor}
                                     className="text-xs font-bold text-secondary hover:text-red hover:bg-light-red/30 px-3 py-1.5 rounded-lg border border-light-gray transition cursor-pointer shrink-0"
                                  >
-                                    {t('change_supervisor', 'Change')}
+                                    {t('common.change_supervisor', 'Change')}
                                  </button>
                               </div>
                            ) : (
@@ -1261,7 +1261,7 @@ export default function CreditOverview() {
                                           setIsSupervisorDropdownOpen(true);
                                        }}
                                        placeholder={t(
-                                          'search_supervisor_placeholder',
+                                          'common.search_supervisor_placeholder',
                                           'Search supervisor by name or email (e.g. Ahmad or ahmad@um.edu.my)...'
                                        )}
                                        className={`w-full rounded-xl border bg-white pl-10 pr-10 py-3 text-primary text-sm focus:outline-none transition font-medium ${supervisorError
@@ -1546,7 +1546,7 @@ export default function CreditOverview() {
                      RM {totalApproved.toFixed(2)}
                   </span>
                   <span className="text-[10px] sm:text-xs text-slate-400 leading-tight flex items-center justify-center gap-1 flex-wrap">
-                     <span>{t('expired_at', 'Expired At')}: {latestExpiryDate ? formatDate(latestExpiryDate) : '-'}</span>
+                     <span>{t('credit.expired_at', 'Expired At')}: {latestExpiryDate ? formatDate(latestExpiryDate) : '-'}</span>
                      {isCreditPeriodExpired && latestExpiryDate && (
                         <span className="text-red font-bold">({t('common.expired', 'Expired')})</span>
                      )}
@@ -1868,7 +1868,7 @@ export default function CreditOverview() {
                                                                                     />
                                                                                     <div>
                                                                                        <span className="font-semibold">
-                                                                                          {t('remark', 'Remarks')}:{' '}
+                                                                                          {t('common.remark', 'Remarks')}:{' '}
                                                                                        </span>
                                                                                        <span
                                                                                           className={

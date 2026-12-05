@@ -183,7 +183,7 @@ export default function ScanCheckIn() {
             {checkInState === 'LOADING' && (
                <div className="flex flex-col items-center justify-center py-12">
                   <Loader2 className="animate-spin text-primary mb-4" size={40} />
-                  <p className="text-sm font-semibold text-secondary">{t('loading_details') || 'Loading details...'}</p>
+                  <p className="text-sm font-semibold text-secondary">{t('common.loading_details') || 'Loading details...'}</p>
                </div>
             )}
 

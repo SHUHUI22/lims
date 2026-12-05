@@ -183,7 +183,7 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
                <table className="w-full text-left border-collapse">
                   <thead>
                      <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                        <th className="px-6 py-3.5">{t('date')}</th>
+                        <th className="px-6 py-3.5">{t('common.date')}</th>
                         <th className="px-4 py-3.5 text-center">{t('equipment.maintenance_type')}</th>
                         <th className="px-4 py-3.5">{t('equipment.performed_by')}</th>
                         <th className="px-4 py-3.5">{t('common.description')}</th>
@@ -286,7 +286,7 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
                      <div className="p-6 space-y-4 overflow-y-auto flex-1">
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('date')} <span className="text-red">*</span>
+                              {t('common.date')} <span className="text-red">*</span>
                            </label>
                            <input
                               type="date"

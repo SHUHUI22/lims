@@ -103,12 +103,12 @@ const getFormattedRemark = (remark?: string | null, status?: string, t?: any) =>
    const clean = (remark || '').trim();
    if (!clean) {
       if (status === 'EXPIRED') {
-         return t ? t('booking_expired_remark', 'Booking session passed before approval.') : 'Booking session passed before approval.';
+         return t ? t('booking.expired_before_approval', 'Booking session passed before approval.') : 'Booking session passed before approval.';
       }
       return null;
    }
    if (clean.toLowerCase() === 'booking_expired' || clean.toLowerCase() === 'booking_expired_remark') {
-      return t ? t('booking_expired_remark', 'Booking session passed before approval.') : 'Booking session passed before approval.';
+      return t ? t('booking.expired_before_approval', 'Booking session passed before approval.') : 'Booking session passed before approval.';
    }
    if (/^[a-z0-9_]+$/.test(clean) && t) {
       const translated = t(clean);
@@ -203,7 +203,7 @@ export default function BookingDetailsModal({
                               </div>
                               <div className="space-y-0.5 min-w-0">
                                  <span className="block text-xs text-secondary font-semibold">
-                                    {t('booking_id') || 'Booking ID'}
+                                    {t('booking.booking_id') || 'Booking ID'}
                                  </span>
                                  <code className="text-xs font-mono text-primary font-bold select-all block pt-0.5">
                                     {booking.booking_id}
@@ -315,12 +315,12 @@ export default function BookingDetailsModal({
                                  </div>
                                  <div className="space-y-0.5 min-w-0">
                                     <span className="block text-xs text-secondary font-semibold">
-                                       {t('charging_type', 'Charging Type')}
+                                       {t('equipment.charging_type', 'Charging Type')}
                                     </span>
                                     <span className="text-sm font-bold text-primary block">
                                        {booking.num_samples
-                                          ? `${t('per_sample', 'Per Sample')} (${booking.num_samples} ${booking.num_samples === 1 ? t('booking.sample', 'sample').toLowerCase() : t('booking.samples', 'samples').toLowerCase()})`
-                                          : t('per_hour', 'Per Hour')}
+                                          ? `${t('equipment.per_sample', 'Per Sample')} (${booking.num_samples} ${booking.num_samples === 1 ? t('booking.sample', 'sample').toLowerCase() : t('booking.samples', 'samples').toLowerCase()})`
+                                          : t('equipment.per_hour', 'Per Hour')}
                                     </span>
                                  </div>
                               </div>
@@ -344,7 +344,7 @@ export default function BookingDetailsModal({
                                  <div className="space-y-0.5 min-w-0">
                                     <span className="block text-xs text-secondary font-semibold">{t('booking.payment_method', 'Payment Method')}</span>
                                     <span className="text-sm font-bold text-primary block">
-                                       {booking.booking_method === 'CREDIT' ? (t('lims_credit') || 'Credit') : (t('payment_proof') || 'Payment Proof')}
+                                       {booking.booking_method === 'CREDIT' ? (t('booking.lims_credit') || 'Credit') : (t('booking.payment_proof') || 'Payment Proof')}
                                     </span>
                                  </div>
                               </div>
@@ -363,7 +363,7 @@ export default function BookingDetailsModal({
                                     <User className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5 min-w-0">
-                                    <span className="block text-xs text-secondary font-semibold">{t('user', 'User')}</span>
+                                    <span className="block text-xs text-secondary font-semibold">{t('common.user', 'User')}</span>
                                     <span className="text-sm font-bold text-primary block truncate">
                                        {getApplicantName(booking)}
                                     </span>
@@ -381,7 +381,7 @@ export default function BookingDetailsModal({
                                     <Layers className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5 min-w-0">
-                                    <span className="block text-xs text-secondary font-semibold">{t('user_category', 'User Category')}</span>
+                                    <span className="block text-xs text-secondary font-semibold">{t('common.user_category', 'User Category')}</span>
                                     <span className="text-sm font-bold text-primary block">{getUserRoleName(booking, t)}</span>
                                  </div>
                               </div>
@@ -649,7 +649,7 @@ export default function BookingDetailsModal({
                open={showImagePreview}
                src={resolveAssetUrl(booking.equipment.image_url)}
                alt={booking.equipment.equipment_name}
-               title={booking.equipment.equipment_name || t('image') || 'Image preview'}
+               title={booking.equipment.equipment_name || t('equipment.image') || 'Image preview'}
                onClose={() => setShowImagePreview(false)}
                zIndex="z-[120]"
             />

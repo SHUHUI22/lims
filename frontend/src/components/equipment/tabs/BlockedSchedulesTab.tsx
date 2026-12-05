@@ -585,14 +585,14 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                               type="button"
                               onClick={handleToday}
                               disabled={isCurrentWeek}
-                              title={t('jump_to_current_week', 'Jump to current week')}
+                              title={t('common.calendar.jump_to_current_week', 'Jump to current week')}
                               className={`inline-flex items-center gap-1.5 px-3.5 h-[34px] rounded-xl text-xs font-bold transition active:scale-95 shadow-2xs ${isCurrentWeek
                                  ? 'opacity-40 cursor-not-allowed bg-primary text-white'
                                  : 'bg-primary hover:bg-selected text-white cursor-pointer'
                                  }`}
                            >
                               <Calendar size={13} className="text-white shrink-0" />
-                              <span>{t('today', 'Today')}</span>
+                              <span>{t('common.calendar.today', 'Today')}</span>
                            </button>
                         </div>
 
@@ -606,8 +606,8 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                            <button
                               type="button"
                               onClick={() => shiftCalendarWeek(-1)}
-                              title={t('prev_week')}
-                              aria-label={t('prev_week')}
+                              title={t('common.calendar.prev_week')}
+                              aria-label={t('common.calendar.prev_week')}
                               className="flex h-full w-7.5 items-center justify-center rounded-lg text-white hover:bg-selected active:scale-95 cursor-pointer transition font-bold"
                            >
                               <ChevronLeft size={18} className="shrink-0" />
@@ -616,8 +616,8 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                            <button
                               type="button"
                               onClick={() => shiftCalendarWeek(1)}
-                              title={t('next_week')}
-                              aria-label={t('next_week')}
+                              title={t('common.calendar.next_week')}
+                              aria-label={t('common.calendar.next_week')}
                               className="flex h-full w-7.5 items-center justify-center rounded-lg text-white hover:bg-selected active:scale-95 cursor-pointer transition font-bold"
                            >
                               <ChevronRight size={18} className="shrink-0" />
@@ -696,11 +696,11 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                                        if (isSelected) {
                                           cellBg =
                                              'bg-emerald-100 border border-emerald-400 text-emerald-800 text-xs font-bold cursor-pointer';
-                                          label = t('selected', 'Selected');
+                                          label = t('common.calendar.selected', 'Selected');
                                        } else if (status === 'EDITING') {
                                           cellBg =
                                              'bg-light-indigo text-indigo font-bold cursor-pointer hover:bg-light-indigo/80';
-                                          label = t('previous_selected', 'Previous Selected');
+                                          label = t('common.calendar.previous_selected', 'Previous Selected');
                                        } else if (status === 'BLOCKED') {
                                           cellBg =
                                              'bg-slate-50 bg-[repeating-linear-gradient(45deg,_transparent,_transparent_5px,_rgba(148,163,184,0.14)_5px,_rgba(148,163,184,0.14)_10px)] text-slate-400 text-[11px] font-medium cursor-not-allowed';
@@ -756,7 +756,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                         ].map(({ bg, key }) => (
                            <div key={key} className="flex items-center gap-1">
                               <span className={`w-6 h-4 rounded ${bg} inline-block shrink-0`} />
-                              <span className="text-secondary">{t(key)}</span>
+                              <span className="text-secondary">{t(`common.calendar.${key}`)}</span>
                            </div>
                         ))}
                      </div>
@@ -765,7 +765,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                         {/* Selection Summary (1 row: Label and Value) */}
                         <div className="flex flex-wrap items-center gap-2">
                            <span className="text-xs font-semibold text-secondary whitespace-nowrap">
-                              {t(editingRecord ? 'new_selection_label' : 'selection_label', editingRecord ? 'New Selection:' : 'Selection:')}
+                              {t(editingRecord ? 'common.calendar.new_selection_label' : 'common.calendar.selection_label', editingRecord ? 'New Selection:' : 'Selection:')}
                            </span>
                            {selectedCalSlot ? (
                               <span className="text-xs font-bold text-primary">
@@ -786,7 +786,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                               <span className="text-xs text-secondary italic">
                                  {editingRecord
                                     ? t('equipment.click_slot_edit_prompt', 'Click an available slot to pick a new time range (or re-click the current block).')
-                                    : t('select_slot_prompt', 'No slots selected. Click available slots above.')}
+                                    : t('common.calendar.select_slot_prompt', 'No slots selected. Click available slots above.')}
                               </span>
                            )}
                         </div>
@@ -799,7 +799,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                            <textarea
                               value={calReason}
                               onChange={(e) => setCalReason(e.target.value)}
-                              placeholder={t('reason_description_placeholder', 'e.g., Scheduled equipment maintenance or lab renovation')}
+                              placeholder={t('common.reason_description_placeholder', 'e.g., Scheduled equipment maintenance or lab renovation')}
                               rows={2}
                               className="w-full rounded-xl border border-light-gray bg-white px-3.5 py-2 outline-none text-primary text-xs resize-none focus:border-primary transition"
                            />

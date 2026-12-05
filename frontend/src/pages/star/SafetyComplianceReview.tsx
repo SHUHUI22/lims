@@ -593,7 +593,7 @@ export default function SafetyComplianceReview() {
          <div className="flex h-96 flex-col items-center justify-center gap-3">
             <Loader2 className="h-10 w-10 animate-spin text-primary" />
             <p className="text-sm font-medium text-secondary">
-               {t('loading_details') || 'Loading evaluation form...'}
+               {t('common.loading_details') || 'Loading evaluation form...'}
             </p>
          </div>
       );

@@ -476,9 +476,9 @@ export default function EquipmentForm({
          case 'ACTIVE':
             return t('common.active', 'Active');
          case 'MAINTENANCE':
-            return t('maintenance', 'Maintenance');
+            return t('equipment.maintenance', 'Maintenance');
          case 'CALIBRATION':
-            return t('calibration', 'Calibration');
+            return t('equipment.calibration', 'Calibration');
          case 'IN_BREAKDOWN':
             return t('equipment.in_breakdown', 'In Breakdown');
          default:
@@ -581,7 +581,7 @@ export default function EquipmentForm({
                            <div className="grid gap-6 md:grid-cols-2">
                               <label className="block md:col-span-2">
                                  <span className="mb-2 block text-xs font-semibold text-secondary">
-                                    {t('equipment_name')} <span className="text-red">*</span>
+                                    {t('equipment.equipment_name')} <span className="text-red">*</span>
                                  </span>
                                  <input
                                     value={formValues.equipment_name}
@@ -614,7 +614,7 @@ export default function EquipmentForm({
 
                               <label className="block">
                                  <span className="mb-2 block text-xs font-semibold text-secondary">
-                                    {t('category')} <span className="text-red">*</span>
+                                    {t('equipment.category')} <span className="text-red">*</span>
                                  </span>
                                  <input
                                     value={formValues.category}
@@ -751,7 +751,7 @@ export default function EquipmentForm({
                         <div className="space-y-6">
                            <section className="space-y-4 rounded-2xl border border-light-gray bg-white p-5 shadow-sm">
                               <h3 className="text-sm font-semibold text-primary">
-                                 {t('image')}
+                                 {t('equipment.image')}
                               </h3>
 
                               {imagePreview ? (
@@ -773,9 +773,9 @@ export default function EquipmentForm({
                                           type="button"
                                           onClick={() => setShowImagePreview(true)}
                                           className="font-medium truncate hover:underline hover:text-selected text-xs text-left block min-w-0 flex-1 cursor-pointer text-primary"
-                                          title={formValues.image_file?.name || t('image')}
+                                          title={formValues.image_file?.name || t('equipment.image')}
                                        >
-                                          {formValues.image_file?.name || t('image')}
+                                          {formValues.image_file?.name || t('equipment.image')}
                                        </button>
                                     </div>
                                     {!isReadOnly && (
@@ -813,7 +813,7 @@ export default function EquipmentForm({
                                  <div className="border-2 border-dashed border-light-gray rounded-xl px-4 py-5 flex items-center justify-center gap-2.5 hover:border-primary transition relative bg-slate-50/50 cursor-pointer group">
                                     <FileUp size={20} className="text-secondary group-hover:text-primary transition-colors shrink-0" />
                                     <span className="text-sm font-semibold text-secondary group-hover:text-primary transition-colors truncate">
-                                       {t('select_or_drop_file', 'Select or drop file here')}
+                                       {t('common.select_or_drop_file', 'Select or drop file here')}
                                     </span>
                                     <input
                                        ref={imageInputRef}
@@ -882,7 +882,7 @@ export default function EquipmentForm({
                   open={showImagePreview}
                   src={imagePreview}
                   alt="Equipment preview"
-                  title={t('image') || 'Image preview'}
+                  title={t('equipment.image') || 'Image preview'}
                   onClose={() => setShowImagePreview(false)}
                />
 
@@ -946,22 +946,22 @@ export default function EquipmentForm({
 
                         <label className="block md:col-span-2">
                            <span className="mb-2 block text-xs font-semibold text-secondary">
-                              {t('charging_type')} <span className="text-red">*</span>
+                              {t('equipment.charging_type')} <span className="text-red">*</span>
                            </span>
                            <DropdownField
                               displayValue={
                                  formValues.charging_type === 'SAMPLE'
-                                    ? t('per_sample')
-                                    : t('per_hour')
+                                    ? t('equipment.per_sample')
+                                    : t('equipment.per_hour')
                               }
-                              placeholder={t('charging_type')}
+                              placeholder={t('equipment.charging_type')}
                               isOpen={chargingTypeDropdownOpen}
                               disabled={isReadOnly}
                               onToggle={() => setChargingTypeDropdownOpen((s) => !s)}
                               items={[
                                  {
                                     key: 'TIME',
-                                    label: t('per_hour'),
+                                    label: t('equipment.per_hour'),
                                     onSelect: () => {
                                        updateField('charging_type', 'TIME');
                                        setChargingTypeDropdownOpen(false);
@@ -969,7 +969,7 @@ export default function EquipmentForm({
                                  },
                                  {
                                     key: 'SAMPLE',
-                                    label: t('per_sample'),
+                                    label: t('equipment.per_sample'),
                                     onSelect: () => {
                                        updateField('charging_type', 'SAMPLE');
                                        setChargingTypeDropdownOpen(false);
@@ -983,7 +983,7 @@ export default function EquipmentForm({
                            <>
                               <label className="block">
                                  <span className="mb-2 block text-xs font-semibold text-secondary">
-                                    {t('max_samples_per_day')} <span className="text-red">*</span>
+                                    {t('equipment.max_samples_per_day')} <span className="text-red">*</span>
                                  </span>
                                  <input
                                     value={formValues.max_samples_per_day}
@@ -1073,9 +1073,9 @@ export default function EquipmentForm({
                                        <table className="w-full text-left text-sm">
                                           <thead>
                                              <tr className="border-b border-light-gray bg-field text-xs font-bold text-secondary">
-                                                <th className="px-4 py-3">{t('start_time')}</th>
-                                                <th className="px-4 py-3">{t('end_time')}</th>
-                                                <th className="px-4 py-3">{t('max_sample_capacity')}</th>
+                                                <th className="px-4 py-3">{t('common.start_time')}</th>
+                                                <th className="px-4 py-3">{t('common.end_time')}</th>
+                                                <th className="px-4 py-3">{t('equipment.max_sample_capacity')}</th>
                                                 {!isReadOnly && <th className="px-4 py-3 text-right">{t('common.actions')}</th>}
                                              </tr>
                                           </thead>
@@ -1197,7 +1197,7 @@ export default function EquipmentForm({
 
                      <label className="block">
                         <span className="mb-2 block text-xs font-semibold text-secondary">
-                           {t('item_description')} <span className="text-red">*</span>
+                           {t('equipment.item_description')} <span className="text-red">*</span>
                         </span>
                         <textarea
                            value={formValues.item_description}

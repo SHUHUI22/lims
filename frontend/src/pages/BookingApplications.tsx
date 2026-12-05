@@ -212,7 +212,7 @@ export default function BookingApplications() {
    const handleRejectSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
       if (!rejectionRemark.trim()) {
-         setRejectionError(t('reason_description_placeholder'));
+         setRejectionError(t('common.reason_description_placeholder'));
          return;
       }
       if (!rejectId) return;
@@ -569,7 +569,7 @@ export default function BookingApplications() {
                                           RM {Number(b.cost).toFixed(2)}
                                        </td>
                                        <td className="px-4 py-4 align-middle font-semibold text-xs text-primary whitespace-nowrap">
-                                          {isCredit ? t('lims_credit') : t('payment_proof')}
+                                          {isCredit ? t('booking.lims_credit') : t('booking.payment_proof')}
                                        </td>
                                        <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
                                           <span className={`inline-flex items-center justify-center font-bold w-28 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${getStatusBadgeStyle(b.status)}`}>

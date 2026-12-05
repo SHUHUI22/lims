@@ -317,7 +317,7 @@ export default function CreditConfiguration() {
    const handleDeleteRule = (rule: CreditRule) => {
       setConfirmModal({
          open: true,
-         title: t('confirm_delete'),
+         title: t('credit.confirm_delete'),
          message: t('credit.confirm_delete_rule'),
          onConfirm: async () => {
             setConfirmModal(null);
@@ -402,7 +402,7 @@ export default function CreditConfiguration() {
    const handleDeletePeriod = (period: AcademicPeriod) => {
       setConfirmModal({
          open: true,
-         title: t('confirm_delete'),
+         title: t('credit.confirm_delete'),
          message: t('credit.confirm_delete_period'),
          onConfirm: async () => {
             setConfirmModal(null);
@@ -663,7 +663,7 @@ export default function CreditConfiguration() {
    const handleDeleteApprover = (row: { stage_id: string; stage_approver_id: string; faculty_name: string }) => {
       setConfirmModal({
          open: true,
-         title: t('confirm_delete'),
+         title: t('credit.confirm_delete'),
          message: t('credit.confirm_delete_approver'),
          onConfirm: async () => {
             setConfirmModal(null);
@@ -885,7 +885,7 @@ export default function CreditConfiguration() {
                         <table className="w-full text-left border-collapse">
                            <thead className="bg-field">
                               <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                                 <th className="px-6 py-3.5">{t('user_category')}</th>
+                                 <th className="px-6 py-3.5">{t('common.user_category')}</th>
                                  <th className="px-6 py-3.5">{t('credit.max_credit_limit')}</th>
                                  <th className="px-6 py-3.5">{t('credit.renewal_period')}</th>
                                  <th className="px-6 py-3.5">{t('credit.applications_per_period')}</th>
@@ -1309,7 +1309,7 @@ export default function CreditConfiguration() {
                      <div className="p-6 space-y-4 overflow-y-auto flex-1">
                         {/* Category */}
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('user_category')} <span className="text-red">*</span></label>
+                           <label className="text-sm font-semibold text-secondary">{t('common.user_category')} <span className="text-red">*</span></label>
                            <div className="relative">
                               <select
                                  value={ruleForm.user_category}

@@ -542,7 +542,7 @@ export default function CreditApplicationsManagement() {
          case 'WAITING':
          default:
             return {
-               label: t('not_started', 'Not started'),
+               label: t('common.not_started', 'Not started'),
                icon: <Circle size={20} className="text-slate-300 fill-white stroke-[2.5] shrink-0 z-10 bg-white" />,
                badgeClass: 'text-secondary font-medium text-xs',
             };
@@ -733,7 +733,7 @@ export default function CreditApplicationsManagement() {
                         <UserCheck size={20} />
                      </div>
                      <div className="min-w-0">
-                        <span className="text-xs font-semibold text-secondary block">{t('user_category', 'User Category')}</span>
+                        <span className="text-xs font-semibold text-secondary block">{t('common.user_category', 'User Category')}</span>
                         <span className="text-sm font-bold text-primary truncate block">
                            {formatUserCategory(
                               (currentActiveApp as any).credit_rule?.user_category ||
@@ -866,7 +866,7 @@ export default function CreditApplicationsManagement() {
                         </div>
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('supervisor_name_req', 'Supervisor / Principal Investigator (PI) Full Name')}
+                              {t('common.supervisor_name_req', 'Supervisor / Principal Investigator (PI) Full Name')}
                            </label>
                            <input
                               type="text"
@@ -1008,7 +1008,7 @@ export default function CreditApplicationsManagement() {
                                              />
                                              <div>
                                                 <span className="font-semibold">
-                                                   {t('remark', 'Remarks')}:{' '}
+                                                   {t('common.remark', 'Remarks')}:{' '}
                                                 </span>
                                                 <span
                                                    className={

@@ -434,7 +434,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
                               <div className="border-2 border-dashed border-light-gray rounded-xl px-4 py-3.5 flex items-center justify-center gap-2 hover:border-primary transition relative bg-slate-50/50 cursor-pointer group">
                                  <FileUp size={18} className="text-secondary group-hover:text-primary transition-colors shrink-0" />
                                  <span className="text-xs font-semibold text-secondary group-hover:text-primary transition-colors truncate">
-                                    {t('select_or_drop_file', 'Select or drop file here')}
+                                    {t('common.select_or_drop_file', 'Select or drop file here')}
                                  </span>
                                  <input
                                     ref={fileInputRef}

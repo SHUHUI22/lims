@@ -47,7 +47,7 @@ export default function EquipmentDetails() {
             }
          } catch (err: any) {
             if (mounted) {
-               setError(getApiErrorMessage(t, err, 'unable_to_load_equipment'));
+               setError(getApiErrorMessage(t, err, 'equipment.unable_to_load_equipment'));
             }
          } finally {
             if (mounted) {
@@ -121,9 +121,9 @@ export default function EquipmentDetails() {
          case 'ACTIVE':
             return t('common.active', 'Active');
          case 'MAINTENANCE':
-            return t('maintenance', 'Maintenance');
+            return t('equipment.maintenance', 'Maintenance');
          case 'CALIBRATION':
-            return t('calibration', 'Calibration');
+            return t('equipment.calibration', 'Calibration');
          case 'IN_BREAKDOWN':
             return t('equipment.in_breakdown', 'In Breakdown');
          default:
@@ -151,7 +151,7 @@ export default function EquipmentDetails() {
          <div className="flex h-full flex-col items-center justify-center space-y-4">
             <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-red-700 shadow-sm max-w-md">
                <h2 className="text-lg font-bold mb-2">{t('common.error')}</h2>
-               <p className="text-sm">{error || t('unable_to_load_equipment')}</p>
+               <p className="text-sm">{error || t('equipment.unable_to_load_equipment')}</p>
             </div>
             <button
                onClick={() => navigate('/equipment-management')}
@@ -389,7 +389,7 @@ export default function EquipmentDetails() {
             open={showImagePreview}
             src={resolveAssetUrl(equipment.image_url)}
             alt={equipment.equipment_name}
-            title={t('image') || 'Image preview'}
+            title={t('equipment.image') || 'Image preview'}
             onClose={() => setShowImagePreview(false)}
          />
 
