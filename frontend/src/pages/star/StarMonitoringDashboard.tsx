@@ -275,7 +275,7 @@ export default function StarMonitoringDashboard() {
       if (isCompleted) {
          return (
             <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border border-primary/20 bg-blue/80 text-primary whitespace-nowrap">
-               {t('booking.status_completed', 'Completed')}
+               {t('common.status_completed', 'Completed')}
             </span>
          );
       }
@@ -860,7 +860,7 @@ export default function StarMonitoringDashboard() {
                   <option value="SELF_AUDIT">{t('star.stage_2_self_audit', 'Stage 2: 10-Element Audit')}</option>
                   <option value="VERIFICATION_AUDIT">{t('star.stage_3_audit_verification', 'Stage 3: Audit Verification')}</option>
                   <option value="COMMITTEE_DECISION">{t('star.stage_4_committee_decision', 'Stage 4: Committee Decision')}</option>
-                  <option value="COMPLETED">{t('booking.status_completed', 'Completed')}</option>
+                  <option value="COMPLETED">{t('common.status_completed', 'Completed')}</option>
                   <option value="EXPIRED">{t('common.expired', 'Expired')}</option>
                </select>
                <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
@@ -950,7 +950,7 @@ export default function StarMonitoringDashboard() {
                      <thead>
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
                            <th className="pl-6 pr-4 py-4 w-16 text-left">#</th>
-                           <th className="px-4 py-4">{t('star.th_lab_info', 'Laboratory')}</th>
+                           <th className="px-4 py-4">{t('common.laboratory', 'Laboratory')}</th>
                            <th className="px-4 py-4 text-center">{t('credit.stage', 'Stage')}</th>
                            <th className="px-4 py-4 text-center">
                               {t('star.th_rating', 'Star Rating')}

@@ -317,7 +317,7 @@ export default function CreditConfiguration() {
    const handleDeleteRule = (rule: CreditRule) => {
       setConfirmModal({
          open: true,
-         title: t('credit.confirm_delete'),
+         title: t('common.confirm_delete'),
          message: t('credit.confirm_delete_rule'),
          onConfirm: async () => {
             setConfirmModal(null);
@@ -402,7 +402,7 @@ export default function CreditConfiguration() {
    const handleDeletePeriod = (period: AcademicPeriod) => {
       setConfirmModal({
          open: true,
-         title: t('credit.confirm_delete'),
+         title: t('common.confirm_delete'),
          message: t('credit.confirm_delete_period'),
          onConfirm: async () => {
             setConfirmModal(null);
@@ -663,7 +663,7 @@ export default function CreditConfiguration() {
    const handleDeleteApprover = (row: { stage_id: string; stage_approver_id: string; faculty_name: string }) => {
       setConfirmModal({
          open: true,
-         title: t('credit.confirm_delete'),
+         title: t('common.confirm_delete'),
          message: t('credit.confirm_delete_approver'),
          onConfirm: async () => {
             setConfirmModal(null);
@@ -890,7 +890,7 @@ export default function CreditConfiguration() {
                                  <th className="px-6 py-3.5">{t('credit.renewal_period')}</th>
                                  <th className="px-6 py-3.5">{t('credit.applications_per_period')}</th>
                                  <th className="px-6 py-3.5">{t('credit.total_application_limit')}</th>
-                                 <th className="px-6 py-3.5 text-right">{t('credit.actions')}</th>
+                                 <th className="px-6 py-3.5 text-right">{t('common.actions')}</th>
                               </tr>
                            </thead>
                            <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
@@ -911,7 +911,7 @@ export default function CreditConfiguration() {
                                           </span>
                                        ) : (
                                           <span className="bg-light-indigo/20 text-indigo px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap">
-                                             {rule.validity_type === 'STUDY_PERIOD' ? t('credit.not_applicable') : t('credit.no_overall_limit')}
+                                             {rule.validity_type === 'STUDY_PERIOD' ? t('common.not_applicable') : t('credit.no_overall_limit')}
                                           </span>
                                        )}
                                     </td>
@@ -1100,8 +1100,8 @@ export default function CreditConfiguration() {
                                  <th className="px-6 py-3.5">{t('credit.workflow')}</th>
                                  <th className="px-6 py-3.5 whitespace-nowrap min-w-[110px]">{t('credit.stage')}</th>
                                  <th className="px-6 py-3.5">{t('credit.position')}</th>
-                                 <th className="px-6 py-3.5">{t('credit.approver_name_email')}</th>
-                                 <th className="px-6 py-3.5 text-right">{t('credit.actions')}</th>
+                                 <th className="px-6 py-3.5">{t('credit.approver')}</th>
+                                 <th className="px-6 py-3.5 text-right">{t('common.actions')}</th>
                               </tr>
                            </thead>
                            <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
@@ -1215,7 +1215,7 @@ export default function CreditConfiguration() {
                                  <th className="px-6 py-3.5">{t('credit.start_date')}</th>
                                  <th className="px-6 py-3.5">{t('credit.end_date')}</th>
                                  <th className="px-6 py-3.5">{t('common.status')}</th>
-                                 <th className="px-6 py-3.5 text-right">{t('credit.actions')}</th>
+                                 <th className="px-6 py-3.5 text-right">{t('common.actions')}</th>
                               </tr>
                            </thead>
                            <tbody className="divide-y divide-light-gray/60 text-xs text-primary">
@@ -1410,7 +1410,7 @@ export default function CreditConfiguration() {
                            <input
                               type="number"
                               step="1"
-                              placeholder={ruleForm.validity_type === 'STUDY_PERIOD' ? t('credit.not_applicable') : '50'}
+                              placeholder={ruleForm.validity_type === 'STUDY_PERIOD' ? t('common.not_applicable') : '50'}
                               disabled={ruleForm.isLifetimeGrantsUnlimited || ruleForm.validity_type === 'STUDY_PERIOD'}
                               required={!ruleForm.isLifetimeGrantsUnlimited && ruleForm.validity_type !== 'STUDY_PERIOD'}
                               value={ruleForm.validity_type === 'STUDY_PERIOD' ? '' : ruleForm.max_lifetime_grants}
@@ -1697,7 +1697,7 @@ export default function CreditConfiguration() {
                                     }}
                                     className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
                                  >
-                                    <option value="">{t('credit.select_faculty')}</option>
+                                    <option value="">{t('common.select_faculty')}</option>
                                     {dbFaculties.map((faculty) => (
                                        <option key={faculty.faculty_id} value={faculty.faculty_name}>
                                           {faculty.faculty_name}
@@ -1757,7 +1757,7 @@ export default function CreditConfiguration() {
                                        }}
                                        className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
                                     >
-                                       <option value="">{t('credit.select_department')}</option>
+                                       <option value="">{t('common.select_department')}</option>
                                        {availableDepartments.map((dept) => (
                                           <option key={dept.department_id} value={dept.department_name}>
                                              {dept.department_name}
@@ -1839,7 +1839,7 @@ export default function CreditConfiguration() {
                                                 : 'bg-primary text-white hover:bg-selected shadow-xs'
                                                 }`}
                                           >
-                                             {isSelected ? t('credit.selected_staff') : t('credit.select_staff_btn')}
+                                             {isSelected ? t('credit.selected_staff') : t('common.select')}
                                           </button>
                                        </div>
                                     );

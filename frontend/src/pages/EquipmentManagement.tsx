@@ -233,7 +233,7 @@ export default function EquipmentManagement() {
                         setFilterStatus(e.target.value);
                         setPage(1);
                      }}
-                     aria-label={t('equipment.filter_by_status')}
+                     aria-label={t('common.filter_by_status')}
                      className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                   >
                      <option value="ALL">{t('common.all_statuses', 'All Statuses')}</option>
@@ -303,7 +303,7 @@ export default function EquipmentManagement() {
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
                            <th className="px-6 py-3.5">{t('equipment.equipment_name')}</th>
                            <th className="px-4 py-3.5">{t('equipment.category')}</th>
-                           {isSuperAdmin && <th className="px-4 py-3.5">{t('lab.lab', 'Lab')}</th>}
+                           {isSuperAdmin && <th className="px-4 py-3.5">{t('common.lab', 'Lab')}</th>}
                            <th className="px-4 py-3.5">{t('equipment.assigned_pic', 'Assigned PIC')}</th>
                            <th className="px-4 py-3.5 text-center">{t('common.status')}</th>
                            <th className="px-6 py-3.5 text-right">{t('common.actions')}</th>

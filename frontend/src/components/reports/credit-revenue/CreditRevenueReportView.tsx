@@ -122,11 +122,11 @@ export const CreditRevenueReportView: React.FC<CreditRevenueReportViewProps> = (
       if (filteredRecords.length === 0) return;
 
       const headers = [
-         t('booking.table_user'),
+         t('common.user'),
          t('reports.user_email'),
          t('common.faculty'),
          t('common.department'),
-         t('reports.user_category'),
+         t('common.user_category'),
          t('reports.total_allocated_rm'),
          t('reports.total_used_rm'),
          t('reports.remaining_balance_rm'),
@@ -266,10 +266,10 @@ export const CreditRevenueReportView: React.FC<CreditRevenueReportViewProps> = (
             );
 
             const tableHeaders = [
-               t('booking.table_user'),
+               t('common.user'),
                t('common.faculty'),
                t('common.department'),
-               t('reports.user_category'),
+               t('common.user_category'),
                t('reports.total_allocated_rm'),
                t('reports.total_used_rm'),
                t('reports.remaining_balance_rm'),
@@ -724,10 +724,10 @@ export const CreditRevenueReportView: React.FC<CreditRevenueReportViewProps> = (
                   <table className="w-full text-left border-collapse">
                      <thead>
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                           <th className="px-4 py-4">{t('booking.table_user')}</th>
+                           <th className="px-4 py-4">{t('common.user')}</th>
                            <th className="px-4 py-4">{t('common.faculty')}</th>
                            <th className="px-4 py-4">{t('common.department')}</th>
-                           <th className="px-4 py-4 text-center">{t('reports.user_category')}</th>
+                           <th className="px-4 py-4 text-center">{t('common.user_category')}</th>
                            <th className="px-4 py-4 text-right">{t('reports.total_allocated_rm')}</th>
                            <th className="px-4 py-4 text-right">{t('reports.total_used_rm')}</th>
                            <th className="px-4 py-4 text-right">{t('reports.remaining_balance_rm')}</th>

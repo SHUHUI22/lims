@@ -220,7 +220,7 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
                                  <span
                                     className={`inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${record.status === 'COMPLETED' ? 'bg-light-green border-green/20 text-green' : 'bg-light-yellow border-yellow/20 text-yellow'}`}
                                  >
-                                    {record.status === 'COMPLETED' ? t('equipment.completed', 'Completed') : t('equipment.scheduled', 'Scheduled')}
+                                    {record.status === 'COMPLETED' ? t('common.status_completed', 'Completed') : t('equipment.scheduled', 'Scheduled')}
                                  </span>
                               </td>
                               <td className="px-6 py-3.5 align-middle text-right whitespace-nowrap">
@@ -340,7 +340,7 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
                                  onChange={(e) => setFormStatus(e.target.value as any)}
                                  className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
                               >
-                                 <option value="COMPLETED">{t('equipment.completed', 'Completed')}</option>
+                                 <option value="COMPLETED">{t('common.status_completed', 'Completed')}</option>
                                  <option value="SCHEDULED">{t('equipment.scheduled', 'Scheduled')}</option>
                               </select>
                               <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">

@@ -413,7 +413,7 @@ function ManageLabs() {
    return (
       <div className="space-y-4 flex-1 flex flex-col">
          <div>
-            <h1 className="text-3xl font-bold text-primary">{t('lab.manage_labs')}</h1>
+            <h1 className="text-3xl font-bold text-primary">{t('nav.manage_labs')}</h1>
 
             <p className="mt-2 text-secondary">{t('lab.manage_labs_message')}</p>
          </div>
@@ -627,7 +627,7 @@ function ManageLabs() {
                                  className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer disabled:bg-field disabled:cursor-not-allowed"
                               >
                                  <option value="" disabled className="text-secondary">
-                                    {facultyLoading ? t('lab.loading_faculties') : t('lab.select_faculty')}
+                                    {facultyLoading ? t('lab.loading_faculties') : t('common.select_faculty')}
                                  </option>
                                  {faculties.map((faculty) => (
                                     <option
@@ -664,7 +664,7 @@ function ManageLabs() {
                                        ? t('lab.select_faculty_first')
                                        : departmentLoading
                                           ? t('lab.loading_departments')
-                                          : t('lab.select_department')}
+                                          : t('common.select_department')}
                                  </option>
                                  {departments.map((dept) => (
                                     <option

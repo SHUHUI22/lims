@@ -154,11 +154,11 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
                <table className="w-full text-left border-collapse">
                   <thead>
                      <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                        <th className="px-6 py-3.5 whitespace-nowrap">{t('equipment.booking_ref')}</th>
+                        <th className="px-6 py-3.5 whitespace-nowrap">{t('booking.booking_id')}</th>
                         <th className="px-4 py-3.5">{t('common.user')}</th>
                         <th className="px-4 py-3.5 whitespace-nowrap">{t('common.date')}</th>
                         <th className="px-4 py-3.5 whitespace-nowrap">{t('booking.session_time')}</th>
-                        <th className="px-4 py-3.5 whitespace-nowrap">{t('equipment.checked_in_at') || 'Checked In At'}</th>
+                        <th className="px-4 py-3.5 whitespace-nowrap">{t('booking.checked_in_at') || 'Checked In At'}</th>
                         <th className="px-6 py-3.5 text-right whitespace-nowrap">{t('equipment.duration_hours')}</th>
                      </tr>
                   </thead>

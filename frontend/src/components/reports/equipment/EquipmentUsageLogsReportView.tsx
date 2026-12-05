@@ -87,14 +87,14 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
       if (filteredRecords.length === 0) return;
 
       const headers = [
-         t('reports.date'),
+         t('common.date'),
          t('reports.time'),
-         t('reports.laboratory'),
+         t('common.laboratory'),
          t('equipment.equipment'),
-         t('booking.booking_ref'),
-         t('booking.table_user'),
+         t('booking.booking_id'),
+         t('common.user'),
          t('reports.user_email'),
-         t('reports.hours'),
+         t('common.hours'),
       ];
 
       const rows = filteredRecords.map((r) => [
@@ -188,7 +188,7 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
          doc.setFont('helvetica', 'bold');
          const periodFormatted = `${formatDateFullMonth(metadata.dateFrom)} - ${formatDateFullMonth(metadata.dateTo)}`;
          const equipText = resolvedNames.equipment ? `   |   ${t('equipment.equipment')}: ${resolvedNames.equipment}` : '';
-         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('reports.laboratory')}: ${resolvedNames.lab}${equipText}   |   ${t('reports.period')}: ${periodFormatted}`;
+         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('common.laboratory')}: ${resolvedNames.lab}${equipText}   |   ${t('reports.period')}: ${periodFormatted}`;
          doc.text(paramText, margin + 4, 33.5);
 
          // Wait brief moment to ensure all SVG charts and labels are settled
@@ -230,13 +230,13 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
             );
 
             const tableHeaders = [
-               t('reports.date'),
+               t('common.date'),
                t('reports.time'),
-               t('reports.laboratory'),
+               t('common.laboratory'),
                t('equipment.equipment'),
-               t('booking.booking_ref'),
-               t('booking.table_user'),
-               t('reports.hours'),
+               t('booking.booking_id'),
+               t('common.user'),
+               t('common.hours'),
             ];
 
             const tableData = filteredRecords.map((r) => [
@@ -360,7 +360,7 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
                <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs">
                   <p className="text-sm font-semibold text-secondary">{t('reports.total_utilization')}</p>
                   <p className="mt-1 text-2xl font-black text-primary">
-                     {data.summary.total_utilization_hours.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} {t('reports.hours')}
+                     {data.summary.total_utilization_hours.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} {t('common.hours')}
                   </p>
                   <p className="text-xs text-secondary mt-0.5">{t('reports.total_equipment_usage_duration')}</p>
                </div>
@@ -629,13 +629,13 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
                   <table className="w-full text-left border-collapse">
                      <thead>
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                           <th className="px-4 py-4">{t('reports.date')}</th>
+                           <th className="px-4 py-4">{t('common.date')}</th>
                            <th className="px-4 py-4">{t('reports.time')}</th>
-                           <th className="px-4 py-4">{t('reports.laboratory')}</th>
+                           <th className="px-4 py-4">{t('common.laboratory')}</th>
                            <th className="px-4 py-4">{t('equipment.equipment')}</th>
-                           <th className="px-4 py-4">{t('booking.booking_ref')}</th>
-                           <th className="px-4 py-4">{t('booking.table_user')}</th>
-                           <th className="px-4 py-4 text-center">{t('reports.hours')}</th>
+                           <th className="px-4 py-4">{t('booking.booking_id')}</th>
+                           <th className="px-4 py-4">{t('common.user')}</th>
+                           <th className="px-4 py-4 text-center">{t('common.hours')}</th>
                         </tr>
                      </thead>
                      {/* On screen view (paginated) */}

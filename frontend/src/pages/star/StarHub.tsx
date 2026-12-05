@@ -701,7 +701,7 @@ export default function StarHub() {
                            {t('star.assigned_audits_banner_title', 'Assigned Audit Verifications')}
                         </h3>
                         <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-field border border-light-gray text-[10.5px] font-black text-primary tabular-nums shadow-2xs">
-                           {assignedAudits.length} {assignedAudits.length === 1 ? t('star.lab_singular', 'Laboratory') : t('star.lab_plural', 'Laboratories')}
+                           {assignedAudits.length} {assignedAudits.length === 1 ? t('common.laboratory', 'Laboratory') : t('star.lab_plural', 'Laboratories')}
                         </span>
                      </div>
                      <div className="flex flex-wrap items-center gap-1.5 text-xs">
@@ -891,7 +891,7 @@ export default function StarHub() {
                         <span className="text-secondary font-normal whitespace-normal sm:whitespace-nowrap">
                            &mdash; {t('star.requested_by_prefix', 'requested by')}{' '}
                            <strong className="text-primary font-semibold">
-                              {selectedLab.reaudit_requester_name || t('star.super_admin', 'Super Admin')}
+                              {selectedLab.reaudit_requester_name || t('roles.super_admin', 'Super Admin')}
                            </strong>
                            {selectedLab.reaudit_requested_at && (
                               <>
@@ -936,7 +936,7 @@ export default function StarHub() {
                               <span className="font-normal text-secondary">
                                  &mdash; {t('star.requested_by_prefix', 'requested by')}{' '}
                                  <strong className="text-primary font-medium">
-                                    {snap.submitter?.full_name || t('star.super_admin', 'Super Admin')}
+                                    {snap.submitter?.full_name || t('roles.super_admin', 'Super Admin')}
                                  </strong>
                                  {(snap.reaudit_requested_at || snap.submitted_at) && (
                                     <>

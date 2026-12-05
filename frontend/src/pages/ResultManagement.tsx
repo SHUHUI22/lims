@@ -190,7 +190,7 @@ export default function ResultManagement() {
          setStatusModal({
             open: true,
             type: 'success',
-            title: t('results.delete_successful'),
+            title: t('common.delete_successful'),
             message: t('results.delete_success_msg'),
          });
          void loadData();
@@ -198,7 +198,7 @@ export default function ResultManagement() {
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('results.delete_failed'),
+            title: t('common.delete_failed'),
             message: err.response?.data?.message || t('results.failed_delete_result'),
          });
       } finally {
@@ -440,7 +440,7 @@ export default function ResultManagement() {
                            <span>{t('results.survey_response')}</span>
                            {activeBooking.survey_response ? (
                               <span className="inline-flex items-center justify-center font-bold bg-light-green text-green px-2.5 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
-                                 {t('results.completed')}
+                                 {t('common.status_completed')}
                               </span>
                            ) : (
                               <span className="inline-flex items-center justify-center font-bold bg-light-yellow text-yellow px-2.5 py-1.5 leading-none rounded-full text-xs border border-yellow/20 whitespace-nowrap">
@@ -469,7 +469,7 @@ export default function ResultManagement() {
                                     <Hash className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5">
-                                    <span className="block text-xs text-secondary font-semibold">{t('booking.booking_ref')}</span>
+                                    <span className="block text-xs text-secondary font-semibold">{t('booking.booking_id')}</span>
                                     <button
                                        type="button"
                                        onClick={() => setDetailBooking(activeBooking)}
@@ -487,7 +487,7 @@ export default function ResultManagement() {
                                     <User className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5">
-                                    <span className="block text-xs text-secondary font-semibold">{t('booking.table_user')}</span>
+                                    <span className="block text-xs text-secondary font-semibold">{t('common.user')}</span>
                                     <span className="text-sm font-bold text-primary block">
                                        {activeBooking.user?.full_name || 'N/A'}{' '}
                                        {activeBooking.user?.email && (
@@ -666,7 +666,7 @@ export default function ResultManagement() {
                                              <div className="border-2 border-dashed border-light-gray rounded-xl px-4 py-5 flex items-center justify-center gap-2.5 hover:border-primary transition relative bg-slate-50/50 cursor-pointer group">
                                                 <FileUp size={20} className="text-secondary group-hover:text-primary transition-colors shrink-0" />
                                                 <span className="text-sm font-semibold text-secondary group-hover:text-primary transition-colors truncate">
-                                                   {t('results.select_or_drop_file')}
+                                                   {t('common.select_or_drop_file')}
                                                 </span>
                                                 <input
                                                    type="file"
@@ -994,7 +994,7 @@ export default function ResultManagement() {
                {/* Page Header */}
                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div>
-                     <h1 className="text-3xl font-bold text-primary">{t('results.result_management')}</h1>
+                     <h1 className="text-3xl font-bold text-primary">{t('nav.result_management')}</h1>
                      <p className="mt-1.5 text-secondary">
                         {t('results.result_management_subtitle')}
                      </p>
@@ -1121,7 +1121,7 @@ export default function ResultManagement() {
                         className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                      >
                         <option value="ALL">{t('results.all_survey_status')}</option>
-                        <option value="COMPLETED">{t('results.completed')}</option>
+                        <option value="COMPLETED">{t('common.status_completed')}</option>
                         <option value="NOT_COMPLETED">{t('results.not_completed')}</option>
                      </select>
                      <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
@@ -1241,8 +1241,8 @@ export default function ResultManagement() {
                         <table className="w-full text-left border-collapse">
                            <thead>
                               <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                                 <th className="px-4 py-4">{t('booking.booking_ref')}</th>
-                                 <th className="px-4 py-4">{t('booking.table_user')}</th>
+                                 <th className="px-4 py-4">{t('booking.booking_id')}</th>
+                                 <th className="px-4 py-4">{t('common.user')}</th>
                                  <th className="px-4 py-4">{t('booking.table_equipment_lab')}</th>
                                  <th className="px-4 py-4">{t('booking.session_date_time')}</th>
                                  <th className="px-4 py-4 text-center">{t('results.classification')}</th>
@@ -1320,7 +1320,7 @@ export default function ResultManagement() {
                                     <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
                                        {b.survey_response ? (
                                           <span className="inline-flex items-center justify-center font-bold bg-light-green text-green min-w-32 px-4 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
-                                             {t('results.completed')}
+                                             {t('common.status_completed')}
                                           </span>
                                        ) : (
                                           <span className="inline-flex items-center justify-center font-bold bg-light-yellow text-yellow min-w-32 px-4 py-1.5 leading-none rounded-full text-xs border border-yellow/20 whitespace-nowrap">

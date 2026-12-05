@@ -178,7 +178,7 @@ export default function BookingApplications() {
                setStatusModal({
                   open: true,
                   type: 'success',
-                  title: t('booking.delete_success_title'),
+                  title: t('common.delete_successful'),
                   message: t('booking.delete_success_msg'),
                   onClose: () => loadApplications(),
                });
@@ -187,7 +187,7 @@ export default function BookingApplications() {
                setStatusModal({
                   open: true,
                   type: 'error',
-                  title: t('booking.delete_failed_title'),
+                  title: t('common.delete_failed'),
                   message: getApiErrorMessage(t, err, 'booking.booking_action_failed'),
                });
             } finally {
@@ -393,13 +393,13 @@ export default function BookingApplications() {
                            className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                         >
                            <option value="ALL">{t('common.all_statuses', 'All Statuses')}</option>
-                           <option value="PENDING">{t('booking.status_pending', 'Pending')}</option>
-                           <option value="APPROVED">{t('booking.status_approved', 'Approved')}</option>
-                           <option value="COMPLETED">{t('booking.status_completed', 'Completed')}</option>
-                           <option value="NO_SHOW">{t('booking.status_no_show', 'No Show')}</option>
-                           <option value="CANCELLED">{t('booking.status_cancelled', 'Cancelled')}</option>
-                           <option value="REJECTED">{t('booking.status_rejected', 'Rejected')}</option>
-                           <option value="EXPIRED">{t('booking.status_expired', 'Expired')}</option>
+                           <option value="PENDING">{t('common.status_pending', 'Pending')}</option>
+                           <option value="APPROVED">{t('common.status_approved', 'Approved')}</option>
+                           <option value="COMPLETED">{t('common.status_completed', 'Completed')}</option>
+                           <option value="NO_SHOW">{t('common.status_no_show', 'No Show')}</option>
+                           <option value="CANCELLED">{t('common.status_cancelled', 'Cancelled')}</option>
+                           <option value="REJECTED">{t('common.status_rejected', 'Rejected')}</option>
+                           <option value="EXPIRED">{t('common.status_expired', 'Expired')}</option>
                         </select>
                         <span className="absolute inset-y-0 right-2.5 flex items-center text-secondary pointer-events-none">
                            <ChevronDown size={14} />
@@ -508,8 +508,8 @@ export default function BookingApplications() {
                         <table className="w-full text-left border-collapse">
                            <thead>
                               <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                                 <th className="px-4 py-4">{t('booking.booking_ref') || 'Booking ID'}</th>
-                                 <th className="px-4 py-4">{t('booking.table_user') || 'User'}</th>
+                                 <th className="px-4 py-4">{t('booking.booking_id') || 'Booking ID'}</th>
+                                 <th className="px-4 py-4">{t('common.user') || 'User'}</th>
                                  <th className="px-4 py-4">{t('booking.table_equipment_lab') || 'Equipment & Lab'}</th>
                                  <th className="px-4 py-4">{t('booking.session_date_time') || 'Session Date & Time'}</th>
                                  <th className="px-4 py-4">{t('booking.cost')}</th>
@@ -569,11 +569,11 @@ export default function BookingApplications() {
                                           RM {Number(b.cost).toFixed(2)}
                                        </td>
                                        <td className="px-4 py-4 align-middle font-semibold text-xs text-primary whitespace-nowrap">
-                                          {isCredit ? t('booking.lims_credit') : t('booking.payment_proof')}
+                                          {isCredit ? t('common.credit') : t('booking.payment_proof')}
                                        </td>
                                        <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
                                           <span className={`inline-flex items-center justify-center font-bold w-28 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${getStatusBadgeStyle(b.status)}`}>
-                                             {t('booking.status_' + b.status.toLowerCase(), b.status)}
+                                             {t('common.status_' + b.status.toLowerCase(), b.status)}
                                           </span>
                                        </td>
                                        <td className="px-4 py-4 align-middle text-center whitespace-nowrap">

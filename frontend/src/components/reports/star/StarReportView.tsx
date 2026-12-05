@@ -326,7 +326,7 @@ const formatResponseTitleCase = (val: string | null | undefined, t: TranslateFn,
    const upper = val.toUpperCase().trim();
    if (upper === 'YES') return t('reports.yes');
    if (upper === 'NO') return t('reports.no');
-   if (upper === 'N/A' || upper === 'NA') return t('reports.na');
+   if (upper === 'N/A' || upper === 'NA') return t('common.not_applicable');
    return val.charAt(0).toUpperCase() + val.slice(1).toLowerCase();
 };
 
@@ -334,7 +334,7 @@ const formatStatusTitleCase = (status: string | null | undefined, t: TranslateFn
    if (!status || status === '-' || status === '—') return fallback;
    const upper = status.toUpperCase().trim();
    if (upper === 'OPEN') return t('star.rtp_card_open');
-   if (upper === 'COMPLETED') return t('booking.status_completed');
+   if (upper === 'COMPLETED') return t('common.status_completed');
    if (upper === 'VERIFIED') return t('star.status_verified');
    return status
       .replace(/_/g, ' ')
@@ -690,7 +690,7 @@ export default function StarReportView({
       if (data.view_mode === 'ALL_LABS' && allLabsData) {
          if (filteredAllLabsRecords.length === 0) return;
          const headers = [
-            t('reports.laboratory'),
+            t('common.laboratory'),
             t('common.faculty'),
             t('reports.cycle_year'),
             t('reports.current_stage_status'),
@@ -824,14 +824,14 @@ export default function StarReportView({
                      ],
                      [
                         { text: t('reports.total_original_list'), index: 3 },
-                        { text: t('reports.na') },
+                        { text: t('common.not_applicable') },
                         { text: t('reports.total_after_na') },
                         { text: t('reports.yes') },
                         { text: t('reports.pct_yes') },
                         { text: t('reports.rating') },
                         { text: t('reports.contribution_rating') },
                         { text: t('reports.total_original_list') },
-                        { text: t('reports.na') },
+                        { text: t('common.not_applicable') },
                         { text: t('reports.total_after_na') },
                         { text: t('reports.yes') },
                         { text: t('reports.pct_yes') },
@@ -922,7 +922,7 @@ export default function StarReportView({
                   name: t('star.stage_4_name'),
                   headers: [t('reports.field'), t('reports.value')],
                   rows: [
-                     [t('reports.laboratory'), singleLabData.lab_profile.lab_name],
+                     [t('common.laboratory'), singleLabData.lab_profile.lab_name],
                      [t('common.faculty'), singleLabData.lab_profile.faculty_name],
                      [t('common.department'), singleLabData.lab_profile.department_name],
                      [t('common.location'), singleLabData.lab_profile.location],
@@ -1019,7 +1019,7 @@ export default function StarReportView({
          doc.setFontSize(7.5);
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
-         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('reports.laboratory')}: ${resolvedNames.lab}   |   ${t('reports.audit_cycle_year')}: ${resolvedNames.cycleYear}`;
+         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('common.laboratory')}: ${resolvedNames.lab}   |   ${t('reports.audit_cycle_year')}: ${resolvedNames.cycleYear}`;
          doc.text(paramText, margin + 4, 33.5);
 
          await new Promise((resolve) => setTimeout(resolve, 100));
@@ -1205,7 +1205,7 @@ export default function StarReportView({
             doc.text(t('reports.records_matching_filter', { count: allLabsData.records.length }), margin, 21);
 
             const tableHeaders = [
-               t('reports.laboratory'),
+               t('common.laboratory'),
                t('common.faculty'),
                t('reports.cycle_year'),
                t('reports.current_stage_status'),
@@ -1690,8 +1690,8 @@ export default function StarReportView({
                   { content: t('reports.audit_verification'), colSpan: 7, styles: { halign: 'center', fontStyle: 'bold' } },
                ];
                const summaryRow2 = [
-                  t('reports.total_original_list'), t('reports.na'), t('reports.total_after_na'), t('reports.yes'), t('reports.pct_yes'), t('reports.rating'), t('reports.contribution_rating'),
-                  t('reports.total_original_list'), t('reports.na'), t('reports.total_after_na'), t('reports.yes'), t('reports.pct_yes'), t('reports.rating'), t('reports.contribution_rating'),
+                  t('reports.total_original_list'), t('common.not_applicable'), t('reports.total_after_na'), t('reports.yes'), t('reports.pct_yes'), t('reports.rating'), t('reports.contribution_rating'),
+                  t('reports.total_original_list'), t('common.not_applicable'), t('reports.total_after_na'), t('reports.yes'), t('reports.pct_yes'), t('reports.rating'), t('reports.contribution_rating'),
                ];
 
                const summaryData: any[][] = singleLabData.audit_summary.elements.map((el) => [
@@ -1959,7 +1959,7 @@ export default function StarReportView({
       if (upper === 'N/A' || upper === 'NA') {
          return (
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-secondary border border-slate-200">
-               {t('reports.na')}
+               {t('common.not_applicable')}
             </span>
          );
       }
@@ -1980,7 +1980,7 @@ export default function StarReportView({
       if (upper === 'COMPLETED') {
          return (
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-light-teal text-teal border border-teal/20">
-               {t('booking.status_completed')}
+               {t('common.status_completed')}
             </span>
          );
       }
@@ -2276,7 +2276,7 @@ export default function StarReportView({
                         <table className="w-full text-left border-collapse">
                            <thead>
                               <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                                 <th className="px-4 py-4">{t('reports.laboratory')}</th>
+                                 <th className="px-4 py-4">{t('common.laboratory')}</th>
                                  <th className="px-4 py-4">{t('common.faculty')}</th>
                                  <th className="px-4 py-4 text-center">{t('reports.cycle_year')}</th>
                                  <th className="px-4 py-4 text-center">{t('reports.current_stage_status')}</th>
@@ -3046,14 +3046,14 @@ export default function StarReportView({
                               </tr>
                               <tr className="bg-field text-secondary text-[10px] border-b border-light-gray">
                                  <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('reports.total_original_list')}</th>
-                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('reports.na')}</th>
+                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('common.not_applicable')}</th>
                                  <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('reports.total_after_na')}</th>
                                  <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('reports.yes')}</th>
                                  <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('reports.pct_yes')}</th>
                                  <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('reports.rating')}</th>
                                  <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('reports.contribution_rating')}</th>
                                  <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('reports.total_original_list')}</th>
-                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('reports.na')}</th>
+                                 <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('common.not_applicable')}</th>
                                  <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('reports.total_after_na')}</th>
                                  <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('reports.yes')}</th>
                                  <th className="px-2.5 py-3 text-center border-r border-light-gray font-semibold">{t('reports.pct_yes')}</th>

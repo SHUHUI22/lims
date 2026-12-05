@@ -233,7 +233,7 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                     )}
                                     {labAnswer === 'N/A' && (
                                        <span className="inline-flex items-center justify-center font-bold text-secondary bg-slate-100 px-2.5 py-1.5 leading-none rounded-full text-xs border border-slate-200 whitespace-nowrap">
-                                          <span>{t('reports.na', 'N/A')}</span>
+                                          <span>{t('common.not_applicable', 'N/A')}</span>
                                        </span>
                                     )}
                                     {!labAnswer && (
@@ -300,7 +300,7 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                        )}
                                        {auditorAnswer === 'N/A' && (
                                           <span className="inline-flex items-center justify-center font-bold text-secondary bg-slate-100 px-2.5 py-1.5 leading-none rounded-full text-xs border border-slate-200 whitespace-nowrap">
-                                             <span>{t('reports.na', 'N/A')}</span>
+                                             <span>{t('common.not_applicable', 'N/A')}</span>
                                           </span>
                                        )}
                                        {!auditorAnswer && (
@@ -388,7 +388,7 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                              title="N/A (Not Applicable)"
                                           >
                                              <MinusCircle size={13} />
-                                             <span>{t('reports.na', 'N/A')}</span>
+                                             <span>{t('common.not_applicable', 'N/A')}</span>
                                           </button>
                                        </div>
                                     </div>

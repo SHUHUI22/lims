@@ -59,7 +59,7 @@ const LoginExternal = () => {
          </div>
 
          <div className="p-8">
-            <p className="text-center text-secondary mb-6">{t('auth.welcome_back')}</p>
+            <p className="text-center text-secondary mb-6">{t('common.welcome_back')}</p>
 
             {/* Error message */}
             {errorMessage && (

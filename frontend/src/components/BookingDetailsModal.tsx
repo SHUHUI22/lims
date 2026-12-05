@@ -222,7 +222,7 @@ export default function BookingDetailsModal({
                                  </span>
                                  <div>
                                     <span className={`inline-flex items-center justify-center font-bold px-3 py-1 leading-none rounded-full text-xs border whitespace-nowrap shadow-2xs ${getStatusBadgeStyle(booking.status)}`}>
-                                       {t('booking.status_' + booking.status.toLowerCase(), booking.status)}
+                                       {t('common.status_' + booking.status.toLowerCase(), booking.status)}
                                     </span>
                                  </div>
                               </div>
@@ -344,7 +344,7 @@ export default function BookingDetailsModal({
                                  <div className="space-y-0.5 min-w-0">
                                     <span className="block text-xs text-secondary font-semibold">{t('booking.payment_method', 'Payment Method')}</span>
                                     <span className="text-sm font-bold text-primary block">
-                                       {booking.booking_method === 'CREDIT' ? (t('booking.lims_credit') || 'Credit') : (t('booking.payment_proof') || 'Payment Proof')}
+                                       {booking.booking_method === 'CREDIT' ? (t('common.credit') || 'Credit') : (t('booking.payment_proof') || 'Payment Proof')}
                                     </span>
                                  </div>
                               </div>
@@ -403,7 +403,7 @@ export default function BookingDetailsModal({
                                     <UserCheck className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5 min-w-0">
-                                    <span className="block text-xs text-secondary font-semibold">{t('booking.supervisor_req', 'Supervisor')}</span>
+                                    <span className="block text-xs text-secondary font-semibold">{t('common.supervisor', 'Supervisor')}</span>
                                     {(() => {
                                        const raw = booking.supervisor || '';
                                        const match = raw.match(/^(.*?)\s*\(([^)]+)\)$/);
@@ -438,7 +438,7 @@ export default function BookingDetailsModal({
                                        <Receipt className="h-5 w-5 text-secondary" />
                                     </div>
                                     <div className="space-y-1.5 flex-1 min-w-0">
-                                       <span className="block text-xs text-secondary font-semibold">{t('booking.payment_receipt_req', 'Payment Proof')}</span>
+                                       <span className="block text-xs text-secondary font-semibold">{t('booking.payment_proof', 'Payment Proof')}</span>
                                        {(() => {
                                           const proof = parsePaymentProof(booking.payment_proof_url);
                                           if (!proof) {
@@ -576,7 +576,7 @@ export default function BookingDetailsModal({
                                     <div className="space-y-1 flex-1 min-w-0">
                                        <span className="block text-xs text-secondary font-semibold">{t('booking.rejected_at', 'Rejected At')}</span>
                                        <span className="text-sm font-bold text-primary block font-mono">
-                                          {booking.rejected_at ? formatDatetime(booking.rejected_at) : t('booking.status_rejected', 'Rejected')}
+                                          {booking.rejected_at ? formatDatetime(booking.rejected_at) : t('common.status_rejected', 'Rejected')}
                                        </span>
                                        {getFormattedRemark(booking.remark, booking.status, t) && (
                                           <div className="text-xs bg-light-red/30 border border-red/20 rounded-lg p-2 mt-1 leading-relaxed h-[4.15rem] overflow-y-auto thin-scrollbar break-words">
@@ -610,7 +610,7 @@ export default function BookingDetailsModal({
                                     <div className="space-y-1 flex-1 min-w-0">
                                        <span className="block text-xs text-secondary font-semibold">{t('booking.expired_at', 'Expired At')}</span>
                                        <span className="text-sm font-bold text-primary block font-mono">
-                                          {booking.expired_at ? formatDatetime(booking.expired_at) : t('booking.status_expired', 'Expired')}
+                                          {booking.expired_at ? formatDatetime(booking.expired_at) : t('common.status_expired', 'Expired')}
                                        </span>
                                        {getFormattedRemark(booking.remark, booking.status, t) && (
                                           <div className="text-xs bg-slate-100 border border-slate-200 rounded-lg p-2 mt-1 leading-relaxed h-[4.15rem] overflow-y-auto thin-scrollbar break-words">

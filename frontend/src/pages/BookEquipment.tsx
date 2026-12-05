@@ -1505,7 +1505,7 @@ export default function BookEquipment() {
                      </div>
                      <div className="flex items-center gap-1.5">
                         <span className="w-6 h-4 rounded border border-slate-200 bg-slate-50 bg-[repeating-linear-gradient(45deg,_transparent,_transparent_3px,_rgba(148,163,184,0.18)_3px,_rgba(148,163,184,0.18)_6px)] inline-block shrink-0" />
-                        <span className="text-secondary">{t('booking.unavailable')}</span>
+                        <span className="text-secondary">{t('common.calendar.unavailable')}</span>
                      </div>
                      <div className="flex items-center gap-1.5">
                         <span className="w-6 h-4 rounded border border-emerald-400 bg-emerald-100 inline-block shrink-0" />
@@ -1535,7 +1535,7 @@ export default function BookEquipment() {
                         disabled={!selectedSlot}
                         className={`px-6 py-2.5 rounded-xl font-bold text-sm shadow-xs transition bg-yellow text-primary ${selectedSlot ? 'hover:bg-light-yellow active:scale-95 cursor-pointer' : 'opacity-50 cursor-not-allowed'}`}
                      >
-                        {t('booking.next_step')}
+                        {t('common.next')}
                      </button>
                   </div>
                </div>
@@ -1707,7 +1707,7 @@ export default function BookEquipment() {
                      {/* Research Title */}
                      <div className="space-y-2">
                         <label className="block text-xs text-secondary font-semibold">
-                           {t('common.research_title_req')} <span className="text-red">*</span>
+                           {t('common.research_project_title')} <span className="text-red">*</span>
                         </label>
                         <input
                            required
@@ -1751,7 +1751,7 @@ export default function BookEquipment() {
                                     onClick={handleClearSupervisor}
                                     className="text-xs font-bold text-secondary hover:text-red hover:bg-light-red/30 px-3 py-1.5 rounded-lg border border-light-gray transition cursor-pointer shrink-0"
                                  >
-                                    {t('common.change_supervisor', 'Change')}
+                                    {t('common.change', 'Change')}
                                  </button>
                               </div>
                            ) : (
@@ -1809,7 +1809,7 @@ export default function BookEquipment() {
                                                    </div>
                                                 </div>
                                                 <span className="text-xs font-semibold text-primary group-hover:text-selected opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                                                   {t('booking.select', 'Select')} &rarr;
+                                                   {t('common.select', 'Select')} &rarr;
                                                 </span>
                                              </button>
                                           ))}
@@ -1820,7 +1820,7 @@ export default function BookEquipment() {
                                           profile?.department ?? undefined
                                        ).length === 0 && (
                                              <div className="p-4 text-center text-xs text-secondary font-medium">
-                                                {t('booking.no_matching_people_found', 'No matching people found')}
+                                                {t('common.no_matching_people_found', 'No matching people found')}
                                              </div>
                                           )}
                                     </div>
@@ -1943,7 +1943,7 @@ export default function BookEquipment() {
                                     </div>
                                     <div className="flex items-center gap-2 min-w-0">
                                        <span className="text-xs font-bold text-primary truncate">
-                                          {t('credit.credit')}
+                                          {t('common.credit')}
                                        </span>
                                        {!isCreditSufficient && (
                                           <span className="inline-flex items-center justify-center font-bold px-2 py-0.5 leading-none rounded-full text-xs border whitespace-nowrap bg-light-red text-red border-red/20 shrink-0">
@@ -2056,7 +2056,7 @@ export default function BookEquipment() {
                      {bookingMethod === 'PAYMENT_PROOF' && (
                         <div className="space-y-2">
                            <label className="block text-xs text-secondary font-semibold">
-                              {t('booking.payment_receipt_req')} <span className="text-red">*</span>
+                              {t('booking.payment_proof')} <span className="text-red">*</span>
                            </label>
                            {paymentProof ? (
                               <div className="flex items-center justify-between gap-2 rounded-xl border border-primary/20 bg-field/60 hover:bg-white hover:border-primary/40 px-3 py-2.5 text-xs text-primary transition shadow-2xs">

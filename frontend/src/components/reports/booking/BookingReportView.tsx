@@ -90,17 +90,17 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
          case 'APPROVED':
             return t('common.status_approved');
          case 'COMPLETED':
-            return t('booking.status_completed');
+            return t('common.status_completed');
          case 'PENDING':
             return t('common.status_pending');
          case 'CANCELLED':
-            return t('booking.status_cancelled');
+            return t('common.status_cancelled');
          case 'REJECTED':
             return t('common.status_rejected');
          case 'EXPIRED':
             return t('common.expired');
          case 'NO_SHOW':
-            return t('booking.status_no_show');
+            return t('common.status_no_show');
          default:
             return status;
       }
@@ -137,14 +137,14 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
       if (filteredRecords.length === 0) return;
 
       const headers = [
-         t('booking.booking_ref'),
-         t('reports.date'),
+         t('booking.booking_id'),
+         t('common.date'),
          t('reports.time'),
-         t('reports.laboratory'),
+         t('common.laboratory'),
          t('equipment.equipment'),
-         t('booking.table_user'),
+         t('common.user'),
          t('reports.user_email'),
-         t('reports.hours'),
+         t('common.hours'),
          t('reports.cost_rm'),
          t('booking.payment_method'),
          t('common.status'),
@@ -243,7 +243,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
          const periodFormatted = `${formatDateFullMonth(metadata.dateFrom)} - ${formatDateFullMonth(metadata.dateTo)}`;
-         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('reports.laboratory')}: ${resolvedNames.lab}   |   ${t('equipment.equipment')}: ${resolvedNames.equipment}   |   ${t('reports.period')}: ${periodFormatted}`;
+         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('common.laboratory')}: ${resolvedNames.lab}   |   ${t('equipment.equipment')}: ${resolvedNames.equipment}   |   ${t('reports.period')}: ${periodFormatted}`;
          doc.text(paramText, margin + 4, 33.5);
 
          // Wait brief moment to ensure all SVG charts and labels are settled
@@ -285,13 +285,13 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
             );
 
             const tableHeaders = [
-               t('booking.booking_ref'),
-               t('reports.date'),
+               t('booking.booking_id'),
+               t('common.date'),
                t('reports.time'),
-               t('reports.laboratory'),
+               t('common.laboratory'),
                t('equipment.equipment'),
-               t('booking.table_user'),
-               t('reports.hours'),
+               t('common.user'),
+               t('common.hours'),
                t('reports.cost_rm'),
                t('booking.method'),
                t('common.status'),
@@ -306,7 +306,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                r.user_email ? `${r.user}\n${r.user_email}` : r.user,
                r.hours.toFixed(1),
                `RM ${Number(r.cost).toFixed(2)}`,
-               r.method === 'CREDIT' ? t('reports.credit') : t('booking.payment_receipt_req'),
+               r.method === 'CREDIT' ? t('common.credit') : t('booking.payment_proof'),
                formatStatusTitleCase(r.status),
             ]);
 
@@ -433,7 +433,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
 
                {/* Card 2: Completed */}
                <div className="rounded-2xl border border-light-gray bg-white p-5 shadow-xs">
-                  <p className="text-sm font-semibold text-secondary">{t('booking.status_completed')}</p>
+                  <p className="text-sm font-semibold text-secondary">{t('common.status_completed')}</p>
                   <p className="mt-1 text-2xl font-black text-teal">
                      {data.summary.completed}
                   </p>
@@ -712,14 +712,14 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                                           <div className="flex items-center justify-between gap-4 text-slate-600">
                                              <span className="flex items-center gap-1.5">
                                                 <span className="w-2 h-2 rounded-full bg-[#003366]" />
-                                                <span>{t('reports.credit')}:</span>
+                                                <span>{t('common.credit')}:</span>
                                              </span>
                                              <span className="font-semibold text-primary">RM {credit.toFixed(2)}</span>
                                           </div>
                                           <div className="flex items-center justify-between gap-4 text-slate-600">
                                              <span className="flex items-center gap-1.5">
                                                 <span className="w-2 h-2 rounded-full bg-[#f57c00]" />
-                                                <span>{t('booking.payment_receipt_req')}:</span>
+                                                <span>{t('booking.payment_proof')}:</span>
                                              </span>
                                              <span className="font-semibold text-primary">RM {paymentProof.toFixed(2)}</span>
                                           </div>
@@ -733,12 +733,12 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                               />
                               <Legend
                                  wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }}
-                                 formatter={(val) => (val === 'credit' || val === 'Credit' || val === t('reports.credit') ? t('reports.credit') : val === 'payment_proof' || val === 'Payment Proof' || val === t('booking.payment_receipt_req') ? t('booking.payment_receipt_req') : val)}
+                                 formatter={(val) => (val === 'credit' || val === 'Credit' || val === t('common.credit') ? t('common.credit') : val === 'payment_proof' || val === 'Payment Proof' || val === t('booking.payment_proof') ? t('booking.payment_proof') : val)}
                               />
                               <Line
                                  type="monotone"
                                  dataKey="credit"
-                                 name={t('reports.credit')}
+                                 name={t('common.credit')}
                                  stroke="#003366"
                                  strokeWidth={2.5}
                                  dot={{ r: 3.5, fill: '#003366' }}
@@ -748,7 +748,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                               <Line
                                  type="monotone"
                                  dataKey="payment_proof"
-                                 name={t('booking.payment_receipt_req')}
+                                 name={t('booking.payment_proof')}
                                  stroke="#f57c00"
                                  strokeWidth={2.5}
                                  dot={{ r: 3.5, fill: '#f57c00' }}
@@ -796,13 +796,13 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                   <table className="w-full text-left border-collapse">
                      <thead>
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                           <th className="px-4 py-4">{t('booking.booking_ref')}</th>
-                           <th className="px-4 py-4">{t('reports.date')}</th>
+                           <th className="px-4 py-4">{t('booking.booking_id')}</th>
+                           <th className="px-4 py-4">{t('common.date')}</th>
                            <th className="px-4 py-4">{t('reports.time')}</th>
-                           <th className="px-4 py-4">{t('reports.laboratory')}</th>
+                           <th className="px-4 py-4">{t('common.laboratory')}</th>
                            <th className="px-4 py-4">{t('equipment.equipment')}</th>
-                           <th className="px-4 py-4">{t('booking.table_user')}</th>
-                           <th className="px-4 py-4 text-center">{t('reports.hours')}</th>
+                           <th className="px-4 py-4">{t('common.user')}</th>
+                           <th className="px-4 py-4 text-center">{t('common.hours')}</th>
                            <th className="px-4 py-4 text-right">{t('reports.cost_rm')}</th>
                            <th className="px-4 py-4 text-center">{t('booking.method')}</th>
                            <th className="px-4 py-4 text-center">{t('common.status')}</th>
@@ -850,7 +850,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                                        : 'bg-light-yellow text-amber-800 border border-yellow/30'
                                        }`}
                                  >
-                                    {r.method === 'CREDIT' ? t('reports.credit') : t('booking.payment_receipt_req')}
+                                    {r.method === 'CREDIT' ? t('common.credit') : t('booking.payment_proof')}
                                  </span>
                               </td>
                               <td className="px-4 py-4 align-middle text-center whitespace-nowrap">
@@ -908,7 +908,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                                        : 'bg-light-yellow text-amber-800 border border-yellow/30'
                                        }`}
                                  >
-                                    {r.method === 'CREDIT' ? t('reports.credit') : t('booking.payment_receipt_req')}
+                                    {r.method === 'CREDIT' ? t('common.credit') : t('booking.payment_proof')}
                                  </span>
                               </td>
                               <td className="px-4 py-4 align-middle text-center whitespace-nowrap">

@@ -69,7 +69,7 @@ const Dashboard = () => {
    const displayName = user?.full_name?.trim();
    const welcomeText = displayName
       ? t('dashboard.welcome_message', { name: displayName })
-      : t('dashboard.welcome_back');
+      : t('common.welcome_back');
    const isAdmin = user?.role ? ADMIN_ROLES.includes(user.role) : false;
    const isExternalUser = user?.role === 'EXTERNAL_USER';
    const showCredits = !isExternalUser;
@@ -320,7 +320,7 @@ const Dashboard = () => {
          },
          {
             type: 'external_user',
-            name: t('dashboard.external_user'),
+            name: t('roles.external_user'),
             count: userDistributionData.breakdown?.external ?? 0,
             percentage:
                userDistributionData.total > 0
@@ -373,7 +373,7 @@ const Dashboard = () => {
                               onChange={(e) => setSelectedLab(e.target.value)}
                               className="bg-white border border-light-gray rounded-xl px-4 py-2 pr-10 font-extrabold text-primary focus:outline-none focus:border-primary cursor-pointer shadow-sm appearance-none text-base"
                            >
-                              <option value="ALL">{t('dashboard.all_lab')}</option>
+                              <option value="ALL">{t('lab.all_labs')}</option>
                               {labs.map((lab) => (
                                  <option key={lab.lab_id} value={lab.lab_id}>
                                     {lab.lab_name}
@@ -861,7 +861,7 @@ const Dashboard = () => {
                   className="bg-white/10 hover:bg-white/15 border border-white/20 rounded-2xl p-5 flex flex-col items-start transition-all active:scale-95 duration-200 relative z-10 shrink-0 group hover:shadow-lg"
                >
                   <span className="text-xs text-white font-bold uppercase tracking-wider flex items-center gap-1.5 mb-1">
-                     <CreditCard size={14} /> {t('dashboard.available_credit')}
+                     <CreditCard size={14} /> {t('credit.available_credit')}
                   </span>
                   <div className="flex items-baseline gap-1">
                      <span className="text-3xl font-black text-yellow">
@@ -874,11 +874,11 @@ const Dashboard = () => {
                   </div>
                   {credits.is_expired ? (
                      <span className="text-xs text-slate-300 font-medium mt-1">
-                        {t('dashboard.amount_expired', 'RM {{amount}} expired', { amount: Number(credits.expired_amount || 0).toFixed(2) })}
+                        {t('credit.amount_expired', 'RM {{amount}} expired', { amount: Number(credits.expired_amount || 0).toFixed(2) })}
                      </span>
                   ) : Number(credits.pending_hold) > 0 ? (
                      <span className="text-xs text-slate-300 font-medium mt-1">
-                        {t('dashboard.amount_on_hold', 'RM {{amount}} on hold', { amount: Number(credits.pending_hold).toFixed(2) })}
+                        {t('credit.amount_on_hold', 'RM {{amount}} on hold', { amount: Number(credits.pending_hold).toFixed(2) })}
                      </span>
                   ) : null}
                </Link>
@@ -1024,7 +1024,7 @@ const Dashboard = () => {
                                                 size={10}
                                                 className="text-secondary shrink-0"
                                              />
-                                             {isCredit ? t('booking.lims_credit') : t('booking.payment_proof')}
+                                             {isCredit ? t('common.credit') : t('booking.payment_proof')}
                                           </div>
                                        </div>
 

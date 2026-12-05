@@ -690,7 +690,7 @@ export default function SelfAuditPage() {
                      {/* N/A */}
                      <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-white text-secondary text-xs font-bold leading-none border border-light-gray whitespace-nowrap">
                         <span className="w-1.5 h-1.5 rounded-full bg-secondary/60 shrink-0" />
-                        <span className="font-medium text-secondary">{t('reports.na', 'N/A')}:</span>
+                        <span className="font-medium text-secondary">{t('common.not_applicable', 'N/A')}:</span>
                         <span className="text-primary">{liveStats.na}</span>
                      </div>
 
@@ -962,7 +962,7 @@ export default function SelfAuditPage() {
                      {t('reports.yes', 'Yes')} ({liveStats.yes})
                   </option>
                   <option value="N/A">
-                     {t('reports.na', 'N/A')} ({liveStats.na})
+                     {t('common.not_applicable', 'N/A')} ({liveStats.na})
                   </option>
                </select>
                <span className="absolute inset-y-0 right-3 flex items-center text-secondary pointer-events-none">
@@ -1179,7 +1179,7 @@ export default function SelfAuditPage() {
 
                   <div className="rounded-2xl border border-light-gray bg-field p-4 space-y-2 text-xs text-left">
                      <div className="flex justify-between py-1 border-b border-light-gray">
-                        <span className="text-secondary">{t('star.th_lab_info', 'Laboratory')}:</span>
+                        <span className="text-secondary">{t('common.laboratory', 'Laboratory')}:</span>
                         <span className="font-bold text-primary">{data.lab.lab_name}</span>
                      </div>
                      <div className="flex justify-between py-1 border-b border-light-gray">

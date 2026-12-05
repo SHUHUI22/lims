@@ -251,7 +251,7 @@ export const AssignedAuditsPage: React.FC = () => {
                      <thead>
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
                            <th className="pl-6 pr-4 py-4 w-16 text-left">#</th>
-                           <th className="px-4 py-4">{t('star.th_lab_info', 'Laboratory')}</th>
+                           <th className="px-4 py-4">{t('common.laboratory', 'Laboratory')}</th>
                            <th className="px-4 py-4 text-center">{t('star.th_assigned_on', 'Assigned On')}</th>
                            <th className="px-4 py-4 text-center">{t('common.status', 'Status')}</th>
                            <th className="px-4 py-4 text-center">{t('common.actions', 'Actions')}</th>

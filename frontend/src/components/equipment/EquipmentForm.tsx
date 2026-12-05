@@ -551,7 +551,7 @@ export default function EquipmentForm({
                      }`}
                >
                   <FileText size={15} className={activeTab === 'additional' ? 'text-primary' : 'text-secondary'} />
-                  <span>{t('equipment.additional_information')}</span>
+                  <span>{t('common.additional_information')}</span>
                </button>
             </div>
          </div>
@@ -652,7 +652,7 @@ export default function EquipmentForm({
 
                               <label className="block md:col-span-2">
                                  <span className="mb-2 block text-xs font-semibold text-secondary">
-                                    {t('equipment.lab_location')} <span className="text-red">*</span>
+                                    {t('common.lab')} <span className="text-red">*</span>
                                  </span>
                                  {labsLoading ? (
                                     <div className="text-sm text-secondary">

@@ -57,7 +57,7 @@ const getStatusBadgeStyle = (status: string) => {
 const formatStatusTitleCase = (status: string, t: (key: string) => string) => {
    switch (status?.toUpperCase()) {
       case 'COMPLETED':
-         return t('booking.status_completed');
+         return t('common.status_completed');
       case 'SCHEDULED':
          return t('equipment.scheduled');
       default:
@@ -130,8 +130,8 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
       if (!filteredRecords.length) return;
 
       const headers = [
-         t('reports.date'),
-         t('reports.laboratory'),
+         t('common.date'),
+         t('common.laboratory'),
          t('equipment.equipment'),
          t('equipment.maintenance_type'),
          t('equipment.performed_by'),
@@ -233,7 +233,7 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
          doc.setFont('helvetica', 'bold');
          const periodFormatted = `${formatDateFullMonth(metadata.dateFrom)} - ${formatDateFullMonth(metadata.dateTo)}`;
          const equipText = resolvedNames.equipment ? `   |   ${t('equipment.equipment')}: ${resolvedNames.equipment}` : '';
-         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('reports.laboratory')}: ${resolvedNames.lab}${equipText}   |   ${t('reports.period')}: ${periodFormatted}`;
+         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('common.laboratory')}: ${resolvedNames.lab}${equipText}   |   ${t('reports.period')}: ${periodFormatted}`;
          doc.text(paramText, margin + 4, 33.5);
 
          // Wait brief moment to ensure all SVG charts are settled
@@ -275,8 +275,8 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
             );
 
             const tableHeaders = [
-               t('reports.date'),
-               t('reports.laboratory'),
+               t('common.date'),
+               t('common.laboratory'),
                t('equipment.equipment'),
                t('equipment.maintenance_type'),
                t('equipment.performed_by'),
@@ -682,8 +682,8 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
                   <table className="w-full text-left border-collapse">
                      <thead>
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                           <th className="px-4 py-4">{t('reports.date')}</th>
-                           <th className="px-4 py-4">{t('reports.laboratory')}</th>
+                           <th className="px-4 py-4">{t('common.date')}</th>
+                           <th className="px-4 py-4">{t('common.laboratory')}</th>
                            <th className="px-4 py-4">{t('equipment.equipment')}</th>
                            <th className="px-4 py-4 text-center">{t('equipment.maintenance_type')}</th>
                            <th className="px-4 py-4">{t('equipment.performed_by')}</th>

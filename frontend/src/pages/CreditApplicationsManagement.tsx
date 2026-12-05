@@ -855,7 +855,7 @@ export default function CreditApplicationsManagement() {
                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="flex flex-col gap-2 sm:col-span-2">
                            <label className="text-sm font-semibold text-secondary">
-                              {t('credit.research_project_title', 'Research / Project Title')}
+                              {t('common.research_project_title', 'Research / Project Title')}
                            </label>
                            <input
                               type="text"
@@ -1459,7 +1459,7 @@ export default function CreditApplicationsManagement() {
                            ) : (
                               <th className="px-6 py-3.5 bg-field text-center">{t('common.status', 'Status')}</th>
                            )}
-                           <th className="px-6 py-3.5 bg-field text-center w-32">{t('credit.actions', 'Actions')}</th>
+                           <th className="px-6 py-3.5 bg-field text-center w-32">{t('common.actions', 'Actions')}</th>
                         </tr>
                      </thead>
                      <tbody className="divide-y divide-light-gray bg-white text-xs">

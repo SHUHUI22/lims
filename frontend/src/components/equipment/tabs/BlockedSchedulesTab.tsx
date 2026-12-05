@@ -470,7 +470,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                                     {formatDatetime(record.end_time)}
                                  </td>
                                  <td className="px-4 py-3.5 align-middle font-semibold text-xs text-primary max-w-xs truncate">
-                                    {record.reason || t('equipment.blocked')}
+                                    {record.reason || t('common.calendar.blocked')}
                                  </td>
                                  <td className="px-4 py-3.5 align-middle text-center whitespace-nowrap">
                                     {past ? (
@@ -704,11 +704,11 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                                        } else if (status === 'BLOCKED') {
                                           cellBg =
                                              'bg-slate-50 bg-[repeating-linear-gradient(45deg,_transparent,_transparent_5px,_rgba(148,163,184,0.14)_5px,_rgba(148,163,184,0.14)_10px)] text-slate-400 text-[11px] font-medium cursor-not-allowed';
-                                          label = t('equipment.blocked', 'Blocked');
+                                          label = t('common.calendar.blocked', 'Blocked');
                                        } else if (status === 'BOOKED') {
                                           cellBg =
                                              'bg-light-orange/60 text-orange font-bold text-[11px] cursor-not-allowed border border-orange/20';
-                                          label = t('equipment.booked', 'Booked');
+                                          label = t('common.calendar.booked', 'Booked');
                                        } else if (status === 'PAST') {
                                           cellBg = 'bg-slate-50 cursor-not-allowed';
                                        }

@@ -555,9 +555,9 @@ export default function ReportsPage() {
                         >
                            <option value="BOOKING">{t('reports.category_booking')}</option>
                            <option value="EQUIPMENT">{t('equipment.equipment')}</option>
-                           {!isLabAdmin && <option value="CREDIT_REVENUE">{t('reports.credit')}</option>}
+                           {!isLabAdmin && <option value="CREDIT_REVENUE">{t('common.credit')}</option>}
                            <option value="SURVEY">{t('reports.category_survey')}</option>
-                           <option value="STAR">{t('reports.category_star')}</option>
+                           <option value="STAR">{t('nav.star')}</option>
                         </select>
                         <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
                      </div>
@@ -615,7 +615,7 @@ export default function ReportsPage() {
                   {reportCategory !== 'CREDIT_REVENUE' && (
                      <div>
                         <label className="block text-xs font-semibold text-secondary mb-2">
-                           {t('reports.laboratory')}
+                           {t('common.laboratory')}
                         </label>
                         <div className="relative">
                            <select

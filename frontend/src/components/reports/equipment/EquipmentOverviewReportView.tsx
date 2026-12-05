@@ -95,7 +95,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
          case 'CALIBRATION':
             return t('reports.status_under_calibration');
          case 'IN_BREAKDOWN':
-            return t('reports.status_breakdown');
+            return t('equipment.breakdown');
          default:
             return status;
       }
@@ -129,7 +129,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
       const headers = [
          t('equipment.equipment'),
          t('reports.tag_no'),
-         t('reports.laboratory'),
+         t('common.laboratory'),
          t('common.status'),
          t('reports.charging_type'),
          t('reports.rate_internal'),
@@ -229,7 +229,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
          const periodFormatted = `${formatDateFullMonth(metadata.dateFrom)} - ${formatDateFullMonth(metadata.dateTo)}`;
-         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('reports.laboratory')}: ${resolvedNames.lab}   |   ${t('reports.period')}: ${periodFormatted}`;
+         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('common.laboratory')}: ${resolvedNames.lab}   |   ${t('reports.period')}: ${periodFormatted}`;
          doc.text(paramText, margin + 4, 33.5);
 
          // Wait brief moment to ensure all SVG charts and labels are settled
@@ -273,7 +273,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
             const eqTableHeaders = [
                t('equipment.equipment'),
                t('reports.tag_no'),
-               t('reports.laboratory'),
+               t('common.laboratory'),
                t('common.status'),
                t('reports.charging_type'),
                t('reports.rate_internal'),
@@ -673,7 +673,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
                            <th className="px-4 py-4">{t('equipment.equipment')}</th>
                            <th className="px-4 py-4">{t('reports.tag_no')}</th>
-                           <th className="px-4 py-4">{t('reports.laboratory')}</th>
+                           <th className="px-4 py-4">{t('common.laboratory')}</th>
                            <th className="px-4 py-4 text-center">{t('common.status')}</th>
                            <th className="px-4 py-4 text-center">{t('reports.charging_type')}</th>
                            <th className="px-4 py-4 text-right">{t('reports.rate_internal')}</th>

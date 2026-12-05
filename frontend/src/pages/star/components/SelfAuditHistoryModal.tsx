@@ -720,7 +720,7 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
                            {/* N/A */}
                            <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-white text-secondary text-xs font-bold leading-none border border-light-gray whitespace-nowrap">
                               <span className="w-1.5 h-1.5 rounded-full bg-secondary/60 shrink-0" />
-                              <span className="font-medium text-secondary">{t('reports.na', 'N/A')}:</span>
+                              <span className="font-medium text-secondary">{t('common.not_applicable', 'N/A')}:</span>
                               <span className="text-primary">{labStats.na}</span>
                            </div>
                         </div>

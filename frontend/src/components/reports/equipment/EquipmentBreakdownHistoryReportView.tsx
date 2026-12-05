@@ -114,7 +114,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
 
       const headers = [
          t('equipment.date_reported'),
-         t('reports.laboratory'),
+         t('common.laboratory'),
          t('equipment.equipment'),
          t('equipment.issue'),
          t('equipment.action_taken'),
@@ -224,7 +224,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
          doc.setFont('helvetica', 'bold');
          const periodFormatted = `${formatDateFullMonth(metadata.dateFrom)} - ${formatDateFullMonth(metadata.dateTo)}`;
          const equipText = resolvedNames.equipment ? `   |   ${t('equipment.equipment')}: ${resolvedNames.equipment}` : '';
-         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('reports.laboratory')}: ${resolvedNames.lab}${equipText}   |   ${t('reports.period')}: ${periodFormatted}`;
+         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('common.laboratory')}: ${resolvedNames.lab}${equipText}   |   ${t('reports.period')}: ${periodFormatted}`;
          doc.text(paramText, margin + 4, 33.5);
 
          // Wait brief moment to ensure all SVG charts are settled
@@ -267,7 +267,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
 
             const tableHeaders = [
                t('equipment.date_reported'),
-               t('reports.laboratory'),
+               t('common.laboratory'),
                t('equipment.equipment'),
                t('equipment.issue'),
                t('equipment.action_taken'),
@@ -752,7 +752,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
                      <thead>
                         <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
                            <th className="px-4 py-4">{t('equipment.date_reported')}</th>
-                           <th className="px-4 py-4">{t('reports.laboratory')}</th>
+                           <th className="px-4 py-4">{t('common.laboratory')}</th>
                            <th className="px-4 py-4">{t('equipment.equipment')}</th>
                            <th className="px-4 py-4">{t('equipment.issue')}</th>
                            <th className="px-4 py-4">{t('equipment.action_taken')}</th>

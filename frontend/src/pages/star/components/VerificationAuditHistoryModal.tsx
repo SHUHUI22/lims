@@ -605,7 +605,7 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                         {/* N/A */}
                         <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-white text-secondary text-xs font-bold leading-none border border-light-gray whitespace-nowrap">
                            <span className="w-1.5 h-1.5 rounded-full bg-secondary/60 shrink-0" />
-                           <span className="font-medium text-secondary">{t('reports.na', 'N/A')}:</span>
+                           <span className="font-medium text-secondary">{t('common.not_applicable', 'N/A')}:</span>
                            <span className="text-primary">{snapNa}</span>
                         </div>
 
@@ -712,7 +712,7 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                         <option value="DISCREPANCIES">{t('star.revised_title', 'Revised')} ({snapDiscrepancies})</option>
                         <option value="NO">{t('reports.no', 'No')} ({snapNo})</option>
                         <option value="YES">{t('reports.yes', 'Yes')} ({snapYes})</option>
-                        <option value="N/A">{t('reports.na', 'N/A')} ({snapNa})</option>
+                        <option value="N/A">{t('common.not_applicable', 'N/A')} ({snapNa})</option>
                      </select>
                      <span className="absolute inset-y-0 right-3 flex items-center text-secondary pointer-events-none">
                         <ChevronDown size={14} />

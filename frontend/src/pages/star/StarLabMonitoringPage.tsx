@@ -1535,7 +1535,7 @@ export default function StarLabMonitoringPage() {
                                  &mdash; {t('star.requested_by_prefix', 'requested by')}{' '}
                                  <strong className="text-primary font-semibold">
                                     {cycle.reaudit_requester_name ||
-                                       t('star.super_admin', 'Super Admin')}
+                                       t('roles.super_admin', 'Super Admin')}
                                  </strong>
                                  {cycle.reaudit_requested_at && (
                                     <>
@@ -1589,7 +1589,7 @@ export default function StarLabMonitoringPage() {
                                        &mdash; {t('star.requested_by_prefix', 'requested by')}{' '}
                                        <strong className="text-primary font-medium">
                                           {snap.submitter?.full_name ||
-                                             t('star.super_admin', 'Super Admin')}
+                                             t('roles.super_admin', 'Super Admin')}
                                        </strong>
                                        {(snap.reaudit_requested_at || snap.submitted_at) && (
                                           <>
@@ -2437,7 +2437,7 @@ export default function StarLabMonitoringPage() {
                               {/* N/A */}
                               <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-white text-secondary text-xs font-bold leading-none border border-light-gray whitespace-nowrap">
                                  <span className="w-1.5 h-1.5 rounded-full bg-secondary/60 shrink-0" />
-                                 <span className="font-medium text-secondary">{t('reports.na', 'N/A')}:</span>
+                                 <span className="font-medium text-secondary">{t('common.not_applicable', 'N/A')}:</span>
                                  <span className="text-primary">
                                     {activeSaSummary?.na_count ??
                                        selfAuditData?.summary?.na_count ??
@@ -2554,7 +2554,7 @@ export default function StarLabMonitoringPage() {
                               )
                            </option>
                            <option value="N/A">
-                              {t('reports.na', 'N/A')} (
+                              {t('common.not_applicable', 'N/A')} (
                               {activeSaSummary?.na_count ?? selfAuditData?.summary?.na_count ?? 0})
                            </option>
                         </select>
@@ -2755,7 +2755,7 @@ export default function StarLabMonitoringPage() {
                                                 </span>
                                              ) : ans === 'N/A' ? (
                                                 <span className="inline-flex items-center justify-center font-bold text-secondary bg-slate-100 px-2.5 py-1.5 leading-none rounded-full text-xs border border-slate-200 whitespace-nowrap">
-                                                   <span>{t('reports.na', 'N/A')}</span>
+                                                   <span>{t('common.not_applicable', 'N/A')}</span>
                                                 </span>
                                              ) : (
                                                 <span className="text-secondary/40 font-medium">
@@ -3178,7 +3178,7 @@ export default function StarLabMonitoringPage() {
                                     {/* N/A */}
                                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-white text-secondary text-xs font-bold leading-none border border-light-gray whitespace-nowrap">
                                        <span className="w-1.5 h-1.5 rounded-full bg-secondary/60 shrink-0" />
-                                       <span className="font-medium text-secondary">{t('reports.na', 'N/A')}:</span>
+                                       <span className="font-medium text-secondary">{t('common.not_applicable', 'N/A')}:</span>
                                        <span className="text-primary">{snapNa}</span>
                                     </div>
 
@@ -3297,7 +3297,7 @@ export default function StarLabMonitoringPage() {
                                     </option>
                                     <option value="NO">{t('reports.no', 'No')} ({snapNo})</option>
                                     <option value="YES">{t('reports.yes', 'Yes')} ({snapYes})</option>
-                                    <option value="N/A">{t('reports.na', 'N/A')} ({snapNa})</option>
+                                    <option value="N/A">{t('common.not_applicable', 'N/A')} ({snapNa})</option>
                                  </select>
                                  <span className="absolute inset-y-0 right-3 flex items-center text-secondary pointer-events-none">
                                     <ChevronDown size={14} />
@@ -3573,7 +3573,7 @@ export default function StarLabMonitoringPage() {
                                     {/* N/A */}
                                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-white text-secondary text-xs font-bold leading-none border border-light-gray whitespace-nowrap">
                                        <span className="w-1.5 h-1.5 rounded-full bg-secondary/60 shrink-0" />
-                                       <span className="font-medium text-secondary">{t('reports.na', 'N/A')}:</span>
+                                       <span className="font-medium text-secondary">{t('common.not_applicable', 'N/A')}:</span>
                                        <span className="text-primary">
                                           {verificationAuditData?.summary?.na_count ?? 0}
                                        </span>
@@ -3778,7 +3778,7 @@ export default function StarLabMonitoringPage() {
                                              {t('reports.yes', 'Yes')} ({verificationAuditData?.summary?.yes_count ?? 0})
                                           </option>
                                           <option value="N/A">
-                                             {t('reports.na', 'N/A')} ({verificationAuditData?.summary?.na_count ?? 0})
+                                             {t('common.not_applicable', 'N/A')} ({verificationAuditData?.summary?.na_count ?? 0})
                                           </option>
                                        </select>
                                        <span className="absolute inset-y-0 right-3 flex items-center text-secondary pointer-events-none">
@@ -4335,7 +4335,7 @@ export default function StarLabMonitoringPage() {
                                     className="shrink-0 text-secondary transition-colors group-hover:text-primary"
                                  />
                                  <span className="truncate text-sm font-semibold text-secondary transition-colors group-hover:text-primary">
-                                    {t('results.select_or_drop_file', 'Select or drop file here')}
+                                    {t('common.select_or_drop_file', 'Select or drop file here')}
                                  </span>
                                  <input
                                     type="file"

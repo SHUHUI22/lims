@@ -422,7 +422,7 @@ export default function Result() {
                                  <Hash className="h-5 w-5 text-secondary" />
                               </div>
                               <div className="space-y-0.5">
-                                 <span className="block text-xs text-secondary font-semibold">{t('booking.booking_ref')}</span>
+                                 <span className="block text-xs text-secondary font-semibold">{t('booking.booking_id')}</span>
                                  <button
                                     type="button"
                                     onClick={() => setDetailBooking(activeBooking)}
@@ -817,7 +817,7 @@ export default function Result() {
                   {/* Booking ID */}
                   <div className="space-y-0.5 min-w-0">
                      <span className="text-xs font-semibold text-secondary block whitespace-nowrap">
-                        {t('booking.booking_ref')}:
+                        {t('booking.booking_id')}:
                      </span>
                      <button
                         type="button"
@@ -1046,7 +1046,7 @@ export default function Result() {
                            setFilterStatus(e.target.value);
                            setPage(1);
                         }}
-                        aria-label={t('equipment.filter_by_status')}
+                        aria-label={t('common.filter_by_status')}
                         className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                      >
                         <option value="ALL">{t('common.all_statuses')}</option>
@@ -1149,7 +1149,7 @@ export default function Result() {
                         <table className="w-full text-left border-collapse">
                            <thead>
                               <tr className="bg-field border-b border-light-gray text-xs font-extrabold text-secondary">
-                                 <th className="px-4 py-4">{t('booking.booking_ref')}</th>
+                                 <th className="px-4 py-4">{t('booking.booking_id')}</th>
                                  <th className="px-4 py-4">{t('booking.table_equipment_lab')}</th>
                                  <th className="px-4 py-4">{t('booking.session_date_time')}</th>
                                  <th className="px-4 py-4 text-center">{t('common.status')}</th>

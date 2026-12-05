@@ -237,7 +237,7 @@ export const SelfAuditTable: React.FC<SelfAuditTableProps> = ({
                                           title="N/A (Not Applicable - Deducted from item count)"
                                        >
                                           <MinusCircle size={13} />
-                                          <span>{t('reports.na', 'N/A')}</span>
+                                          <span>{t('common.not_applicable', 'N/A')}</span>
                                        </button>
                                     </div>
                                  </div>

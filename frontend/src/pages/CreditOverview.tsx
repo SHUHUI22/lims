@@ -76,7 +76,7 @@ export default function CreditOverview() {
          const res = await getBookingDetails(bookingId);
          setSelectedBooking(res.data);
       } catch (err: any) {
-         setBookingDetailsError(err.response?.data?.message || t('credit.unable_to_load_bookings', 'Failed to load booking details'));
+         setBookingDetailsError(err.response?.data?.message || t('booking.unable_to_load_bookings', 'Failed to load booking details'));
       } finally {
          setLoadingBookingDetails(false);
       }
@@ -1192,7 +1192,7 @@ export default function CreditOverview() {
                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="flex flex-col gap-2 sm:col-span-2">
                            <label className="text-sm font-semibold text-secondary flex items-center gap-1">
-                              <span>{t('common.research_title_req', 'Research / Project Title')}</span>
+                              <span>{t('common.research_project_title', 'Research / Project Title')}</span>
                               <span className="text-red">*</span>
                            </label>
                            <input
@@ -1236,7 +1236,7 @@ export default function CreditOverview() {
                                     onClick={handleClearSupervisor}
                                     className="text-xs font-bold text-secondary hover:text-red hover:bg-light-red/30 px-3 py-1.5 rounded-lg border border-light-gray transition cursor-pointer shrink-0"
                                  >
-                                    {t('common.change_supervisor', 'Change')}
+                                    {t('common.change', 'Change')}
                                  </button>
                               </div>
                            ) : (
@@ -1546,7 +1546,7 @@ export default function CreditOverview() {
                      RM {totalApproved.toFixed(2)}
                   </span>
                   <span className="text-[10px] sm:text-xs text-slate-400 leading-tight flex items-center justify-center gap-1 flex-wrap">
-                     <span>{t('credit.expired_at', 'Expired At')}: {latestExpiryDate ? formatDate(latestExpiryDate) : '-'}</span>
+                     <span>{t('booking.expired_at', 'Expired At')}: {latestExpiryDate ? formatDate(latestExpiryDate) : '-'}</span>
                      {isCreditPeriodExpired && latestExpiryDate && (
                         <span className="text-red font-bold">({t('common.expired', 'Expired')})</span>
                      )}
@@ -1630,7 +1630,7 @@ export default function CreditOverview() {
                            <select
                               value={eligibilityFilter}
                               onChange={(e) => setEligibilityFilter(e.target.value as EligibilityFilter)}
-                              aria-label={t('credit.filter_by_status', 'Filter by status')}
+                              aria-label={t('common.filter_by_status', 'Filter by status')}
                               className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
                            >
                               <option value="ALL">{t('common.all_statuses', 'All Statuses')}</option>
@@ -1781,7 +1781,7 @@ export default function CreditOverview() {
                                                             </div>
 
                                                             <div className="text-xs leading-relaxed">
-                                                               <span className="font-bold text-primary mr-1.5">{t('credit.research_project_title', 'Research / Project Title')}:</span>
+                                                               <span className="font-bold text-primary mr-1.5">{t('common.research_project_title', 'Research / Project Title')}:</span>
                                                                <span className="text-secondary font-medium">{app.projectTitle || '—'}</span>
                                                             </div>
 
@@ -2067,7 +2067,7 @@ export default function CreditOverview() {
                                              )}
                                              {(tx as any).bookingId && (
                                                 <div className="text-xs text-secondary mt-1 flex items-center gap-1.5 flex-wrap">
-                                                   <span>{t('credit.booking_id_label', 'Booking ID')}:</span>
+                                                   <span>{t('booking.booking_id', 'Booking ID')}:</span>
                                                    <span
                                                       onClick={(e) => {
                                                          e.stopPropagation();

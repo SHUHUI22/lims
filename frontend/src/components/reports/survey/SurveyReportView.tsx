@@ -148,8 +148,8 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
 
       // Row 1: Category Headers (Merged across columns as in web system)
       const categoryHeaders: any[] = [
-         { text: t('booking.booking_ref'), mergeDown: 1 },
-         { text: t('reports.laboratory'), mergeDown: 1 },
+         { text: t('booking.booking_id'), mergeDown: 1 },
+         { text: t('common.laboratory'), mergeDown: 1 },
       ];
       if (serviceQuestions.length > 0) {
          categoryHeaders.push({
@@ -276,7 +276,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
          doc.setTextColor(0, 51, 102);
          doc.setFont('helvetica', 'bold');
          const periodFormatted = `${formatDateFullMonth(metadata.dateFrom)} - ${formatDateFullMonth(metadata.dateTo)}`;
-         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('reports.laboratory')}: ${resolvedNames.lab}   |   ${t('reports.period')}: ${periodFormatted}`;
+         const paramText = `${t('common.faculty')}: ${resolvedNames.faculty}   |   ${t('common.laboratory')}: ${resolvedNames.lab}   |   ${t('reports.period')}: ${periodFormatted}`;
          doc.text(paramText, margin + 4, 33.5);
 
          // Brief delay to ensure chart elements settle
@@ -319,8 +319,8 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
 
             // Two-level header
             const headerRow1: any[] = [
-               { content: t('booking.booking_ref'), rowSpan: 2, styles: { valign: 'middle', halign: 'left', fontStyle: 'bold', fillColor: [0, 51, 102], textColor: 255 } },
-               { content: t('reports.laboratory'), rowSpan: 2, styles: { valign: 'middle', halign: 'left', fontStyle: 'bold', fillColor: [0, 51, 102], textColor: 255 } },
+               { content: t('booking.booking_id'), rowSpan: 2, styles: { valign: 'middle', halign: 'left', fontStyle: 'bold', fillColor: [0, 51, 102], textColor: 255 } },
+               { content: t('common.laboratory'), rowSpan: 2, styles: { valign: 'middle', halign: 'left', fontStyle: 'bold', fillColor: [0, 51, 102], textColor: 255 } },
             ];
             if (serviceQuestions.length > 0) {
                headerRow1.push({
@@ -883,13 +883,13 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
                               rowSpan={2}
                               className="px-4 py-3.5 whitespace-nowrap min-w-[130px] border-r border-b border-light-gray align-middle text-xs font-bold text-secondary bg-field"
                            >
-                              {t('booking.booking_ref')}
+                              {t('booking.booking_id')}
                            </th>
                            <th
                               rowSpan={2}
                               className="px-4 py-3.5 whitespace-nowrap min-w-[150px] border-r border-b border-light-gray align-middle text-xs font-bold text-secondary bg-field"
                            >
-                              {t('reports.laboratory')}
+                              {t('common.laboratory')}
                            </th>
                            {serviceQuestions.length > 0 && (
                               <th

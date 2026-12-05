@@ -203,16 +203,16 @@ const Profile = () => {
             </div>
 
             <div className="space-y-5 rounded-2xl bg-white p-6 shadow-sm">
-               <h2 className="text-lg font-bold text-primary">{t('profile.additional_info')}</h2>
+               <h2 className="text-lg font-bold text-primary">{t('common.additional_information')}</h2>
 
                <div className="space-y-3 text-primary">
                   <div>
-                     <div className="text-sm font-semibold text-secondary">{t('profile.faculty')}</div>
+                     <div className="text-sm font-semibold text-secondary">{t('common.faculty')}</div>
                      <div className="font-medium">{profile?.faculty || '-'}</div>
                   </div>
 
                   <div>
-                     <div className="text-sm font-semibold text-secondary">{t('profile.department')}</div>
+                     <div className="text-sm font-semibold text-secondary">{t('common.department')}</div>
                      <div className="font-medium">{profile?.department || '-'}</div>
                   </div>
 
