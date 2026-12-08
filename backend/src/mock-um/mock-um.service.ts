@@ -156,7 +156,7 @@ export class MockUmService {
          (s) => s.email.toLowerCase() === email.trim().toLowerCase(),
       );
       if (!staff) {
-         throw new NotFoundException(`UM Staff with email '${email}' not found`);
+         throw new NotFoundException({ code: 'user_not_found' });
       }
       return staff;
    }

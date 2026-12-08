@@ -16,7 +16,7 @@ export class MockUmController {
    getUserByEmail(@Param('email') email: string) {
       const user = this.mockUmService.getUserByEmail(email);
       if (!user) {
-         throw new NotFoundException(`UM user with email '${email}' not found`);
+         throw new NotFoundException({ code: 'user_not_found' });
       }
       return user;
    }
@@ -25,7 +25,7 @@ export class MockUmController {
    getUserById(@Param('id') id: string) {
       const user = this.mockUmService.getUserByMatricOrStaffId(id);
       if (!user) {
-         throw new NotFoundException(`UM user with matric/staff ID '${id}' not found`);
+         throw new NotFoundException({ code: 'user_not_found' });
       }
       return user;
    }
