@@ -21,10 +21,12 @@ import {
 } from 'lucide-react';
 import TabLoadingSpinner from './shared/TabLoadingSpinner';
 import TabError from './shared/TabError';
+import InlineError from '../../InlineError';
 import TablePagination from './shared/TablePagination';
 import ConfirmModal from '../../ConfirmModal';
 import { getEquipmentAvailability } from '../../../services/booking';
-import { getApiErrorMessage } from '../../../utils/apiMessage';
+import { getApiErrorText, type ErrorText } from '../../../utils/apiMessage';
+import { useErrorPopup } from '../../../hooks/useErrorPopup';
 
 const PAGE_SIZE = 4;
 
@@ -90,10 +92,11 @@ export type BlockedSchedulesTabProps = {
 
 export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTabProps) {
    const { t, i18n } = useTranslation();
+   const { showActionError, showErrorMessage, errorPopup } = useErrorPopup();
    const calendarLocale = i18n.resolvedLanguage?.startsWith('ms') ? 'ms-MY' : 'en-US';
    const [history, setHistory] = useState<BlockedSchedule[]>([]);
    const [loading, setLoading] = useState(true);
-   const [error, setError] = useState<string | null>(null);
+   const [error, setError] = useState<ErrorText | null>(null);
    const [page, setPage] = useState(1);
 
    // Delete confirmation states
@@ -119,6 +122,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
 
    const [calReason, setCalReason] = useState('');
    const [calBlockError, setCalBlockError] = useState<string | null>(null);
+   const [calAvailabilityError, setCalAvailabilityError] = useState<ErrorText | null>(null);
    const [calBlockSubmitting, setCalBlockSubmitting] = useState(false);
 
    // Load availability when modal is open or week changes
@@ -129,10 +133,14 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
       const endWeekDate = new Date(mon.getTime() + 4 * 24 * 60 * 60 * 1000);
       const endWeekStr = `${endWeekDate.getFullYear()}-${pad(endWeekDate.getMonth() + 1)}-${pad(endWeekDate.getDate())}`;
       try {
+         setCalAvailabilityError(null);
          const res = await getEquipmentAvailability(equipmentId, startWeekStr, endWeekStr);
          setCalendarAvailability(res.data);
       } catch (err) {
          console.error('Failed to load availability for calendar blocker', err);
+         // no stale week: the slots must not look free when they could not be checked
+         setCalendarAvailability(null);
+         setCalAvailabilityError(getApiErrorText(err, 'booking.book.availability_load_failed'));
       }
    };
 
@@ -165,8 +173,6 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
 
    // Slot status
    const getSlotStatus = (day: Date, slotIdx: number) => {
-      if (!calendarAvailability) return 'LOADING';
-
       const slotStart = new Date(day);
       const [sh, sm] = TIME_SLOTS[slotIdx].split(':');
       slotStart.setHours(Number(sh), Number(sm), 0, 0);
@@ -176,6 +182,9 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
       if (!nextSlot) return 'PAST';
       const [eh, em] = nextSlot.split(':');
       slotEnd.setHours(Number(eh), Number(em), 0, 0);
+
+      // past slots need no availability data, so they stay greyed out even when it has not loaded
+      if (!calendarAvailability) return slotEnd < new Date() ? 'PAST' : 'LOADING';
 
       const overlapsBooking = calendarAvailability.bookings.some((b: any) => {
          const bStart = new Date(b.start_time);
@@ -298,13 +307,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
          }
          closeCalendarModal();
       } catch (err: any) {
-         setCalBlockError(
-            getApiErrorMessage(
-               t,
-               err,
-               editingRecord ? 'equipment.blocked_schedule.blocked_schedule_update_failed' : 'equipment.blocked_schedule.blocked_schedule_create_failed'
-            )
-         );
+         showActionError(err, 'common.save_failed', editingRecord ? 'equipment.blocked_schedule.blocked_schedule_update_failed' : 'equipment.blocked_schedule.blocked_schedule_create_failed');
       } finally {
          setCalBlockSubmitting(false);
       }
@@ -331,7 +334,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
    // Open for edit
    const handleEditClick = (record: BlockedSchedule) => {
       if (isPast(record.end_time)) {
-         alert(t('equipment.blocked_schedule.past_blocked_slots_cannot_edit'));
+         showErrorMessage('common.not_allowed', 'equipment.blocked_schedule.past_blocked_slots_cannot_edit');
          return;
       }
       // Navigate to the week that contains the blocked slot
@@ -357,7 +360,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
    // Delete
    const handleDeleteClick = (id: string, endTime: string) => {
       if (isPast(endTime)) {
-         alert(t('equipment.blocked_schedule.past_blocked_slots_cannot_remove'));
+         showErrorMessage('common.not_allowed', 'equipment.blocked_schedule.past_blocked_slots_cannot_remove');
          return;
       }
       setDeleteTargetId(id);
@@ -371,7 +374,8 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
          setHistory((prev) => prev.filter((item) => item.block_id !== deleteTargetId));
          setDeleteTargetId(null);
       } catch (err) {
-         alert(t('equipment.blocked_schedule.failed_remove_blocked_schedule'));
+         setDeleteTargetId(null);
+         showActionError(err, 'common.delete_failed', 'equipment.blocked_schedule.failed_remove_blocked_schedule');
       } finally {
          setIsDeleting(false);
       }
@@ -390,7 +394,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
          );
          setError(null);
       } catch (err: any) {
-         setError(t('equipment.blocked_schedule.load_failed'));
+         setError(getApiErrorText(err, 'equipment.blocked_schedule.load_failed'));
       } finally {
          setLoading(false);
       }
@@ -412,10 +416,11 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
    };
 
    if (loading) return <TabLoadingSpinner />;
-   if (error) return <TabError message={error} />;
+   if (error) return <TabError message={error} onRetry={() => void fetchHistory()} />;
 
    return (
       <div className="space-y-4">
+         {errorPopup}
          {/* Header */}
          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <h3 className="text-lg font-bold text-primary">{t('equipment.common.manage_availability')}</h3>
@@ -578,6 +583,9 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
 
                   {/* Scroll Area / Content */}
                   <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 thin-scrollbar flex flex-col min-h-0">
+                     {calAvailabilityError && (
+                        <InlineError message={calAvailabilityError} onRetry={() => void loadCalendarAvailability()} className="shrink-0" />
+                     )}
                      {/* Calendar Week Nav */}
                      <div className="relative flex items-center justify-between shrink-0 gap-3">
                         <div className="flex items-center">

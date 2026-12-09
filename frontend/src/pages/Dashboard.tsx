@@ -40,7 +40,6 @@ import {
    Calendar,
    Clock,
    History,
-   ShieldAlert,
    TrendingUp,
    ArrowRight,
    Sparkles,
@@ -50,6 +49,8 @@ import {
    ChevronRight,
    Building2,
 } from 'lucide-react';
+import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
+import LoadError from '../components/LoadError';
 
 const WEEKDAYS_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -106,7 +107,8 @@ const Dashboard = () => {
    const [equipments, setEquipments] = useState<any[]>([]);
    const [credits, setCredits] = useState<CreditDetails | null>(null);
    const [loading, setLoading] = useState(true);
-   const [error, setError] = useState('');
+   const [error, setError] = useState<ErrorText | null>(null);
+   const [reloadKey, setReloadKey] = useState(0);
    const [currentTime, setCurrentTime] = useState(new Date());
 
    useEffect(() => {
@@ -127,7 +129,7 @@ const Dashboard = () => {
    useEffect(() => {
       const fetchData = async () => {
          setLoading(true);
-         setError('');
+         setError(null);
          try {
             if (isAdmin) {
                // Load available labs once
@@ -162,13 +164,13 @@ const Dashboard = () => {
             }
          } catch (err) {
             console.error('Failed to load dashboard data', err);
-            setError(t('equipment.common.unable_to_load_equipment'));
+            setError(getApiErrorText(err, 'dashboard.load_failed'));
          } finally {
             setLoading(false);
          }
       };
       fetchData();
-   }, [isAdmin, showCredits, selectedLab]);
+   }, [isAdmin, showCredits, selectedLab, reloadKey]);
 
    const getRelativeTimeString = (targetDateStr: string, endDateStr?: string) => {
       const targetDate = new Date(targetDateStr);
@@ -373,6 +375,16 @@ const Dashboard = () => {
             fill: EQUIPMENT_HEALTH_COLORS.breakdown,
          },
       ];
+
+      // without data the metric cards and charts would show zeros as if they were real
+      if (!loading && error) {
+         return (
+            <div className="flex flex-col gap-6">
+               <h1 className="text-3xl font-bold text-primary">{t('nav.dashboard')}</h1>
+               <LoadError message={error} onRetry={() => setReloadKey((k) => k + 1)} />
+            </div>
+         );
+      }
 
       return (
          <div className="flex flex-col h-auto lg:h-[calc(100vh-110px)] min-h-0 gap-6">
@@ -908,10 +920,7 @@ const Dashboard = () => {
                <div className="h-10 w-10 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
             </div>
          ) : error ? (
-            <div className="flex h-96 flex-col items-center justify-center rounded-2xl bg-white shadow-sm text-red p-6 border border-light-gray">
-               <ShieldAlert size={48} className="mb-4 text-red" />
-               <p className="font-semibold text-lg">{error}</p>
-            </div>
+            <LoadError message={error} onRetry={() => setReloadKey((k) => k + 1)} />
          ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                {/* Left Column: Upcoming Booking + Recent Transactions */}

@@ -44,6 +44,8 @@ export type SetStageApproverPayload = {
    approver_position_code: string;
    email: string;
    full_name: string;
+   /** true when changing an existing entry (the server then allows the same person in that slot) */
+   is_edit?: boolean;
 };
 
 export const getApprovalWorkflows = () => {

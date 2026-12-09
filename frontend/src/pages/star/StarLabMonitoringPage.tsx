@@ -61,12 +61,15 @@ import ConfirmModal from '../../components/ConfirmModal';
 import { getUser } from '../../services/auth.storage';
 import RequestReauditModal from './components/RequestReauditModal';
 import { formatDate as formatLocalizedDate, formatDatetime } from '../../utils/dateUtils';
-import { apiErrorMessage, getApiErrorMessage } from '../../utils/apiMessage';
+import { getApiErrorText, type ErrorText } from '../../utils/apiMessage';
+import LoadError from '../../components/LoadError';
+import { useErrorPopup } from '../../hooks/useErrorPopup';
 
 type ActiveTab = 'SAFETY_COMPLIANCE' | 'SELF_AUDIT' | 'VERIFICATION_AUDIT' | 'COMMITTEE_DECISION' | 'RTP';
 
 export default function StarLabMonitoringPage() {
    const { t, i18n } = useTranslation();
+   const { showActionError, errorPopup } = useErrorPopup();
    const { labId } = useParams<{ labId: string }>();
    const navigate = useNavigate();
    const [searchParams, setSearchParams] = useSearchParams();
@@ -75,7 +78,8 @@ export default function StarLabMonitoringPage() {
    const [historySnapshots, setHistorySnapshots] = useState<StarAuditHistoryItem[]>([]);
    const [selectedAttempt, setSelectedAttempt] = useState<number | 'CURRENT'>('CURRENT');
    const [loading, setLoading] = useState(true);
-   const [errorMsg, setErrorMsg] = useState('');
+   const [errorMsg, setErrorMsg] = useState<ErrorText | null>(null);
+   const [reloadKey, setReloadKey] = useState(0);
 
    const currentUser = getUser();
    const isSuperAdmin = currentUser?.role === 'SUPER_ADMIN';
@@ -139,6 +143,9 @@ export default function StarLabMonitoringPage() {
    // Verification-Audit inspection state
    const [verificationAuditData, setVerificationAuditData] = useState<VerificationAuditOverviewResponse | null>(null);
    const [verificationAuditLoading, setVerificationAuditLoading] = useState(false);
+   const [selfAuditError, setSelfAuditError] = useState<ErrorText | null>(null);
+   const [verificationAuditError, setVerificationAuditError] = useState<ErrorText | null>(null);
+   const [tabReloadKey, setTabReloadKey] = useState(0);
 
    // RTP inspection modal state
    const [selectedRtp, setSelectedRtp] = useState<any | null>(null);
@@ -162,7 +169,7 @@ export default function StarLabMonitoringPage() {
       const loadOverview = async () => {
          try {
             setLoading(true);
-            setErrorMsg('');
+            setErrorMsg(null);
             const [res, historyRes] = await Promise.all([
                getSafetyComplianceOverview(labId, selectedYear),
                getAuditHistory(labId, selectedYear).catch(() => ({ data: { current_attempt: 1, snapshots: [] } })),
@@ -171,14 +178,16 @@ export default function StarLabMonitoringPage() {
             setHistorySnapshots(historyRes.data?.snapshots || []);
          } catch (err: any) {
             console.error('Failed to load lab monitoring dossier:', err);
-            setErrorMsg(apiErrorMessage(err, 'star.monitoring.load_lab_failed'));
+            // drop the previous cycle's data so it is not shown as if it were this one
+            setData(null);
+            setErrorMsg(getApiErrorText(err, 'star.monitoring.load_lab_failed'));
          } finally {
             setLoading(false);
          }
       };
 
       void loadOverview();
-   }, [labId, selectedYear, navigate]);
+   }, [labId, selectedYear, navigate, reloadKey]);
 
    const reloadData = async () => {
       if (!labId) return;
@@ -225,10 +234,12 @@ export default function StarLabMonitoringPage() {
       const loadSelfAudit = async () => {
          try {
             setSelfAuditLoading(true);
+            setSelfAuditError(null);
             const res = await getSelfAuditOverview(labId, selectedYear);
             setSelfAuditData(res.data);
          } catch (err) {
             setSelfAuditData(null);
+            setSelfAuditError(getApiErrorText(err, 'star.self_audit.load_failed'));
          } finally {
             setSelfAuditLoading(false);
          }
@@ -237,10 +248,12 @@ export default function StarLabMonitoringPage() {
       const loadVerificationAudit = async () => {
          try {
             setVerificationAuditLoading(true);
+            setVerificationAuditError(null);
             const res = await getVerificationAuditOverview(labId, selectedYear);
             setVerificationAuditData(res.data);
          } catch (err) {
             setVerificationAuditData(null);
+            setVerificationAuditError(getApiErrorText(err, 'star.verification.load_failed'));
          } finally {
             setVerificationAuditLoading(false);
          }
@@ -252,7 +265,7 @@ export default function StarLabMonitoringPage() {
          void loadSelfAudit();
          void loadVerificationAudit();
       }
-   }, [labId, activeTab, selectedYear]);
+   }, [labId, activeTab, selectedYear, tabReloadKey]);
 
    const proposedCommitteeStar = Number(verificationAuditData?.verification_audit?.star_rating || 0);
    const finalCommitteeStar = committeeDecision === 'AWARD_AS_PROPOSED'
@@ -318,7 +331,6 @@ export default function StarLabMonitoringPage() {
       if (!labId || !committeeMeetingDate) return;
       try {
          setCommitteeSubmitting(true);
-         setErrorMsg('');
          let meetingMinutes = committeeMinutesMode === 'URL' ? committeeMinutes.trim() || null : null;
          if (committeeMinutesMode === 'FILE' && committeeMinutesFile) {
             const uploaded = await uploadEvidenceFile(committeeMinutesFile, 'committee');
@@ -336,9 +348,7 @@ export default function StarLabMonitoringPage() {
          setIsCommitteeConfirmOpen(false);
          await reloadData();
       } catch (err: any) {
-         setErrorMsg(
-            getApiErrorMessage(t, err, 'star.committee.decision_failed')
-         );
+         showActionError(err, 'common.submit_failed', 'star.committee.decision_failed');
       } finally {
          setCommitteeSubmitting(false);
       }
@@ -1195,7 +1205,7 @@ export default function StarLabMonitoringPage() {
          await reloadData();
       } catch (err: any) {
          console.error('Failed to flag item as violation:', err);
-         alert(getApiErrorMessage(t, err, 'star.monitoring.flag_failed'));
+         showActionError(err, 'common.update_failed', 'star.monitoring.flag_failed');
       } finally {
          setFlaggingId(null);
       }
@@ -1225,7 +1235,7 @@ export default function StarLabMonitoringPage() {
          await reloadData();
       } catch (err: any) {
          console.error('Failed to clear violation flag:', err);
-         alert(getApiErrorMessage(t, err, 'star.monitoring.clear_flag_failed'));
+         showActionError(err, 'common.update_failed', 'star.monitoring.clear_flag_failed');
       } finally {
          setFlaggingId(null);
       }
@@ -1244,7 +1254,7 @@ export default function StarLabMonitoringPage() {
          await reloadData();
       } catch (err: any) {
          console.error('Failed to request re-audit:', err);
-         alert(getApiErrorMessage(t, err, 'star.monitoring.request_reaudit_failed'));
+         showActionError(err, 'common.request_failed', 'star.monitoring.request_reaudit_failed');
       } finally {
          setIsReauditSubmitting(false);
       }
@@ -1261,11 +1271,26 @@ export default function StarLabMonitoringPage() {
       );
    }
 
+   if (!data && errorMsg) {
+      return (
+         <LoadError message={errorMsg} onRetry={() => setReloadKey((k) => k + 1)}>
+            <button
+               type="button"
+               onClick={() => navigate('/star')}
+               className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-light-gray bg-white px-4 py-2 text-sm font-semibold text-primary transition hover:bg-field active:scale-95"
+            >
+               <ChevronLeft size={16} />
+               <span>{t('star.hub.back_to_monitoring')}</span>
+            </button>
+         </LoadError>
+      );
+   }
+
    if (!data) {
       return (
          <div className="w-full rounded-2xl bg-white p-8 text-center shadow-sm border border-light-gray">
             <ShieldAlert className="mx-auto mb-3 text-red" size={48} />
-            <h2 className="text-lg font-bold text-primary">{errorMsg || 'Laboratory record not found.'}</h2>
+            <h2 className="text-lg font-bold text-primary">Laboratory record not found.</h2>
             <button
                type="button"
                onClick={() => navigate('/star')}
@@ -1289,6 +1314,7 @@ export default function StarLabMonitoringPage() {
 
    return (
       <div className="flex flex-col gap-4 pb-4 w-full">
+         {errorPopup}
          {/* Top Header with Chevron < Back Button and Lab Information */}
          <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3">
@@ -2263,6 +2289,8 @@ export default function StarLabMonitoringPage() {
                      {t('common.loading_details') || 'Loading Self-Audit data...'}
                   </p>
                </div>
+            ) : selfAuditError ? (
+               <LoadError message={selfAuditError} onRetry={() => setTabReloadKey((k) => k + 1)} />
             ) : activeSnapshot && activeSnapshot.reaudit_stage === 'SAFETY_COMPLIANCE' ? (
                <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                   <Lock size={48} className="mb-2 opacity-40 text-primary" />
@@ -2993,6 +3021,8 @@ export default function StarLabMonitoringPage() {
                      {t('common.loading_details') || 'Loading Verification Audit data...'}
                   </p>
                </div>
+            ) : verificationAuditError || selfAuditError ? (
+               <LoadError message={(verificationAuditError || selfAuditError)!} onRetry={() => setTabReloadKey((k) => k + 1)} />
             ) : (
                (() => {
                   // 1. If viewing an archived attempt snapshot
@@ -3866,7 +3896,9 @@ export default function StarLabMonitoringPage() {
 
          {/* TAB 5: COMMITTEE DECISION (EMPTY STATE) */}
          {activeTab === 'COMMITTEE_DECISION' &&
-            (activeSnapshot ? (
+            (verificationAuditError || selfAuditError ? (
+               <LoadError message={(verificationAuditError || selfAuditError)!} onRetry={() => setTabReloadKey((k) => k + 1)} />
+            ) : activeSnapshot ? (
                <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                   <Lock size={48} className="mb-2 opacity-40 text-primary" />
                   <p className="text-lg font-bold text-secondary">

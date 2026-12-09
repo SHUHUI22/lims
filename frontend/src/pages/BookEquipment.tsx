@@ -22,7 +22,9 @@ import { resolveAssetUrl } from '../services/auth.api';
 import StatusModal from '../components/StatusModal';
 import { getMockUmStaffList, type MockUmStaff } from '../services/mockUm';
 import { getProfile, type ProfileResponse } from '../services/profile.api';
-import { getApiErrorMessage } from '../utils/apiMessage';
+import { getApiErrorMessage, getApiErrorText, type ErrorText, getApiErrorTitle } from '../utils/apiMessage';
+import LoadError from '../components/LoadError';
+import InlineError from '../components/InlineError';
 
 const STUDENT_AND_STAFF_ROLES = ['UG_STUDENT', 'PG_COURSEWORK_STUDENT', 'PG_RESEARCH_STUDENT', 'STAFF'];
 const TIME_SLOTS = [
@@ -49,7 +51,7 @@ const getFileNameFromUrl = (value?: string | null) => {
 };
 
 const fileUrlToFile = async (url: string, preferredName?: string) => {
-   const response = await fetch(`http://localhost:3000${url}`);
+   const response = await fetch(resolveAssetUrl(url));
    if (!response.ok) {
       throw new Error(`Failed to load file from ${url}`);
    }
@@ -81,6 +83,8 @@ export default function BookEquipment() {
    const [step, setStep] = useState(0);
    const [equipments, setEquipments] = useState<any[]>([]);
    const [loading, setLoading] = useState(true);
+   const [loadError, setLoadError] = useState<ErrorText | null>(null);
+   const [availabilityError, setAvailabilityError] = useState<ErrorText | null>(null);
    const [searchQuery, setSearchQuery] = useState('');
    const [selectedLabId, setSelectedLabId] = useState('');
    const [labs, setLabs] = useState<Array<{ lab_id: string; lab_name: string }>>([]);
@@ -98,6 +102,8 @@ export default function BookEquipment() {
    const [projectTitle, setProjectTitle] = useState('');
    const [supervisor, setSupervisor] = useState('');
    const [allStaffList, setAllStaffList] = useState<MockUmStaff[]>([]);
+   const [staffError, setStaffError] = useState<ErrorText | null>(null);
+   const [staffReloadKey, setStaffReloadKey] = useState(0);
    const [selectedSupervisor, setSelectedSupervisor] = useState<MockUmStaff | null>(null);
    const [supervisorSearchQuery, setSupervisorSearchQuery] = useState('');
    const [isSupervisorDropdownOpen, setIsSupervisorDropdownOpen] = useState(false);
@@ -148,6 +154,7 @@ export default function BookEquipment() {
 
    const loadEquipmentsAndCredits = async () => {
       setLoading(true);
+      setLoadError(null);
       try {
          const eqRes = await getEquipmentForBooking();
          setEquipments(eqRes.data);
@@ -237,7 +244,7 @@ export default function BookEquipment() {
             }
          }
       } catch (err) {
-         console.error('Failed to load listing or credits', err);
+         setLoadError(getApiErrorText(err, 'equipment.common.unable_to_load_equipment'));
       } finally {
          setLoading(false);
       }
@@ -259,11 +266,12 @@ export default function BookEquipment() {
          })
          .catch((err) => {
             console.error('Failed to load UM staff directory:', err);
+            if (isMounted) setStaffError(getApiErrorText(err, 'common.load_staff_directory_failed'));
          });
       return () => {
          isMounted = false;
       };
-   }, [isInternal]);
+   }, [isInternal, staffReloadKey]);
 
    // Fetch user profile for faculty filtering
    useEffect(() => {
@@ -385,10 +393,13 @@ export default function BookEquipment() {
       const startStr = `${weekDays[0].getFullYear()}-${pad(weekDays[0].getMonth() + 1)}-${pad(weekDays[0].getDate())}`;
       const endStr = `${weekDays[4].getFullYear()}-${pad(weekDays[4].getMonth() + 1)}-${pad(weekDays[4].getDate())}`;
       try {
+         setAvailabilityError(null);
          const res = await getEquipmentAvailability(selectedEquipment.equipment_id, startStr, endStr);
          setAvailability(res.data);
       } catch (err) {
-         console.error('Failed to load availability', err);
+         // drop the previous week's data so it is not shown as this week's
+         setAvailability(null);
+         setAvailabilityError(getApiErrorText(err, 'booking.book.availability_load_failed'));
       }
    };
 
@@ -483,12 +494,13 @@ export default function BookEquipment() {
    };
 
    const getSlotStatus = (day: Date, slotIdx: number) => {
-      if (!availability) return 'LOADING';
-      const { bookings, blockedSchedules } = availability;
-
       const slotStart = new Date(day);
       const [sh, sm] = TIME_SLOTS[slotIdx].split(':');
       slotStart.setHours(Number(sh), Number(sm), 0, 0);
+
+      // past slots need no availability data, so they stay greyed out even when it has not loaded
+      if (!availability) return slotStart < new Date() ? 'PAST' : 'LOADING';
+      const { bookings, blockedSchedules } = availability;
 
       const slotEnd = new Date(day);
       const [eh, em] = TIME_SLOTS[slotIdx + 1].split(':');
@@ -899,12 +911,12 @@ export default function BookEquipment() {
             });
          }
       } catch (err: any) {
+         // shown once, in the popup; the form's red box is for validation messages
          const errMsg = getApiErrorMessage(t, err, 'booking.book.booking_failed_message');
-         setFormError(errMsg);
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('booking.book.booking_failed_title'),
+            title: getApiErrorTitle(t, err, t('booking.book.booking_failed_title')),
             message: errMsg,
          });
       } finally {
@@ -971,7 +983,9 @@ export default function BookEquipment() {
             </div>
 
             {/* Equipment Grid */}
-            {filteredEquipments.length === 0 ? (
+            {loadError ? (
+               <LoadError message={loadError} onRetry={loadEquipmentsAndCredits} />
+            ) : filteredEquipments.length === 0 ? (
                <div className="flex h-64 flex-col items-center justify-center rounded-2xl bg-white shadow-sm text-secondary border border-light-gray">
                   <p className="text-lg">{t('equipment.common.no_equipment_found')}</p>
                </div>
@@ -1388,6 +1402,10 @@ export default function BookEquipment() {
                         </div>
                      </div>
 
+                     {availabilityError && (
+                        <InlineError message={availabilityError} onRetry={loadAvailability} className="mb-3 shrink-0" />
+                     )}
+
                      {/* Calendar Grid */}
                      <div className="border border-light-gray rounded-xl overflow-hidden flex-1 min-h-0 overflow-y-auto thin-scrollbar flex flex-col">
                         {/* Day Headers */}
@@ -1779,8 +1797,19 @@ export default function BookEquipment() {
                                     />
                                  </div>
 
+                                 {staffError && (
+                                    <InlineError
+                                       message={staffError}
+                                       onRetry={() => {
+                                          setStaffError(null);
+                                          setStaffReloadKey((k) => k + 1);
+                                       }}
+                                       className="mt-2"
+                                    />
+                                 )}
+
                                  {/* Dropdown Results */}
-                                 {isSupervisorDropdownOpen && (
+                                 {isSupervisorDropdownOpen && !staffError && (
                                     <div className="absolute z-20 mt-1.5 w-full bg-white rounded-xl border border-light-gray shadow-xl max-h-56 overflow-y-auto divide-y divide-light-gray">
                                        {sortAndFilterStaff(
                                           allStaffList,

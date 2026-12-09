@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { apiErrorMessage, getApiErrorMessage } from '../../../utils/apiMessage';
+import { apiErrorMessage } from '../../../utils/apiMessage';
+import { useErrorPopup } from '../../../hooks/useErrorPopup';
 import {
    Building2,
    Search,
@@ -50,6 +51,7 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
    onAssigned,
 }) => {
    const { t } = useTranslation();
+   const { showActionError, errorPopup } = useErrorPopup();
 
    const [loading, setLoading] = useState(false);
    const [submitting, setSubmitting] = useState(false);
@@ -185,9 +187,7 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
          onClose();
       } catch (err: any) {
          console.error('Failed to assign auditor:', err);
-         setErrorMsg(
-            getApiErrorMessage(t, err, 'star.verification.assign_auditor_failed')
-         );
+         showActionError(err, 'common.save_failed', 'star.verification.assign_auditor_failed');
       } finally {
          setSubmitting(false);
       }
@@ -277,6 +277,7 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
                )}
 
                {/* Error Alert */}
+               {errorPopup}
                {errorMsg && (
                   <div className="rounded-2xl border border-red/20 bg-light-red/30 p-3.5 flex items-start gap-2.5 text-xs text-red">
                      <AlertCircle size={16} className="shrink-0 mt-0.5" />

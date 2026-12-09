@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { GetBookingReportDto } from './dto/get-booking-report.dto';
 import { GetEquipmentReportDto } from './dto/get-equipment-report.dto';
@@ -213,7 +213,7 @@ export class ReportsService {
       const toDate = new Date(`${dto.date_to}T23:59:59.999Z`);
 
       if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
-         throw new ForbiddenException({ code: 'invalid_date_range' });
+         throw new BadRequestException({ code: 'invalid_date_range' });
       }
 
       if (fromDate > toDate) {
@@ -585,7 +585,7 @@ return {
       const toDate = new Date(`${dto.date_to}T23:59:59.999Z`);
 
       if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
-         throw new ForbiddenException({ code: 'invalid_date_range' });
+         throw new BadRequestException({ code: 'invalid_date_range' });
       }
 
       if (fromDate > toDate) {
@@ -822,7 +822,7 @@ return {
       const toDate = new Date(`${dto.date_to}T23:59:59.999Z`);
 
       if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
-         throw new ForbiddenException({ code: 'invalid_date_range' });
+         throw new BadRequestException({ code: 'invalid_date_range' });
       }
 
       if (fromDate > toDate) {
@@ -1105,7 +1105,7 @@ return {
       const toDate = new Date(`${dto.date_to}T23:59:59.999Z`);
 
       if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
-         throw new ForbiddenException({ code: 'invalid_date_range' });
+         throw new BadRequestException({ code: 'invalid_date_range' });
       }
 
       if (fromDate > toDate) {
@@ -1296,7 +1296,7 @@ return {
       const toDate = new Date(`${dto.date_to}T23:59:59.999Z`);
 
       if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
-         throw new ForbiddenException({ code: 'invalid_date_range' });
+         throw new BadRequestException({ code: 'invalid_date_range' });
       }
 
       if (fromDate > toDate) {
@@ -1541,7 +1541,7 @@ return {
       const toDate = new Date(`${dto.date_to}T23:59:59.999Z`);
 
       if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
-         throw new ForbiddenException({ code: 'invalid_date_range' });
+         throw new BadRequestException({ code: 'invalid_date_range' });
       }
 
       if (fromDate > toDate) {
@@ -1774,7 +1774,7 @@ return {
       const toDate = new Date(`${dto.date_to}T23:59:59.999Z`);
 
       if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
-         throw new ForbiddenException({ code: 'invalid_date_range' });
+         throw new BadRequestException({ code: 'invalid_date_range' });
       }
 
       if (fromDate > toDate) {
@@ -2684,7 +2684,7 @@ return {
          });
 
          if (!lab) {
-            throw new ForbiddenException({ code: 'lab_not_found' });
+            throw new NotFoundException({ code: 'lab_not_found' });
          }
 
          // Fetch active cycle for this lab and cycle year

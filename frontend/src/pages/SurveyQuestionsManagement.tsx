@@ -5,7 +5,6 @@ import {
    ChevronLeft,
    Plus,
    Pencil,
-   ShieldAlert,
    CheckCircle2,
    X,
    AlertCircle,
@@ -25,10 +24,13 @@ import {
 } from '../services/surveys';
 import StatusModal from '../components/StatusModal';
 import SurveyPreviewModal from '../components/SurveyPreviewModal';
-import { getApiErrorMessage } from '../utils/apiMessage';
+import { getApiErrorMessage, getApiErrorText, type ErrorText, getApiErrorTitle } from '../utils/apiMessage';
+import LoadError from '../components/LoadError';
+import { useErrorPopup } from '../hooks/useErrorPopup';
 
 export default function SurveyQuestionsManagement() {
    const { t } = useTranslation();
+   const { showActionError, errorPopup } = useErrorPopup();
    const navigate = useNavigate();
    const user = getUser();
 
@@ -42,7 +44,7 @@ export default function SurveyQuestionsManagement() {
    // Data States
    const [questions, setQuestions] = useState<SurveyQuestion[]>([]);
    const [loading, setLoading] = useState(true);
-   const [error, setError] = useState('');
+   const [error, setError] = useState<ErrorText | null>(null);
 
    // Modal / Form States
    const [editQuestion, setEditQuestion] = useState<SurveyQuestion | null>(null);
@@ -64,12 +66,12 @@ export default function SurveyQuestionsManagement() {
 
    const loadQuestions = async () => {
       setLoading(true);
-      setError('');
+      setError(null);
       try {
          const response = await getQuestionsForAdmin();
          setQuestions(response.data);
       } catch (err: any) {
-         setError(t('results.survey_questions.failed_load_survey_questions_admin'));
+         setError(getApiErrorText(err, 'results.survey_questions.failed_load_survey_questions_admin'));
       } finally {
          setLoading(false);
       }
@@ -87,7 +89,7 @@ export default function SurveyQuestionsManagement() {
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('results.survey_questions.action_failed'),
+            title: getApiErrorTitle(t, err, t('common.update_failed')),
             message: getApiErrorMessage(t, err, 'results.survey_questions.failed_toggle_question_status'),
          });
       }
@@ -125,7 +127,7 @@ export default function SurveyQuestionsManagement() {
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('results.survey_questions.failed_swap_order'),
+            title: getApiErrorTitle(t, err, t('common.update_failed')),
             message: getApiErrorMessage(t, err, 'results.survey_questions.failed_update_question_order'),
          });
       }
@@ -164,7 +166,7 @@ export default function SurveyQuestionsManagement() {
          });
          void loadQuestions();
       } catch (err: any) {
-         setFormError(getApiErrorMessage(t, err, 'results.survey_questions.failed_create_question'));
+         showActionError(err, 'common.save_failed', 'results.survey_questions.failed_create_question');
       } finally {
          setFormLoading(false);
       }
@@ -196,7 +198,7 @@ export default function SurveyQuestionsManagement() {
          });
          void loadQuestions();
       } catch (err: any) {
-         setFormError(getApiErrorMessage(t, err, 'results.survey_questions.failed_update_question'));
+         showActionError(err, 'common.save_failed', 'results.survey_questions.failed_update_question');
       } finally {
          setFormLoading(false);
       }
@@ -289,16 +291,7 @@ export default function SurveyQuestionsManagement() {
                <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
             </div>
          ) : error ? (
-            <div className="flex h-64 flex-col items-center justify-center rounded-2xl bg-white shadow-sm text-red p-6 border border-light-gray text-center">
-               <ShieldAlert size={48} className="mb-4" />
-               <p className="font-semibold text-lg">{error}</p>
-               <button
-                  onClick={loadQuestions}
-                  className="mt-4 bg-primary text-white font-semibold px-4 py-2 rounded-lg hover:bg-selected cursor-pointer text-sm"
-               >
-                  {t('common.try_again')}
-               </button>
-            </div>
+            <LoadError message={error} onRetry={loadQuestions} />
          ) : (
             <div className="space-y-8">
                {sections.map((sec) => {
@@ -554,6 +547,7 @@ export default function SurveyQuestionsManagement() {
          />
 
          {/* Success/Error status modals */}
+         {errorPopup}
          {statusModal && (
             <StatusModal
                open={statusModal.open}

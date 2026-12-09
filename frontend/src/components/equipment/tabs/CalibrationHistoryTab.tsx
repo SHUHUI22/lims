@@ -16,6 +16,8 @@ import DateRangeFilter from './shared/DateRangeFilter';
 import ModalFooter from './shared/ModalFooter';
 import TablePagination from './shared/TablePagination';
 import ConfirmModal from '../../ConfirmModal';
+import { getApiErrorText, type ErrorText } from '../../../utils/apiMessage';
+import { useErrorPopup } from '../../../hooks/useErrorPopup';
 
 export type CalibrationHistoryTabProps = {
    equipmentId: string;
@@ -25,9 +27,10 @@ const PAGE_SIZE = 4;
 
 export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistoryTabProps) {
    const { t } = useTranslation();
+   const { showActionError, errorPopup } = useErrorPopup();
    const [history, setHistory] = useState<CalibrationHistory[]>([]);
    const [loading, setLoading] = useState(true);
-   const [error, setError] = useState<string | null>(null);
+   const [error, setError] = useState<ErrorText | null>(null);
 
    const [fromDate, setFromDate] = useState<string>('');
    const [toDate, setToDate] = useState<string>('');
@@ -55,7 +58,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
          setHistory(response.data || []);
          setError(null);
       } catch (err: any) {
-         setError(t('equipment.calibration.load_failed'));
+         setError(getApiErrorText(err, 'equipment.calibration.load_failed'));
       } finally {
          setLoading(false);
       }
@@ -111,7 +114,8 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
          setHistory((prev) => prev.filter((item) => item.calibration_id !== deleteTargetId));
          setDeleteTargetId(null);
       } catch (err) {
-         alert(t('equipment.calibration.failed_delete_calibration_record'));
+         setDeleteTargetId(null);
+         showActionError(err, 'common.delete_failed', 'equipment.calibration.failed_delete_calibration_record');
       } finally {
          setIsDeleting(false);
       }
@@ -146,15 +150,16 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
          }
          setShowModal(false);
       } catch (err) {
-         alert(t('equipment.calibration.failed_save_calibration_record'));
+         showActionError(err, 'common.save_failed', 'equipment.calibration.failed_save_calibration_record');
       }
    };
 
    if (loading) return <TabLoadingSpinner />;
-   if (error) return <TabError message={error} />;
+   if (error) return <TabError message={error} onRetry={() => void fetchHistory()} />;
 
    return (
       <div className="space-y-4">
+         {errorPopup}
          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <h3 className="text-lg font-bold text-primary">{t('equipment.common.calibration_history')}</h3>
             <div className="flex flex-wrap items-center gap-3">

@@ -31,7 +31,9 @@ import {
 } from '../services/credit-application.api';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
 import StatusModal from '../components/StatusModal';
-import { getApiErrorMessage } from '../utils/apiMessage';
+import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
+import LoadError from '../components/LoadError';
+import { useErrorPopup } from '../hooks/useErrorPopup';
 
 const PAGE_SIZE = 10;
 
@@ -48,6 +50,7 @@ const getAppStages = (app?: CreditApplication | null): StageReview[] => {
 
 export default function CreditApplicationsManagement() {
    const { t, i18n } = useTranslation();
+   const { showActionError, errorPopup } = useErrorPopup();
    const currentUser = getUser();
    const [searchParams, setSearchParams] = useSearchParams();
 
@@ -70,6 +73,8 @@ export default function CreditApplicationsManagement() {
    const [myDecisions, setMyDecisions] = useState<CreditApplication[]>([]);
    const [pendingApprovals, setPendingApprovals] = useState<CreditApplication[]>([]);
    const [loading, setLoading] = useState(true);
+   const [pendingError, setPendingError] = useState<ErrorText | null>(null);
+   const [decisionsError, setDecisionsError] = useState<ErrorText | null>(null);
 
    // Review Form State (for In-Page Review)
    const [decision, setDecision] = useState<'APPROVED' | 'REJECTED'>('APPROVED');
@@ -77,7 +82,6 @@ export default function CreditApplicationsManagement() {
    const [approvedAmountError, setApprovedAmountError] = useState<string>('');
    const [remarks, setRemarks] = useState('');
    const [submittingReview, setSubmittingReview] = useState(false);
-   const [reviewError, setReviewError] = useState('');
 
    // Status Notification Modal
    const [statusModal, setStatusModal] = useState<{
@@ -97,13 +101,17 @@ export default function CreditApplicationsManagement() {
 
          if (decisionsRes.status === 'fulfilled') {
             setMyDecisions(decisionsRes.value.data || []);
+            setDecisionsError(null);
+         } else {
+            setDecisionsError(getApiErrorText(decisionsRes.reason, 'credit.applications.load_failed'));
          }
          if (pendingRes.status === 'fulfilled') {
             const pendingList = (pendingRes.value.data || []).map((item) => item.application);
             setPendingApprovals(pendingList);
+            setPendingError(null);
+         } else {
+            setPendingError(getApiErrorText(pendingRes.reason, 'credit.applications.load_failed'));
          }
-      } catch (err) {
-         console.error('Failed to load credit applications:', err);
       } finally {
          setLoading(false);
       }
@@ -142,7 +150,6 @@ export default function CreditApplicationsManagement() {
          );
          setApprovedAmountError('');
          setRemarks('');
-         setReviewError('');
       }
    }, [currentActiveApp?.id, currentActiveApp?.credit_application_id, isReviewMode]);
 
@@ -210,6 +217,7 @@ export default function CreditApplicationsManagement() {
 
    // Filter Logic for Table
    const currentSourceList = activeTab === 'pending' ? pendingApprovals : myDecisions;
+   const currentLoadError = activeTab === 'pending' ? pendingError : decisionsError;
 
    const filteredApplications = currentSourceList.filter((app) => {
       if (activeTab === 'all') {
@@ -257,7 +265,6 @@ export default function CreditApplicationsManagement() {
       );
       setApprovedAmountError('');
       setRemarks('');
-      setReviewError('');
    };
 
    const handleOpenView = (app: CreditApplication) => {
@@ -266,7 +273,6 @@ export default function CreditApplicationsManagement() {
 
    const handleBackToList = () => {
       setSearchParams({});
-      setReviewError('');
    };
 
 
@@ -304,7 +310,6 @@ export default function CreditApplicationsManagement() {
       }
 
       setSubmittingReview(true);
-      setReviewError('');
 
       try {
          await reviewCreditApplication(currentActiveApp.credit_application_id || currentActiveApp.id, {
@@ -322,9 +327,7 @@ export default function CreditApplicationsManagement() {
          });
          await loadData();
       } catch (err: any) {
-         setReviewError(
-            getApiErrorMessage(t, err, 'credit.applications.review_failed')
-         );
+         showActionError(err, 'common.submit_failed', 'credit.applications.review_failed');
       } finally {
          setSubmittingReview(false);
       }
@@ -654,6 +657,9 @@ export default function CreditApplicationsManagement() {
       }
 
       if (!currentActiveApp) {
+         // the application is looked up in the loaded lists: if one failed to load,
+         // it is unknown whether the application exists, so show the load error, not "not found"
+         const listLoadError = pendingError ?? decisionsError;
          return (
             <div className="space-y-6 flex flex-col min-h-[calc(100vh-140px)] pb-6">
                <div className="flex items-center gap-3">
@@ -669,6 +675,9 @@ export default function CreditApplicationsManagement() {
                      {t('credit.common.credit_applications', 'Credit Applications')}
                   </h1>
                </div>
+               {listLoadError ? (
+                  <LoadError message={listLoadError} onRetry={loadData} />
+               ) : (
                <div className="bg-white rounded-2xl border border-light-gray p-12 text-center shadow-xs">
                   <Inbox size={48} className="mx-auto mb-3 text-secondary opacity-40" />
                   <h3 className="text-xl font-bold text-primary">{t('credit.applications.application_not_found', 'Application Not Found')}</h3>
@@ -683,6 +692,7 @@ export default function CreditApplicationsManagement() {
                      {t('credit.applications.return_to_applications', 'Return to Applications List')}
                   </button>
                </div>
+               )}
             </div>
          );
       }
@@ -1150,13 +1160,6 @@ export default function CreditApplicationsManagement() {
                            />
                         </div>
 
-                        {/* Error Alert */}
-                        {reviewError && (
-                           <div className="flex items-center gap-2 p-3.5 bg-light-red border border-red/20 rounded-xl text-xs font-semibold text-red">
-                              <AlertCircle size={16} className="text-red shrink-0" />
-                              <span>{reviewError}</span>
-                           </div>
-                        )}
                      </div>
                   ) : null}
 
@@ -1209,6 +1212,7 @@ export default function CreditApplicationsManagement() {
             </div>
 
             {/* Status Modal Notification */}
+            {errorPopup}
             {statusModal && (
                <StatusModal
                   open={statusModal.open}
@@ -1423,6 +1427,8 @@ export default function CreditApplicationsManagement() {
                <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
                <p className="mt-3 text-xs text-secondary font-medium">{t('credit.applications.loading_applications')}</p>
             </div>
+         ) : currentLoadError ? (
+            <LoadError message={currentLoadError} onRetry={loadData} />
          ) : filteredApplications.length === 0 ? (
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                <Inbox size={48} className="mb-2 opacity-40 text-primary" />
@@ -1580,6 +1586,7 @@ export default function CreditApplicationsManagement() {
          )}
 
          {/* Status Modal Notification */}
+         {errorPopup}
          {statusModal && (
             <StatusModal
                open={statusModal.open}

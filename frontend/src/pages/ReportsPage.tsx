@@ -46,7 +46,8 @@ import EquipmentBreakdownHistoryReportView from '../components/reports/equipment
 import CreditRevenueReportView from '../components/reports/credit-revenue/CreditRevenueReportView';
 import SurveyReportView from '../components/reports/survey/SurveyReportView';
 import StarReportView from '../components/reports/star/StarReportView';
-import { getApiErrorMessage } from '../utils/apiMessage';
+import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
+import LoadError from '../components/LoadError';
 
 // Helper: Format Date to YYYY-MM-DD
 const formatDateInput = (d: Date) => {
@@ -87,7 +88,13 @@ export default function ReportsPage() {
    const [starReportData, setStarReportData] = useState<StarReportResponse | null>(null);
    const [activeReportMeta, setActiveReportMeta] = useState<ActiveReportMeta | null>(null);
    const [reportLoading, setReportLoading] = useState(false);
-   const [reportError, setReportError] = useState('');
+   // form check message key (missing dates etc.), shown as the red bar in the form
+   const [formErrorKey, setFormErrorKey] = useState<string | null>(null);
+   // report request failed: error card in the report area
+   const [reportLoadError, setReportLoadError] = useState<ErrorText | null>(null);
+   // filter options failed: nothing in the form can work, so the form is replaced by the error card
+   const [filtersError, setFiltersError] = useState<ErrorText | null>(null);
+   const [filtersReloadKey, setFiltersReloadKey] = useState(0);
 
    const currentUser = getUser();
    const isLabAdmin =
@@ -151,6 +158,7 @@ export default function ReportsPage() {
       const loadFilters = async () => {
          try {
             setMetaLoading(true);
+            setFiltersError(null);
             const res = await getReportFilters('BOOKING');
             setFilterMeta(res.data);
 
@@ -171,13 +179,14 @@ export default function ReportsPage() {
             }
          } catch (err: any) {
             console.error('Failed to load report filter options:', err);
+            setFiltersError(getApiErrorText(err, 'reports.common.failed_load_filters'));
          } finally {
             setMetaLoading(false);
          }
       };
 
       void loadFilters();
-   }, []);
+   }, [filtersReloadKey]);
 
    // Available Laboratories dependent on Selected Faculty
    const availableLabs = useMemo(() => {
@@ -216,24 +225,25 @@ export default function ReportsPage() {
    // Fetch and Generate Report (Booking, Equipment, Credit, Survey, or STAR)
    const handleViewReport = async () => {
       if (isLabAdmin && reportCategory === 'CREDIT_REVENUE') {
-         setReportError(t('reports.common.credit_access_denied'));
+         setFormErrorKey('reports.common.credit_access_denied');
          return;
       }
 
       if (reportCategory !== 'STAR') {
          if (!dateFrom || !dateTo) {
-            setReportError(t('reports.common.select_both_dates'));
+            setFormErrorKey('reports.common.select_both_dates');
             return;
          }
          if (new Date(dateFrom) > new Date(dateTo)) {
-            setReportError(t('reports.common.date_from_after_to'));
+            setFormErrorKey('reports.common.date_from_after_to');
             return;
          }
       }
 
       try {
          setReportLoading(true);
-         setReportError('');
+         setFormErrorKey(null);
+         setReportLoadError(null);
 
          if (reportCategory === 'STAR') {
             const res = await getStarReport({
@@ -395,7 +405,9 @@ export default function ReportsPage() {
          });
       } catch (err: any) {
          console.error('Failed to generate report:', err);
-         setReportError(getApiErrorMessage(t, err, 'reports.common.failed_generate_report'));
+         // drop the previous report so its figures are not shown under the error
+         setActiveReportMeta(null);
+         setReportLoadError(getApiErrorText(err, 'reports.common.failed_generate_report'));
       } finally {
          setReportLoading(false);
       }
@@ -417,7 +429,8 @@ export default function ReportsPage() {
       const { from, to } = calculateDatesForPeriod('LAST_12_MONTHS');
       setDateFrom(from);
       setDateTo(to);
-      setReportError('');
+      setFormErrorKey(null);
+      setReportLoadError(null);
       setReportData(null);
       setEquipmentReportData(null);
       setEquipmentUsageLogsData(null);
@@ -532,255 +545,180 @@ export default function ReportsPage() {
                </div>
             </div>
 
-            <form
-               onSubmit={(e) => {
-                  e.preventDefault();
-                  void handleViewReport();
-               }}
-               className="mt-5 space-y-4"
-            >
-               <div className={`grid grid-cols-1 md:grid-cols-2 ${reportCategory === 'CREDIT_REVENUE' ? 'lg:grid-cols-2' : reportCategory === 'SURVEY' ? 'lg:grid-cols-3' : reportCategory === 'EQUIPMENT' ? 'lg:grid-cols-3 xl:grid-cols-5' : 'lg:grid-cols-4'} gap-4`}>
-                  {/* 1. Report Category */}
-                  <div>
-                     <label className="block text-xs font-semibold text-secondary mb-2">
-                        {t('reports.common.report_category')}
-                     </label>
-                     <div className="relative">
-                        <select
-                           value={reportCategory}
-                           onChange={(e) => {
-                              const newCat = e.target.value as ReportCategory;
-                              setReportCategory(newCat);
-                           }}
-                           className="w-full appearance-none rounded-xl border border-light-gray bg-white px-3 py-2.5 text-xs font-semibold text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer pr-8"
-                        >
-                           <option value="BOOKING">{t('reports.common.category_booking')}</option>
-                           <option value="EQUIPMENT">{t('equipment.common.equipment')}</option>
-                           {!isLabAdmin && <option value="CREDIT_REVENUE">{t('common.credit')}</option>}
-                           <option value="SURVEY">{t('reports.common.category_survey')}</option>
-                           <option value="STAR">{t('nav.star')}</option>
-                        </select>
-                        <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
-                     </div>
-                  </div>
-
-                  {/* 1b. Report Type (Equipment) */}
-                  {reportCategory === 'EQUIPMENT' && (
+            {filtersError && !metaLoading ? (
+               <LoadError message={filtersError} onRetry={() => setFiltersReloadKey((k) => k + 1)} bare />
+            ) : (
+               <form
+                  onSubmit={(e) => {
+                     e.preventDefault();
+                     void handleViewReport();
+                  }}
+                  className="mt-5 space-y-4"
+               >
+                  <div className={`grid grid-cols-1 md:grid-cols-2 ${reportCategory === 'CREDIT_REVENUE' ? 'lg:grid-cols-2' : reportCategory === 'SURVEY' ? 'lg:grid-cols-3' : reportCategory === 'EQUIPMENT' ? 'lg:grid-cols-3 xl:grid-cols-5' : 'lg:grid-cols-4'} gap-4`}>
+                     {/* 1. Report Category */}
                      <div>
                         <label className="block text-xs font-semibold text-secondary mb-2">
-                           {t('reports.common.report_type')}
+                           {t('reports.common.report_category')}
                         </label>
                         <div className="relative">
                            <select
-                              value={equipmentReportType}
-                              onChange={(e) => setEquipmentReportType(e.target.value as EquipmentReportType)}
+                              value={reportCategory}
+                              onChange={(e) => {
+                                 const newCat = e.target.value as ReportCategory;
+                                 setReportCategory(newCat);
+                              }}
                               className="w-full appearance-none rounded-xl border border-light-gray bg-white px-3 py-2.5 text-xs font-semibold text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer pr-8"
                            >
-                              <option value="EQUIPMENT_OVERVIEW">{t('reports.common.type_equipment_overview')}</option>
-                              <option value="USAGE_LOGS">{t('reports.common.type_usage_logs')}</option>
-                              <option value="MAINTENANCE_HISTORY">{t('reports.common.type_maintenance_history')}</option>
-                              <option value="CALIBRATION_HISTORY">{t('reports.common.type_calibration_history')}</option>
-                              <option value="BREAKDOWN_HISTORY">{t('reports.common.type_breakdown_history')}</option>
+                              <option value="BOOKING">{t('reports.common.category_booking')}</option>
+                              <option value="EQUIPMENT">{t('equipment.common.equipment')}</option>
+                              {!isLabAdmin && <option value="CREDIT_REVENUE">{t('common.credit')}</option>}
+                              <option value="SURVEY">{t('reports.common.category_survey')}</option>
+                              <option value="STAR">{t('nav.star')}</option>
                            </select>
                            <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
                         </div>
                      </div>
-                  )}
 
-                  {/* 2. Faculty */}
-                  <div>
-                     <label className="block text-xs font-semibold text-secondary mb-2">
-                        {t('common.faculty')}
-                     </label>
-                     <div className="relative">
-                        <select
-                           value={selectedFaculty}
-                           disabled={Boolean(filterMeta?.user_scope.fixed_faculty_id)}
-                           onChange={(e) => handleFacultyChange(e.target.value)}
-                           className="w-full appearance-none rounded-xl border border-light-gray bg-white px-3 py-2.5 text-xs font-semibold text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer disabled:bg-field disabled:cursor-not-allowed pr-8"
-                        >
-                           {!filterMeta?.user_scope.fixed_faculty_id && (
-                              <option value="ALL">{t('common.all_faculties')}</option>
-                           )}
-                           {filterMeta?.faculties.map((f) => (
-                              <option key={f.faculty_id} value={f.faculty_id}>
-                                 {f.faculty_name}
-                              </option>
-                           ))}
-                        </select>
-                        <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
-                     </div>
-                  </div>
+                     {/* 1b. Report Type (Equipment) */}
+                     {reportCategory === 'EQUIPMENT' && (
+                        <div>
+                           <label className="block text-xs font-semibold text-secondary mb-2">
+                              {t('reports.common.report_type')}
+                           </label>
+                           <div className="relative">
+                              <select
+                                 value={equipmentReportType}
+                                 onChange={(e) => setEquipmentReportType(e.target.value as EquipmentReportType)}
+                                 className="w-full appearance-none rounded-xl border border-light-gray bg-white px-3 py-2.5 text-xs font-semibold text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer pr-8"
+                              >
+                                 <option value="EQUIPMENT_OVERVIEW">{t('reports.common.type_equipment_overview')}</option>
+                                 <option value="USAGE_LOGS">{t('reports.common.type_usage_logs')}</option>
+                                 <option value="MAINTENANCE_HISTORY">{t('reports.common.type_maintenance_history')}</option>
+                                 <option value="CALIBRATION_HISTORY">{t('reports.common.type_calibration_history')}</option>
+                                 <option value="BREAKDOWN_HISTORY">{t('reports.common.type_breakdown_history')}</option>
+                              </select>
+                              <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
+                           </div>
+                        </div>
+                     )}
 
-                  {/* 3. Laboratory (Hidden for Credit & Revenue) */}
-                  {reportCategory !== 'CREDIT_REVENUE' && (
+                     {/* 2. Faculty */}
                      <div>
                         <label className="block text-xs font-semibold text-secondary mb-2">
-                           {t('common.laboratory')}
+                           {t('common.faculty')}
                         </label>
                         <div className="relative">
                            <select
-                              value={fixedLabId || selectedLab}
-                              disabled={Boolean(fixedLabId)}
-                              onChange={(e) => handleLabChange(e.target.value)}
+                              value={selectedFaculty}
+                              disabled={Boolean(filterMeta?.user_scope.fixed_faculty_id)}
+                              onChange={(e) => handleFacultyChange(e.target.value)}
                               className="w-full appearance-none rounded-xl border border-light-gray bg-white px-3 py-2.5 text-xs font-semibold text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer disabled:bg-field disabled:cursor-not-allowed pr-8"
                            >
-                              {!fixedLabId && (
-                                 <option value="ALL">{t('lab.all_labs')}</option>
+                              {!filterMeta?.user_scope.fixed_faculty_id && (
+                                 <option value="ALL">{t('common.all_faculties')}</option>
                               )}
-                              {availableLabs.map((l) => (
-                                 <option key={l.lab_id} value={l.lab_id}>
-                                    {l.lab_name}
+                              {filterMeta?.faculties.map((f) => (
+                                 <option key={f.faculty_id} value={f.faculty_id}>
+                                    {f.faculty_name}
                                  </option>
                               ))}
                            </select>
                            <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
                         </div>
                      </div>
-                  )}
 
-                  {/* 4. Equipment (Hidden for Equipment Overview, Credit & Revenue, Survey, and STAR) */}
-                  {reportCategory !== 'CREDIT_REVENUE' &&
-                     reportCategory !== 'SURVEY' &&
-                     reportCategory !== 'STAR' &&
-                     !(reportCategory === 'EQUIPMENT' && equipmentReportType === 'EQUIPMENT_OVERVIEW') && (
-                     <div>
-                        <label className="block text-xs font-semibold text-secondary mb-2">
-                           {t('equipment.common.equipment')}
-                        </label>
-                        <div className="relative">
-                           <select
-                              value={selectedEquipment}
-                              onChange={(e) => setSelectedEquipment(e.target.value)}
-                              className="w-full appearance-none rounded-xl border border-light-gray bg-white px-3 py-2.5 text-xs font-semibold text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer pr-8"
-                           >
-                              <option value="ALL">{t('reports.common.all_equipment')}</option>
-                              {availableEquipments.map((eq) => (
-                                 <option key={eq.equipment_id} value={eq.equipment_id}>
-                                    {eq.equipment_name}
-                                 </option>
-                              ))}
-                           </select>
-                           <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
+                     {/* 3. Laboratory (Hidden for Credit & Revenue) */}
+                     {reportCategory !== 'CREDIT_REVENUE' && (
+                        <div>
+                           <label className="block text-xs font-semibold text-secondary mb-2">
+                              {t('common.laboratory')}
+                           </label>
+                           <div className="relative">
+                              <select
+                                 value={fixedLabId || selectedLab}
+                                 disabled={Boolean(fixedLabId)}
+                                 onChange={(e) => handleLabChange(e.target.value)}
+                                 className="w-full appearance-none rounded-xl border border-light-gray bg-white px-3 py-2.5 text-xs font-semibold text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer disabled:bg-field disabled:cursor-not-allowed pr-8"
+                              >
+                                 {!fixedLabId && (
+                                    <option value="ALL">{t('lab.all_labs')}</option>
+                                 )}
+                                 {availableLabs.map((l) => (
+                                    <option key={l.lab_id} value={l.lab_id}>
+                                       {l.lab_name}
+                                    </option>
+                                 ))}
+                              </select>
+                              <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
+                           </div>
                         </div>
-                     </div>
-                  )}
+                     )}
 
-                  {/* 5. Audit Cycle Year (Only for STAR) */}
-                  {reportCategory === 'STAR' && (
-                     <div>
-                        <label className="block text-xs font-semibold text-secondary mb-2">
-                           {t('reports.common.audit_cycle_year')}
-                        </label>
-                        <div className="relative">
-                           <select
-                              value={selectedCycleYear}
-                              onChange={(e) => setSelectedCycleYear(Number(e.target.value))}
-                              className="w-full appearance-none rounded-xl border border-light-gray bg-white px-3 py-2.5 text-xs font-semibold text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer pr-8"
-                           >
-                              {filterMeta?.audit_cycle_years && filterMeta.audit_cycle_years.length > 0 ? (
-                                 [...filterMeta.audit_cycle_years]
-                                    .sort((a, b) => b - a)
-                                    .map((yr) => (
-                                       <option key={yr} value={yr}>
-                                          {yr}
-                                       </option>
-                                    ))
-                              ) : (
-                                 <option value={new Date().getFullYear()}>{new Date().getFullYear()}</option>
-                              )}
-                           </select>
-                           <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
+                     {/* 4. Equipment (Hidden for Equipment Overview, Credit & Revenue, Survey, and STAR) */}
+                     {reportCategory !== 'CREDIT_REVENUE' &&
+                        reportCategory !== 'SURVEY' &&
+                        reportCategory !== 'STAR' &&
+                        !(reportCategory === 'EQUIPMENT' && equipmentReportType === 'EQUIPMENT_OVERVIEW') && (
+                        <div>
+                           <label className="block text-xs font-semibold text-secondary mb-2">
+                              {t('equipment.common.equipment')}
+                           </label>
+                           <div className="relative">
+                              <select
+                                 value={selectedEquipment}
+                                 onChange={(e) => setSelectedEquipment(e.target.value)}
+                                 className="w-full appearance-none rounded-xl border border-light-gray bg-white px-3 py-2.5 text-xs font-semibold text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer pr-8"
+                              >
+                                 <option value="ALL">{t('reports.common.all_equipment')}</option>
+                                 {availableEquipments.map((eq) => (
+                                    <option key={eq.equipment_id} value={eq.equipment_id}>
+                                       {eq.equipment_name}
+                                    </option>
+                                 ))}
+                              </select>
+                              <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
+                           </div>
                         </div>
-                     </div>
-                  )}
-               </div>
+                     )}
 
-               {/* Timeframe & Dates Row / Action Buttons for STAR */}
-               {reportCategory === 'STAR' ? (
-                  <div className="flex items-center justify-end gap-2 pt-1">
-                     <button
-                        type="submit"
-                        disabled={reportLoading || metaLoading}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-selected px-6 py-2.5 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:opacity-50"
-                     >
-                        {(reportLoading || metaLoading) && (
-                           <Loader2 size={15} className="animate-spin" />
-                        )}
-                        <span>{t('reports.common.view_report')}</span>
-                     </button>
-                     <button
-                        type="button"
-                        onClick={handleResetFilters}
-                        disabled={reportLoading}
-                        className="inline-flex items-center justify-center rounded-xl border border-light-gray bg-white hover:bg-field px-4 py-2.5 text-xs font-bold text-primary transition active:scale-95 cursor-pointer"
-                        title={t('common.reset_all_filters')}
-                     >
-                        <span>{t('common.reset')}</span>
-                     </button>
+                     {/* 5. Audit Cycle Year (Only for STAR) */}
+                     {reportCategory === 'STAR' && (
+                        <div>
+                           <label className="block text-xs font-semibold text-secondary mb-2">
+                              {t('reports.common.audit_cycle_year')}
+                           </label>
+                           <div className="relative">
+                              <select
+                                 value={selectedCycleYear}
+                                 onChange={(e) => setSelectedCycleYear(Number(e.target.value))}
+                                 className="w-full appearance-none rounded-xl border border-light-gray bg-white px-3 py-2.5 text-xs font-semibold text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer pr-8"
+                              >
+                                 {filterMeta?.audit_cycle_years && filterMeta.audit_cycle_years.length > 0 ? (
+                                    [...filterMeta.audit_cycle_years]
+                                       .sort((a, b) => b - a)
+                                       .map((yr) => (
+                                          <option key={yr} value={yr}>
+                                             {yr}
+                                          </option>
+                                       ))
+                                 ) : (
+                                    <option value={new Date().getFullYear()}>{new Date().getFullYear()}</option>
+                                 )}
+                              </select>
+                              <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
+                           </div>
+                        </div>
+                     )}
                   </div>
-               ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end pt-1">
-                     {/* Period Filter */}
-                     <div>
-                        <label className="block text-xs font-semibold text-secondary mb-2">
-                           {t('reports.common.period')}
-                        </label>
-                        <div className="relative">
-                           <select
-                              value={period}
-                              onChange={(e) => handlePeriodChange(e.target.value as PeriodOption)}
-                              className="w-full appearance-none rounded-xl border border-light-gray bg-white px-3 py-2.5 text-xs font-semibold text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer pr-8"
-                           >
-                              <option value="LAST_30_DAYS">{t('reports.common.last_30_days')}</option>
-                              <option value="LAST_6_MONTHS">{t('reports.common.last_6_months')}</option>
-                              <option value="LAST_12_MONTHS">{t('reports.common.last_12_months')}</option>
-                              <option value="CUSTOM">{t('reports.common.custom_range')}</option>
-                           </select>
-                           <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
-                        </div>
-                     </div>
 
-                     {/* Date From */}
-                     <div>
-                        <label className="block text-xs font-semibold text-secondary mb-2">
-                           {t('reports.common.date_from')}
-                        </label>
-                        <input
-                           type="date"
-                           required
-                           value={dateFrom}
-                           onChange={(e) => {
-                              setDateFrom(e.target.value);
-                              setPeriod('CUSTOM');
-                           }}
-                           className="w-full rounded-xl border border-light-gray bg-white px-3 py-2 text-xs font-semibold text-primary focus:outline-none focus:border-primary shadow-2xs"
-                        />
-                     </div>
-
-                     {/* Date To */}
-                     <div>
-                        <label className="block text-xs font-semibold text-secondary mb-2">
-                           {t('reports.common.date_to')}
-                        </label>
-                        <input
-                           type="date"
-                           required
-                           value={dateTo}
-                           onChange={(e) => {
-                              setDateTo(e.target.value);
-                              setPeriod('CUSTOM');
-                           }}
-                           className="w-full rounded-xl border border-light-gray bg-white px-3 py-2 text-xs font-semibold text-primary focus:outline-none focus:border-primary shadow-2xs"
-                        />
-                     </div>
-
-                     {/* Action Buttons */}
-                     <div className="flex items-center gap-2">
+                  {/* Timeframe & Dates Row / Action Buttons for STAR */}
+                  {reportCategory === 'STAR' ? (
+                     <div className="flex items-center justify-end gap-2 pt-1">
                         <button
                            type="submit"
                            disabled={reportLoading || metaLoading}
-                           className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-selected px-4 py-2.5 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:opacity-50"
+                           className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-selected px-6 py-2.5 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:opacity-50"
                         >
                            {(reportLoading || metaLoading) && (
                               <Loader2 size={15} className="animate-spin" />
@@ -791,40 +729,121 @@ export default function ReportsPage() {
                            type="button"
                            onClick={handleResetFilters}
                            disabled={reportLoading}
-                           className="inline-flex items-center justify-center rounded-xl border border-light-gray bg-white hover:bg-field px-3.5 py-2.5 text-xs font-bold text-primary transition active:scale-95 cursor-pointer"
+                           className="inline-flex items-center justify-center rounded-xl border border-light-gray bg-white hover:bg-field px-4 py-2.5 text-xs font-bold text-primary transition active:scale-95 cursor-pointer"
                            title={t('common.reset_all_filters')}
                         >
                            <span>{t('common.reset')}</span>
                         </button>
                      </div>
-                  </div>
-               )}
+                  ) : (
+                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end pt-1">
+                        {/* Period Filter */}
+                        <div>
+                           <label className="block text-xs font-semibold text-secondary mb-2">
+                              {t('reports.common.period')}
+                           </label>
+                           <div className="relative">
+                              <select
+                                 value={period}
+                                 onChange={(e) => handlePeriodChange(e.target.value as PeriodOption)}
+                                 className="w-full appearance-none rounded-xl border border-light-gray bg-white px-3 py-2.5 text-xs font-semibold text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer pr-8"
+                              >
+                                 <option value="LAST_30_DAYS">{t('reports.common.last_30_days')}</option>
+                                 <option value="LAST_6_MONTHS">{t('reports.common.last_6_months')}</option>
+                                 <option value="LAST_12_MONTHS">{t('reports.common.last_12_months')}</option>
+                                 <option value="CUSTOM">{t('reports.common.custom_range')}</option>
+                              </select>
+                              <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
+                           </div>
+                        </div>
 
-               {reportError && (
-                  <div className="rounded-xl bg-light-red border border-red/30 px-3.5 py-2 text-xs font-semibold text-red-max flex items-center gap-2">
-                     <AlertCircle size={15} className="shrink-0 text-red" />
-                     <span>{reportError}</span>
-                  </div>
-               )}
+                        {/* Date From */}
+                        <div>
+                           <label className="block text-xs font-semibold text-secondary mb-2">
+                              {t('reports.common.date_from')}
+                           </label>
+                           <input
+                              type="date"
+                              required
+                              value={dateFrom}
+                              onChange={(e) => {
+                                 setDateFrom(e.target.value);
+                                 setPeriod('CUSTOM');
+                              }}
+                              className="w-full rounded-xl border border-light-gray bg-white px-3 py-2 text-xs font-semibold text-primary focus:outline-none focus:border-primary shadow-2xs"
+                           />
+                        </div>
 
-               {/* Outdated Notice if filters have changed */}
-               {isReportOutdated && (
-                  <div className="flex items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800 shadow-2xs print:hidden">
-                     <Info size={15} className="text-amber-600 shrink-0" />
-                     <p className="font-medium">
-                        {t('reports.common.filters_changed_notice')} <span className="font-bold">{t('reports.common.view_report')}</span> {t('reports.common.filters_changed_suffix')}
-                     </p>
-                  </div>
-               )}
-            </form>
+                        {/* Date To */}
+                        <div>
+                           <label className="block text-xs font-semibold text-secondary mb-2">
+                              {t('reports.common.date_to')}
+                           </label>
+                           <input
+                              type="date"
+                              required
+                              value={dateTo}
+                              onChange={(e) => {
+                                 setDateTo(e.target.value);
+                                 setPeriod('CUSTOM');
+                              }}
+                              className="w-full rounded-xl border border-light-gray bg-white px-3 py-2 text-xs font-semibold text-primary focus:outline-none focus:border-primary shadow-2xs"
+                           />
+                        </div>
+
+                        {/* Action Buttons */}
+                        <div className="flex items-center gap-2">
+                           <button
+                              type="submit"
+                              disabled={reportLoading || metaLoading}
+                              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-selected px-4 py-2.5 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:opacity-50"
+                           >
+                              {(reportLoading || metaLoading) && (
+                                 <Loader2 size={15} className="animate-spin" />
+                              )}
+                              <span>{t('reports.common.view_report')}</span>
+                           </button>
+                           <button
+                              type="button"
+                              onClick={handleResetFilters}
+                              disabled={reportLoading}
+                              className="inline-flex items-center justify-center rounded-xl border border-light-gray bg-white hover:bg-field px-3.5 py-2.5 text-xs font-bold text-primary transition active:scale-95 cursor-pointer"
+                              title={t('common.reset_all_filters')}
+                           >
+                              <span>{t('common.reset')}</span>
+                           </button>
+                        </div>
+                     </div>
+                  )}
+
+                  {formErrorKey && (
+                     <div className="rounded-xl bg-light-red border border-red/30 px-3.5 py-2 text-xs font-semibold text-red-max flex items-center gap-2">
+                        <AlertCircle size={15} className="shrink-0 text-red" />
+                        <span>{t(formErrorKey)}</span>
+                     </div>
+                  )}
+
+                  {/* Outdated Notice if filters have changed */}
+                  {isReportOutdated && (
+                     <div className="flex items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800 shadow-2xs print:hidden">
+                        <Info size={15} className="text-amber-600 shrink-0" />
+                        <p className="font-medium">
+                           {t('reports.common.filters_changed_notice')} <span className="font-bold">{t('reports.common.view_report')}</span> {t('reports.common.filters_changed_suffix')}
+                        </p>
+                     </div>
+                  )}
+               </form>
+            )}
          </div>
 
          {/* Section 2: Report Content & Infographics */}
-         {reportLoading ? (
+         {filtersError ? null : reportLoading ? (
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center p-12 text-center min-h-[360px]">
                <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
                <p className="mt-4 text-sm text-secondary font-medium">{t('reports.common.generating_analytics')}</p>
             </div>
+         ) : reportLoadError ? (
+            <LoadError message={reportLoadError} onRetry={() => void handleViewReport()} />
          ) : !hasActiveReport ? (
             <ReportEmptyState />
          ) : (

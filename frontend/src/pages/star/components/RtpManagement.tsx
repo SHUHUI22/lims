@@ -6,7 +6,6 @@ import {
    Eye,
    FileSpreadsheet,
    Inbox,
-   ShieldAlert,
    ShieldCheck,
 } from 'lucide-react';
 import {
@@ -18,7 +17,8 @@ import { getUser } from '../../../services/auth.storage';
 import RtpModal from './RtpModal';
 import TablePagination from '../../../components/equipment/tabs/shared/TablePagination';
 import { formatDate } from '../../../utils/dateUtils';
-import { getApiErrorMessage } from '../../../utils/apiMessage';
+import { getApiErrorText, type ErrorText } from '../../../utils/apiMessage';
+import LoadError from '../../../components/LoadError';
 
 interface RtpManagementProps {
    labId: string;
@@ -48,7 +48,7 @@ export default function RtpManagement({
 
    const [data, setData] = useState<GetCycleRtpsResponse | null>(null);
    const [loading, setLoading] = useState(!snapshotRtps);
-   const [errorMsg, setErrorMsg] = useState('');
+   const [errorMsg, setErrorMsg] = useState<ErrorText | null>(null);
 
    // Filters
    const [sourceFilter, setSourceFilter] = useState<'ALL' | 'SAFETY_COMPLIANCE' | 'SELF_AUDIT'>(initialSource);
@@ -65,12 +65,12 @@ export default function RtpManagement({
    const loadRtps = async () => {
       try {
          setLoading(true);
-         setErrorMsg('');
+         setErrorMsg(null);
          const res = await getCycleRtps(labId, year, sourceFilter, statusFilter);
          setData(res.data);
       } catch (err: any) {
          console.error('Failed to load cycle RTPs:', err);
-         setErrorMsg(getApiErrorMessage(t, err, 'star.rtp.load_failed'));
+         setErrorMsg(getApiErrorText(err, 'star.rtp.load_failed'));
       } finally {
          setLoading(false);
       }
@@ -182,6 +182,9 @@ export default function RtpManagement({
    // Pagination calculations
    const totalPages = Math.ceil(sortedRtps.length / PAGE_SIZE);
    const paginatedRtps = sortedRtps.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+   // Like the other tabs: only the error card, no banner of zero counts or search bar.
+   if (!loading && errorMsg) return <LoadError message={errorMsg} onRetry={loadRtps} />;
 
    return (
       <div className="space-y-4">
@@ -313,17 +316,6 @@ export default function RtpManagement({
          {loading ? (
             <div className="flex h-64 items-center justify-center rounded-2xl bg-white shadow-sm border border-light-gray">
                <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
-            </div>
-         ) : errorMsg ? (
-            <div className="flex h-64 flex-col items-center justify-center rounded-2xl bg-white shadow-sm text-red p-6 border border-light-gray text-center">
-               <ShieldAlert size={48} className="mb-4" />
-               <p className="font-semibold text-lg">{errorMsg}</p>
-               <button
-                  onClick={loadRtps}
-                  className="mt-4 bg-primary text-white font-semibold px-4 py-2 rounded-lg hover:bg-selected cursor-pointer text-sm"
-               >
-                  {t('common.try_again', 'Try Again')}
-               </button>
             </div>
          ) : filteredRtps.length === 0 ? (
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">

@@ -9,6 +9,9 @@ import {
    regenerateEquipmentQr,
    updateEquipment,
 } from '../services/equipment.management';
+import { getApiErrorMessage, getApiErrorText, getApiErrorTitle, type ErrorText } from '../utils/apiMessage';
+import LoadError from '../components/LoadError';
+import { useErrorPopup } from '../hooks/useErrorPopup';
 
 export default function EditEquipment() {
    const navigate = useNavigate();
@@ -18,6 +21,10 @@ export default function EditEquipment() {
    const [showConfirmQrModal, setShowConfirmQrModal] = useState(false);
    const [initialValues, setInitialValues] = useState<Partial<EquipmentFormValues> | undefined>();
    const [loading, setLoading] = useState(true);
+   const [loadError, setLoadError] = useState<ErrorText | null>(null);
+   const [reloadKey, setReloadKey] = useState(0);
+   const [saving, setSaving] = useState(false);
+   const { showActionError, errorPopup } = useErrorPopup();
    const [statusModal, setStatusModal] = useState<{
       open: boolean;
       type: 'success' | 'error';
@@ -36,6 +43,7 @@ export default function EditEquipment() {
 
          try {
             setLoading(true);
+            setLoadError(null);
             const response = await getEquipmentById(equipmentId);
             if (!mounted) return;
 
@@ -70,6 +78,8 @@ export default function EditEquipment() {
                image_url: equipment.image_url,
                qr_url: equipment.qr_url,
             });
+         } catch (err) {
+            if (mounted) setLoadError(getApiErrorText(err, 'equipment.common.unable_to_load_equipment'));
          } finally {
             if (mounted) {
                setLoading(false);
@@ -82,7 +92,7 @@ export default function EditEquipment() {
       return () => {
          mounted = false;
       };
-   }, [equipmentId]);
+   }, [equipmentId, reloadKey]);
 
    const handleSubmit = (values: EquipmentFormValues) => {
       if (!equipmentId) {
@@ -117,9 +127,11 @@ export default function EditEquipment() {
          image_file: values.image_file,
       };
 
-      void updateEquipment(equipmentId, payload).then(() => {
-         navigate('/equipment-management');
-      });
+      setSaving(true);
+      updateEquipment(equipmentId, payload)
+         .then(() => navigate('/equipment-management'))
+         .catch((err) => showActionError(err, 'common.save_failed', 'equipment.form.unable_to_update_equipment'))
+         .finally(() => setSaving(false));
    };
 
    const handleGenerateQr = () => {
@@ -149,8 +161,8 @@ export default function EditEquipment() {
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('equipment.form.qr_generation_failed_title'),
-            message: t('equipment.form.qr_generation_failed'),
+            title: getApiErrorTitle(t, err, t('equipment.form.qr_generation_failed_title')),
+            message: getApiErrorMessage(t, err, 'equipment.form.qr_generation_failed'),
          });
       } finally {
          setIsGeneratingQr(false);
@@ -161,6 +173,16 @@ export default function EditEquipment() {
       <div className="flex h-full flex-col">
          {loading ? (
             <div className="rounded-2xl bg-white p-8 shadow-sm">{t('equipment.common.loading_equipment')}</div>
+         ) : loadError ? (
+            <LoadError message={loadError} onRetry={() => setReloadKey((k) => k + 1)}>
+               <button
+                  type="button"
+                  onClick={() => navigate('/equipment-management')}
+                  className="cursor-pointer rounded-lg border border-light-gray bg-white px-4 py-2 text-sm font-semibold text-primary transition hover:bg-field active:scale-95"
+               >
+                  {t('equipment.common.back_to_list')}
+               </button>
+            </LoadError>
          ) : (
             <EquipmentForm
                mode="edit"
@@ -169,6 +191,7 @@ export default function EditEquipment() {
                onSubmit={handleSubmit}
                onGenerateQr={handleGenerateQr}
                isGeneratingQr={isGeneratingQr}
+               isSubmitting={saving}
             />
          )}
 
@@ -181,6 +204,8 @@ export default function EditEquipment() {
                onClose={() => setStatusModal(null)}
             />
          )}
+
+         {errorPopup}
 
          {showConfirmQrModal && (
             <ConfirmModal

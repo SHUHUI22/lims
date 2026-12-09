@@ -11,6 +11,9 @@
       "clear_all": "Padam semua",
       "no_notifications": "Tiada notifikasi lagi",
       "caught_up": "Anda telah membaca semua!",
+      "notifications_load_failed": "Tidak dapat memuatkan pemberitahuan. Sila cuba lagi.",
+      "notifications_update_failed": "Tidak dapat mengemas kini pemberitahuan. Sila cuba lagi.",
+      "notifications_delete_failed": "Tidak dapat membuang pemberitahuan. Sila cuba lagi.",
       "close_menu": "Tutup menu",
       "toggle_menu": "Togol menu navigasi",
       "rfac_short_name": "Pusat Fasiliti Penyelidikan",
@@ -125,7 +128,17 @@
       "minutes_ago": "{{count}}m yang lalu",
       "hours_ago": "{{count}}j yang lalu",
       "yesterday": "Semalam",
-      "days_ago": "{{count}}h yang lalu"
+      "days_ago": "{{count}}h yang lalu",
+      "unexpected_error": "Berlaku ralat. Sila muat semula halaman dan cuba lagi.",
+      "save_failed": "Simpanan Gagal",
+      "upload_failed": "Muat Naik Gagal",
+      "submit_failed": "Penghantaran Gagal",
+      "update_failed": "Kemas Kini Gagal",
+      "request_failed": "Permintaan Gagal",
+      "download_failed": "Muat Turun Gagal",
+      "not_allowed": "Tindakan Tidak Dibenarkan",
+      "load_staff_directory_failed": "Tidak dapat memuatkan direktori kakitangan. Sila cuba lagi.",
+      "load_faculties_failed": "Tidak dapat memuatkan senarai fakulti. Sila cuba lagi."
    },
    "auth": {
       "login": "Log Masuk",
@@ -134,7 +147,7 @@
       "public_user": "Pengguna Awam",
       "no_account": "Tiada akaun?",
       "register_here": "Daftar sekarang",
-      "login_failed": "Log masuk gagal",
+      "login_failed": "Tidak dapat log masuk. Sila cuba lagi.",
       "password": "Kata Laluan",
       "forgot_password": "Lupa Kata Laluan?",
       "reset_password": "Reset Kata Laluan",
@@ -143,7 +156,7 @@
       "have_account": "Ada akaun?",
       "password_validation": "Kata laluan mesti sekurang-kurangnya 8 aksara dan termasuk nombor serta aksara khas.",
       "password_not_match": "Kata laluan tidak sepadan.",
-      "register_failed": "Pendaftaran Gagal",
+      "register_failed": "Tidak dapat mendaftar. Sila cuba lagi.",
       "register": "Daftar",
       "confirm_password": "Sahkan Kata Laluan",
       "invalid_or_expired_token": "Token tetapan semula kata laluan tidak sah atau telah tamat tempoh",
@@ -151,7 +164,7 @@
       "confirm_new_password": "Sahkan Kata Laluan Baharu",
       "remember_password": "Ingat kata laluan?",
       "logging_in": "Sedang log masuk...",
-      "send_reset_link_failed": "Gagal menghantar pautan tetapan semula. Sila cuba lagi."
+      "send_reset_link_failed": "Tidak dapat menghantar pautan tetapan semula. Sila cuba lagi."
    },
    "profile": {
       "title": "Profil",
@@ -164,8 +177,8 @@
       "contact_number_required": "Nombor telefon perlu diisi",
       "invalid_contact_number": "Format nombor telefon tidak sah",
       "updated": "Profil berjaya dikemaskini",
-      "failed_to_load": "Gagal memuatkan profil.",
-      "update_failed": "Gagal mengemas kini profil."
+      "failed_to_load": "Tidak dapat memuatkan profil anda. Sila cuba lagi.",
+      "update_failed": "Tidak dapat mengemas kini profil anda. Sila cuba lagi."
    },
    "credit": {
       "common": {
@@ -209,7 +222,7 @@
          "back_to_credit_overview": "Kembali ke Gambaran Keseluruhan Kredit",
          "balance": "Baki",
          "booking_equipment_desc": "Tempahan - {{equipment}}",
-         "credit_app_error": "Gagal menghantar permohonan kredit. Sila cuba lagi.",
+         "credit_app_error": "Tidak dapat menghantar permohonan kredit. Sila cuba lagi.",
          "credit_app_success": "Permohonan kredit anda telah berjaya dihantar untuk semakan!",
          "credit_application_form": "Borang Permohonan Kredit",
          "credit_balance_expired": "Baki kredit telah tamat tempoh",
@@ -257,7 +270,11 @@
          "transaction_date_time": "Tarikh & Masa Transaksi",
          "type": "Jenis",
          "your_eligibility": "Kelayakan Anda",
-         "no_credit_applications": "Tiada permohonan kredit ditemui."
+         "no_credit_applications": "Tiada permohonan kredit ditemui.",
+         "load_credit_failed": "Tidak dapat memuatkan baki kredit anda. Sila cuba lagi.",
+         "load_transactions_failed": "Tidak dapat memuatkan transaksi kredit. Sila cuba lagi.",
+         "load_rules_failed": "Tidak dapat memuatkan kelayakan kredit anda. Sila cuba lagi.",
+         "load_profile_failed": "Tidak dapat memuatkan butiran profil anda. Sila cuba lagi."
       },
       "applications": {
          "academic_period": "Tempoh Akademik",
@@ -300,20 +317,20 @@
          "rejection_reason_placeholder": "Nyatakan sebab penolakan...",
          "rejection_reason_remarks": "Ulasan Penolakan (Wajib)",
          "review_credit_application": "Semak Permohonan Kredit",
-         "review_failed": "Gagal menghantar semakan. Sila cuba lagi.",
+         "review_failed": "Tidak dapat menghantar semakan. Sila cuba lagi.",
          "review_submitted": "Semakan Dihantar",
          "review_submitted_msg": "Keputusan anda telah berjaya dihantar.",
          "stage_n": "Peringkat {{n}}",
          "supervisor_email_req": "E-mel Penyelia / Penyelidik Prinsipal (PI)",
          "filter_by_my_decision": "Tapis mengikut keputusan saya",
-         "filter_by_overall_status": "Tapis mengikut status keseluruhan permohonan"
+         "filter_by_overall_status": "Tapis mengikut status keseluruhan permohonan",
+         "load_failed": "Tidak dapat memuatkan permohonan kredit. Sila cuba lagi."
       },
       "config": {
-         "unable_to_load_periods": "Gagal memuatkan tempoh akademik",
-         "unable_to_load_rules": "Gagal memuatkan peraturan kredit",
-         "unable_to_load_workflows": "Gagal memuatkan aliran kerja kelulusan",
+         "unable_to_load_periods": "Tidak dapat memuatkan tempoh akademik. Sila cuba lagi.",
+         "unable_to_load_rules": "Tidak dapat memuatkan peraturan kredit. Sila cuba lagi.",
+         "unable_to_load_workflows": "Tidak dapat memuatkan aliran kerja kelulusan. Sila cuba lagi.",
          "academic_periods": "Tempoh Akademik",
-         "action_failed": "Tindakan gagal",
          "activate": "Aktifkan",
          "add_academic_period": "Tambah Tempoh Akademik",
          "add_credit_rule": "Tambah Peraturan Kredit",
@@ -334,7 +351,6 @@
          "edit_approver": "Kemas Kini Pelulus",
          "edit_credit_rule": "Kemas Kini Peraturan Kredit",
          "end_date": "Tarikh Tamat",
-         "failed": "Gagal",
          "identical_approver_assigned": "{{name}} telah pun ditetapkan sebagai pelulus untuk peringkat ini bagi fakulti/jabatan ini.",
          "matching_people": "Kakitangan Padanan",
          "no_approvers_configured": "Tiada pelulus yang ditetapkan lagi",
@@ -378,7 +394,16 @@
          "invalid_max_applications": "Sila masukkan bilangan maksimum permohonan yang sah.",
          "invalid_max_lifetime_grants": "Sila masukkan bilangan maksimum geran sepanjang hayat yang sah.",
          "period_name_required": "Sila masukkan nama tempoh.",
-         "period_dates_required": "Sila nyatakan tarikh mula dan tarikh tamat."
+         "period_dates_required": "Sila nyatakan tarikh mula dan tarikh tamat.",
+         "load_positions_failed": "Tidak dapat memuatkan senarai jawatan. Sila cuba lagi.",
+         "save_rule_failed": "Tidak dapat menyimpan peraturan kredit. Sila cuba lagi.",
+         "delete_rule_failed": "Tidak dapat memadam peraturan kredit. Sila cuba lagi.",
+         "save_period_failed": "Tidak dapat menyimpan tempoh akademik. Sila cuba lagi.",
+         "delete_period_failed": "Tidak dapat memadam tempoh akademik. Sila cuba lagi.",
+         "activate_period_failed": "Tidak dapat mengaktifkan tempoh akademik. Sila cuba lagi.",
+         "search_staff_failed": "Tidak dapat mencari kakitangan. Sila cuba lagi.",
+         "save_approver_failed": "Tidak dapat menyimpan pelulus. Sila cuba lagi.",
+         "delete_approver_failed": "Tidak dapat membuang pelulus. Sila cuba lagi."
       }
    },
    "lab": {
@@ -403,15 +428,18 @@
       "search_lab_admin_placeholder": "Cari berdasarkan nama atau emel",
       "search_lab_placeholder": "Cari mengikut nama makmal, lokasi, jabatan, atau fakulti...",
       "select_faculty_first": "Pilih fakulti dahulu",
-      "unable_to_create_laboratory": "Gagal mencipta atau mengemas kini makmal. Sila cuba lagi.",
-      "unable_to_load_laboratories": "Gagal memuatkan makmal. Sila cuba lagi.",
+      "unable_to_create_laboratory": "Tidak dapat menyimpan makmal. Sila cuba lagi.",
+      "unable_to_load_laboratories": "Tidak dapat memuatkan makmal. Sila cuba lagi.",
       "user_not_found": "Pengguna tidak wujud",
       "loading_labs": "Memuatkan makmal...",
       "no_lab_admins_assigned": "Tiada admin makmal ditugaskan",
       "no_labs_found": "Tiada makmal wujud.",
-      "unable_to_delete_laboratory": "Gagal memadam makmal ini. Sila cuba lagi.",
+      "unable_to_delete_laboratory": "Tidak dapat memadam makmal ini. Sila cuba lagi.",
       "all_labs": "Semua Makmal",
-      "filter_by_lab": "Tapis mengikut makmal"
+      "filter_by_lab": "Tapis mengikut makmal",
+      "search_users_failed": "Tidak dapat mencari pengguna. Sila cuba lagi.",
+      "load_departments_failed": "Tidak dapat memuatkan senarai jabatan. Sila cuba lagi.",
+      "load_admins_failed": "Tidak dapat memuatkan pentadbir makmal semasa. Sila cuba lagi."
    },
    "equipment": {
       "common": {
@@ -443,7 +471,7 @@
          "image": "Gambar",
          "item_description": "Penerangan Item",
          "no_equipment_found": "Tiada peralatan ditemui.",
-         "unable_to_load_equipment": "Gagal memuatkan peralatan. Sila cuba lagi.",
+         "unable_to_load_equipment": "Tidak dapat memuatkan peralatan. Sila cuba lagi.",
          "no_description_available": "Tiada penerangan tersedia untuk peralatan ini.",
          "max_hours_slot": "Maks Jam / Slot"
       },
@@ -471,7 +499,7 @@
          "generate_new_qr": "Jana Semula Kod QR",
          "item_description_placeholder": "e.g. Masukkan penerangan atau nota...",
          "no_slots_configured": "Tiada slot pemprosesan dikonfigurasikan. Sila tambah sekurang-kurangnya satu.",
-         "qr_generation_failed": "Penjanaan kod QR gagal. Sila cuba lagi.",
+         "qr_generation_failed": "Tidak dapat menjana kod QR. Sila cuba lagi.",
          "qr_generation_failed_title": "Penjanaan QR Gagal",
          "qr_message": "QR code akan dijana secara automatik setelah peralatan dibuat.",
          "regenerate": "Jana Semula",
@@ -481,20 +509,23 @@
          "select_lab_first": "Pilih makmal dahulu",
          "select_pic": "Pilih PIC",
          "slot_capacity_exceeds_max_daily": "Jumlah kapasiti semua slot pemprosesan tidak boleh melebihi had Maksimum Sampel / Hari.",
-         "unable_to_add_equipment": "Gagal menambah peralatan. Sila cuba lagi.",
+         "unable_to_add_equipment": "Tidak dapat menambah peralatan. Sila cuba lagi.",
          "qr_preview": "Pratonton QR",
-         "image_preview_alt": "Pratonton peralatan"
+         "image_preview_alt": "Pratonton peralatan",
+         "unable_to_update_equipment": "Tidak dapat mengemas kini peralatan. Sila cuba lagi."
       },
       "management": {
          "delete_equipment_confirmation_message": "Adakah anda pasti ingin memadam peralatan \"{{equipment_name}}\"? Tindakan ini tidak boleh dipulihkan.",
          "download_qr": "Muat Turun QR",
+         "qr_download_failed": "Tidak dapat memuat turun kod QR. Sila cuba lagi.",
          "equipment_management_message": "Lihat dan urus peralatan makmal di sini.",
          "forbidden": "Anda tidak mempunyai kebenaran untuk melakukan tindakan ini",
          "no_equipment_match_filter": "Tiada peralatan yang sepadan dengan kriteria penapis.",
          "no_equipment_sub": "Tambah peralatan pertama anda untuk bermula.",
          "overview": "Gambaran Keseluruhan",
          "search_equipment_placeholder": "Cari berdasarkan nama peralatan, kategori, makmal, atau PIC...",
-         "qr_code_alt": "Kod QR"
+         "qr_code_alt": "Kod QR",
+         "unable_to_delete_equipment": "Tidak dapat memadam peralatan ini. Sila cuba lagi."
       },
       "blocked_schedule": {
          "blocking": "Menyekat...",
@@ -505,7 +536,7 @@
          "edit_blocked_slot": "Kemas Kini Slot Diblok",
          "edit_blocked_slot_title": "Kemas kini slot diblok",
          "end_date_time": "Tarikh & Masa Tamat",
-         "failed_remove_blocked_schedule": "Gagal mengalih keluar jadual diblok.",
+         "failed_remove_blocked_schedule": "Tidak dapat mengalih keluar jadual sekatan. Sila cuba lagi.",
          "no_blocked_schedules": "Tiada override ketersediaan atau slot yang diblok.",
          "past": "Lalu",
          "past_blocked_slots_cannot_edit": "Slot diblok lepas tidak boleh dikemas kini.",
@@ -514,25 +545,25 @@
          "remove_blocked_slot_title": "Alih keluar slot diblok",
          "start_date_time": "Tarikh & Masa Mula",
          "view_calendar_block": "Lihat Kalendar & Blok",
-         "blocked_schedule_create_failed": "Gagal mencipta jadual sekatan. Sila cuba lagi.",
-         "blocked_schedule_update_failed": "Gagal mengemas kini jadual sekatan. Sila cuba lagi.",
+         "blocked_schedule_create_failed": "Tidak dapat mencipta jadual sekatan. Sila cuba lagi.",
+         "blocked_schedule_update_failed": "Tidak dapat mengemas kini jadual sekatan. Sila cuba lagi.",
          "range_unavailable": "Julat yang dipilih mengandungi slot yang tidak tersedia atau telah ditempah.",
-         "load_failed": "Gagal mendapatkan jadual sekatan."
+         "load_failed": "Tidak dapat memuatkan jadual sekatan. Sila cuba lagi."
       },
       "maintenance": {
          "add_maintenance_record": "Tambah Rekod Penyelenggaraan",
          "corrective": "Pembetulan",
          "delete_maintenance_record_confirmation": "Adakah anda pasti mahu memadam rekod penyelenggaraan ini?",
          "edit_maintenance_record": "Kemas Kini Rekod Penyelenggaraan",
-         "failed_delete_maintenance_record": "Gagal memadam rekod penyelenggaraan.",
-         "failed_save_maintenance_record": "Gagal menyimpan rekod penyelenggaraan.",
+         "failed_delete_maintenance_record": "Tidak dapat memadam rekod penyelenggaraan. Sila cuba lagi.",
+         "failed_save_maintenance_record": "Tidak dapat menyimpan rekod penyelenggaraan. Sila cuba lagi.",
          "maintenance_description_placeholder": "Rekod penerangan atau nota tentang tindakan penyelenggaraan yang dilakukan...",
          "maintenance_type": "Jenis Penyelenggaraan",
          "no_maintenance_history": "Tiada rekod sejarah penyelenggaraan.",
          "performed_by": "Dilakukan Oleh",
          "preventive": "Pencegahan",
          "scheduled": "Dijadualkan",
-         "load_failed": "Gagal mendapatkan sejarah penyelenggaraan.",
+         "load_failed": "Tidak dapat memuatkan sejarah penyelenggaraan. Sila cuba lagi.",
          "performed_by_placeholder": "e.g. Nama Juruteknik / Agensi"
       },
       "calibration": {
@@ -542,14 +573,14 @@
          "date_calibrated": "Tarikh Ditentukur",
          "delete_calibration_record_confirmation": "Adakah anda pasti mahu memadam rekod penentukuran ini?",
          "edit_calibration_record": "Kemas Kini Rekod Penentukuran",
-         "failed_delete_calibration_record": "Gagal memadam rekod penentukuran.",
-         "failed_save_calibration_record": "Gagal menyimpan rekod penentukuran.",
+         "failed_delete_calibration_record": "Tidak dapat memadam rekod penentukuran. Sila cuba lagi.",
+         "failed_save_calibration_record": "Tidak dapat menyimpan rekod penentukuran. Sila cuba lagi.",
          "next_calibration": "Penentukuran Seterusnya",
          "no_calibration_history": "Tiada rekod sejarah penentukuran.",
          "preview": "Pratonton",
          "upload_certificate_file": "Muat Naik Fail Sijil",
          "valid": "Sah",
-         "load_failed": "Gagal mendapatkan sejarah kalibrasi."
+         "load_failed": "Tidak dapat memuatkan sejarah penentukuran. Sila cuba lagi."
       },
       "breakdown": {
          "action_taken": "Tindakan Diambil",
@@ -558,18 +589,18 @@
          "delete_breakdown_record_confirmation": "Adakah anda pasti mahu memadam rekod kerosakan ini?",
          "describe_actions_taken_placeholder": "Rekod penerangan atau nota tentang tindakan yang diambil untuk menyelesaikan isu ini...",
          "edit_breakdown_record": "Kemas Kini Rekod Kerosakan",
-         "failed_delete_breakdown_record": "Gagal memadam rekod kerosakan.",
-         "failed_save_breakdown_record": "Gagal menyimpan rekod kerosakan.",
+         "failed_delete_breakdown_record": "Tidak dapat memadam rekod kerosakan. Sila cuba lagi.",
+         "failed_save_breakdown_record": "Tidak dapat menyimpan rekod kerosakan. Sila cuba lagi.",
          "issue_description_placeholder": "Rekod penerangan tentang isu kerosakan ini...",
          "no_breakdown_history": "Tiada rekod sejarah kerosakan.",
          "resolved": "Diselesaikan",
          "resolved_date": "Tarikh Diselesaikan",
-         "load_failed": "Gagal mendapatkan sejarah kerosakan."
+         "load_failed": "Tidak dapat memuatkan sejarah kerosakan. Sila cuba lagi."
       },
       "usage": {
          "duration_hours": "Tempoh (Jam)",
          "no_usage_logs": "Tiada rekod log penggunaan.",
-         "load_failed": "Gagal mendapatkan log penggunaan."
+         "load_failed": "Tidak dapat memuatkan log penggunaan. Sila cuba lagi."
       }
    },
    "booking": {
@@ -587,14 +618,14 @@
          "session_date": "Tarikh Sesi",
          "session_date_time": "Tarikh & Masa Sesi",
          "table_equipment_lab": "Peralatan & Makmal",
-         "unable_to_load_bookings": "Gagal memuatkan tempahan. Sila cuba lagi.",
+         "unable_to_load_bookings": "Tidak dapat memuatkan tempahan. Sila cuba lagi.",
          "session_time": "Masa Sesi",
          "booking_id": "ID Tempahan",
          "payment_proof": "Bukti Pembayaran",
          "book_now": "Tempah Sekarang",
          "book_again": "Tempah Lagi",
          "filter_by_booking_status": "Tapis mengikut status tempahan",
-         "failed_load_booking_details": "Gagal memuatkan butiran tempahan."
+         "failed_load_booking_details": "Tidak dapat memuatkan butiran tempahan. Sila cuba lagi."
       },
       "book": {
          "add_more_files": "Tambah dokumen lagi",
@@ -605,7 +636,7 @@
          "book": "TEMPAH",
          "book_equipment_description": "Tempah peralatan makmal yang anda inginkan di sini.",
          "booking_cannot_be_accommodated": "Tempahan yang dipilih tidak dapat dimuatkan. Sila pilih masa mula lebih awal atau slot masa yang berbeza atau kurangkan bilangan sampel.",
-         "booking_failed_message": "Gagal menghantar tempahan",
+         "booking_failed_message": "Tidak dapat menghantar tempahan. Sila cuba lagi.",
          "booking_failed_title": "Tempahan Gagal",
          "booking_success_message": "Permohonan tempahan peralatan anda telah berjaya dihantar.",
          "booking_success_title": "Tempahan Berjaya",
@@ -637,12 +668,13 @@
          "time_range": "Julat Masa",
          "total_amount": "Jumlah Keseluruhan",
          "upload_payment_receipt": "Muat Naik Bukti Pembayaran",
-         "slot_no_longer_available": "Slot ini tidak lagi tersedia. Sila pilih slot lain."
+         "slot_no_longer_available": "Slot ini tidak lagi tersedia. Sila pilih slot lain.",
+         "availability_load_failed": "Tidak dapat memuatkan ketersediaan untuk minggu ini. Sila cuba lagi."
       },
       "my_bookings": {
          "cancel_booking": "Batalkan Tempahan",
          "cancel_success": "Tempahan berjaya dibatalkan!",
-         "cancellation_failed_err": "Pembatalan gagal: {{error}}",
+         "cancellation_failed": "Tidak dapat membatalkan tempahan ini. Sila cuba lagi.",
          "confirm_cancel_approved": "Adakah anda pasti mahu membatalkan tempahan yang diluluskan ini? Nota: Pembatalan mesti dilakukan sekurang-kurangnya 3 hari sebelum sesi yang dijadualkan.",
          "confirm_cancel_pending": "Adakah anda pasti mahu membatalkan tempahan ini?",
          "contact_pic": "Hubungi PIC",
@@ -658,8 +690,7 @@
          "all_caught_up_bookings": "Anda telah menyemak semua! Permohonan tempahan baharu akan dipaparkan di sini setelah dihantar.",
          "approve_failed_title": "Kelulusan Gagal",
          "approve_success_title": "Tempahan Diluluskan",
-         "booking_action_failed": "Gagal mengemas kini status tempahan",
-         "cannot_approve_booking": "Tidak dapat meluluskan tempahan",
+         "booking_action_failed": "Tidak dapat mengemas kini status tempahan. Sila cuba lagi.",
          "confirm_approve_booking": "Adakah anda pasti mahu meluluskan tempahan ini?",
          "confirm_booking": "Sahkan Tempahan",
          "confirm_delete_booking": "Adakah anda pasti mahu memadamkan permohonan tempahan ini? Tindakan ini tidak boleh dibatalkan.",
@@ -716,8 +747,8 @@
          "login_required_checkin_msg": "Sila log masuk ke akaun anda terlebih dahulu supaya sistem dapat mengesahkan tempahan anda dan merekodkan kehadiran anda.",
          "no_active_booking_msg": "Anda tidak mempunyai tempahan yang diluluskan untuk alatan ini semasa slot masa semasa.",
          "qr_attendance_logging": "Log penggunaan sesi anda dan sahkan kehadiran",
-         "checkin_load_failed": "Gagal memuatkan butiran daftar masuk.",
-         "checkin_failed_try_again": "Daftar masuk gagal. Sila cuba lagi."
+         "checkin_load_failed": "Tidak dapat memuatkan butiran daftar masuk. Sila cuba lagi.",
+         "checkin_failed_try_again": "Tidak dapat mendaftar masuk. Sila cuba lagi."
       }
    },
    "results": {
@@ -750,10 +781,10 @@
          "complete_survey_to_view": "Lengkapkan Tinjauan untuk Melihat",
          "confidential_result_survey_notice": "Terima kasih kerana melengkapkan tinjauan. Disebabkan ini adalah keputusan {{type}} (sulit), PIC yang ditugaskan telah dimaklumkan dan akan menghantar emel keputusan makmal anda terus ke alamat emel berdaftar anda sebentar lagi.",
          "customer_survey_form": "Borang Tinjauan Pelanggan",
-         "failed_load_result_details": "Gagal memuatkan butiran keputusan.",
-         "failed_load_results": "Gagal memuatkan keputusan ujian anda. Sila cuba lagi.",
-         "failed_load_survey_questions": "Gagal memuatkan soalan tinjauan. Sila cuba lagi.",
-         "failed_submit_survey": "Gagal menghantar tinjauan. Sila cuba lagi.",
+         "failed_load_result_details": "Tidak dapat memuatkan butiran keputusan. Sila cuba lagi.",
+         "failed_load_results": "Tidak dapat memuatkan keputusan ujian anda. Sila cuba lagi.",
+         "failed_load_survey_questions": "Tidak dapat memuatkan soalan tinjauan. Sila cuba lagi.",
+         "failed_submit_survey": "Tidak dapat menghantar tinjauan. Sila cuba lagi.",
          "my_results": "Keputusan Saya",
          "my_results_subtitle": "Keputusan akan tersedia setelah dimuat naik. Sila lengkapkan tinjauan untuk mengakses keputusan anda.",
          "no_results_available": "Tiada keputusan tersedia",
@@ -767,7 +798,7 @@
          "survey_completed_msg": "Terima kasih atas maklum balas anda! Anda kini boleh mengakses keputusan ujian anda.",
          "survey_completed_title": "Tinjauan Selesai",
          "survey_required": "Tinjauan Diperlukan",
-         "unable_access_result": "Tidak dapat mengakses keputusan pada masa ini."
+         "unable_access_result": "Tidak dapat membuka keputusan. Sila cuba lagi."
       },
       "management": {
          "all_classification": "Semua Klasifikasi",
@@ -779,9 +810,9 @@
          "delete_result_confirm": "Adakah anda pasti mahu memadamkan penyerahan keputusan ini? Ini akan menukar semula status tempahan kepada Menunggu Muat Naik.",
          "delete_result_submission": "Padam Penyerahan Keputusan",
          "delete_success_msg": "Penyerahan keputusan berjaya dipadamkan.",
-         "failed_delete_result": "Gagal memadamkan keputusan.",
-         "failed_load_admin_results": "Gagal memuatkan tempahan selesai dan keputusan.",
-         "failed_upload_result": "Gagal memuat naik keputusan. Sila cuba lagi.",
+         "failed_delete_result": "Tidak dapat memadam keputusan. Sila cuba lagi.",
+         "failed_load_admin_results": "Tidak dapat memuatkan tempahan selesai dan keputusan. Sila cuba lagi.",
+         "failed_upload_result": "Tidak dapat memuat naik keputusan. Sila cuba lagi.",
          "filter_by_classification": "Tapis mengikut klasifikasi",
          "filter_by_result_status": "Tapis mengikut status keputusan",
          "filter_by_survey_status": "Tapis mengikut status tinjauan",
@@ -834,7 +865,6 @@
          "section_staff": "Staff"
       },
       "survey_questions": {
-         "action_failed": "Tindakan Gagal",
          "activate_question": "Aktifkan Soalan",
          "add_new_question": "Tambah Soalan Baharu",
          "add_question": "Tambah Soalan",
@@ -845,12 +875,11 @@
          "custom_section_required": "Nama bahagian tersuai diperlukan.",
          "deactivate_question": "Nyahaktifkan Soalan",
          "edit_question": "Kemas Kini Soalan",
-         "failed_create_question": "Gagal mencipta soalan.",
-         "failed_load_survey_questions_admin": "Gagal memuatkan soalan tinjauan.",
-         "failed_swap_order": "Gagal Menukar Susunan",
-         "failed_toggle_question_status": "Gagal menukar status soalan.",
-         "failed_update_question": "Gagal mengemas kini soalan.",
-         "failed_update_question_order": "Gagal mengemas kini susunan soalan.",
+         "failed_create_question": "Tidak dapat mencipta soalan. Sila cuba lagi.",
+         "failed_load_survey_questions_admin": "Tidak dapat memuatkan soalan tinjauan. Sila cuba lagi.",
+         "failed_toggle_question_status": "Tidak dapat menukar status soalan. Sila cuba lagi.",
+         "failed_update_question": "Tidak dapat mengemas kini soalan. Sila cuba lagi.",
+         "failed_update_question_order": "Tidak dapat mengemas kini susunan soalan. Sila cuba lagi.",
          "form_section": "Bahagian Borang",
          "move_down": "Turunkan",
          "move_up": "Naikkan",
@@ -888,7 +917,8 @@
          "export_excel": "Eksport sebagai Excel",
          "export_pdf": "Eksport sebagai PDF",
          "exporting_pdf": "Mengeksport PDF...",
-         "failed_generate_report": "Gagal menjana laporan. Sila cuba lagi.",
+         "failed_generate_report": "Tidak dapat menjana laporan. Sila cuba lagi.",
+         "failed_load_filters": "Tidak dapat memuatkan penapis laporan. Sila cuba lagi.",
          "filters_changed_notice": "Penapis telah berubah. Laporan yang dijana di bawah mungkin sudah lapuk. Klik",
          "filters_changed_suffix": "untuk muat semula.",
          "generated_on": "Dijana Pada",
@@ -1241,9 +1271,9 @@
          "select_audit_cycle": "Pilih Kitaran Audit",
          "award_validity": "Tempoh Sah Anugerah",
          "meeting_minutes": "Minit Mesyuarat",
-         "save_draft_failed": "Gagal menyimpan draf.",
-         "upload_file_failed": "Gagal memuat naik fail.",
-         "upload_evidence_failed": "Gagal memuat naik fail bukti."
+         "save_draft_failed": "Tidak dapat menyimpan draf. Sila cuba lagi.",
+         "upload_file_failed": "Tidak dapat memuat naik fail. Sila cuba lagi.",
+         "upload_evidence_failed": "Tidak dapat memuat naik fail bukti. Sila cuba lagi."
       },
       "stages": {
          "stage_1_badge": "Tindakan Diperlukan",
@@ -1313,11 +1343,12 @@
       },
       "hub": {
          "awarded_rating_title": "PENARAFAN DIANUGERAHKAN",
-         "back_to_monitoring": "Kembali ke Papan Pemantauan",
+         "back_to_monitoring": "Kembali ke Papan Pemuka STAR",
          "btn_revise_sa": "Semak Semula Audit Kendiri",
          "btn_revise_sc": "Semak Semula Pematuhan Keselamatan",
          "initiate_audit_desc": "Mulakan kitaran audit baharu untuk makmal ini",
          "initiate_audit_disabled": "Kitaran audit telah dimulakan atau sedang dijalankan",
+         "initiate_failed": "Tidak dapat memulakan kitaran audit. Sila cuba lagi.",
          "initiate_new_audit": "Mulakan Audit Baharu",
          "lab_plural": "Makmal",
          "past_rating_title": "PENARAFAN LEPAS",
@@ -1332,7 +1363,9 @@
          "view_sc": "Lihat Pematuhan Keselamatan",
          "view_self_audit": "Lihat Audit Kendiri",
          "auditor_mode": "Mod Auditor",
-         "load_labs_failed": "Gagal memuatkan makmal untuk UM Lab STAR."
+         "load_labs_failed": "Tidak dapat memuatkan makmal untuk UM Lab STAR. Sila cuba lagi.",
+         "no_labs_title": "Tiada Makmal Ditugaskan",
+         "no_labs_desc": "Anda tidak mempunyai sebarang makmal yang ditugaskan di bawah akaun pentadbir anda."
       },
       "sc": {
          "confirm_clear_flag_btn": "Ya, Padam Tandaan",
@@ -1361,7 +1394,7 @@
          "submit_sc": "Hantar Pematuhan Keselamatan",
          "submit_sc_disabled_tip": "Jawab semua 15 soalan untuk menghantar",
          "violation_observed": "Ada Pelanggaran",
-         "load_failed": "Gagal memuatkan data pematuhan keselamatan.",
+         "load_failed": "Tidak dapat memuatkan data pematuhan keselamatan. Sila cuba lagi.",
          "submit_rejected": "Penghantaran ditolak. Pastikan kesemua 15 item tiada pelanggaran."
       },
       "self_audit": {
@@ -1404,8 +1437,8 @@
          "unanswered": "Belum Dijawab",
          "answer_no_tooltip": "Tidak (Tidak Patuh - Memerlukan RTP)",
          "answer_na_tooltip": "N/A (Tidak Berkenaan - Ditolak daripada jumlah item)",
-         "load_failed": "Gagal memuatkan audit kendiri.",
-         "submit_failed": "Penghantaran gagal. Pastikan semua item telah dijawab."
+         "load_failed": "Tidak dapat memuatkan audit kendiri. Sila cuba lagi.",
+         "submit_failed": "Tidak dapat menghantar audit kendiri. Pastikan semua item telah dijawab."
       },
       "verification": {
          "audit_summary": "Ringkasan Audit",
@@ -1440,10 +1473,10 @@
          "view_rtp_tooltip": "Klik untuk melihat Rancangan Tindakan Pembetulan (RTP) Makmal",
          "answer_no_tooltip": "Tidak (Tidak Patuh)",
          "answer_na_tooltip": "N/A (Tidak Berkenaan)",
-         "load_failed": "Gagal memuatkan ringkasan audit verifikasi.",
-         "submit_failed": "Gagal menghantar audit verifikasi.",
-         "load_eligible_auditors_failed": "Gagal memuatkan auditor rentas PTj yang layak.",
-         "assign_auditor_failed": "Gagal menugaskan auditor rentas PTj. Sila cuba lagi."
+         "load_failed": "Tidak dapat memuatkan audit verifikasi. Sila cuba lagi.",
+         "submit_failed": "Tidak dapat menghantar audit verifikasi. Sila cuba lagi.",
+         "load_eligible_auditors_failed": "Tidak dapat memuatkan auditor rentas PTj yang layak. Sila cuba lagi.",
+         "assign_auditor_failed": "Tidak dapat menugaskan auditor rentas PTj. Sila cuba lagi."
       },
       "committee": {
          "archived_none_desc": "Kitaran audit lepas ini berakhir tanpa pengesahan Keputusan Jawatankuasa muktamad.",
@@ -1460,7 +1493,7 @@
          "confirm_decision": "Sahkan Keputusan",
          "confirm_message": "Sila semak penarafan akhir dan tarikh sah sebelum merekodkan keputusan.",
          "confirm_title": "Sahkan Rekod Keputusan Jawatankuasa?",
-         "decision_failed": "Gagal merekodkan keputusan jawatankuasa.",
+         "decision_failed": "Tidak dapat merekodkan keputusan jawatankuasa. Sila cuba lagi.",
          "decision_pending": "Keputusan Jawatankuasa Belum Direkodkan",
          "decision_recorded_desc": "Keputusan akhir jawatankuasa telah direkodkan.",
          "decision_recorded_title": "Keputusan Jawatankuasa Direkodkan",
@@ -1545,12 +1578,13 @@
          "verifier_remarks": "Catatan Auditor",
          "verify_btn": "Sahkan Tindakan Pembetulan",
          "view_proof": "Fail Bukti",
-         "load_failed": "Gagal memuatkan RTP.",
-         "save_plan_failed": "Gagal menyimpan rancangan tindakan pembetulan.",
-         "upload_evidence_failed": "Gagal memuat naik fail bukti pembetulan.",
-         "complete_failed": "Gagal melengkapkan tindakan pembetulan.",
-         "verify_failed": "Gagal mengesahkan RTP.",
-         "request_revision_failed": "Gagal meminta semakan semula."
+         "load_failed": "Tidak dapat memuatkan RTP. Sila cuba lagi.",
+         "save_plan_failed": "Tidak dapat menyimpan rancangan tindakan pembetulan. Sila cuba lagi.",
+         "upload_evidence_failed": "Tidak dapat memuat naik fail bukti pembetulan. Sila cuba lagi.",
+         "complete_failed": "Tidak dapat melengkapkan tindakan pembetulan. Sila cuba lagi.",
+         "verify_failed": "Tidak dapat mengesahkan RTP. Sila cuba lagi.",
+         "request_revision_failed": "Tidak dapat meminta semakan semula. Sila cuba lagi.",
+         "load_staff_failed": "Tidak dapat memuatkan senarai kakitangan makmal. Sila cuba lagi."
       },
       "auditor": {
          "already_submitted_no_reassign": "Verifikasi audit telah dihantar kepada Jawatankuasa dan tidak boleh dilantik semula atau dinyah-lantik.",
@@ -1577,7 +1611,7 @@
          "unassign_reset_warning": "Auditor semasa telah memulakan verifikasi ({{count}} daripada 158 item dijawab). Penyah-lantikan juruaudit akan mengosongkan semua draf jawapan.",
          "unassigning": "Sedang menyah-lantik...",
          "update_auditor": "Kemas Kini Auditor",
-         "load_assigned_failed": "Gagal memuatkan audit verifikasi yang ditugaskan."
+         "load_assigned_failed": "Tidak dapat memuatkan audit verifikasi yang ditugaskan. Sila cuba lagi."
       },
       "reaudit": {
          "request_reaudit_btn": "Mohon Audit Semula",
@@ -1625,11 +1659,11 @@
          "flag_violation_tooltip": "Tanda item ini sebagai pelanggaran dan kuat kuasakan Rancangan Tindakan Pembetulan (RTP)",
          "flag_as_violation": "Tanda sebagai Pelanggaran",
          "confirm_flag_desc": "Ini akan menanda <b>{{code}}</b> sebagai <b>Ada Pelanggaran</b> dan mewajibkan Rancangan Tindakan Pembetulan (RTP).",
-         "load_lab_failed": "Gagal memuatkan data pemantauan makmal.",
-         "load_overview_failed": "Gagal memuatkan ringkasan pemantauan.",
-         "flag_failed": "Gagal menanda item.",
-         "clear_flag_failed": "Gagal memadam tandaan.",
-         "request_reaudit_failed": "Gagal memohon audit semula."
+         "load_lab_failed": "Tidak dapat memuatkan data pemantauan makmal. Sila cuba lagi.",
+         "load_overview_failed": "Tidak dapat memuatkan ringkasan pemantauan. Sila cuba lagi.",
+         "flag_failed": "Tidak dapat menanda item. Sila cuba lagi.",
+         "clear_flag_failed": "Tidak dapat memadam tandaan. Sila cuba lagi.",
+         "request_reaudit_failed": "Tidak dapat memohon audit semula. Sila cuba lagi."
       }
    },
    "nav": {
@@ -1761,7 +1795,7 @@
       "same_person_multiple_stages": "Individu ini telah ditetapkan kepada peringkat lain. Individu yang sama tidak boleh ditetapkan kepada kedua-dua peringkat.",
       "slot_already_occupied": "Seorang pelulus telah pun ditetapkan untuk peringkat ini bagi fakulti/jabatan ini. Sila edit entri sedia ada sebagai ganti.",
       "slot_capacity_exceeded": "Kapasiti slot telah melebihi had bagi bilangan sampel yang dipilih.",
-      "sso_login_failed": "Log masuk SSO gagal, sila cuba lagi",
+      "sso_login_failed": "Tidak dapat log masuk melalui SSO. Sila cuba lagi.",
       "stage_not_found": "Peringkat kelulusan tidak dijumpai.",
       "start_time_after_end_time": "Masa mula mesti sebelum masa tamat.",
       "supervisor_required": "Sila masukkan nama penyelia anda.",
@@ -1821,7 +1855,14 @@
       "star_auditor_not_found": "Auditor yang dipilih tidak dijumpai.",
       "star_auditor_not_lab_admin": "Auditor yang dipilih mesti pentadbir makmal yang ditetapkan (Lab Admin).",
       "star_auditor_conflict_of_interest": "Konflik kepentingan: auditor ialah pentadbir makmal ini.",
-      "star_auditor_same_faculty": "Auditor mesti dari fakulti yang berbeza daripada makmal yang diaudit."
+      "star_auditor_same_faculty": "Auditor mesti dari fakulti yang berbeza daripada makmal yang diaudit.",
+      "network_error": "Tidak dapat menghubungi pelayan. Sila semak sambungan anda dan cuba lagi.",
+      "internal_error": "Berlaku ralat pada pelayan. Sila cuba lagi kemudian.",
+      "session_expired": "Sesi anda telah tamat. Sila log masuk semula.",
+      "already_exists": "Rekod ini sudah wujud.",
+      "record_in_use": "Rekod ini masih digunakan dan tidak boleh dipadam.",
+      "file_too_large": "Fail terlalu besar.",
+      "too_many_requests": "Terlalu banyak permintaan. Sila tunggu sebentar dan cuba lagi."
    },
    "dashboard": {
       "welcome_message": "Selamat datang, {{name}}!",
@@ -1857,7 +1898,8 @@
       "starts_tomorrow": "Bermula esok",
       "no_popular_equipment": "Tiada peralatan popular untuk dipaparkan.",
       "view_all_bookings": "Lihat Semua Tempahan",
-      "usage_label": "Penggunaan"
+      "usage_label": "Penggunaan",
+      "load_failed": "Tidak dapat memuatkan papan pemuka. Sila cuba lagi."
    },
    "notification": {
       "booking_pending_result_upload": "Sesi tempahan untuk {{equipment}} (ID Tempahan: {{bookingId}}…) telah selesai dan sedang menunggu muat naik keputusan makmal.",

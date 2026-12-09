@@ -38,7 +38,9 @@ import { SelfAuditScoreModal } from './components/SelfAuditScoreModal';
 import { SelfAuditHistoryModal } from './components/SelfAuditHistoryModal';
 import ConfirmModal from '../../components/ConfirmModal';
 import { formatDate as formatLocalizedDate, formatDatetime } from '../../utils/dateUtils';
-import { apiErrorMessage, getApiCode, getApiErrorMessage } from '../../utils/apiMessage';
+import { apiErrorMessage, getApiCode, getApiErrorText, type ErrorText } from '../../utils/apiMessage';
+import LoadError from '../../components/LoadError';
+import { useErrorPopup } from '../../hooks/useErrorPopup';
 
 const formatAuditTimestamp = (dateStr?: string | null) => {
    if (!dateStr) return '';
@@ -53,6 +55,7 @@ const formatAuditTimestamp = (dateStr?: string | null) => {
 
 export default function SelfAuditPage() {
    const { t } = useTranslation();
+   const { showActionError, errorPopup } = useErrorPopup();
    const { labId } = useParams<{ labId: string }>();
    const navigate = useNavigate();
    const [searchParams] = useSearchParams();
@@ -66,6 +69,7 @@ export default function SelfAuditPage() {
    const [successMsg, setSuccessMsg] = useState('');
    const [errorMsg, setErrorMsg] = useState('');
    const [loadErrorCode, setLoadErrorCode] = useState<string | undefined>();
+   const [loadError, setLoadError] = useState<ErrorText | null>(null);
    const [uploadingItemId, setUploadingItemId] = useState<string | null>(null);
 
    // Filter and search state
@@ -101,6 +105,7 @@ export default function SelfAuditPage() {
          setLoading(true);
          setErrorMsg('');
          setLoadErrorCode(undefined);
+         setLoadError(null);
          const [res, historyRes] = await Promise.all([
             getSelfAuditOverview(labId, targetYear),
             getAuditHistory(labId, targetYear).catch(() => ({ data: { snapshots: [] as StarAuditHistoryItem[] } })),
@@ -112,6 +117,7 @@ export default function SelfAuditPage() {
          console.error('Failed to load Self-Audit overview:', err);
          setErrorMsg(apiErrorMessage(err, 'star.self_audit.load_failed'));
          setLoadErrorCode(getApiCode(err));
+         setLoadError(getApiErrorText(err, 'star.self_audit.load_failed'));
       } finally {
          setLoading(false);
       }
@@ -166,7 +172,7 @@ export default function SelfAuditPage() {
       } catch (err: any) {
          console.error('Failed to save draft:', err);
          if (!silent) {
-            setErrorMsg(getApiErrorMessage(t, err, 'star.common.save_draft_failed'));
+            showActionError(err, 'common.save_failed', 'star.common.save_draft_failed');
          }
       } finally {
          if (!silent) setSavingDraft(false);
@@ -297,7 +303,7 @@ export default function SelfAuditPage() {
          });
       } catch (err: any) {
          console.error('File upload failed:', err);
-         setErrorMsg(getApiErrorMessage(t, err, 'star.common.upload_evidence_failed'));
+         showActionError(err, 'common.upload_failed', 'star.common.upload_evidence_failed');
       } finally {
          setUploadingItemId(null);
       }
@@ -376,7 +382,7 @@ export default function SelfAuditPage() {
          setIsSuccessModalOpen(true);
       } catch (err: any) {
          console.error('Submission failed:', err);
-         setErrorMsg(getApiErrorMessage(t, err, 'star.self_audit.submit_failed'));
+         showActionError(err, 'common.submit_failed', 'star.self_audit.submit_failed');
       } finally {
          setSubmitting(false);
       }
@@ -551,6 +557,25 @@ export default function SelfAuditPage() {
       );
    }
 
+   if (!data && loadError && loadErrorCode !== 'star_sc_not_passed') {
+      return (
+         <div className="flex flex-col gap-5 pb-4 w-full">
+            <div className="flex items-center gap-3">
+               <button
+                  type="button"
+                  onClick={handleBack}
+                  className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center shrink-0"
+                  title={t('star.common.back_to_star_hub')}
+               >
+                  <ChevronLeft size={20} />
+               </button>
+               <h1 className="text-2xl md:text-3xl font-bold text-primary">{t('star.stages.stage_2_name', '10-Element Self-Audit')}</h1>
+            </div>
+            <LoadError message={loadError} onRetry={() => void loadOverview()} />
+         </div>
+      );
+   }
+
    if (!data) {
       const isStageLocked = loadErrorCode === 'star_sc_not_passed';
 
@@ -609,6 +634,7 @@ export default function SelfAuditPage() {
 
    return (
       <div className="flex flex-col gap-5 pb-4 w-full">
+         {errorPopup}
          {/* Top Header with Back Navigation */}
          <div className="flex items-center justify-between flex-wrap gap-3">
             <div className="flex items-center gap-3">

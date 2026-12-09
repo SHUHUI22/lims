@@ -37,10 +37,14 @@ import {
    type StarRtp,
    type StarScItem,
 } from '../../services/star';
+import { backendOrigin } from '../../services/auth.api';
+import { getToken } from '../../services/auth.storage';
 import ScAuditHistoryModal from './components/ScAuditHistoryModal';
 import RtpModal from './components/RtpModal';
 import { formatDate as formatLocalizedDate, formatDatetime } from '../../utils/dateUtils';
-import { apiErrorMessage, getApiErrorMessage } from '../../utils/apiMessage';
+import { apiErrorMessage, getApiErrorText, type ErrorText } from '../../utils/apiMessage';
+import LoadError from '../../components/LoadError';
+import { useErrorPopup } from '../../hooks/useErrorPopup';
 
 const cleanRemark = (str?: string | null) => {
    if (!str) return '';
@@ -91,6 +95,7 @@ type AnswerState = {
 
 export default function SafetyComplianceReview() {
    const { t, i18n } = useTranslation();
+   const { showActionError, errorPopup } = useErrorPopup();
    const { labId } = useParams<{ labId: string }>();
    const navigate = useNavigate();
    const [searchParams] = useSearchParams();
@@ -104,6 +109,7 @@ export default function SafetyComplianceReview() {
    const [submitting, setSubmitting] = useState(false);
    const [uploadingItemCode, setUploadingItemCode] = useState<string | null>(null);
    const [errorMsg, setErrorMsg] = useState('');
+   const [loadError, setLoadError] = useState<ErrorText | null>(null);
    const [successMsg, setSuccessMsg] = useState('');
    const [showSuccessModal, setShowSuccessModal] = useState(false);
    const [showConfirmSubmitModal, setShowConfirmSubmitModal] = useState(false);
@@ -187,13 +193,13 @@ export default function SafetyComplianceReview() {
          } catch (err: unknown) {
             console.error('Failed to save draft:', err);
             if (!silent) {
-               setErrorMsg(getApiErrorMessage(t, err, 'star.common.save_draft_failed'));
+               showActionError(err, 'common.save_failed', 'star.common.save_draft_failed');
             }
          } finally {
             if (!silent) setSavingDraft(false);
          }
       },
-      [labId, t]
+      [labId, t, showActionError]
    );
 
    // Schedule debounced auto-save
@@ -221,8 +227,9 @@ export default function SafetyComplianceReview() {
                });
 
             if (payloadResponses.length > 0) {
-               const token = localStorage.getItem('token');
-               fetch('/api/star/safety-compliance/save-draft', {
+               // plain fetch with keepalive so the save still goes out while the tab closes
+               const token = getToken();
+               fetch(`${backendOrigin}/star/safety-compliance/draft`, {
                   method: 'POST',
                   headers: {
                      'Content-Type': 'application/json',
@@ -269,6 +276,7 @@ export default function SafetyComplianceReview() {
       try {
          if (!silent) setLoading(true);
          setErrorMsg('');
+         setLoadError(null);
          const [res, historyRes] = await Promise.all([
             getSafetyComplianceOverview(labId, targetYear),
             getAuditHistory(labId, targetYear).catch(() => ({ data: { snapshots: [] as StarAuditHistoryItem[] } })),
@@ -301,7 +309,9 @@ export default function SafetyComplianceReview() {
          setAnswers(initialAnswers);
       } catch (err: unknown) {
          console.error('Failed to load Safety Compliance:', err);
-         setErrorMsg(apiErrorMessage(err, 'star.sc.load_failed'));
+         // a silent refresh keeps the form and shows the banner; a first load shows the error page
+         if (silent) setErrorMsg(apiErrorMessage(err, 'star.sc.load_failed'));
+         else setLoadError(getApiErrorText(err, 'star.sc.load_failed'));
       } finally {
          if (!silent) setLoading(false);
       }
@@ -481,7 +491,7 @@ export default function SafetyComplianceReview() {
          });
       } catch (err: unknown) {
          console.error('File upload failed:', err);
-         setErrorMsg(getApiErrorMessage(t, err, 'star.common.upload_file_failed'));
+         showActionError(err, 'common.upload_failed', 'star.common.upload_file_failed');
       } finally {
          setUploadingItemCode(null);
       }
@@ -564,7 +574,7 @@ export default function SafetyComplianceReview() {
          setShowSuccessModal(true);
       } catch (err: unknown) {
          console.error('Submission rejected:', err);
-         setErrorMsg(getApiErrorMessage(t, err, 'star.sc.submit_rejected'));
+         showActionError(err, 'common.submit_failed', 'star.sc.submit_rejected');
       } finally {
          setSubmitting(false);
       }
@@ -581,11 +591,30 @@ export default function SafetyComplianceReview() {
       );
    }
 
+   if (!data && loadError) {
+      return (
+         <div className="flex flex-col gap-5 pb-4 w-full">
+            <div className="flex items-center gap-3">
+               <button
+                  type="button"
+                  onClick={handleBack}
+                  className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center shrink-0"
+                  title={t('star.common.back_to_star_hub')}
+               >
+                  <ChevronLeft size={20} />
+               </button>
+               <h1 className="text-2xl md:text-3xl font-bold text-primary">{t('star.common.start_sc', 'Safety Compliance Check')}</h1>
+            </div>
+            <LoadError message={loadError} onRetry={() => void loadOverview()} />
+         </div>
+      );
+   }
+
    if (!data) {
       return (
          <div className="w-full rounded-2xl bg-white p-8 text-center shadow-sm border border-light-gray">
             <ShieldAlert className="mx-auto mb-3 text-red" size={48} />
-            <h2 className="text-lg font-bold text-primary">{errorMsg || 'Failed to load laboratory.'}</h2>
+            <h2 className="text-lg font-bold text-primary">Failed to load laboratory.</h2>
             <button
                onClick={handleBack}
                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white cursor-pointer"
@@ -599,6 +628,7 @@ export default function SafetyComplianceReview() {
 
    return (
       <div className="flex flex-col gap-5 pb-4 w-full">
+         {errorPopup}
          {/* Top Navigation & Header */}
          <div className="flex items-center justify-between flex-wrap gap-3">
             <div className="flex items-center gap-3">

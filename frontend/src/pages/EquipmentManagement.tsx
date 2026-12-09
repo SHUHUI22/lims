@@ -11,17 +11,20 @@ import {
 import { getAvailableLabs, type LaboratorySummary } from '../services/manage.labs';
 import { getUser } from '../services/auth.storage';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
-import { getApiErrorMessage } from '../utils/apiMessage';
+import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
+import LoadError from '../components/LoadError';
+import { useErrorPopup } from '../hooks/useErrorPopup';
 
 export default function EquipmentManagement() {
    const { t } = useTranslation();
+   const { showActionError, errorPopup } = useErrorPopup();
    const [equipmentRows, setEquipmentRows] = useState<EquipmentRow[]>([]);
    const [labs, setLabs] = useState<LaboratorySummary[]>([]);
    const [search, setSearch] = useState('');
    const [filterStatus, setFilterStatus] = useState('ALL');
    const [filterLab, setFilterLab] = useState('ALL');
    const [loading, setLoading] = useState(true);
-   const [error, setError] = useState('');
+   const [loadError, setLoadError] = useState<ErrorText | null>(null);
    const [page, setPage] = useState(1);
    const pageSize = 10;
    const [deleteTarget, setDeleteTarget] = useState<EquipmentRow | null>(null);
@@ -127,21 +130,21 @@ export default function EquipmentManagement() {
    const loadEquipment = async () => {
       if (!canShowEquipment) {
          setLoading(false);
-         setError(t('equipment.management.forbidden'));
+         setLoadError({ key: 'equipment.management.forbidden' });
          return;
       }
 
       try {
          setLoading(true);
-         setError('');
+         setLoadError(null);
          const [equipmentResponse, labsResponse] = await Promise.all([
             getEquipmentList(),
             getAvailableLabs().catch(() => ({ data: [] as LaboratorySummary[] })),
          ]);
          setEquipmentRows(equipmentResponse.data || []);
          setLabs(labsResponse.data || []);
-      } catch (loadError: any) {
-         setError(getApiErrorMessage(t, loadError, 'equipment.common.unable_to_load_equipment'));
+      } catch (err: any) {
+         setLoadError(getApiErrorText(err, 'equipment.common.unable_to_load_equipment'));
       } finally {
          setLoading(false);
       }
@@ -160,12 +163,12 @@ export default function EquipmentManagement() {
 
       try {
          setDeleting(true);
-         setError('');
          await deleteEquipment(deleteTarget.equipment_id);
          setDeleteTarget(null);
          await loadEquipment();
-      } catch (deleteError: any) {
-         setError(getApiErrorMessage(t, deleteError, 'equipment.common.unable_to_load_equipment'));
+      } catch (err: any) {
+         setDeleteTarget(null);
+         showActionError(err, 'common.delete_failed', 'equipment.management.unable_to_delete_equipment');
       } finally {
          setDeleting(false);
       }
@@ -277,10 +280,8 @@ export default function EquipmentManagement() {
                <div className="h-8 w-8 animate-spin rounded-full border-3 border-primary border-t-transparent mb-3" />
                <p className="text-sm font-semibold text-secondary">{t('equipment.common.loading_equipment')}</p>
             </div>
-         ) : error ? (
-            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-red p-12 text-center min-h-[360px]">
-               <p className="text-base font-bold text-red mb-1">{error}</p>
-            </div>
+         ) : loadError ? (
+            <LoadError message={loadError} onRetry={loadEquipment} />
          ) : filteredEquipmentRows.length === 0 ? (
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                <Inbox size={48} className="mb-2 opacity-40 text-primary" />
@@ -415,6 +416,7 @@ export default function EquipmentManagement() {
                void confirmDelete();
             }}
          />
+         {errorPopup}
       </div>
    );
 }

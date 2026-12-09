@@ -11,6 +11,9 @@
       "clear_all": "Clear all",
       "no_notifications": "No notifications yet",
       "caught_up": "You're all caught up!",
+      "notifications_load_failed": "Unable to load notifications. Please try again.",
+      "notifications_update_failed": "Unable to update the notification. Please try again.",
+      "notifications_delete_failed": "Unable to remove the notification. Please try again.",
       "close_menu": "Close menu",
       "toggle_menu": "Toggle navigation menu",
       "rfac_short_name": "Research Facility Centre",
@@ -125,7 +128,17 @@
       "minutes_ago": "{{count}}m ago",
       "hours_ago": "{{count}}h ago",
       "yesterday": "Yesterday",
-      "days_ago": "{{count}}d ago"
+      "days_ago": "{{count}}d ago",
+      "unexpected_error": "Something went wrong. Please reload the page and try again.",
+      "save_failed": "Save Failed",
+      "upload_failed": "Upload Failed",
+      "submit_failed": "Submission Failed",
+      "update_failed": "Update Failed",
+      "request_failed": "Request Failed",
+      "download_failed": "Download Failed",
+      "not_allowed": "Action Not Allowed",
+      "load_staff_directory_failed": "Unable to load the staff directory. Please try again.",
+      "load_faculties_failed": "Unable to load faculties. Please try again."
    },
    "auth": {
       "login": "Login",
@@ -134,7 +147,7 @@
       "public_user": "Public User",
       "no_account": "Don't have an account?",
       "register_here": "Register here",
-      "login_failed": "Login failed",
+      "login_failed": "Unable to log in. Please try again.",
       "password": "Password",
       "forgot_password": "Forgot Password?",
       "reset_password": "Reset Password",
@@ -143,7 +156,7 @@
       "have_account": "Already have an account?",
       "password_validation": "Password must be at least 8 characters and include a number and special character.",
       "password_not_match": "Passwords do not match.",
-      "register_failed": "Register failed",
+      "register_failed": "Unable to register. Please try again.",
       "register": "Register",
       "confirm_password": "Confirm Password",
       "invalid_or_expired_token": "Reset token is invalid or has expired",
@@ -151,7 +164,7 @@
       "confirm_new_password": "Confirm New Password",
       "remember_password": "Remember password?",
       "logging_in": "Logging in...",
-      "send_reset_link_failed": "Failed to send reset link. Please try again."
+      "send_reset_link_failed": "Unable to send the reset link. Please try again."
    },
    "profile": {
       "title": "Profile",
@@ -164,8 +177,8 @@
       "contact_number_required": "Contact number is required",
       "invalid_contact_number": "Invalid contact number format",
       "updated": "Profile updated successfully",
-      "failed_to_load": "Failed to load profile.",
-      "update_failed": "Failed to update profile."
+      "failed_to_load": "Unable to load your profile. Please try again.",
+      "update_failed": "Unable to update your profile. Please try again."
    },
    "credit": {
       "common": {
@@ -209,7 +222,7 @@
          "back_to_credit_overview": "Back to Credit Overview",
          "balance": "Balance",
          "booking_equipment_desc": "Booking - {{equipment}}",
-         "credit_app_error": "Failed to submit credit application. Please try again.",
+         "credit_app_error": "Unable to submit the credit application. Please try again.",
          "credit_app_success": "Your credit application submitted successfully for review!",
          "credit_application_form": "Credit Application Form",
          "credit_balance_expired": "Credit balance expired",
@@ -257,7 +270,11 @@
          "transaction_date_time": "Transaction Date & Time",
          "type": "Type",
          "your_eligibility": "Your Eligibility",
-         "no_credit_applications": "No credit applications found."
+         "no_credit_applications": "No credit applications found.",
+         "load_credit_failed": "Unable to load your credit balance. Please try again.",
+         "load_transactions_failed": "Unable to load credit transactions. Please try again.",
+         "load_rules_failed": "Unable to load your credit eligibility. Please try again.",
+         "load_profile_failed": "Unable to load your profile details. Please try again."
       },
       "applications": {
          "academic_period": "Academic Period",
@@ -300,20 +317,20 @@
          "rejection_reason_placeholder": "Specify the reason for rejection...",
          "rejection_reason_remarks": "Rejection Remarks (Mandatory)",
          "review_credit_application": "Review Credit Application",
-         "review_failed": "Failed to submit review. Please try again.",
+         "review_failed": "Unable to submit the review. Please try again.",
          "review_submitted": "Review Submitted",
          "review_submitted_msg": "Your decision has been submitted successfully.",
          "stage_n": "Stage {{n}}",
          "supervisor_email_req": "Supervisor / Principal Investigator (PI) Email",
          "filter_by_my_decision": "Filter by my decision",
-         "filter_by_overall_status": "Filter by overall application status"
+         "filter_by_overall_status": "Filter by overall application status",
+         "load_failed": "Unable to load credit applications. Please try again."
       },
       "config": {
-         "unable_to_load_periods": "Unable to load academic periods",
-         "unable_to_load_rules": "Unable to load credit rules",
-         "unable_to_load_workflows": "Unable to load approval workflows",
+         "unable_to_load_periods": "Unable to load academic periods. Please try again.",
+         "unable_to_load_rules": "Unable to load credit rules. Please try again.",
+         "unable_to_load_workflows": "Unable to load approval workflows. Please try again.",
          "academic_periods": "Academic Periods",
-         "action_failed": "Action failed",
          "activate": "Activate",
          "add_academic_period": "Add Academic Period",
          "add_credit_rule": "Add Credit Rule",
@@ -334,7 +351,6 @@
          "edit_approver": "Edit Approver",
          "edit_credit_rule": "Edit Credit Rule",
          "end_date": "End Date",
-         "failed": "Failed",
          "identical_approver_assigned": "{{name}} is already assigned as the approver for this stage for this faculty/department.",
          "matching_people": "Matching People",
          "no_approvers_configured": "No approvers assigned yet",
@@ -378,7 +394,16 @@
          "invalid_max_applications": "Please enter a valid maximum number of applications.",
          "invalid_max_lifetime_grants": "Please enter a valid maximum number of lifetime grants.",
          "period_name_required": "Please enter a period name.",
-         "period_dates_required": "Please specify the start and end dates."
+         "period_dates_required": "Please specify the start and end dates.",
+         "load_positions_failed": "Unable to load positions. Please try again.",
+         "save_rule_failed": "Unable to save the credit rule. Please try again.",
+         "delete_rule_failed": "Unable to delete the credit rule. Please try again.",
+         "save_period_failed": "Unable to save the academic period. Please try again.",
+         "delete_period_failed": "Unable to delete the academic period. Please try again.",
+         "activate_period_failed": "Unable to activate the academic period. Please try again.",
+         "search_staff_failed": "Unable to search staff. Please try again.",
+         "save_approver_failed": "Unable to save the approver. Please try again.",
+         "delete_approver_failed": "Unable to remove the approver. Please try again."
       }
    },
    "lab": {
@@ -403,7 +428,7 @@
       "search_lab_admin_placeholder": "Search by name or email",
       "search_lab_placeholder": "Search by lab name, location, department, or faculty...",
       "select_faculty_first": "Select a faculty first",
-      "unable_to_create_laboratory": "Unable to create or update laboratory. Please try again.",
+      "unable_to_create_laboratory": "Unable to save the laboratory. Please try again.",
       "unable_to_load_laboratories": "Unable to load laboratories. Please try again.",
       "user_not_found": "User not found",
       "loading_labs": "Loading laboratories...",
@@ -411,7 +436,10 @@
       "no_labs_found": "No laboratories found.",
       "unable_to_delete_laboratory": "Unable to delete this laboratory. Please try again.",
       "all_labs": "All Labs",
-      "filter_by_lab": "Filter by lab"
+      "filter_by_lab": "Filter by lab",
+      "search_users_failed": "Unable to search users. Please try again.",
+      "load_departments_failed": "Unable to load departments. Please try again.",
+      "load_admins_failed": "Unable to load the current lab admins. Please try again."
    },
    "equipment": {
       "common": {
@@ -471,7 +499,7 @@
          "generate_new_qr": "Regenerate QR Code",
          "item_description_placeholder": "e.g. Enter description or notes...",
          "no_slots_configured": "No processing slots configured. Please add at least one.",
-         "qr_generation_failed": "QR code generation failed. Please try again.",
+         "qr_generation_failed": "Unable to generate the QR code. Please try again.",
          "qr_generation_failed_title": "QR Generation Failed",
          "qr_message": "QR code will be generated automatically once the equipment is created.",
          "regenerate": "Regenerate",
@@ -483,18 +511,21 @@
          "slot_capacity_exceeds_max_daily": "Total capacity of all processing slots cannot exceed the Max Samples / Day limit.",
          "unable_to_add_equipment": "Unable to add equipment. Please try again.",
          "qr_preview": "QR Preview",
-         "image_preview_alt": "Equipment preview"
+         "image_preview_alt": "Equipment preview",
+         "unable_to_update_equipment": "Unable to update equipment. Please try again."
       },
       "management": {
          "delete_equipment_confirmation_message": "Delete equipment \"{{equipment_name}}\"? This action cannot be undone.",
          "download_qr": "Download QR",
+         "qr_download_failed": "Unable to download the QR code. Please try again.",
          "equipment_management_message": "View and manage laboratory equipment here.",
          "forbidden": "You do not have permission to perform this action",
          "no_equipment_match_filter": "No equipment matches the filter criteria.",
          "no_equipment_sub": "Add your first equipment to get started.",
          "overview": "Overview",
          "search_equipment_placeholder": "Search by equipment name, category, lab, or PIC...",
-         "qr_code_alt": "QR Code"
+         "qr_code_alt": "QR Code",
+         "unable_to_delete_equipment": "Unable to delete this equipment. Please try again."
       },
       "blocked_schedule": {
          "blocking": "Blocking...",
@@ -505,7 +536,7 @@
          "edit_blocked_slot": "Edit Blocked Slot",
          "edit_blocked_slot_title": "Edit blocked slot",
          "end_date_time": "End Date & Time",
-         "failed_remove_blocked_schedule": "Failed to remove blocked schedule.",
+         "failed_remove_blocked_schedule": "Unable to remove the blocked schedule. Please try again.",
          "no_blocked_schedules": "No availability overrides or blocked slots recorded.",
          "past": "Past",
          "past_blocked_slots_cannot_edit": "Past blocked slots cannot be edited.",
@@ -514,25 +545,25 @@
          "remove_blocked_slot_title": "Remove blocked slot",
          "start_date_time": "Start Date & Time",
          "view_calendar_block": "View Calendar & Block",
-         "blocked_schedule_create_failed": "Failed to create blocked schedule. Please try again.",
-         "blocked_schedule_update_failed": "Failed to update blocked schedule. Please try again.",
+         "blocked_schedule_create_failed": "Unable to create the blocked schedule. Please try again.",
+         "blocked_schedule_update_failed": "Unable to update the blocked schedule. Please try again.",
          "range_unavailable": "The selected range contains unavailable or booked slots.",
-         "load_failed": "Failed to fetch blocked schedules."
+         "load_failed": "Unable to load blocked schedules. Please try again."
       },
       "maintenance": {
          "add_maintenance_record": "Add Maintenance Record",
          "corrective": "Corrective",
          "delete_maintenance_record_confirmation": "Are you sure you want to delete this maintenance record?",
          "edit_maintenance_record": "Edit Maintenance Record",
-         "failed_delete_maintenance_record": "Failed to delete maintenance record.",
-         "failed_save_maintenance_record": "Failed to save maintenance record.",
+         "failed_delete_maintenance_record": "Unable to delete the maintenance record. Please try again.",
+         "failed_save_maintenance_record": "Unable to save the maintenance record. Please try again.",
          "maintenance_description_placeholder": "Describe the maintenance actions taken...",
          "maintenance_type": "Maintenance Type",
          "no_maintenance_history": "No maintenance history recorded.",
          "performed_by": "Performed By",
          "preventive": "Preventive",
          "scheduled": "Scheduled",
-         "load_failed": "Failed to fetch maintenance history.",
+         "load_failed": "Unable to load maintenance history. Please try again.",
          "performed_by_placeholder": "e.g. Technician Name / Agency"
       },
       "calibration": {
@@ -542,14 +573,14 @@
          "date_calibrated": "Date Calibrated",
          "delete_calibration_record_confirmation": "Are you sure you want to delete this calibration record?",
          "edit_calibration_record": "Edit Calibration Record",
-         "failed_delete_calibration_record": "Failed to delete calibration record.",
-         "failed_save_calibration_record": "Failed to save calibration record.",
+         "failed_delete_calibration_record": "Unable to delete the calibration record. Please try again.",
+         "failed_save_calibration_record": "Unable to save the calibration record. Please try again.",
          "next_calibration": "Next Calibration",
          "no_calibration_history": "No calibration history recorded.",
          "preview": "Preview",
          "upload_certificate_file": "Upload Certificate File",
          "valid": "Valid",
-         "load_failed": "Failed to fetch calibration history."
+         "load_failed": "Unable to load calibration history. Please try again."
       },
       "breakdown": {
          "action_taken": "Action Taken",
@@ -558,18 +589,18 @@
          "delete_breakdown_record_confirmation": "Are you sure you want to delete this breakdown record?",
          "describe_actions_taken_placeholder": "Describe actions taken to fix the issue...",
          "edit_breakdown_record": "Edit Breakdown Record",
-         "failed_delete_breakdown_record": "Failed to delete breakdown record.",
-         "failed_save_breakdown_record": "Failed to save breakdown record.",
+         "failed_delete_breakdown_record": "Unable to delete the breakdown record. Please try again.",
+         "failed_save_breakdown_record": "Unable to save the breakdown record. Please try again.",
          "issue_description_placeholder": "Describe the breakdown issue...",
          "no_breakdown_history": "No breakdown history recorded.",
          "resolved": "Resolved",
          "resolved_date": "Resolved Date",
-         "load_failed": "Failed to fetch breakdown history."
+         "load_failed": "Unable to load breakdown history. Please try again."
       },
       "usage": {
          "duration_hours": "Duration (Hours)",
          "no_usage_logs": "No usage logs recorded.",
-         "load_failed": "Failed to fetch usage logs."
+         "load_failed": "Unable to load usage logs. Please try again."
       }
    },
    "booking": {
@@ -594,7 +625,7 @@
          "book_now": "Book Now",
          "book_again": "Book Again",
          "filter_by_booking_status": "Filter by booking status",
-         "failed_load_booking_details": "Failed to load booking details."
+         "failed_load_booking_details": "Unable to load booking details. Please try again."
       },
       "book": {
          "add_more_files": "Add more documents",
@@ -605,7 +636,7 @@
          "book": "BOOK",
          "book_equipment_description": "Book your desired laboratory equipment here.",
          "booking_cannot_be_accommodated": "The selected booking cannot be accommodated. Please choose an earlier start time or different time slot or reduce the number of samples.",
-         "booking_failed_message": "Failed to submit booking",
+         "booking_failed_message": "Unable to submit the booking. Please try again.",
          "booking_failed_title": "Booking Failed",
          "booking_success_message": "Your equipment booking request has been submitted successfully.",
          "booking_success_title": "Booking Successful",
@@ -637,12 +668,13 @@
          "time_range": "Time Range",
          "total_amount": "Total Amount",
          "upload_payment_receipt": "Upload Payment Proof",
-         "slot_no_longer_available": "This slot is no longer available. Please select another slot."
+         "slot_no_longer_available": "This slot is no longer available. Please select another slot.",
+         "availability_load_failed": "Unable to load availability for this week. Please try again."
       },
       "my_bookings": {
          "cancel_booking": "Cancel Booking",
          "cancel_success": "Booking cancelled successfully!",
-         "cancellation_failed_err": "Cancellation failed: {{error}}",
+         "cancellation_failed": "Unable to cancel this booking. Please try again.",
          "confirm_cancel_approved": "Are you sure you want to cancel this approved booking? Note: This must be done at least 3 days before the scheduled session.",
          "confirm_cancel_pending": "Are you sure you want to cancel this pending booking?",
          "contact_pic": "Contact PIC",
@@ -658,8 +690,7 @@
          "all_caught_up_bookings": "You are all caught up! New booking requests will appear here once submitted.",
          "approve_failed_title": "Approval Failed",
          "approve_success_title": "Booking Approved",
-         "booking_action_failed": "Failed to update booking status",
-         "cannot_approve_booking": "Cannot approve booking",
+         "booking_action_failed": "Unable to update the booking status. Please try again.",
          "confirm_approve_booking": "Are you sure you want to approve this booking?",
          "confirm_booking": "Confirm Booking",
          "confirm_delete_booking": "Are you sure you want to delete this booking application? This action cannot be undone.",
@@ -716,8 +747,8 @@
          "login_required_checkin_msg": "Please log in to your account first so the system can verify your booking and record your attendance.",
          "no_active_booking_msg": "You do not have an approved booking for this equipment during the current time slot.",
          "qr_attendance_logging": "Log your session usage and verify attendance",
-         "checkin_load_failed": "Failed to load check-in details.",
-         "checkin_failed_try_again": "Check-in failed. Please try again."
+         "checkin_load_failed": "Unable to load check-in details. Please try again.",
+         "checkin_failed_try_again": "Unable to check in. Please try again."
       }
    },
    "results": {
@@ -750,10 +781,10 @@
          "complete_survey_to_view": "Complete Survey to View",
          "confidential_result_survey_notice": "Thank you for completing the survey. Because this is an {{type}} result (confidential), the assigned PIC has been notified and will email your laboratory result directly to your registered email address shortly.",
          "customer_survey_form": "Customer Survey Form",
-         "failed_load_result_details": "Failed to load result details.",
-         "failed_load_results": "Failed to load your test results. Please try again.",
-         "failed_load_survey_questions": "Failed to load survey questions. Please try again.",
-         "failed_submit_survey": "Failed to submit survey. Please try again.",
+         "failed_load_result_details": "Unable to load result details. Please try again.",
+         "failed_load_results": "Unable to load your test results. Please try again.",
+         "failed_load_survey_questions": "Unable to load survey questions. Please try again.",
+         "failed_submit_survey": "Unable to submit the survey. Please try again.",
          "my_results": "My Results",
          "my_results_subtitle": "Results will be available once they are uploaded. Please complete the survey to access your result.",
          "no_results_available": "No results available",
@@ -767,7 +798,7 @@
          "survey_completed_msg": "Thank you for your feedback! You can now access your test results.",
          "survey_completed_title": "Survey Completed",
          "survey_required": "Survey Required",
-         "unable_access_result": "Unable to access result at this time."
+         "unable_access_result": "Unable to open the result. Please try again."
       },
       "management": {
          "all_classification": "All Classification",
@@ -779,9 +810,9 @@
          "delete_result_confirm": "Are you sure you want to delete this result submission? This will change the booking status back to Pending Upload.",
          "delete_result_submission": "Delete Result Submission",
          "delete_success_msg": "Result submission was deleted successfully.",
-         "failed_delete_result": "Failed to delete result.",
-         "failed_load_admin_results": "Failed to load completed bookings and results.",
-         "failed_upload_result": "Failed to upload result. Please try again.",
+         "failed_delete_result": "Unable to delete the result. Please try again.",
+         "failed_load_admin_results": "Unable to load completed bookings and results. Please try again.",
+         "failed_upload_result": "Unable to upload the result. Please try again.",
          "filter_by_classification": "Filter by classification",
          "filter_by_result_status": "Filter by result status",
          "filter_by_survey_status": "Filter by survey status",
@@ -834,7 +865,6 @@
          "section_staff": "Staff"
       },
       "survey_questions": {
-         "action_failed": "Action Failed",
          "activate_question": "Activate Question",
          "add_new_question": "Add New Question",
          "add_question": "Add Question",
@@ -845,12 +875,11 @@
          "custom_section_required": "Custom section name is required.",
          "deactivate_question": "Deactivate Question",
          "edit_question": "Edit Question",
-         "failed_create_question": "Failed to create question.",
-         "failed_load_survey_questions_admin": "Failed to load survey questions.",
-         "failed_swap_order": "Failed to Swap Order",
-         "failed_toggle_question_status": "Failed to toggle question status.",
-         "failed_update_question": "Failed to update question.",
-         "failed_update_question_order": "Failed to update question order.",
+         "failed_create_question": "Unable to create the question. Please try again.",
+         "failed_load_survey_questions_admin": "Unable to load survey questions. Please try again.",
+         "failed_toggle_question_status": "Unable to change the question status. Please try again.",
+         "failed_update_question": "Unable to update the question. Please try again.",
+         "failed_update_question_order": "Unable to update the question order. Please try again.",
          "form_section": "Form Section",
          "move_down": "Move Down",
          "move_up": "Move Up",
@@ -888,7 +917,8 @@
          "export_excel": "Export as Excel",
          "export_pdf": "Export as PDF",
          "exporting_pdf": "Exporting PDF...",
-         "failed_generate_report": "Failed to generate report. Please try again.",
+         "failed_generate_report": "Unable to generate the report. Please try again.",
+         "failed_load_filters": "Unable to load report filters. Please try again.",
          "filters_changed_notice": "Filters have changed. The report generated below may be outdated. Click",
          "filters_changed_suffix": "to refresh.",
          "generated_on": "Generated On",
@@ -1241,9 +1271,9 @@
          "select_audit_cycle": "Select Audit Cycle",
          "award_validity": "Award Validity",
          "meeting_minutes": "Meeting Minutes",
-         "save_draft_failed": "Failed to save draft.",
-         "upload_file_failed": "Failed to upload file.",
-         "upload_evidence_failed": "Failed to upload evidence file."
+         "save_draft_failed": "Unable to save the draft. Please try again.",
+         "upload_file_failed": "Unable to upload the file. Please try again.",
+         "upload_evidence_failed": "Unable to upload the evidence file. Please try again."
       },
       "stages": {
          "stage_1_badge": "Action Required",
@@ -1313,11 +1343,12 @@
       },
       "hub": {
          "awarded_rating_title": "AWARDED RATING",
-         "back_to_monitoring": "Back to Monitoring Dashboard",
+         "back_to_monitoring": "Back to STAR Dashboard",
          "btn_revise_sa": "Revise Self-Audit",
          "btn_revise_sc": "Revise Safety Compliance",
          "initiate_audit_desc": "Initiate new audit cycle for this laboratory",
          "initiate_audit_disabled": "Audit cycle already initiated or in progress",
+         "initiate_failed": "Unable to start the audit cycle. Please try again.",
          "initiate_new_audit": "Initiate New Audit",
          "lab_plural": "Laboratories",
          "past_rating_title": "PAST RATING",
@@ -1332,7 +1363,9 @@
          "view_sc": "View Safety Compliance",
          "view_self_audit": "View Self-Audit",
          "auditor_mode": "Auditor Mode",
-         "load_labs_failed": "Failed to load laboratories for UM Lab STAR."
+         "load_labs_failed": "Unable to load laboratories for UM Lab STAR. Please try again.",
+         "no_labs_title": "No Assigned Laboratories Found",
+         "no_labs_desc": "You currently do not have any laboratory assigned under your administrator account."
       },
       "sc": {
          "confirm_clear_flag_btn": "Yes, Remove Flag",
@@ -1361,7 +1394,7 @@
          "submit_sc": "Submit Safety Compliance",
          "submit_sc_disabled_tip": "Answer all 15 questions to submit",
          "violation_observed": "Violation Observed",
-         "load_failed": "Failed to load safety compliance data.",
+         "load_failed": "Unable to load safety compliance data. Please try again.",
          "submit_rejected": "Submission rejected. Ensure all 15 items have zero violations."
       },
       "self_audit": {
@@ -1404,8 +1437,8 @@
          "unanswered": "Unanswered",
          "answer_no_tooltip": "No (Non-Compliant - Mandates RTP)",
          "answer_na_tooltip": "N/A (Not Applicable - Deducted from item count)",
-         "load_failed": "Failed to load self-audit.",
-         "submit_failed": "Submission failed. Ensure all items are answered."
+         "load_failed": "Unable to load the self-audit. Please try again.",
+         "submit_failed": "Unable to submit the self-audit. Make sure all items are answered."
       },
       "verification": {
          "audit_summary": "Audit Summary",
@@ -1440,10 +1473,10 @@
          "view_rtp_tooltip": "Click to view Lab Corrective Action Plan (RTP)",
          "answer_no_tooltip": "No (Non-Compliant)",
          "answer_na_tooltip": "N/A (Not Applicable)",
-         "load_failed": "Failed to load verification audit overview.",
-         "submit_failed": "Failed to submit verification audit.",
-         "load_eligible_auditors_failed": "Failed to load eligible cross-PTj auditors.",
-         "assign_auditor_failed": "Failed to assign cross-PTj auditor. Please try again."
+         "load_failed": "Unable to load the verification audit. Please try again.",
+         "submit_failed": "Unable to submit the verification audit. Please try again.",
+         "load_eligible_auditors_failed": "Unable to load eligible cross-PTj auditors. Please try again.",
+         "assign_auditor_failed": "Unable to assign the cross-PTj auditor. Please try again."
       },
       "committee": {
          "archived_none_desc": "This past audit cycle concluded without a final Committee Decision endorsement.",
@@ -1460,7 +1493,7 @@
          "confirm_decision": "Confirm Decision",
          "confirm_message": "Please check the final rating and validity dates before recording the decision.",
          "confirm_title": "Confirm Record Committee Decision?",
-         "decision_failed": "Failed to record committee decision.",
+         "decision_failed": "Unable to record the committee decision. Please try again.",
          "decision_pending": "Committee decision pending",
          "decision_recorded_desc": "The committee’s final decision has been recorded.",
          "decision_recorded_title": "Committee decision recorded",
@@ -1545,12 +1578,13 @@
          "verifier_remarks": "Remarks",
          "verify_btn": "Verify Corrective Action",
          "view_proof": "Proof File",
-         "load_failed": "Failed to load RTPs.",
-         "save_plan_failed": "Failed to save corrective action plan.",
-         "upload_evidence_failed": "Failed to upload fix evidence file.",
-         "complete_failed": "Failed to complete corrective action.",
-         "verify_failed": "Failed to verify RTP.",
-         "request_revision_failed": "Failed to request revision."
+         "load_failed": "Unable to load RTPs. Please try again.",
+         "save_plan_failed": "Unable to save the corrective action plan. Please try again.",
+         "upload_evidence_failed": "Unable to upload the fix evidence file. Please try again.",
+         "complete_failed": "Unable to complete the corrective action. Please try again.",
+         "verify_failed": "Unable to verify the RTP. Please try again.",
+         "request_revision_failed": "Unable to request a revision. Please try again.",
+         "load_staff_failed": "Unable to load lab staff. Please try again."
       },
       "auditor": {
          "already_submitted_no_reassign": "Verification has already been submitted to the Committee and cannot be re-assigned or unassigned.",
@@ -1577,7 +1611,7 @@
          "unassign_reset_warning": "The current auditor has already started verification ({{count}} of 158 items answered). Unassigning will reset all in-progress draft responses.",
          "unassigning": "Unassigning...",
          "update_auditor": "Update Auditor",
-         "load_assigned_failed": "Failed to load assigned audit verifications."
+         "load_assigned_failed": "Unable to load assigned audit verifications. Please try again."
       },
       "reaudit": {
          "request_reaudit_btn": "Request Re-Audit",
@@ -1625,11 +1659,11 @@
          "flag_violation_tooltip": "Flag this item as a violation and enforce a Corrective Action Plan (RTP)",
          "flag_as_violation": "Flag as Violation",
          "confirm_flag_desc": "This will mark the <b>{{code}}</b> as <b>Violation Observed</b> and mandate a Corrective Action Plan (RTP).",
-         "load_lab_failed": "Failed to load laboratory monitoring data.",
-         "load_overview_failed": "Failed to load monitoring overview.",
-         "flag_failed": "Failed to flag item.",
-         "clear_flag_failed": "Failed to clear flag.",
-         "request_reaudit_failed": "Failed to request re-audit."
+         "load_lab_failed": "Unable to load laboratory monitoring data. Please try again.",
+         "load_overview_failed": "Unable to load the monitoring overview. Please try again.",
+         "flag_failed": "Unable to flag the item. Please try again.",
+         "clear_flag_failed": "Unable to clear the flag. Please try again.",
+         "request_reaudit_failed": "Unable to request a re-audit. Please try again."
       }
    },
    "nav": {
@@ -1761,7 +1795,7 @@
       "same_person_multiple_stages": "This person is already assigned to another stage. The same person cannot be assigned to both stages.",
       "slot_already_occupied": "An approver is already assigned to this stage for this faculty/department. Please edit the existing entry instead.",
       "slot_capacity_exceeded": "Slot capacity exceeded for the selected number of samples.",
-      "sso_login_failed": "SSO login failed, please try again",
+      "sso_login_failed": "Unable to log in with SSO. Please try again.",
       "stage_not_found": "Approval stage not found.",
       "start_time_after_end_time": "Start time must be before end time.",
       "supervisor_required": "Please enter your supervisor's name.",
@@ -1821,7 +1855,14 @@
       "star_auditor_not_found": "The selected auditor was not found.",
       "star_auditor_not_lab_admin": "The selected auditor must be a designated laboratory administrator (Lab Admin).",
       "star_auditor_conflict_of_interest": "Conflict of interest: the auditor is an administrator of this laboratory.",
-      "star_auditor_same_faculty": "The auditor must come from a different faculty than the laboratory under audit."
+      "star_auditor_same_faculty": "The auditor must come from a different faculty than the laboratory under audit.",
+      "network_error": "Cannot reach the server. Please check your connection and try again.",
+      "internal_error": "Something went wrong on the server. Please try again later.",
+      "session_expired": "Your session has expired. Please log in again.",
+      "already_exists": "This record already exists.",
+      "record_in_use": "This record is still in use and cannot be removed.",
+      "file_too_large": "The file is too large.",
+      "too_many_requests": "Too many requests. Please wait a moment and try again."
    },
    "dashboard": {
       "welcome_message": "Welcome, {{name}}!",
@@ -1857,7 +1898,8 @@
       "starts_tomorrow": "Starts tomorrow",
       "no_popular_equipment": "No popular equipment to display.",
       "view_all_bookings": "View All Bookings",
-      "usage_label": "Usage"
+      "usage_label": "Usage",
+      "load_failed": "Unable to load dashboard. Please try again."
    },
    "notification": {
       "booking_pending_result_upload": "The booking session for {{equipment}} (Booking ID: {{bookingId}}…) has been completed and is pending laboratory results upload.",

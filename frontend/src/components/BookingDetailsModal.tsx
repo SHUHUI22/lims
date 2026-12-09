@@ -29,6 +29,7 @@ import { formatDate, formatDatetime } from '../utils/dateUtils';
 import { getUser } from '../services/auth.storage';
 import { resolveAssetUrl } from '../services/auth.api';
 import ImagePreviewModal from './ImagePreviewModal';
+import LoadError from './LoadError';
 
 export type BookingDetailsModalProps = {
    booking: BookingRow | null;
@@ -185,11 +186,7 @@ export default function BookingDetailsModal({
                   </div>
                )}
 
-               {error && (
-                  <div className="text-center py-16 text-red font-semibold">
-                     {error}
-                  </div>
-               )}
+               {error && <LoadError message={error} bare />}
 
                {!loading && !error && booking && (
                   <div className="space-y-4">

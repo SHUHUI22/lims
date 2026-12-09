@@ -8,7 +8,7 @@ import TabLoadingSpinner from './shared/TabLoadingSpinner';
 import TabError from './shared/TabError';
 import DateRangeFilter from './shared/DateRangeFilter';
 import TablePagination from './shared/TablePagination';
-import { getApiErrorMessage } from '../../../utils/apiMessage';
+import { getApiErrorMessage, getApiErrorText, type ErrorText } from '../../../utils/apiMessage';
 
 export type UsageLogsTabProps = {
    equipmentId: string;
@@ -20,7 +20,7 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
    const { t } = useTranslation();
    const [logs, setLogs] = useState<UsageLog[]>([]);
    const [loading, setLoading] = useState(true);
-   const [error, setError] = useState<string | null>(null);
+   const [error, setError] = useState<ErrorText | null>(null);
 
    // Booking details modal states
    const [selectedBookingId, setSelectedBookingId] = useState<string | null>(null);
@@ -31,6 +31,7 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
    const [fromDate, setFromDate] = useState<string>('');
    const [toDate, setToDate] = useState<string>('');
    const [page, setPage] = useState(1);
+   const [reloadKey, setReloadKey] = useState(0);
 
    useEffect(() => {
       let mounted = true;
@@ -43,7 +44,7 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
                setError(null);
             }
          } catch (err: any) {
-            if (mounted) setError(t('equipment.usage.load_failed'));
+            if (mounted) setError(getApiErrorText(err, 'equipment.usage.load_failed'));
          } finally {
             if (mounted) setLoading(false);
          }
@@ -53,7 +54,7 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
       return () => {
          mounted = false;
       };
-   }, [equipmentId]);
+   }, [equipmentId, reloadKey]);
 
    const handleOpenBookingDetails = async (bookingId: string) => {
       setSelectedBookingId(bookingId);
@@ -123,7 +124,7 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
    );
 
    if (loading) return <TabLoadingSpinner />;
-   if (error) return <TabError message={error} />;
+   if (error) return <TabError message={error} onRetry={() => setReloadKey((k) => k + 1)} />;
 
    return (
       <div className="space-y-4">

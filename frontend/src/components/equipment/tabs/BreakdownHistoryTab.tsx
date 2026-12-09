@@ -15,6 +15,8 @@ import DateRangeFilter from './shared/DateRangeFilter';
 import ModalFooter from './shared/ModalFooter';
 import TablePagination from './shared/TablePagination';
 import ConfirmModal from '../../ConfirmModal';
+import { getApiErrorText, type ErrorText } from '../../../utils/apiMessage';
+import { useErrorPopup } from '../../../hooks/useErrorPopup';
 
 export type BreakdownHistoryTabProps = {
    equipmentId: string;
@@ -24,9 +26,10 @@ const PAGE_SIZE = 4;
 
 export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTabProps) {
    const { t } = useTranslation();
+   const { showActionError, errorPopup } = useErrorPopup();
    const [history, setHistory] = useState<BreakdownHistory[]>([]);
    const [loading, setLoading] = useState(true);
-   const [error, setError] = useState<string | null>(null);
+   const [error, setError] = useState<ErrorText | null>(null);
 
    // Date filters
    const [fromDate, setFromDate] = useState<string>('');
@@ -49,6 +52,7 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
    // Delete confirmation states
    const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
    const [isDeleting, setIsDeleting] = useState(false);
+   const [reloadKey, setReloadKey] = useState(0);
 
    useEffect(() => {
       let mounted = true;
@@ -61,7 +65,7 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
                setError(null);
             }
          } catch (err: any) {
-            if (mounted) setError(t('equipment.breakdown.load_failed'));
+            if (mounted) setError(getApiErrorText(err, 'equipment.breakdown.load_failed'));
          } finally {
             if (mounted) setLoading(false);
          }
@@ -71,7 +75,7 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
       return () => {
          mounted = false;
       };
-   }, [equipmentId]);
+   }, [equipmentId, reloadKey]);
 
    const filteredHistory = useMemo(
       () => filterByDateRange(history, (item) => item.date_reported, fromDate, toDate),
@@ -121,7 +125,8 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
          setHistory((prev) => prev.filter((item) => item.breakdown_id !== deleteTargetId));
          setDeleteTargetId(null);
       } catch (err) {
-         alert(t('equipment.breakdown.failed_delete_breakdown_record'));
+         setDeleteTargetId(null);
+         showActionError(err, 'common.delete_failed', 'equipment.breakdown.failed_delete_breakdown_record');
       } finally {
          setIsDeleting(false);
       }
@@ -161,15 +166,16 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
          }
          setShowModal(false);
       } catch (err) {
-         alert(t('equipment.breakdown.failed_save_breakdown_record'));
+         showActionError(err, 'common.save_failed', 'equipment.breakdown.failed_save_breakdown_record');
       }
    };
 
    if (loading) return <TabLoadingSpinner />;
-   if (error) return <TabError message={error} />;
+   if (error) return <TabError message={error} onRetry={() => setReloadKey((k) => k + 1)} />;
 
    return (
       <div className="space-y-4">
+         {errorPopup}
          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <h3 className="text-lg font-bold text-primary">{t('equipment.common.breakdown_history')}</h3>
 

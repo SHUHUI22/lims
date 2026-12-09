@@ -242,16 +242,16 @@ export class ApprovalWorkflowService {
          },
       });
 
-      // 3. Identical Assignment
-      if (existingApprover && existingApprover.approver_user_id === user.user_id) {
+      // 3. Identical Assignment (saving an edit without changing the person is not a conflict)
+      if (existingApprover && existingApprover.approver_user_id === user.user_id && !dto.is_edit) {
          throw new BadRequestException({
             code: 'identical_assignment',
             message: `${dto.full_name} is already assigned as the approver for this stage for this faculty/department.`,
          });
       }
 
-      // 4. Slot already occupied by another approver
-      if (existingApprover && dto.is_edit === false) {
+      // 4. Slot already occupied by another approver (only an edit may replace it)
+      if (existingApprover && !dto.is_edit) {
          throw new BadRequestException({
             code: 'slot_already_occupied',
             message: `An approver is already assigned to this stage for this faculty/department. Please edit the existing entry instead.`,

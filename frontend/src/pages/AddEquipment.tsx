@@ -1,20 +1,17 @@
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import EquipmentForm, { type EquipmentFormValues } from '../components/equipment/EquipmentForm';
 import { createEquipment } from '../services/equipment.management';
-import { getApiErrorMessage } from '../utils/apiMessage';
+import { useErrorPopup } from '../hooks/useErrorPopup';
 
 export default function AddEquipment() {
    const navigate = useNavigate();
-   const { t } = useTranslation();
-   const [error, setError] = useState('');
+   const { showActionError, errorPopup } = useErrorPopup();
    const [saving, setSaving] = useState(false);
 
    const handleSubmit = async (values: EquipmentFormValues) => {
       try {
          setSaving(true);
-         setError('');
 
          const payload = {
             ...values,
@@ -28,7 +25,7 @@ export default function AddEquipment() {
          await createEquipment(payload as any);
          navigate('/equipment-management');
       } catch (createError: any) {
-         setError(getApiErrorMessage(t, createError, 'equipment.form.unable_to_add_equipment'));
+         showActionError(createError, 'common.save_failed', 'equipment.form.unable_to_add_equipment');
       } finally {
          setSaving(false);
       }
@@ -36,15 +33,13 @@ export default function AddEquipment() {
 
    return (
       <div className="flex h-full flex-col gap-4">
-         {error && (
-            <div className="rounded-xl bg-red-100 px-4 py-3 text-sm text-red-700">{error}</div>
-         )}
          <EquipmentForm
             mode="add"
             onBack={() => navigate('/equipment-management')}
             onSubmit={handleSubmit}
             isSubmitting={saving}
          />
+         {errorPopup}
       </div>
    );
 }

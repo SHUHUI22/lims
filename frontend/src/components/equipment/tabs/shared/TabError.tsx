@@ -1,11 +1,11 @@
+import LoadError from '../../../LoadError';
+import type { ErrorText } from '../../../../utils/apiMessage';
+
 type TabErrorProps = {
-   message: string;
+   message: string | ErrorText;
+   onRetry?: () => void;
 };
 
-export default function TabError({ message }: TabErrorProps) {
-   return (
-      <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-center text-sm font-medium text-red-700">
-         {message}
-      </div>
-   );
+export default function TabError({ message, onRetry }: TabErrorProps) {
+   return <LoadError message={message} onRetry={onRetry} />;
 }

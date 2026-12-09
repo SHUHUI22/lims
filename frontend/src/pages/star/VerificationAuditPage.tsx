@@ -40,7 +40,9 @@ import { VerificationAuditHistoryModal } from './components/VerificationAuditHis
 import RtpModal from './components/RtpModal';
 import { getUser } from '../../services/auth.storage';
 import { formatDate as formatLocalizedDate } from '../../utils/dateUtils';
-import { getApiErrorMessage } from '../../utils/apiMessage';
+import { getApiErrorText, type ErrorText } from '../../utils/apiMessage';
+import LoadError from '../../components/LoadError';
+import { useErrorPopup } from '../../hooks/useErrorPopup';
 
 const formatAuditTimestamp = (dateStr?: string | null) => {
    if (!dateStr) return '';
@@ -57,6 +59,7 @@ const CURRENT_TIMESTAMP = Date.now();
 
 export default function VerificationAuditPage() {
    const { t } = useTranslation();
+   const { showActionError, errorPopup } = useErrorPopup();
    const { labId } = useParams<{ labId: string }>();
    const navigate = useNavigate();
    const [searchParams, setSearchParams] = useSearchParams();
@@ -68,6 +71,7 @@ export default function VerificationAuditPage() {
    const [savingDraft, setSavingDraft] = useState(false);
    const [submitting, setSubmitting] = useState(false);
    const [errorMsg, setErrorMsg] = useState('');
+   const [loadError, setLoadError] = useState<ErrorText | null>(null);
    const [successBanner, setSuccessBanner] = useState('');
    const [uploadingItemId, setUploadingItemId] = useState<string | null>(null);
 
@@ -92,6 +96,7 @@ export default function VerificationAuditPage() {
       try {
          setLoading(true);
          setErrorMsg('');
+         setLoadError(null);
          const [res, historyRes] = await Promise.all([
             getVerificationAuditOverview(labId, targetYear),
             getAuditHistory(labId, targetYear).catch(() => ({ data: { current_attempt: 1, snapshots: [] as StarAuditHistoryItem[] } })),
@@ -176,7 +181,7 @@ export default function VerificationAuditPage() {
             responsesRef.current = {};
             isDirtyRef.current = false;
          } else {
-            setErrorMsg(getApiErrorMessage(t, err, 'star.verification.load_failed'));
+            setLoadError(getApiErrorText(err, 'star.verification.load_failed'));
          }
       } finally {
          setLoading(false);
@@ -364,7 +369,7 @@ export default function VerificationAuditPage() {
       } catch (err: unknown) {
          console.error('Failed to save draft:', err);
          if (!silent) {
-            setErrorMsg(getApiErrorMessage(t, err, 'star.common.save_draft_failed'));
+            showActionError(err, 'common.save_failed', 'star.common.save_draft_failed');
          }
       } finally {
          if (!silent) setSavingDraft(false);
@@ -486,7 +491,7 @@ export default function VerificationAuditPage() {
          });
       } catch (err: unknown) {
          console.error('Failed to upload proof file:', err);
-         setErrorMsg(getApiErrorMessage(t, err, 'star.common.upload_file_failed'));
+         showActionError(err, 'common.upload_failed', 'star.common.upload_file_failed');
       } finally {
          setUploadingItemId(null);
       }
@@ -545,7 +550,7 @@ export default function VerificationAuditPage() {
          setIsSuccessModalOpen(true);
       } catch (err: unknown) {
          console.error('Failed to submit verification audit:', err);
-         setErrorMsg(getApiErrorMessage(t, err, 'star.verification.submit_failed'));
+         showActionError(err, 'common.submit_failed', 'star.verification.submit_failed');
       } finally {
          setSubmitting(false);
       }
@@ -703,11 +708,34 @@ export default function VerificationAuditPage() {
       );
    }
 
+   if (!data && loadError) {
+      return (
+         <div className="flex flex-col gap-5 pb-4 w-full">
+            <div className="flex items-center gap-3">
+               <button
+                  type="button"
+                  onClick={handleBack}
+                  className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center shrink-0"
+                  title={isLabUser ? t('star.common.back_to_star_hub', 'Back to STAR Hub') : t('star.verification.back_to_assigned_audits', 'Back to Assigned Audits')}
+               >
+                  <ChevronLeft size={20} />
+               </button>
+               <h1 className="text-2xl md:text-3xl font-bold text-primary">
+                  {isLabUser
+                     ? t('star.verification.audit_verification_findings_title', 'Audit Verification Findings')
+                     : t('star.stages.stage_3_name', 'Audit Verification')}
+               </h1>
+            </div>
+            <LoadError message={loadError} onRetry={() => void loadOverview()} />
+         </div>
+      );
+   }
+
    if (!data) {
       return (
          <div className="w-full rounded-2xl bg-white p-8 text-center shadow-sm border border-light-gray">
             <AlertCircle className="mx-auto mb-3 text-red" size={48} />
-            <h2 className="text-lg font-bold text-primary">{errorMsg || 'Laboratory audit not found.'}</h2>
+            <h2 className="text-lg font-bold text-primary">Laboratory audit not found.</h2>
             <button
                type="button"
                onClick={handleBack}
@@ -890,6 +918,7 @@ export default function VerificationAuditPage() {
 
    return (
       <div className="flex flex-col gap-5 pb-4 w-full">
+         {errorPopup}
          {/* Top Header with Back Navigation */}
          <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3 flex-wrap">

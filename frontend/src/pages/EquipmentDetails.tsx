@@ -3,6 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, Edit, Trash2, Download, MapPin, ImageIcon, QrCode, Info, Calendar, Clock, Wrench, Sliders, AlertTriangle } from 'lucide-react';
 import ConfirmModal from '../components/ConfirmModal';
+import LoadError from '../components/LoadError';
+import { useErrorPopup } from '../hooks/useErrorPopup';
 import ImagePreviewModal from '../components/ImagePreviewModal';
 import { resolveAssetUrl } from '../services/auth.api';
 import {
@@ -16,16 +18,18 @@ import MaintenanceHistoryTab from '../components/equipment/tabs/MaintenanceHisto
 import CalibrationHistoryTab from '../components/equipment/tabs/CalibrationHistoryTab';
 import BreakdownHistoryTab from '../components/equipment/tabs/BreakdownHistoryTab';
 import BlockedSchedulesTab from '../components/equipment/tabs/BlockedSchedulesTab';
-import { getApiErrorMessage } from '../utils/apiMessage';
+import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
 
 export default function EquipmentDetails() {
    const { t } = useTranslation();
+   const { showActionError, errorPopup } = useErrorPopup();
    const navigate = useNavigate();
    const { equipmentId } = useParams<{ equipmentId: string }>();
 
    const [equipment, setEquipment] = useState<EquipmentDetailResponse['equipment'] | null>(null);
    const [loading, setLoading] = useState(true);
-   const [error, setError] = useState('');
+   const [error, setError] = useState<ErrorText | null>(null);
+   const [reloadKey, setReloadKey] = useState(0);
    const [activeTab, setActiveTab] = useState<
       'overview' | 'availability' | 'usage' | 'maintenance' | 'calibration' | 'breakdown'
    >('overview');
@@ -40,14 +44,14 @@ export default function EquipmentDetails() {
          if (!equipmentId) return;
          try {
             setLoading(true);
-            setError('');
+            setError(null);
             const response = await getEquipmentById(equipmentId);
             if (mounted) {
                setEquipment(response.data.equipment);
             }
          } catch (err: any) {
             if (mounted) {
-               setError(getApiErrorMessage(t, err, 'equipment.common.unable_to_load_equipment'));
+               setError(getApiErrorText(err, 'equipment.common.unable_to_load_equipment'));
             }
          } finally {
             if (mounted) {
@@ -60,7 +64,7 @@ export default function EquipmentDetails() {
       return () => {
          mounted = false;
       };
-   }, [equipmentId, t]);
+   }, [equipmentId, t, reloadKey]);
 
    const handleDownloadQr = async () => {
       if (!equipment?.qr_url) return;
@@ -81,6 +85,7 @@ export default function EquipmentDetails() {
          window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
       } catch (err) {
          console.error('Failed to download QR code', err);
+         showActionError(err, 'common.download_failed', 'equipment.management.qr_download_failed');
       }
    };
 
@@ -92,8 +97,8 @@ export default function EquipmentDetails() {
          setShowDeleteModal(false);
          navigate('/equipment-management');
       } catch (err: any) {
-         setError(getApiErrorMessage(t, err, 'lab.unable_to_delete_laboratory'));
          setShowDeleteModal(false);
+         showActionError(err, 'common.delete_failed', 'equipment.management.unable_to_delete_equipment');
       } finally {
          setDeleting(false);
       }
@@ -148,18 +153,18 @@ export default function EquipmentDetails() {
 
    if (error || !equipment) {
       return (
-         <div className="flex h-full flex-col items-center justify-center space-y-4">
-            <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-red-700 shadow-sm max-w-md">
-               <h2 className="text-lg font-bold mb-2">{t('common.error')}</h2>
-               <p className="text-sm">{error || t('equipment.common.unable_to_load_equipment')}</p>
-            </div>
+         <LoadError
+            message={error || t('equipment.common.unable_to_load_equipment')}
+            onRetry={() => setReloadKey((k) => k + 1)}
+         >
             <button
+               type="button"
                onClick={() => navigate('/equipment-management')}
-               className="rounded-xl bg-primary px-6 py-2.5 font-semibold text-white transition hover:bg-selected cursor-pointer active:scale-95"
+               className="cursor-pointer rounded-lg border border-light-gray bg-white px-4 py-2 text-sm font-semibold text-primary transition hover:bg-field active:scale-95"
             >
                {t('equipment.common.back_to_list')}
             </button>
-         </div>
+         </LoadError>
       );
    }
 
@@ -384,6 +389,7 @@ export default function EquipmentDetails() {
             onCancel={() => setShowDeleteModal(false)}
             onConfirm={handleDeleteConfirm}
          />
+         {errorPopup}
 
          <ImagePreviewModal
             open={showImagePreview}

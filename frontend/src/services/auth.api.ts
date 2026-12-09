@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getToken } from './auth.storage';
+import { clearAuthSession, getToken } from './auth.storage';
 
 export const backendOrigin = import.meta.env.VITE_API_URL || 
    `${window.location.protocol}//${window.location.hostname}:3000`;
@@ -27,6 +27,39 @@ api.interceptors.request.use((config) => {
 
    return config;
 });
+
+let redirectingToLogin = false;
+
+// expired or invalid token: the backend sends 401 with the generic `unauthorized` code
+// (a 401 with its own code, like invalid_credentials on login, is left to the page)
+api.interceptors.response.use(
+   (response) => response,
+   (error) => {
+      // leaving for the login page aborts the other requests still in flight:
+      // hold those back too, or the page shows their error before it unloads
+      if (redirectingToLogin) {
+         return new Promise(() => {});
+      }
+
+      const sessionExpired =
+         axios.isAxiosError(error) &&
+         error.response?.status === 401 &&
+         (error.response.data as { code?: unknown } | undefined)?.code === 'unauthorized' &&
+         !!getToken();
+
+      if (!sessionExpired) {
+         return Promise.reject(error);
+      }
+
+      if (!redirectingToLogin) {
+         redirectingToLogin = true;
+         clearAuthSession();
+         window.location.assign('/login?error=session_expired');
+      }
+      // the page is reloading: leave the request pending so no error flashes first
+      return new Promise(() => {});
+   }
+);
 
 // Register
 export const registerUser = (data: any) => {

@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import type { FormEvent } from 'react';
-import { ChevronDown, Pencil, Plus, Search, Trash2, Inbox, AlertCircle, X } from 'lucide-react';
+import { ChevronDown, Pencil, Plus, Search, Trash2, Inbox, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -17,8 +17,11 @@ import {
 import { listLabAdmins, assignLabAdmin, unassignLabAdmin } from '../services/manage.labs';
 import { searchInternalUsers, type InternalUserSearchItem } from '../services/people-directory';
 import ConfirmModal from '../components/ConfirmModal';
+import { useErrorPopup } from '../hooks/useErrorPopup';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
-import { getApiErrorMessage } from '../utils/apiMessage';
+import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
+import InlineError from '../components/InlineError';
+import LoadError from '../components/LoadError';
 
 type LabAdminListItem = {
    user_id: string;
@@ -32,11 +35,13 @@ type LabAdminListItem = {
 
 function ManageLabs() {
    const { t } = useTranslation();
+   const { showActionError, errorPopup } = useErrorPopup();
    const [search, setSearch] = useState('');
    const [filterFaculty, setFilterFaculty] = useState('ALL');
    const [labs, setLabs] = useState<LaboratorySummary[]>([]);
    const [loading, setLoading] = useState(true);
-   const [error, setError] = useState('');
+   const [loadError, setLoadError] = useState<ErrorText | null>(null);
+   const [reloadKey, setReloadKey] = useState(0);
    const [page, setPage] = useState(1);
    const [pageSize] = useState(10);
    const [total, setTotal] = useState(0);
@@ -54,6 +59,7 @@ function ManageLabs() {
    const [searchUsersQuery, setSearchUsersQuery] = useState('');
    const [searchResults, setSearchResults] = useState<InternalUserSearchItem[]>([]);
    const [searchLoading, setSearchLoading] = useState(false);
+   const [searchError, setSearchError] = useState<ErrorText | null>(null);
    const [isAdminDropdownOpen, setIsAdminDropdownOpen] = useState(false);
    const adminDropdownRef = useRef<HTMLDivElement>(null);
    const adminInputRef = useRef<HTMLInputElement>(null);
@@ -69,16 +75,22 @@ function ManageLabs() {
    const [isCreating, setIsCreating] = useState(false);
    const [faculties, setFaculties] = useState<FacultyOption[]>([]);
    const [departments, setDepartments] = useState<DepartmentOption[]>([]);
+   // option lookups for the Add/Edit Lab form
+   const [facultiesError, setFacultiesError] = useState<ErrorText | null>(null);
+   const [departmentsError, setDepartmentsError] = useState<ErrorText | null>(null);
+   const [adminsError, setAdminsError] = useState<ErrorText | null>(null);
 
    // Load faculty options for the create form
    const loadFaculties = async () => {
       try {
          setFacultyLoading(true);
+         setFacultiesError(null);
 
          const response = await getFaculties();
          setFaculties(response.data);
-      } catch {
+      } catch (err) {
          setFaculties([]);
+         setFacultiesError(getApiErrorText(err, 'common.load_faculties_failed'));
       } finally {
          setFacultyLoading(false);
       }
@@ -92,19 +104,22 @@ function ManageLabs() {
    const loadDepartmentsForFaculty = async (facultyId: string, keepDepartmentId?: string) => {
       if (!facultyId) {
          setDepartments([]);
+         setDepartmentsError(null);
          setCreateForm((current) => ({ ...current, department_id: '' }));
          return;
       }
 
       try {
          setDepartmentLoading(true);
+         setDepartmentsError(null);
          const response = await getDepartments(facultyId);
          setDepartments(response.data);
          if (keepDepartmentId) {
             setCreateForm((current) => ({ ...current, department_id: keepDepartmentId }));
          }
-      } catch {
+      } catch (err) {
          setDepartments([]);
+         setDepartmentsError(getApiErrorText(err, 'lab.load_departments_failed'));
       } finally {
          setDepartmentLoading(false);
       }
@@ -114,20 +129,20 @@ function ManageLabs() {
       const loadLabs = async () => {
          try {
             setLoading(true);
-            setError('');
+            setLoadError(null);
 
             const response = await getLabs(page, pageSize, search, filterFaculty);
             setLabs(response.data.data);
             setTotal(response.data.total);
-         } catch (loadError: any) {
-            setError(getApiErrorMessage(t, loadError, 'lab.unable_to_load_laboratories'));
+         } catch (err: any) {
+            setLoadError(getApiErrorText(err, 'lab.unable_to_load_laboratories'));
          } finally {
             setLoading(false);
          }
       };
 
       void loadLabs();
-   }, [page, pageSize, search, filterFaculty]);
+   }, [page, pageSize, search, filterFaculty, reloadKey]);
 
    const hasActiveFilters = Boolean(search.trim() || (filterFaculty && filterFaculty !== 'ALL'));
 
@@ -146,6 +161,7 @@ function ManageLabs() {
    const loadAdminsForLab = async (labId: string) => {
       setSearchUsersQuery('');
       setSearchResults([]);
+      setAdminsError(null);
 
       try {
          const resp = await listLabAdmins(labId);
@@ -163,12 +179,15 @@ function ManageLabs() {
       } catch (err) {
          setAdmins([]);
          setInitialAdmins([]);
+         // without this the form would say the lab has no admins
+         setAdminsError(getApiErrorText(err, 'lab.load_admins_failed'));
       }
    };
 
    const runLabAdminSearch = async (query: string) => {
       const trimmedQuery = query.trim();
 
+      setSearchError(null);
       if (!trimmedQuery) {
          setSearchResults([]);
          return;
@@ -181,6 +200,7 @@ function ManageLabs() {
       } catch (err) {
          console.error('people-directory search error', err);
          setSearchResults([]);
+         setSearchError(getApiErrorText(err, 'lab.search_users_failed'));
       } finally {
          setSearchLoading(false);
       }
@@ -254,7 +274,6 @@ function ManageLabs() {
 
       try {
          setIsDeleting(true);
-         setError('');
 
          await deleteLab(deletingLab.lab_id);
 
@@ -273,8 +292,9 @@ function ManageLabs() {
          }
 
          setDeletingLab(null);
-      } catch (deleteError: any) {
-         setError(getApiErrorMessage(t, deleteError, 'lab.unable_to_delete_laboratory'));
+      } catch (err: any) {
+         setDeletingLab(null);
+         showActionError(err, 'common.delete_failed', 'lab.unable_to_delete_laboratory');
       } finally {
          setIsDeleting(false);
       }
@@ -293,6 +313,9 @@ function ManageLabs() {
          lab_name: '',
          location: '',
       });
+      // errors from a previous Edit do not belong to a new lab
+      setDepartmentsError(null);
+      setAdminsError(null);
       if (faculties.length === 0) void loadFaculties();
    };
 
@@ -329,7 +352,6 @@ function ManageLabs() {
       }
 
       setIsCreateOpen(false);
-      setError('');
       setAdmins([]);
       setInitialAdmins([]);
       setCreateModalSelectedAdmins([]);
@@ -351,7 +373,6 @@ function ManageLabs() {
 
       try {
          setIsCreating(true);
-         setError('');
 
          if (editingId) {
             await updateLab(editingId, {
@@ -404,7 +425,7 @@ function ManageLabs() {
          closeCreateDialog();
          setEditingId(null);
       } catch (createLabError: any) {
-         setError(getApiErrorMessage(t, createLabError, 'lab.unable_to_create_laboratory'));
+         showActionError(createLabError, 'common.save_failed', 'lab.unable_to_create_laboratory');
       } finally {
          setIsCreating(false);
       }
@@ -492,10 +513,8 @@ function ManageLabs() {
                <div className="h-8 w-8 animate-spin rounded-full border-3 border-primary border-t-transparent mb-3" />
                <p className="text-sm font-semibold text-secondary">{t('lab.loading_labs')}</p>
             </div>
-         ) : error ? (
-            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-red p-12 text-center min-h-[360px]">
-               <p className="text-base font-bold text-red mb-1">{error}</p>
-            </div>
+         ) : loadError ? (
+            <LoadError message={loadError} onRetry={() => setReloadKey((k) => k + 1)} />
          ) : labs.length === 0 ? (
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                <Inbox size={48} className="mb-2 opacity-40 text-primary" />
@@ -605,11 +624,15 @@ function ManageLabs() {
                   {/* Modal Body & Footer */}
                   <form onSubmit={handleCreateLab} className="flex flex-col flex-1 min-h-0">
                      <div className="p-6 space-y-4 overflow-y-auto flex-1 thin-scrollbar">
-                        {error && (
-                           <div className="flex items-center gap-2 p-3 bg-red/10 border border-red/20 text-red text-sm font-semibold rounded-xl animate-shake">
-                              <AlertCircle size={18} />
-                              <span>{error}</span>
-                           </div>
+                        {(facultiesError || departmentsError || adminsError) && (
+                           <InlineError
+                              message={(facultiesError || departmentsError || adminsError)!}
+                              onRetry={() => {
+                                 if (facultiesError) void loadFaculties();
+                                 if (departmentsError) void loadDepartmentsForFaculty(createForm.faculty_id, createForm.department_id || undefined);
+                                 if (adminsError && editingId) void loadAdminsForLab(editingId);
+                              }}
+                           />
                         )}
 
                         {/* Faculty Field */}
@@ -831,6 +854,12 @@ function ManageLabs() {
                                            <div className="p-4 text-center text-xs text-secondary font-medium">
                                               {t('common.searching', 'Searching...')}
                                            </div>
+                                        ) : searchError ? (
+                                           <InlineError
+                                              message={searchError}
+                                              onRetry={() => void runLabAdminSearch(searchUsersQuery)}
+                                              className="m-2"
+                                           />
                                         ) : searchResults.length > 0 ? (
                                            searchResults.map((u) => {
                                               const isAlreadyAssigned = editingId
@@ -924,6 +953,7 @@ function ManageLabs() {
             onCancel={() => setDeletingLab(null)}
             onConfirm={confirmDelete}
          />
+         {errorPopup}
       </div>
    );
 }

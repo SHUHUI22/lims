@@ -36,7 +36,9 @@ import StatusModal from '../components/StatusModal';
 import { getCredits, getBookingDetails, type BookingRow } from '../services/booking';
 import BookingDetailsModal from '../components/BookingDetailsModal';
 import { getMockUmStaffList, type MockUmStaff } from '../services/mockUm';
-import { getApiErrorMessage } from '../utils/apiMessage';
+import { getApiErrorMessage, getApiErrorText, isServerUnavailable, type ErrorText, getApiErrorTitle } from '../utils/apiMessage';
+import LoadError from '../components/LoadError';
+import InlineError from '../components/InlineError';
 
 type TabType = 'eligibility' | 'history';
 type EligibilityFilter = 'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED';
@@ -85,12 +87,15 @@ export default function CreditOverview() {
    // Credit Rules & User Category States
    const [rules, setRules] = useState<CreditRule[]>([]);
    const [loadingRules, setLoadingRules] = useState(true);
+   const [rulesError, setRulesError] = useState<ErrorText | null>(null);
    const [userRule, setUserRule] = useState<CreditRule | null>(null);
    const [academicPeriods, setAcademicPeriods] = useState<AcademicPeriod[]>([]);
 
    // Applications State
    const [applications, setApplications] = useState<CreditApplication[]>([]);
-   const [loadingApplications, setLoadingApplications] = useState(false);
+   const [applicationsError, setApplicationsError] = useState<ErrorText | null>(null);
+   const [transactionsError, setTransactionsError] = useState<ErrorText | null>(null);
+   const [creditError, setCreditError] = useState<ErrorText | null>(null);
    const [totalUsed, setTotalUsed] = useState(0.0);
    const [pendingHold, setPendingHold] = useState(0.0);
    const [isExpired, setIsExpired] = useState(false);
@@ -114,6 +119,8 @@ export default function CreditOverview() {
    const [declarationConfirmed, setDeclarationConfirmed] = useState(false);
    const [amountError, setAmountError] = useState('');
    const [profile, setProfile] = useState<ProfileResponse | null>(null);
+   const [profileError, setProfileError] = useState<ErrorText | null>(null);
+   const [profileReloadKey, setProfileReloadKey] = useState(0);
 
    // Status Modal State
    const [statusModal, setStatusModal] = useState<{
@@ -133,70 +140,67 @@ export default function CreditOverview() {
             setIsExpired(!!res.data.is_expired);
             setExpiredAmount(Number(res.data.expired_amount || 0));
          }
+         setCreditError(null);
       } catch (e) {
-         console.error('Failed to fetch credit details:', e);
+         setCreditError(getApiErrorText(e, 'credit.overview.load_credit_failed'));
       }
    };
 
-   // Fetch applications and transactions from backend API
+   // Fetch applications, credit balance and transactions; each can fail on its own
    const fetchApplications = async () => {
-      try {
-         setLoadingApplications(true);
-         const res = await getMyCreditApplications();
-         setApplications(res.data || []);
-         await fetchCreditDetails();
-         try {
-            const txRes = await getMyCreditTransactions();
-            setTransactions(txRes.data || []);
-         } catch (txErr) {
-            console.error('Failed to fetch credit transactions:', txErr);
-         }
-      } catch (e) {
-         console.error('Failed to fetch credit applications:', e);
-         const stored = localStorage.getItem(`credit_applications_${currentUser?.user_id}`);
-         if (stored) {
-            try {
-               setApplications(JSON.parse(stored));
-            } catch { }
-         }
-      } finally {
-         setLoadingApplications(false);
-      }
+      await Promise.all([
+         getMyCreditApplications()
+            .then((res) => {
+               setApplications(res.data || []);
+               setApplicationsError(null);
+            })
+            .catch((e) => setApplicationsError(getApiErrorText(e, 'credit.applications.load_failed'))),
+         fetchCreditDetails(),
+         getMyCreditTransactions()
+            .then((res) => {
+               setTransactions(res.data || []);
+               setTransactionsError(null);
+            })
+            .catch((e) => setTransactionsError(getApiErrorText(e, 'credit.overview.load_transactions_failed'))),
+      ]);
    };
 
    useEffect(() => {
       if (currentUser?.user_id) {
          fetchApplications();
       }
-      void loadingApplications;
-   }, [currentUser?.user_id, loadingApplications]);
+   }, [currentUser?.user_id]);
 
    // Fetch user profile on mount
    useEffect(() => {
       const fetchProfile = async () => {
          try {
+            setProfileError(null);
             const res = await getProfile();
             setProfile(res.data);
          } catch (e) {
             console.error('Failed to fetch user profile:', e);
+            setProfileError(getApiErrorText(e, 'credit.overview.load_profile_failed'));
          }
       };
       fetchProfile();
-   }, []);
+   }, [profileReloadKey]);
 
    // Fetch Credit Rules
+   const fetchRules = async () => {
+      try {
+         setLoadingRules(true);
+         setRulesError(null);
+         const response = await getCreditRules();
+         setRules(response.data || []);
+      } catch (error) {
+         setRulesError(getApiErrorText(error, 'credit.overview.load_rules_failed'));
+      } finally {
+         setLoadingRules(false);
+      }
+   };
+
    useEffect(() => {
-      const fetchRules = async () => {
-         try {
-            setLoadingRules(true);
-            const response = await getCreditRules();
-            setRules(response.data || []);
-         } catch (error) {
-            console.error('Failed to fetch credit rules:', error);
-         } finally {
-            setLoadingRules(false);
-         }
-      };
       fetchRules();
    }, []);
 
@@ -246,6 +250,8 @@ export default function CreditOverview() {
 
    // Preload staff list when apply page opens
    const [allStaffList, setAllStaffList] = useState<MockUmStaff[]>([]);
+   const [staffError, setStaffError] = useState<ErrorText | null>(null);
+   const [staffReloadKey, setStaffReloadKey] = useState(0);
    const [filterOwnFacultyOnly, setFilterOwnFacultyOnly] = useState<boolean>(true);
 
    const getStaffPriority = (staff: MockUmStaff, userFaculty?: string, userDepartment?: string) => {
@@ -311,11 +317,12 @@ export default function CreditOverview() {
          })
          .catch((err) => {
             console.error('Failed to preload UM staff directory:', err);
+            if (isMounted) setStaffError(getApiErrorText(err, 'common.load_staff_directory_failed'));
          });
       return () => {
          isMounted = false;
       };
-   }, [isApplyPage]);
+   }, [isApplyPage, staffReloadKey]);
 
    // Supervisor search from UM directory effect
    useEffect(() => {
@@ -534,7 +541,7 @@ export default function CreditOverview() {
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('common.error', 'Error'),
+            title: getApiErrorTitle(t, err, t('common.error', 'Error')),
             message: errorMsg,
          });
       } finally {
@@ -974,6 +981,25 @@ export default function CreditOverview() {
          );
       }
 
+      if (rulesError) {
+         return (
+            <div className="space-y-6">
+               <div className="flex items-center gap-3">
+                  <button
+                     type="button"
+                     onClick={handleCloseApplyPage}
+                     className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary hover:text-white active:scale-95 cursor-pointer flex items-center justify-center shrink-0"
+                     title={t('credit.overview.back_to_credit_overview', 'Back to Credit Overview')}
+                  >
+                     <ChevronLeft size={20} />
+                  </button>
+                  <h1 className="text-3xl font-bold text-primary">{t('credit.overview.credit_application_form', 'Credit Application Form')}</h1>
+               </div>
+               <LoadError message={rulesError} onRetry={fetchRules} />
+            </div>
+         );
+      }
+
       if (!userRule) {
          return (
             <div className="space-y-6">
@@ -1122,6 +1148,9 @@ export default function CreditOverview() {
                      <h4 className="text-sm font-bold text-primary border-b border-light-gray pb-2.5">
                         {t('credit.overview.section_a_applicant_info', 'Section A - Applicant Information')}
                      </h4>
+                     {profileError && (
+                        <InlineError message={profileError} onRetry={() => setProfileReloadKey((k) => k + 1)} />
+                     )}
                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">{t('common.full_name', 'Full Name')}</label>
@@ -1299,8 +1328,19 @@ export default function CreditOverview() {
                                     </span>
                                  )}
 
+                                 {staffError && (
+                                    <InlineError
+                                       message={staffError}
+                                       onRetry={() => {
+                                          setStaffError(null);
+                                          setStaffReloadKey((k) => k + 1);
+                                       }}
+                                       className="mt-2"
+                                    />
+                                 )}
+
                                  {/* Dropdown Results */}
-                                 {isSupervisorDropdownOpen && (
+                                 {isSupervisorDropdownOpen && !staffError && (
                                     <div className="absolute z-20 mt-1.5 w-full bg-white rounded-xl border border-light-gray shadow-xl max-h-64 overflow-y-auto divide-y divide-light-gray">
                                        {supervisorSearchResults.length > 0 ? (
                                           supervisorSearchResults.map((staff, idx) => (
@@ -1441,6 +1481,26 @@ export default function CreditOverview() {
       );
    }
 
+   // server down or offline: one message for the page, however the page was reached,
+   // instead of one per section (a section still shows its own error for other failures)
+   const pageError = [applicationsError, creditError, transactionsError, rulesError].find(isServerUnavailable);
+   if (pageError) {
+      return (
+         <div className="space-y-4">
+            <div className="shrink-0">
+               <h1 className="text-3xl font-bold text-primary">{t('nav.credit_overview', 'Credit Overview')}</h1>
+            </div>
+            <LoadError
+               message={pageError}
+               onRetry={() => {
+                  void fetchApplications();
+                  void fetchRules();
+               }}
+            />
+         </div>
+      );
+   }
+
    return (
       <div className="space-y-4 flex flex-col h-auto min-h-full lg:h-full lg:min-h-0 lg:overflow-hidden">
          {/* Status Modal Notification */}
@@ -1458,6 +1518,10 @@ export default function CreditOverview() {
          <div className="shrink-0">
             <h1 className="text-3xl font-bold text-primary">{t('nav.credit_overview', 'Credit Overview')}</h1>
          </div>
+
+         {/* the balance figures in the widget below could not be loaded
+             (a failed applications list shows its own error in the table) */}
+         {creditError && <InlineError message={creditError} onRetry={fetchApplications} className="shrink-0" />}
 
          {/* Dashboard Top Widget */}
          <div className="rounded-2xl bg-primary p-2.5 md:px-10 text-white shadow-lg border border-primary/20 w-full flex flex-col sm:flex-row items-center gap-4 sm:gap-8 md:gap-12 shrink-0">
@@ -1687,7 +1751,9 @@ export default function CreditOverview() {
 
                      {/* Applications Table Card */}
                      <div className="rounded-2xl bg-white border border-light-gray shadow-sm overflow-hidden flex flex-col lg:flex-1 lg:min-h-0">
-                        {filteredApplications.length > 0 ? (
+                        {applicationsError ? (
+                           <LoadError message={applicationsError} onRetry={fetchApplications} bare />
+                        ) : filteredApplications.length > 0 ? (
                            <div className="overflow-x-auto lg:overflow-y-auto lg:flex-1 lg:min-h-0">
                               <table className="w-full text-left border-collapse">
                                  <thead className="bg-field sticky top-0 z-10 shadow-2xs">
@@ -2000,7 +2066,9 @@ export default function CreditOverview() {
 
                      {/* Table Content Container */}
                      <div className="rounded-2xl bg-white shadow-sm border border-light-gray overflow-hidden flex flex-col lg:flex-1 lg:min-h-0">
-                        {filteredHistory.length > 0 ? (
+                        {transactionsError ? (
+                           <LoadError message={transactionsError} onRetry={fetchApplications} bare />
+                        ) : filteredHistory.length > 0 ? (
                            <div className="overflow-x-auto lg:overflow-y-auto lg:flex-1 lg:min-h-0">
                               <table className="w-full text-left border-collapse">
                                  <thead className="bg-field sticky top-0 z-10 shadow-2xs">
@@ -2153,6 +2221,8 @@ export default function CreditOverview() {
                         </div>
                         <div className="h-9 w-full bg-slate-200 rounded-xl" />
                      </div>
+                  ) : rulesError ? (
+                     <InlineError message={rulesError} onRetry={fetchRules} />
                   ) : (
                      <>
                         {/* Remaining Application slots */}

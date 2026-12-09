@@ -8,7 +8,6 @@ import {
    Layers3,
    UserCheck,
    CalendarDays,
-   ShieldAlert,
    Inbox,
    ChevronDown,
    Search,
@@ -48,7 +47,9 @@ import {
 import ConfirmModal from '../components/ConfirmModal';
 import StatusModal from '../components/StatusModal';
 import { formatDate } from '../utils/dateUtils';
-import { getApiErrorMessage } from '../utils/apiMessage';
+import { getApiErrorMessage, getApiErrorText, type ErrorText, getApiErrorTitle } from '../utils/apiMessage';
+import LoadError from '../components/LoadError';
+import InlineError from '../components/InlineError';
 
 type ActiveTab = 'rules' | 'approvers' | 'periods';
 
@@ -56,15 +57,14 @@ export default function CreditConfiguration() {
    const { t } = useTranslation();
    const [activeTab, setActiveTab] = useState<ActiveTab>('rules');
 
-   const getErrorMessage = (err: any) => getApiErrorMessage(t, err, 'credit.config.action_failed');
 
    // Loading & Errors
    const [loadingRules, setLoadingRules] = useState(false);
    const [loadingPeriods, setLoadingPeriods] = useState(false);
    const [loadingWorkflows, setLoadingWorkflows] = useState(false);
-   const [errorRules, setErrorRules] = useState('');
-   const [errorPeriods, setErrorPeriods] = useState('');
-   const [errorWorkflows, setErrorWorkflows] = useState('');
+   const [errorRules, setErrorRules] = useState<ErrorText | null>(null);
+   const [errorPeriods, setErrorPeriods] = useState<ErrorText | null>(null);
+   const [errorWorkflows, setErrorWorkflows] = useState<ErrorText | null>(null);
 
    // Data
    const [rules, setRules] = useState<CreditRule[]>([]);
@@ -74,11 +74,17 @@ export default function CreditConfiguration() {
    // Modal Forms State
    const [isRuleModalOpen, setIsRuleModalOpen] = useState(false);
    const [isPeriodModalOpen, setIsPeriodModalOpen] = useState(false);
+   // Validation message key shown in red inside the open form (translated at render).
+   const [ruleFormError, setRuleFormError] = useState<string | null>(null);
+   const [periodFormError, setPeriodFormError] = useState<string | null>(null);
    const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
 
    // Dynamic DB Faculties (with nested departments)
    const [dbFaculties, setDbFaculties] = useState<FacultyWithDepartments[]>([]);
    const [positions, setPositions] = useState<PositionOption[]>([]);
+   // faculty / position options for the approver form
+   const [facultiesError, setFacultiesError] = useState<ErrorText | null>(null);
+   const [positionsError, setPositionsError] = useState<ErrorText | null>(null);
 
    // Assign Approver Modal - Progressive Steps State
    const [selectedWorkflowCode, setSelectedWorkflowCode] = useState<string>('');
@@ -141,12 +147,12 @@ export default function CreditConfiguration() {
    // Fetch data
    const fetchRules = async () => {
       setLoadingRules(true);
-      setErrorRules('');
+      setErrorRules(null);
       try {
          const res = await getCreditRules();
          setRules(res.data);
       } catch (err: any) {
-         setErrorRules(t('credit.config.unable_to_load_rules') || 'Unable to load credit rules');
+         setErrorRules(getApiErrorText(err, 'credit.config.unable_to_load_rules'));
       } finally {
          setLoadingRules(false);
       }
@@ -154,12 +160,12 @@ export default function CreditConfiguration() {
 
    const fetchPeriods = async () => {
       setLoadingPeriods(true);
-      setErrorPeriods('');
+      setErrorPeriods(null);
       try {
          const res = await getAcademicPeriods();
          setPeriods(res.data);
       } catch (err: any) {
-         setErrorPeriods(t('credit.config.unable_to_load_periods') || 'Unable to load academic periods');
+         setErrorPeriods(getApiErrorText(err, 'credit.config.unable_to_load_periods'));
       } finally {
          setLoadingPeriods(false);
       }
@@ -167,12 +173,12 @@ export default function CreditConfiguration() {
 
    const fetchWorkflows = async () => {
       setLoadingWorkflows(true);
-      setErrorWorkflows('');
+      setErrorWorkflows(null);
       try {
          const res = await getApprovalWorkflows();
          setWorkflows(res.data);
       } catch (err: any) {
-         setErrorWorkflows(t('credit.config.unable_to_load_workflows') || 'Unable to load approval workflows');
+         setErrorWorkflows(getApiErrorText(err, 'credit.config.unable_to_load_workflows'));
       } finally {
          setLoadingWorkflows(false);
       }
@@ -180,19 +186,23 @@ export default function CreditConfiguration() {
 
    const fetchDbFaculties = async () => {
       try {
+         setFacultiesError(null);
          const res = await getFaculties(true);
          setDbFaculties(res.data);
       } catch (err) {
          console.error('Failed to load faculties', err);
+         setFacultiesError(getApiErrorText(err, 'common.load_faculties_failed'));
       }
    };
 
    const fetchPositions = async () => {
       try {
+         setPositionsError(null);
          const res = await getMockUmPositions();
          setPositions(res.data);
       } catch (err) {
          console.error('Failed to load positions', err);
+         setPositionsError(getApiErrorText(err, 'credit.config.load_positions_failed'));
       }
    };
 
@@ -250,6 +260,7 @@ export default function CreditConfiguration() {
          max_lifetime_grants: '',
          isLifetimeGrantsUnlimited: true,
       });
+      setRuleFormError(null);
       setIsRuleModalOpen(true);
    };
 
@@ -263,6 +274,7 @@ export default function CreditConfiguration() {
          max_lifetime_grants: rule.max_lifetime_grants !== null ? String(rule.max_lifetime_grants) : '',
          isLifetimeGrantsUnlimited: rule.max_lifetime_grants === null,
       });
+      setRuleFormError(null);
       setIsRuleModalOpen(true);
    };
 
@@ -275,17 +287,18 @@ export default function CreditConfiguration() {
          : parseInt(ruleForm.max_lifetime_grants, 10);
 
       if (isNaN(limit) || limit < 0) {
-         alert(t('credit.config.invalid_credit_limit'));
+         setRuleFormError('credit.config.invalid_credit_limit');
          return;
       }
       if (isNaN(appCap) || appCap < 0) {
-         alert(t('credit.config.invalid_max_applications'));
+         setRuleFormError('credit.config.invalid_max_applications');
          return;
       }
       if (!ruleForm.isLifetimeGrantsUnlimited && (lifetimeCap === null || isNaN(lifetimeCap) || lifetimeCap < 0)) {
-         alert(t('credit.config.invalid_max_lifetime_grants'));
+         setRuleFormError('credit.config.invalid_max_lifetime_grants');
          return;
       }
+      setRuleFormError(null);
 
       try {
          const payload = {
@@ -308,8 +321,8 @@ export default function CreditConfiguration() {
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('credit.config.failed'),
-            message: getErrorMessage(err),
+            title: getApiErrorTitle(t, err, t('common.save_failed')),
+            message: getApiErrorMessage(t, err, 'credit.config.save_rule_failed'),
          });
       }
    };
@@ -328,8 +341,8 @@ export default function CreditConfiguration() {
                setStatusModal({
                   open: true,
                   type: 'error',
-                  title: t('credit.config.failed'),
-                  message: getErrorMessage(err),
+                  title: getApiErrorTitle(t, err, t('common.delete_failed')),
+                  message: getApiErrorMessage(t, err, 'credit.config.delete_rule_failed'),
                });
             }
          },
@@ -346,6 +359,7 @@ export default function CreditConfiguration() {
          end_date: '',
          status: 'UPCOMING',
       });
+      setPeriodFormError(null);
       setIsPeriodModalOpen(true);
    };
 
@@ -358,19 +372,21 @@ export default function CreditConfiguration() {
          end_date: period.end_date.split('T')[0],
          status: period.status,
       });
+      setPeriodFormError(null);
       setIsPeriodModalOpen(true);
    };
 
    const handlePeriodSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
       if (!periodForm.period_name.trim()) {
-         alert(t('credit.config.period_name_required'));
+         setPeriodFormError('credit.config.period_name_required');
          return;
       }
       if (!periodForm.start_date || !periodForm.end_date) {
-         alert(t('credit.config.period_dates_required'));
+         setPeriodFormError('credit.config.period_dates_required');
          return;
       }
+      setPeriodFormError(null);
 
       try {
          const payload = {
@@ -393,8 +409,8 @@ export default function CreditConfiguration() {
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('credit.config.failed'),
-            message: getErrorMessage(err),
+            title: getApiErrorTitle(t, err, t('common.save_failed')),
+            message: getApiErrorMessage(t, err, 'credit.config.save_period_failed'),
          });
       }
    };
@@ -413,8 +429,8 @@ export default function CreditConfiguration() {
                setStatusModal({
                   open: true,
                   type: 'error',
-                  title: t('credit.config.failed'),
-                  message: getErrorMessage(err),
+                  title: getApiErrorTitle(t, err, t('common.delete_failed')),
+                  message: getApiErrorMessage(t, err, 'credit.config.delete_period_failed'),
                });
             }
          },
@@ -438,8 +454,8 @@ export default function CreditConfiguration() {
                setStatusModal({
                   open: true,
                   type: 'error',
-                  title: t('credit.config.failed'),
-                  message: getErrorMessage(err),
+                  title: getApiErrorTitle(t, err, t('common.update_failed')),
+                  message: getApiErrorMessage(t, err, 'credit.config.activate_period_failed'),
                });
             }
          },
@@ -516,8 +532,8 @@ export default function CreditConfiguration() {
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('credit.config.action_failed'),
-            message: getErrorMessage(err),
+            title: getApiErrorTitle(t, err, t('common.request_failed')),
+            message: getApiErrorMessage(t, err, 'credit.config.search_staff_failed'),
          });
       } finally {
          setIsSearchingStaff(false);
@@ -606,6 +622,13 @@ export default function CreditConfiguration() {
       if (existingSlot) {
          const isSamePerson = existingSlot.approver_user.email.trim().toLowerCase() === selectedStaffEmail;
 
+         // Editing this entry without changing the person: nothing to save
+         if (isSamePerson && editingApproverId && existingSlot.stage_approver_id === editingApproverId) {
+            setIsAssignModalOpen(false);
+            setEditingApproverId(null);
+            return;
+         }
+
          // Identical Assignment (Same Slot + Same Person)
          if (isSamePerson) {
             setStatusModal({
@@ -643,6 +666,7 @@ export default function CreditConfiguration() {
             approver_position_code: selectedStaff.position_code || selectedPositionCode,
             email: selectedStaff.email,
             full_name: selectedStaff.full_name,
+            is_edit: Boolean(editingApproverId),
          });
          setIsAssignModalOpen(false);
          setEditingApproverId(null);
@@ -652,8 +676,8 @@ export default function CreditConfiguration() {
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('credit.config.action_failed'),
-            message: getErrorMessage(err),
+            title: getApiErrorTitle(t, err, t('common.save_failed')),
+            message: getApiErrorMessage(t, err, 'credit.config.save_approver_failed'),
          });
       } finally {
          setIsSavingApprover(false);
@@ -675,8 +699,8 @@ export default function CreditConfiguration() {
                setStatusModal({
                   open: true,
                   type: 'error',
-                  title: t('credit.config.action_failed'),
-                  message: getErrorMessage(err),
+                  title: getApiErrorTitle(t, err, t('common.delete_failed')),
+                  message: getApiErrorMessage(t, err, 'credit.config.delete_approver_failed'),
                });
             }
          },
@@ -861,16 +885,7 @@ export default function CreditConfiguration() {
                      <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
                   </div>
                ) : errorRules ? (
-                  <div className="flex h-64 flex-col items-center justify-center rounded-2xl bg-white shadow-sm border border-light-gray text-red-max p-6">
-                     <ShieldAlert size={48} className="mb-4 text-red" />
-                     <p className="font-semibold text-lg">{errorRules}</p>
-                     <button
-                        onClick={fetchRules}
-                        className="mt-4 bg-primary text-white font-semibold px-4 py-2 rounded-lg hover:bg-selected cursor-pointer transition"
-                     >
-                        {t('common.try_again')}
-                     </button>
-                  </div>
+                  <LoadError message={errorRules} onRetry={fetchRules} />
                ) : rules.length === 0 ? (
                   <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Inbox size={48} className="mb-2 opacity-40 text-primary" />
@@ -1063,16 +1078,7 @@ export default function CreditConfiguration() {
                      <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
                   </div>
                ) : errorWorkflows ? (
-                  <div className="flex h-64 flex-col items-center justify-center rounded-2xl bg-white shadow-sm border border-light-gray text-red-max p-6">
-                     <ShieldAlert size={48} className="mb-4 text-red" />
-                     <p className="font-semibold text-lg">{errorWorkflows}</p>
-                     <button
-                        onClick={fetchWorkflows}
-                        className="mt-4 bg-primary text-white font-semibold px-4 py-2 rounded-lg hover:bg-selected cursor-pointer transition"
-                     >
-                        {t('common.try_again')}
-                     </button>
-                  </div>
+                  <LoadError message={errorWorkflows} onRetry={fetchWorkflows} />
                ) : approverRows.length === 0 ? (
                   <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Inbox size={48} className="mb-2 opacity-40 text-primary" />
@@ -1186,16 +1192,7 @@ export default function CreditConfiguration() {
                      <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
                   </div>
                ) : errorPeriods ? (
-                  <div className="flex h-64 flex-col items-center justify-center rounded-2xl bg-white shadow-sm border border-light-gray text-red-max p-6">
-                     <ShieldAlert size={48} className="mb-4 text-red" />
-                     <p className="font-semibold text-lg">{errorPeriods}</p>
-                     <button
-                        onClick={fetchPeriods}
-                        className="mt-4 bg-primary text-white font-semibold px-4 py-2 rounded-lg hover:bg-selected cursor-pointer transition"
-                     >
-                        {t('common.try_again')}
-                     </button>
-                  </div>
+                  <LoadError message={errorPeriods} onRetry={fetchPeriods} />
                ) : periods.length === 0 ? (
                   <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Inbox size={48} className="mb-2 opacity-40 text-primary" />
@@ -1307,6 +1304,7 @@ export default function CreditConfiguration() {
                   {/* Modal Body & Footer */}
                   <form onSubmit={handleRuleSubmit} className="flex flex-col flex-1 min-h-0">
                      <div className="p-6 space-y-4 overflow-y-auto flex-1">
+                        {ruleFormError && <InlineError message={t(ruleFormError)} />}
                         {/* Category */}
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">{t('common.user_category')} <span className="text-red">*</span></label>
@@ -1461,6 +1459,7 @@ export default function CreditConfiguration() {
                   {/* Modal Body & Footer */}
                   <form onSubmit={handlePeriodSubmit} className="flex flex-col flex-1 min-h-0">
                      <div className="p-6 space-y-4 overflow-y-auto flex-1">
+                        {periodFormError && <InlineError message={t(periodFormError)} />}
                         {/* Period Name */}
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">{t('credit.config.period_name')} <span className="text-red">*</span></label>
@@ -1679,6 +1678,16 @@ export default function CreditConfiguration() {
                               </div>
                            </div>
                         </div>
+
+                        {(facultiesError || positionsError) && (
+                           <InlineError
+                              message={(facultiesError || positionsError)!}
+                              onRetry={() => {
+                                 if (facultiesError) void fetchDbFaculties();
+                                 if (positionsError) void fetchPositions();
+                              }}
+                           />
+                        )}
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                            {/* Select Faculty */}

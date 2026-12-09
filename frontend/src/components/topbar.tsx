@@ -15,6 +15,9 @@ import {
 import type { NotificationRow } from '../services/notification';
 import { formatDate } from '../utils/dateUtils';
 import { notificationMessage } from '../utils/notificationMessage';
+import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
+import { useErrorPopup } from '../hooks/useErrorPopup';
+import InlineError from './InlineError';
 
 export default function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => void }) {
    const navigate = useNavigate();
@@ -24,6 +27,8 @@ export default function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => vo
    const [isOpen, setIsOpen] = useState(false);
    const [notifications, setNotifications] = useState<NotificationRow[]>([]);
    const [unreadCount, setUnreadCount] = useState(0);
+   const [loadError, setLoadError] = useState<ErrorText | null>(null);
+   const { showActionError, errorPopup } = useErrorPopup();
 
    const dropdownRef = useRef<HTMLDivElement>(null);
    const buttonRef = useRef<HTMLButtonElement>(null);
@@ -35,8 +40,11 @@ export default function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => vo
          const list = response.data || [];
          setNotifications(list);
          setUnreadCount(list.filter((n) => !n.is_read).length);
+         setLoadError(null);
       } catch (error) {
          console.error('Failed to fetch notifications:', error);
+         // keep the last list (polling retries); the dropdown shows the error
+         setLoadError(getApiErrorText(error, 'common.notifications_load_failed'));
       }
    };
 
@@ -82,6 +90,7 @@ export default function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => vo
          setUnreadCount(0);
       } catch (error) {
          console.error('Failed to mark all as read:', error);
+         showActionError(error, 'common.update_failed', 'common.notifications_update_failed');
       }
    };
 
@@ -95,6 +104,7 @@ export default function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => vo
          setUnreadCount((prev) => Math.max(prev - 1, 0));
       } catch (error) {
          console.error('Failed to mark notification as read:', error);
+         showActionError(error, 'common.update_failed', 'common.notifications_update_failed');
       }
    };
 
@@ -108,6 +118,7 @@ export default function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => vo
          }
       } catch (error) {
          console.error('Failed to delete notification:', error);
+         showActionError(error, 'common.delete_failed', 'common.notifications_delete_failed');
       }
    };
 
@@ -118,6 +129,7 @@ export default function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => vo
          setUnreadCount(0);
       } catch (error) {
          console.error('Failed to clear notifications:', error);
+         showActionError(error, 'common.delete_failed', 'common.notifications_delete_failed');
       }
    };
 
@@ -150,6 +162,7 @@ export default function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => vo
 
    return (
       <div className="flex h-17 items-center justify-between border-b border-light-gray bg-white px-4 md:px-8 shadow-sm">
+         {errorPopup}
          {/* Logo */}
          <div className="flex items-center gap-3">
             <button
@@ -216,8 +229,11 @@ export default function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => vo
                         </div>
                      </div>
 
+                     {loadError && (
+                        <InlineError message={loadError} onRetry={() => void fetchNotifications()} className="m-3" />
+                     )}
                      <div className="calendar-scrollbar max-h-[360px] overflow-y-auto bg-white divide-y divide-light-gray">
-                        {notifications.length === 0 ? (
+                        {notifications.length === 0 && loadError ? null : notifications.length === 0 ? (
                            <div className="flex flex-col items-center justify-center py-10 px-4 text-center">
                               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-light-gray/30 text-secondary mb-3">
                                  <Inbox size={22} />

@@ -15,6 +15,8 @@ import DateRangeFilter from './shared/DateRangeFilter';
 import ModalFooter from './shared/ModalFooter';
 import TablePagination from './shared/TablePagination';
 import ConfirmModal from '../../ConfirmModal';
+import { getApiErrorText, type ErrorText } from '../../../utils/apiMessage';
+import { useErrorPopup } from '../../../hooks/useErrorPopup';
 
 export type MaintenanceHistoryTabProps = {
    equipmentId: string;
@@ -24,9 +26,10 @@ const PAGE_SIZE = 4;
 
 export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistoryTabProps) {
    const { t } = useTranslation();
+   const { showActionError, errorPopup } = useErrorPopup();
    const [history, setHistory] = useState<MaintenanceHistory[]>([]);
    const [loading, setLoading] = useState(true);
-   const [error, setError] = useState<string | null>(null);
+   const [error, setError] = useState<ErrorText | null>(null);
 
    const [fromDate, setFromDate] = useState<string>('');
    const [toDate, setToDate] = useState<string>('');
@@ -52,7 +55,7 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
          setHistory(response.data || []);
          setError(null);
       } catch (err: any) {
-         setError(t('equipment.maintenance.load_failed'));
+         setError(getApiErrorText(err, 'equipment.maintenance.load_failed'));
       } finally {
          setLoading(false);
       }
@@ -104,7 +107,8 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
          setHistory((prev) => prev.filter((item) => item.maintenance_id !== deleteTargetId));
          setDeleteTargetId(null);
       } catch (err) {
-         alert(t('equipment.maintenance.failed_delete_maintenance_record'));
+         setDeleteTargetId(null);
+         showActionError(err, 'common.delete_failed', 'equipment.maintenance.failed_delete_maintenance_record');
       } finally {
          setIsDeleting(false);
       }
@@ -138,15 +142,16 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
          }
          setShowModal(false);
       } catch (err) {
-         alert(t('equipment.maintenance.failed_save_maintenance_record'));
+         showActionError(err, 'common.save_failed', 'equipment.maintenance.failed_save_maintenance_record');
       }
    };
 
    if (loading) return <TabLoadingSpinner />;
-   if (error) return <TabError message={error} />;
+   if (error) return <TabError message={error} onRetry={() => void fetchHistory()} />;
 
    return (
       <div className="space-y-4">
+         {errorPopup}
          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <h3 className="text-lg font-bold text-primary">{t('equipment.common.maintenance_history')}</h3>
             <div className="flex flex-wrap items-center gap-3">

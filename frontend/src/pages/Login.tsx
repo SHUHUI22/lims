@@ -1,15 +1,17 @@
 import { useTranslation } from 'react-i18next';
 import AuthLayout from '../components/layouts/AuthLayout';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { getToken } from '../services/auth.storage';
+import { backendOrigin } from '../services/auth.api';
 import { apiCodeKey } from '../utils/apiMessage';
 
 const Login = () => {
    const { t } = useTranslation();
    const navigate = useNavigate();
    const [searchParams] = useSearchParams();
-   const [errorMessage, setErrorMessage] = useState('');
+   const ssoError = searchParams.get('error');
+   const errorMessage = ssoError ? (apiCodeKey(ssoError) ?? 'auth.login_failed') : '';
 
    useEffect(() => {
       if (getToken()) {
@@ -20,21 +22,14 @@ const Login = () => {
          } else {
             navigate('/dashboard', { replace: true });
          }
-         return;
       }
-
-      const ssoError = searchParams.get('error');
-      setErrorMessage(ssoError ? (apiCodeKey(ssoError) ?? 'auth.login_failed') : '');
-   }, [navigate, searchParams]);
+   }, [navigate]);
 
    const handleSSOLogin = () => {
       const pendingCheckIn = localStorage.getItem('pending_check_in_equipment_id');
-      // VITE_API_URL is set in .env / .env.production — falls back to current hostname
-      const backendUrl = import.meta.env.VITE_API_URL || 
-         `${window.location.protocol}//${window.location.hostname}:3000`;
       const ssoUrl = pendingCheckIn
-         ? `${backendUrl}/auth/google?state=${pendingCheckIn}`
-         : `${backendUrl}/auth/google`;
+         ? `${backendOrigin}/auth/google?state=${pendingCheckIn}`
+         : `${backendOrigin}/auth/google`;
       window.location.href = ssoUrl;
    };
 

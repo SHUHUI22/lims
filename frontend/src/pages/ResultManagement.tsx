@@ -18,7 +18,6 @@ import {
    Download,
    Calendar,
    DollarSign,
-   AlertCircle,
    AlertTriangle,
    Hash,
    MapPin,
@@ -47,12 +46,15 @@ import BookingDetailsModal from '../components/BookingDetailsModal';
 import ImagePreviewModal from '../components/ImagePreviewModal';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
 import { formatDate, formatDatetime } from '../utils/dateUtils';
-import { getApiErrorMessage } from '../utils/apiMessage';
+import { getApiErrorMessage, getApiErrorText, type ErrorText, getApiErrorTitle } from '../utils/apiMessage';
+import LoadError from '../components/LoadError';
+import { useErrorPopup } from '../hooks/useErrorPopup';
 
 const PAGE_SIZE = 10;
 
 export default function ResultManagement() {
    const { t } = useTranslation();
+   const { showActionError, errorPopup } = useErrorPopup();
    const navigate = useNavigate();
    const user = getUser();
    const isSuperAdmin = user?.role === 'SUPER_ADMIN';
@@ -62,7 +64,7 @@ export default function ResultManagement() {
    const [bookings, setBookings] = useState<any[]>([]);
    const [labs, setLabs] = useState<LaboratorySummary[]>([]);
    const [loading, setLoading] = useState(true);
-   const [error, setError] = useState('');
+   const [error, setError] = useState<ErrorText | null>(null);
 
    // Filter States
    const [searchQuery, setSearchQuery] = useState('');
@@ -132,7 +134,6 @@ export default function ResultManagement() {
    const [uploadClassification, setUploadClassification] = useState<ResultClassification>('NON_ISO');
    const [uploadFile, setUploadFile] = useState<File | null>(null);
    const [uploadRemark, setUploadRemark] = useState('');
-   const [uploadError, setUploadError] = useState('');
    const [uploadLoading, setUploadLoading] = useState(false);
    const [previewImage, setPreviewImage] = useState<{ src: string; title: string } | null>(null);
 
@@ -161,7 +162,7 @@ export default function ResultManagement() {
 
    const loadData = async () => {
       setLoading(true);
-      setError('');
+      setError(null);
       try {
          const response = await getAdminCompletedBookings();
          setBookings(response.data);
@@ -171,7 +172,7 @@ export default function ResultManagement() {
             setLabs(labsResponse.data);
          }
       } catch (err: any) {
-         setError(t('results.management.failed_load_admin_results'));
+         setError(getApiErrorText(err, 'results.management.failed_load_admin_results'));
       } finally {
          setLoading(false);
       }
@@ -199,7 +200,7 @@ export default function ResultManagement() {
          setStatusModal({
             open: true,
             type: 'error',
-            title: t('common.delete_failed'),
+            title: getApiErrorTitle(t, err, t('common.delete_failed')),
             message: getApiErrorMessage(t, err, 'results.management.failed_delete_result'),
          });
       } finally {
@@ -209,7 +210,6 @@ export default function ResultManagement() {
 
    const handleUploadSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
-      setUploadError('');
 
       if (!activeBooking) return;
 
@@ -248,7 +248,7 @@ export default function ResultManagement() {
          });
          void loadData();
       } catch (err: any) {
-         setUploadError(getApiErrorMessage(t, err, 'results.management.failed_upload_result'));
+         showActionError(err, 'common.upload_failed', 'results.management.failed_upload_result');
       } finally {
          setUploadLoading(false);
       }
@@ -590,12 +590,6 @@ export default function ResultManagement() {
                               /* UPLOAD RESULT FORM */
                               <form onSubmit={handleUploadSubmit} className="space-y-5 flex-1 flex flex-col justify-between">
                                  <div className="space-y-4">
-                                    {uploadError && (
-                                       <div className="flex items-center gap-2 p-3 bg-red/10 border border-red/20 text-red text-sm font-semibold rounded-xl animate-shake">
-                                          <AlertCircle size={18} />
-                                          <span>{uploadError}</span>
-                                       </div>
-                                    )}
 
                                     {/* Classification Selection */}
                                     <div className="space-y-2">
@@ -610,7 +604,6 @@ export default function ResultManagement() {
                                              onChange={(e) => {
                                                 setUploadClassification(e.target.value as any);
                                                 setUploadFile(null);
-                                                setUploadError('');
                                              }}
                                              className="w-full rounded-lg border border-light-gray bg-white pl-4 pr-10 py-2.5 text-sm text-primary focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
                                           >
@@ -676,7 +669,6 @@ export default function ResultManagement() {
                                                    onChange={(e) => {
                                                       if (e.target.files && e.target.files.length > 0) {
                                                          setUploadFile(e.target.files[0]);
-                                                         setUploadError('');
                                                          e.target.value = '';
                                                       }
                                                    }}
@@ -1212,16 +1204,7 @@ export default function ResultManagement() {
                      <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
                   </div>
                ) : error ? (
-                  <div className="flex h-64 flex-col items-center justify-center rounded-2xl bg-white shadow-sm text-red p-6 border border-light-gray text-center">
-                     <ShieldAlert size={48} className="mb-4" />
-                     <p className="font-semibold text-lg">{error}</p>
-                     <button
-                        onClick={loadData}
-                        className="mt-4 bg-primary text-white font-semibold px-4 py-2 rounded-lg hover:bg-selected cursor-pointer text-sm"
-                     >
-                        {t('common.try_again')}
-                     </button>
-                  </div>
+                  <LoadError message={error} onRetry={loadData} />
                ) : filteredBookings.length === 0 ? (
                   <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Inbox size={48} className="mb-2 opacity-40 text-primary" />
@@ -1348,7 +1331,6 @@ export default function ResultManagement() {
                                                    setUploadClassification('NON_ISO');
                                                    setUploadFile(null);
                                                    setUploadRemark('');
-                                                   setUploadError('');
                                                 }}
                                                 className="flex items-center justify-center gap-1.5 bg-primary text-white hover:bg-selected font-bold px-3.5 py-2 rounded-lg text-xs transition cursor-pointer shadow-sm"
                                              >
@@ -1414,6 +1396,7 @@ export default function ResultManagement() {
          />
 
          {/* Status Message Modal */}
+         {errorPopup}
          {statusModal && (
             <StatusModal
                open={statusModal.open}

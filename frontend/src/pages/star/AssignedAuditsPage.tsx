@@ -7,12 +7,12 @@ import {
    ChevronLeft,
    Eye,
    Search,
-   ShieldAlert,
 } from 'lucide-react';
 import { getMyAssignedAudits, type AssignedAuditItem } from '../../services/star';
 import TablePagination from '../../components/equipment/tabs/shared/TablePagination';
 import { formatDate as formatLocalizedDate } from '../../utils/dateUtils';
-import { apiErrorMessage } from '../../utils/apiMessage';
+import { getApiErrorText, type ErrorText } from '../../utils/apiMessage';
+import LoadError from '../../components/LoadError';
 
 export const AssignedAuditsPage: React.FC = () => {
    const { t } = useTranslation();
@@ -20,7 +20,7 @@ export const AssignedAuditsPage: React.FC = () => {
 
    const [audits, setAudits] = useState<AssignedAuditItem[]>([]);
    const [loading, setLoading] = useState(true);
-   const [error, setError] = useState('');
+   const [error, setError] = useState<ErrorText | null>(null);
 
    // Filter States (Matching RFAC Monitoring Dashboard)
    const [searchQuery, setSearchQuery] = useState('');
@@ -35,13 +35,13 @@ export const AssignedAuditsPage: React.FC = () => {
       getMyAssignedAudits()
          .then((res) => {
             if (!isMounted) return;
-            setError('');
+            setError(null);
             setAudits(res.data || []);
          })
          .catch((err: unknown) => {
             if (!isMounted) return;
             console.error('Failed to load assigned audits:', err);
-            setError(apiErrorMessage(err, 'star.auditor.load_assigned_failed'));
+            setError(getApiErrorText(err, 'star.auditor.load_assigned_failed'));
          })
          .finally(() => {
             if (isMounted) setLoading(false);
@@ -207,17 +207,7 @@ export const AssignedAuditsPage: React.FC = () => {
                </p>
             </div>
          ) : error ? (
-            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center p-12 text-center min-h-[360px] text-red">
-               <ShieldAlert size={48} className="mb-4 text-red" />
-               <p className="font-semibold text-lg">{error}</p>
-               <button
-                  type="button"
-                  onClick={() => window.location.reload()}
-                  className="mt-4 bg-primary text-white font-semibold px-4 py-2 rounded-lg hover:bg-selected cursor-pointer text-sm"
-               >
-                  {t('common.try_again', 'Try Again')}
-               </button>
-            </div>
+            <LoadError message={error} onRetry={() => window.location.reload()} />
          ) : audits.length === 0 ? (
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                <Building2 size={48} className="mb-2 opacity-40 text-primary" />

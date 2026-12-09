@@ -26,7 +26,9 @@ import {
    parseEvidenceFile,
 } from '../../../services/star';
 import { formatDate as formatLocalizedDate } from '../../../utils/dateUtils';
-import { getApiErrorMessage } from '../../../utils/apiMessage';
+import { useErrorPopup } from '../../../hooks/useErrorPopup';
+import InlineError from '../../../components/InlineError';
+import { getApiErrorText, type ErrorText } from '../../../utils/apiMessage';
 
 interface RtpModalProps {
    isOpen: boolean;
@@ -63,9 +65,12 @@ export default function RtpModal({
    readOnly = false,
 }: RtpModalProps) {
    const { t, i18n } = useTranslation();
+   const { showActionError, errorPopup } = useErrorPopup();
 
    const [staffList, setStaffList] = useState<LabStaffMember[]>([]);
    const [loadingStaff, setLoadingStaff] = useState(false);
+   const [staffError, setStaffError] = useState<ErrorText | null>(null);
+   const [staffReloadKey, setStaffReloadKey] = useState(0);
 
    // Plan fields
    const [issueDesc, setIssueDesc] = useState('');
@@ -117,12 +122,16 @@ export default function RtpModal({
    useEffect(() => {
       if (isOpen && labId) {
          setLoadingStaff(true);
+         setStaffError(null);
          getLabStaff(labId)
             .then((res) => setStaffList(res.data))
-            .catch((err) => console.error('Failed to load lab staff:', err))
+            .catch((err) => {
+               console.error('Failed to load lab staff:', err);
+               setStaffError(getApiErrorText(err, 'star.rtp.load_staff_failed'));
+            })
             .finally(() => setLoadingStaff(false));
       }
-   }, [isOpen, labId]);
+   }, [isOpen, labId, staffReloadKey]);
 
    // Sync local state with current rtp
    useEffect(() => {
@@ -223,7 +232,7 @@ export default function RtpModal({
          setTimeout(() => setSuccessMsg(''), 3000);
       } catch (err: any) {
          console.error('Failed to save RTP plan:', err);
-         setErrorMsg(getApiErrorMessage(t, err, 'star.rtp.save_plan_failed'));
+         showActionError(err, 'common.save_failed', 'star.rtp.save_plan_failed');
       } finally {
          setSavingPlan(false);
       }
@@ -239,7 +248,7 @@ export default function RtpModal({
          setFixEvidenceName(res.original_name);
       } catch (err: any) {
          console.error('Failed to upload fix evidence:', err);
-         setErrorMsg(getApiErrorMessage(t, err, 'star.rtp.upload_evidence_failed'));
+         showActionError(err, 'common.upload_failed', 'star.rtp.upload_evidence_failed');
       } finally {
          setUploadingFix(false);
       }
@@ -278,7 +287,7 @@ export default function RtpModal({
          setTimeout(() => setSuccessMsg(''), 4000);
       } catch (err: any) {
          console.error('Failed to submit RTP completion:', err);
-         setErrorMsg(getApiErrorMessage(t, err, 'star.rtp.complete_failed'));
+         showActionError(err, 'common.submit_failed', 'star.rtp.complete_failed');
       } finally {
          setSubmittingFix(false);
       }
@@ -298,7 +307,7 @@ export default function RtpModal({
          setTimeout(() => setSuccessMsg(''), 4000);
       } catch (err: any) {
          console.error('Failed to verify RTP:', err);
-         setErrorMsg(getApiErrorMessage(t, err, 'star.rtp.verify_failed'));
+         showActionError(err, 'common.update_failed', 'star.rtp.verify_failed');
       } finally {
          setVerifying(false);
       }
@@ -323,7 +332,7 @@ export default function RtpModal({
          setTimeout(() => setSuccessMsg(''), 4000);
       } catch (err: any) {
          console.error('Failed to request revision:', err);
-         setErrorMsg(getApiErrorMessage(t, err, 'star.rtp.request_revision_failed'));
+         showActionError(err, 'common.request_failed', 'star.rtp.request_revision_failed');
       } finally {
          setRequestingRevision(false);
       }
@@ -398,6 +407,7 @@ export default function RtpModal({
                      <span>{errorMsg}</span>
                   </div>
                )}
+               {errorPopup}
 
                {/* Auditor Revision Request Feedback Callout */}
                {rtp.status === 'OPEN' && (rtp.revision_remark || rtp.verification_remark) && (
@@ -606,6 +616,14 @@ export default function RtpModal({
                                  )}
                               </div>
 
+                              {staffError && (
+                                 <InlineError
+                                    message={staffError}
+                                    onRetry={() => setStaffReloadKey((k) => k + 1)}
+                                    className="mt-2"
+                                 />
+                              )}
+
                               {/* Hidden input for HTML5 required form validation */}
                               <input
                                  type="text"
@@ -644,7 +662,7 @@ export default function RtpModal({
                                              </span>
                                           </button>
                                        ))
-                                    ) : !loadingStaff ? (
+                                    ) : !loadingStaff && !staffError ? (
                                        <div className="p-3.5 text-center text-xs text-secondary font-medium">
                                           {t('star.rtp.no_staff_found', 'No matching lab admin found')}
                                        </div>

@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import Sidebar from '../sidebar';
 import Topbar from '../topbar';
+import ErrorBoundary from '../ErrorBoundary';
 import { getToken } from '../../services/auth.storage';
 
 export default function AppLayout() {
    const token = getToken();
+   const location = useLocation();
    const [mobileOpen, setMobileOpen] = useState(false);
 
    if (!token) {
@@ -30,7 +32,10 @@ export default function AppLayout() {
             <Topbar onToggleSidebar={() => setMobileOpen(!mobileOpen)} />
 
             <div className="app-layout-content flex-1 overflow-y-auto px-4 py-4 md:px-8 bg-slate-100">
-               <Outlet />
+               {/* keyed by route: a crash on one page clears when the user navigates away */}
+               <ErrorBoundary key={location.pathname}>
+                  <Outlet />
+               </ErrorBoundary>
             </div>
          </div>
       </div>

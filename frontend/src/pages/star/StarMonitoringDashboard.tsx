@@ -9,7 +9,6 @@ import {
    FileSpreadsheet,
    Megaphone,
    Search,
-   ShieldAlert,
    Star,
    UserPlus,
 } from 'lucide-react';
@@ -19,14 +18,15 @@ import {
    type AuditStage,
 } from '../../services/star';
 import TablePagination from '../../components/equipment/tabs/shared/TablePagination';
-import { apiErrorMessage } from '../../utils/apiMessage';
+import { getApiErrorText, type ErrorText } from '../../utils/apiMessage';
+import LoadError from '../../components/LoadError';
 
 export default function StarMonitoringDashboard() {
    const { t } = useTranslation();
    const navigate = useNavigate();
 
    const [loading, setLoading] = useState(true);
-   const [error, setError] = useState('');
+   const [error, setError] = useState<ErrorText | null>(null);
    const [data, setData] = useState<StarMonitoringOverviewResponse | null>(null);
 
    // Filter states
@@ -45,12 +45,12 @@ export default function StarMonitoringDashboard() {
    const fetchOverview = async () => {
       try {
          setLoading(true);
-         setError('');
+         setError(null);
          const res = await getStarMonitoringOverview();
          setData((res as any)?.data || res);
       } catch (err: any) {
          console.error('Failed to load STAR monitoring overview:', err);
-         setError(apiErrorMessage(err, 'star.monitoring.load_overview_failed'));
+         setError(getApiErrorText(err, 'star.monitoring.load_overview_failed'));
       } finally {
          setLoading(false);
       }
@@ -913,17 +913,7 @@ export default function StarMonitoringDashboard() {
                </p>
             </div>
          ) : error ? (
-            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center p-12 text-center min-h-[360px] text-red">
-               <ShieldAlert size={48} className="mb-4 text-red" />
-               <p className="font-semibold text-lg">{error}</p>
-               <button
-                  type="button"
-                  onClick={fetchOverview}
-                  className="mt-4 bg-primary text-white font-semibold px-4 py-2 rounded-lg hover:bg-selected cursor-pointer text-sm"
-               >
-                  {t('common.try_again')}
-               </button>
-            </div>
+            <LoadError message={error} onRetry={fetchOverview} />
          ) : filteredLabs.length === 0 ? (
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                <Building2 size={48} className="mb-2 opacity-40 text-primary" />

@@ -39,12 +39,16 @@ import {
 import { getUser } from '../../services/auth.storage';
 import StarMonitoringDashboard from './StarMonitoringDashboard';
 import { formatDate as formatLocalizedDate } from '../../utils/dateUtils';
-import { apiErrorMessage } from '../../utils/apiMessage';
+import { getApiErrorText, type ErrorText } from '../../utils/apiMessage';
+import LoadError from '../../components/LoadError';
+import StarHubBanner from './components/StarHubBanner';
+import { useErrorPopup } from '../../hooks/useErrorPopup';
 
 const CURRENT_TIMESTAMP = Date.now();
 
 export default function StarHub() {
    const { t } = useTranslation();
+   const { showActionError, errorPopup } = useErrorPopup();
    const navigate = useNavigate();
    const [searchParams, setSearchParams] = useSearchParams();
 
@@ -69,7 +73,7 @@ export default function StarHub() {
    const [labs, setLabs] = useState<LabInfo[]>([]);
    const [selectedLabId, setSelectedLabId] = useState<string>(labIdParam || '');
    const [loading, setLoading] = useState(true);
-   const [error, setError] = useState('');
+   const [error, setError] = useState<ErrorText | null>(null);
    const [assignedAudits, setAssignedAudits] = useState<AssignedAuditItem[]>([]);
 
    const [rtpSummary, setRtpSummary] = useState<{
@@ -104,6 +108,7 @@ export default function StarHub() {
 
    const currentYear = new Date().getFullYear();
    const [isInitiating, setIsInitiating] = useState(false);
+   const [reloadKey, setReloadKey] = useState(0);
 
    // Clean up any stale localStorage simulation keys from earlier testing
    useEffect(() => {
@@ -127,7 +132,7 @@ export default function StarHub() {
       ])
          .then(([res, assignedRes]) => {
             if (!isMounted) return;
-            setError('');
+            setError(null);
             const labsList = Array.isArray(res?.data) ? res.data : [];
             setLabs(labsList);
             setAssignedAudits(Array.isArray(assignedRes?.data) ? assignedRes.data : []);
@@ -142,7 +147,7 @@ export default function StarHub() {
          .catch((err: unknown) => {
             if (!isMounted) return;
             console.error('Failed to load STAR labs:', err);
-            setError(apiErrorMessage(err, 'star.hub.load_labs_failed'));
+            setError(getApiErrorText(err, 'star.hub.load_labs_failed'));
          })
          .finally(() => {
             if (isMounted) setLoading(false);
@@ -151,7 +156,7 @@ export default function StarHub() {
       return () => {
          isMounted = false;
       };
-   }, [labIdParam, selectedLabId, selectedCycleYear]);
+   }, [labIdParam, selectedLabId, selectedCycleYear, reloadKey]);
 
    // Load RTP counts for the selected lab
    const refreshRtpSummary = useCallback(() => {
@@ -343,6 +348,7 @@ export default function StarHub() {
          }
       } catch (err: any) {
          console.error('Failed to initiate audit cycle:', err);
+         showActionError(err, 'common.request_failed', 'star.hub.initiate_failed');
       } finally {
          setIsInitiating(false);
       }
@@ -523,24 +529,54 @@ export default function StarHub() {
       );
    }
 
-   if (error || labs.length === 0) {
+   if (error) {
+      // the banner and back button need no data, so they stay above the error card
       return (
-         <div className="w-full space-y-6">
-            <div className="rounded-2xl border border-red/20 bg-light-red/30 p-8 text-center">
-               <ShieldAlert className="mx-auto mb-3 text-red" size={48} />
-               <h2 className="text-xl font-bold text-red-max">{error || 'No Assigned Laboratories Found'}</h2>
-               <p className="mt-2 text-sm text-secondary">
-                  {error
-                     ? 'Please try refreshing or contact your system administrator.'
-                     : 'You currently do not have any laboratory assigned under your administrator account.'}
-               </p>
-            </div>
+         <div className="flex flex-col gap-4 w-full">
+            {isMonitoringRole && (
+               <div className="flex items-center gap-3 bg-white border border-light-gray p-3.5 rounded-2xl shadow-xs">
+                  <button
+                     type="button"
+                     onClick={() => {
+                        setSearchParams((prev) => {
+                           const next = new URLSearchParams(prev);
+                           next.delete('lab_id');
+                           next.delete('year');
+                           return next;
+                        });
+                     }}
+                     className="inline-flex items-center gap-2 rounded-xl bg-field hover:bg-light-gray text-primary px-3.5 py-2 text-xs font-bold transition active:scale-95 cursor-pointer border border-light-gray"
+                  >
+                     <ArrowLeft size={14} />
+                     <span>{t('star.hub.back_to_monitoring', 'Back to STAR Dashboard')}</span>
+                  </button>
+               </div>
+            )}
+            <StarHubBanner />
+            <LoadError
+               message={error}
+               onRetry={() => {
+                  setLoading(true);
+                  setReloadKey((k) => k + 1);
+               }}
+            />
+         </div>
+      );
+   }
+
+   if (labs.length === 0) {
+      return (
+         <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
+            <Building2 size={48} className="mb-2 opacity-40 text-primary" />
+            <p className="text-lg font-bold text-secondary">{t('star.hub.no_labs_title')}</p>
+            <p className="text-sm font-medium text-secondary mt-1">{t('star.hub.no_labs_desc')}</p>
          </div>
       );
    }
 
    return (
       <div className="flex flex-col gap-4 w-full">
+         {errorPopup}
          {/* Back to Monitoring Dashboard Button (Auditor / Super Admin view) */}
          {isMonitoringRole && (
             <div className="flex items-center justify-between gap-3 bg-white border border-light-gray p-3.5 rounded-2xl shadow-xs">
@@ -557,7 +593,7 @@ export default function StarHub() {
                   className="inline-flex items-center gap-2 rounded-xl bg-field hover:bg-light-gray text-primary px-3.5 py-2 text-xs font-bold transition active:scale-95 cursor-pointer border border-light-gray"
                >
                   <ArrowLeft size={14} />
-                  <span>{t('star.hub.back_to_monitoring', 'Back to Monitoring Dashboard')}</span>
+                  <span>{t('star.hub.back_to_monitoring', 'Back to STAR Dashboard')}</span>
                </button>
 
                <div className="flex items-center gap-2 text-xs text-secondary font-medium">
@@ -568,25 +604,9 @@ export default function StarHub() {
          )}
 
          {/* Top Corporate Banner Header */}
-         <div className="bg-gradient-to-r from-primary to-selected py-5 px-6 md:px-8 rounded-2xl shadow-sm border border-primary text-white flex flex-col relative overflow-hidden">
-            <div className="absolute top-0 right-0 transform translate-x-12 -translate-y-12 w-80 h-80 bg-white/5 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute bottom-0 left-1/3 transform -translate-y-6 w-64 h-64 bg-selected/20 rounded-full blur-2xl pointer-events-none" />
-
-            {/* Top row: Module Title & Lab Selector */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
-               <div className="space-y-1.5 flex-1 min-w-0">
-                  <h1 className="text-3xl md:text-[32px] font-extrabold text-yellow tracking-tight leading-tight">
-                     {t('star.common.module_title', 'UM Lab STAR')}
-                  </h1>
-                  <p className="text-white/85 font-medium text-xs md:text-sm leading-relaxed max-w-2xl">
-                     {t(
-                        'star.common.module_subtitle',
-                        'Driving safety compliance, operational governance, and performance starring across laboratories'
-                     )}
-                  </p>
-               </div>
-
-               <div className="flex flex-wrap items-center gap-3 shrink-0 self-start md:self-center">
+         <StarHubBanner
+            actions={
+               <>
                   {/* Multi-lab Selector (only shown when user has 2 or more labs) */}
                   {labs.length > 1 && (
                      <div className="flex min-w-[200px] flex-col gap-1 rounded-xl border border-white/15 bg-white/10 p-2 relative z-10">
@@ -648,9 +668,9 @@ export default function StarHub() {
                         </div>
                      </button>
                   )}
-               </div>
-            </div>
-
+               </>
+            }
+         >
             {/* Bottom row: Integrated Lab Details */}
             {selectedLab && (
                <div className="border-t border-white/15 pt-3 mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs md:text-[13px] text-white/90 relative z-10">
@@ -683,7 +703,7 @@ export default function StarHub() {
                   )}
                </div>
             )}
-         </div>
+         </StarHubBanner>
 
          {/* Assigned Audit Verifications Banner (for appointed cross-faculty auditors) */}
          {assignedAudits.length > 0 && (
