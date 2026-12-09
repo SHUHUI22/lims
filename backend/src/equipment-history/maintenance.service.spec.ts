@@ -89,14 +89,14 @@ describe('MaintenanceService - Module 5: Equipment Management Module (UT-05-010 
 
     mockPrisma.maintenanceRecord.update.mockResolvedValue(updatedRecord);
 
-    const result = await service.updateRecord(maintenanceId, {
+    const result = await service.updateRecord(equipmentId, maintenanceId, {
       status: 'Completed',
     });
 
     expect(result).toBeDefined();
     expect(result.status).toBe('Completed');
     expect(mockPrisma.maintenanceRecord.update).toHaveBeenCalledWith({
-      where: { maintenance_id: maintenanceId },
+      where: { maintenance_id: maintenanceId, equipment_id: equipmentId },
       data: expect.objectContaining({
         status: 'Completed',
       }),
@@ -109,11 +109,11 @@ describe('MaintenanceService - Module 5: Equipment Management Module (UT-05-010 
   it('UT-05-012: Delete an equipment maintenance record', async () => {
     const maintenanceId = 'maint-001';
 
-    const result = await service.deleteRecord(maintenanceId);
+    const result = await service.deleteRecord(equipmentId, maintenanceId);
 
     expect(result).toEqual({ success: true });
     expect(mockPrisma.maintenanceRecord.delete).toHaveBeenCalledWith({
-      where: { maintenance_id: maintenanceId },
+      where: { maintenance_id: maintenanceId, equipment_id: equipmentId },
     });
   });
 });

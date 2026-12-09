@@ -15,6 +15,8 @@ import {
    ValidationPipe,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+import { Roles } from '../auth/roles.decorator';
+import { RolesGuard } from '../auth/roles.guard';
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { mkdirSync } from 'fs';
@@ -60,7 +62,8 @@ export class BookingController {
    }
 
    @Get('admin/applications')
-   @UseGuards(AuthGuard('jwt'))
+   @UseGuards(AuthGuard('jwt'), RolesGuard)
+   @Roles('SUPER_ADMIN', 'LAB_ADMIN')
    getAdminApplications(@Req() req: any) {
       return this.bookingService.getAdminApplications(req.user);
    }
@@ -123,7 +126,8 @@ export class BookingController {
    }
 
    @Post(':bookingId/decide')
-   @UseGuards(AuthGuard('jwt'))
+   @UseGuards(AuthGuard('jwt'), RolesGuard)
+   @Roles('SUPER_ADMIN', 'LAB_ADMIN')
    decideBooking(
       @Req() req: any,
       @Param('bookingId') bookingId: string,
@@ -133,7 +137,8 @@ export class BookingController {
    }
 
    @Delete(':bookingId')
-   @UseGuards(AuthGuard('jwt'))
+   @UseGuards(AuthGuard('jwt'), RolesGuard)
+   @Roles('SUPER_ADMIN', 'LAB_ADMIN')
    deleteBooking(@Req() req: any, @Param('bookingId') bookingId: string) {
       return this.bookingService.deleteBooking(req.user, bookingId);
    }

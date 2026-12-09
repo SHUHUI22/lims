@@ -123,10 +123,6 @@ export class EquipmentManagementService {
    }
 
    async listEquipments(user: EquipmentListUser) {
-      if (user.role !== 'SUPER_ADMIN' && user.role !== 'LAB_ADMIN') {
-         throw new ForbiddenException({ code: 'forbidden' });
-      }
-
       const where =
          user.role === 'SUPER_ADMIN'
             ? {}
@@ -161,10 +157,6 @@ export class EquipmentManagementService {
    }
 
    async getEquipmentById(user: EquipmentListUser, equipmentId: string) {
-      if (user.role !== 'SUPER_ADMIN' && user.role !== 'LAB_ADMIN') {
-         throw new ForbiddenException({ code: 'forbidden' });
-      }
-
       const equipment = await this.prisma.equipment.findUnique({
          where: { equipment_id: equipmentId },
          include: {
@@ -199,10 +191,6 @@ export class EquipmentManagementService {
    }
 
    async createEquipment(user: EquipmentListUser, body: CreateEquipmentDto, image?: any) {
-      if (user.role !== 'SUPER_ADMIN' && user.role !== 'LAB_ADMIN') {
-         throw new ForbiddenException({ code: 'forbidden' });
-      }
-
       const lab = await this.resolveLaboratory(user, body.lab_location);
 
       const imageUrl = image ? `/uploads/equipment/${image.filename}` : null;
@@ -319,10 +307,6 @@ export class EquipmentManagementService {
       body: CreateEquipmentDto,
       image?: any
    ) {
-      if (user.role !== 'SUPER_ADMIN' && user.role !== 'LAB_ADMIN') {
-         throw new ForbiddenException({ code: 'forbidden' });
-      }
-
       const existingEquipment = await this.prisma.equipment.findUnique({
          where: { equipment_id: equipmentId },
          include: {
@@ -445,10 +429,6 @@ export class EquipmentManagementService {
    }
 
    async regenerateEquipmentQr(user: EquipmentListUser, equipmentId: string) {
-      if (user.role !== 'SUPER_ADMIN' && user.role !== 'LAB_ADMIN') {
-         throw new ForbiddenException({ code: 'forbidden' });
-      }
-
       const equipment = await this.prisma.equipment.findUnique({
          where: { equipment_id: equipmentId },
          include: {
@@ -505,10 +485,6 @@ export class EquipmentManagementService {
    }
 
    async deleteEquipment(user: EquipmentDeleteUser, equipmentId: string) {
-      if (user.role !== 'SUPER_ADMIN' && user.role !== 'LAB_ADMIN') {
-         throw new ForbiddenException({ code: 'forbidden' });
-      }
-
       const equipment = await this.prisma.equipment.findUnique({
          where: { equipment_id: equipmentId },
          include: {

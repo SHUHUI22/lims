@@ -8,10 +8,10 @@ import {
    Param,
    ParseUUIDPipe,
    UseGuards,
-   Req,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { BlockedScheduleService } from './blocked-schedule.service';
+import { EquipmentAdminGuard } from './equipment-admin.guard';
 
 @Controller('equipment-management/:equipmentId/blocked-schedules')
 @UseGuards(AuthGuard('jwt'))
@@ -24,30 +24,30 @@ export class BlockedScheduleController {
    }
 
    @Post()
+   @UseGuards(EquipmentAdminGuard)
    createBlockedSchedule(
-      @Req() req: any,
       @Param('equipmentId', ParseUUIDPipe) equipmentId: string,
       @Body() body: any
    ) {
-      return this.service.createBlockedSchedule(req.user, equipmentId, body);
+      return this.service.createBlockedSchedule(equipmentId, body);
    }
 
    @Patch(':id')
+   @UseGuards(EquipmentAdminGuard)
    updateBlockedSchedule(
-      @Req() req: any,
       @Param('equipmentId', ParseUUIDPipe) equipmentId: string,
       @Param('id', ParseUUIDPipe) id: string,
       @Body() body: any
    ) {
-      return this.service.updateBlockedSchedule(req.user, equipmentId, id, body);
+      return this.service.updateBlockedSchedule(equipmentId, id, body);
    }
 
    @Delete(':id')
+   @UseGuards(EquipmentAdminGuard)
    deleteBlockedSchedule(
-      @Req() req: any,
       @Param('equipmentId', ParseUUIDPipe) equipmentId: string,
       @Param('id', ParseUUIDPipe) id: string
    ) {
-      return this.service.deleteBlockedSchedule(req.user, equipmentId, id);
+      return this.service.deleteBlockedSchedule(equipmentId, id);
    }
 }

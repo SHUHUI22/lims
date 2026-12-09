@@ -38,9 +38,9 @@ export class BreakdownService {
       };
    }
 
-   async updateRecord(id: string, body: any) {
+   async updateRecord(equipmentId: string, id: string, body: any) {
       const record = await this.prisma.breakdownRecord.update({
-         where: { breakdown_id: id },
+         where: { breakdown_id: id, equipment_id: equipmentId },
          data: {
             date_reported: body.date_reported ? new Date(body.date_reported) : undefined,
             issue: body.issue,
@@ -57,9 +57,9 @@ export class BreakdownService {
       };
    }
 
-   async deleteRecord(id: string) {
+   async deleteRecord(equipmentId: string, id: string) {
       await this.prisma.breakdownRecord.delete({
-         where: { breakdown_id: id },
+         where: { breakdown_id: id, equipment_id: equipmentId },
       });
       return { success: true };
    }

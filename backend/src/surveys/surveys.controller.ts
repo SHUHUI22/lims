@@ -8,9 +8,10 @@ import {
    Param,
    Req,
    UseGuards,
-   ForbiddenException,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+import { Roles } from '../auth/roles.decorator';
+import { RolesGuard } from '../auth/roles.guard';
 import { SurveysService } from './surveys.service';
 
 @Controller('surveys')
@@ -26,48 +27,38 @@ export class SurveysController {
 
    // 2. Get all questions including inactive ones (Super Admin only)
    @Get('questions/admin')
-   @UseGuards(AuthGuard('jwt'))
-   getAllQuestionsForAdmin(@Req() req: any) {
-      if (req.user.role !== 'SUPER_ADMIN') {
-         throw new ForbiddenException({ code: 'super_admin_required' });
-      }
+   @UseGuards(AuthGuard('jwt'), RolesGuard)
+   @Roles('SUPER_ADMIN')
+   getAllQuestionsForAdmin() {
       return this.surveysService.getAllQuestionsForAdmin();
    }
 
    // 3. Create a new question (Super Admin only)
    @Post('questions')
-   @UseGuards(AuthGuard('jwt'))
+   @UseGuards(AuthGuard('jwt'), RolesGuard)
+   @Roles('SUPER_ADMIN')
    createQuestion(
-      @Req() req: any,
       @Body() body: { section: string; description: string; display_order?: number }
    ) {
-      if (req.user.role !== 'SUPER_ADMIN') {
-         throw new ForbiddenException({ code: 'super_admin_required' });
-      }
       return this.surveysService.createQuestion(body);
    }
 
    // 4. Update a question (Super Admin only)
    @Patch('questions/:id')
-   @UseGuards(AuthGuard('jwt'))
+   @UseGuards(AuthGuard('jwt'), RolesGuard)
+   @Roles('SUPER_ADMIN')
    updateQuestion(
-      @Req() req: any,
       @Param('id') id: string,
       @Body() body: { section?: string; description?: string; display_order?: number }
    ) {
-      if (req.user.role !== 'SUPER_ADMIN') {
-         throw new ForbiddenException({ code: 'super_admin_required' });
-      }
       return this.surveysService.updateQuestion(id, body);
    }
 
    // 5. Toggle active status of a question (Super Admin only)
    @Delete('questions/:id')
-   @UseGuards(AuthGuard('jwt'))
-   toggleQuestionActive(@Req() req: any, @Param('id') id: string) {
-      if (req.user.role !== 'SUPER_ADMIN') {
-         throw new ForbiddenException({ code: 'super_admin_required' });
-      }
+   @UseGuards(AuthGuard('jwt'), RolesGuard)
+   @Roles('SUPER_ADMIN')
+   toggleQuestionActive(@Param('id') id: string) {
       return this.surveysService.toggleQuestionActive(id);
    }
 

@@ -87,7 +87,7 @@ describe('BreakdownService - Module 5: Equipment Management Module (UT-05-017 - 
 
     mockPrisma.breakdownRecord.update.mockResolvedValue(updatedRecord);
 
-    const result = await service.updateRecord(breakdownId, {
+    const result = await service.updateRecord(equipmentId, breakdownId, {
       status: 'Resolved',
       action_taken: 'Replaced flash lamp module and performed optical alignment.',
       resolved_date: '2026-09-16',
@@ -98,7 +98,7 @@ describe('BreakdownService - Module 5: Equipment Management Module (UT-05-017 - 
     expect(result.action_taken).toBe('Replaced flash lamp module and performed optical alignment.');
     expect(result.resolved_date).toBe('2026-09-16');
     expect(mockPrisma.breakdownRecord.update).toHaveBeenCalledWith({
-      where: { breakdown_id: breakdownId },
+      where: { breakdown_id: breakdownId, equipment_id: equipmentId },
       data: expect.objectContaining({
         status: 'Resolved',
         action_taken: 'Replaced flash lamp module and performed optical alignment.',
@@ -113,11 +113,11 @@ describe('BreakdownService - Module 5: Equipment Management Module (UT-05-017 - 
   it('UT-05-019: Delete an equipment breakdown record', async () => {
     const breakdownId = 'bd-001';
 
-    const result = await service.deleteRecord(breakdownId);
+    const result = await service.deleteRecord(equipmentId, breakdownId);
 
     expect(result).toEqual({ success: true });
     expect(mockPrisma.breakdownRecord.delete).toHaveBeenCalledWith({
-      where: { breakdown_id: breakdownId },
+      where: { breakdown_id: breakdownId, equipment_id: equipmentId },
     });
   });
 });

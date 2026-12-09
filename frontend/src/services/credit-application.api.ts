@@ -103,10 +103,6 @@ export const getMyCreditDecisions = () => {
    return api.get<CreditApplication[]>('/credit-applications/my-decisions');
 };
 
-export const getAllCreditApplications = () => {
-   return api.get<CreditApplication[]>('/credit-applications/all');
-};
-
 export const reviewCreditApplication = (
    applicationId: string,
    payload: ReviewCreditApplicationPayload

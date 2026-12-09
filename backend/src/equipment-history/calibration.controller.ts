@@ -12,6 +12,7 @@ import {
    UploadedFile,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+import { EquipmentAdminGuard } from '../equipment-management/equipment-admin.guard';
 import { CalibrationService } from './calibration.service';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
@@ -43,6 +44,7 @@ export class CalibrationController {
    }
 
    @Post()
+   @UseGuards(EquipmentAdminGuard)
    @UseInterceptors(FileInterceptor('file', uploadInterceptorOptions))
    createRecord(
       @Param('equipmentId', ParseUUIDPipe) equipmentId: string,
@@ -53,17 +55,23 @@ export class CalibrationController {
    }
 
    @Patch(':id')
+   @UseGuards(EquipmentAdminGuard)
    @UseInterceptors(FileInterceptor('file', uploadInterceptorOptions))
    updateRecord(
+      @Param('equipmentId', ParseUUIDPipe) equipmentId: string,
       @Param('id', ParseUUIDPipe) id: string,
       @Body() body: any,
       @UploadedFile() file?: any
    ) {
-      return this.service.updateRecord(id, body, file);
+      return this.service.updateRecord(equipmentId, id, body, file);
    }
 
    @Delete(':id')
-   deleteRecord(@Param('id', ParseUUIDPipe) id: string) {
-      return this.service.deleteRecord(id);
+   @UseGuards(EquipmentAdminGuard)
+   deleteRecord(
+      @Param('equipmentId', ParseUUIDPipe) equipmentId: string,
+      @Param('id', ParseUUIDPipe) id: string
+   ) {
+      return this.service.deleteRecord(equipmentId, id);
    }
 }

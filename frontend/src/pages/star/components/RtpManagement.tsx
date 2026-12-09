@@ -42,9 +42,11 @@ export default function RtpManagement({
    const { t, i18n } = useTranslation();
 
    const currentUser = getUser();
-   const isSuperAdmin = currentUser?.role === 'SUPER_ADMIN' || currentUser?.role === 'PTJ_ADMIN';
-   const canReviewAndVerify = isRfacAuditor || isSuperAdmin;
-   const isRfacMode = isRfacAuditor || (canReviewAndVerify && !readOnly);
+   // reviewers (Super Admin, PTJ Admin) see the plan read-only; only Super Admin verifies or requests revision
+   const isReviewer =
+      isRfacAuditor || currentUser?.role === 'SUPER_ADMIN' || currentUser?.role === 'PTJ_ADMIN';
+   const canVerify = currentUser?.role === 'SUPER_ADMIN';
+   const isRfacMode = canVerify && (isRfacAuditor || !readOnly);
 
    const [data, setData] = useState<GetCycleRtpsResponse | null>(null);
    const [loading, setLoading] = useState(!snapshotRtps);
@@ -519,8 +521,8 @@ export default function RtpManagement({
             rtp={selectedRtp}
             labId={labId}
             onRtpUpdated={handleRtpUpdated}
-            isRfacReviewer={!snapshotRtps && canReviewAndVerify}
-            readOnly={readOnly || Boolean(snapshotRtps)}
+            isRfacReviewer={!snapshotRtps && isReviewer}
+            readOnly={readOnly || Boolean(snapshotRtps) || (isReviewer && !canVerify)}
          />
       </div>
    );

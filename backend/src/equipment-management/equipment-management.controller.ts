@@ -15,6 +15,8 @@ import {
    ValidationPipe,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+import { Roles } from '../auth/roles.decorator';
+import { RolesGuard } from '../auth/roles.guard';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { mkdirSync } from 'fs';
@@ -27,19 +29,21 @@ export class EquipmentManagementController {
    constructor(private equipmentManagementService: EquipmentManagementService) {}
 
    @Get()
-   @UseGuards(AuthGuard('jwt'))
+   @UseGuards(AuthGuard('jwt'), RolesGuard)
+   @Roles('SUPER_ADMIN', 'LAB_ADMIN')
    listEquipments(@Req() req: any) {
       return this.equipmentManagementService.listEquipments(req.user);
    }
 
    @Get(':equipmentId')
-   @UseGuards(AuthGuard('jwt'))
+   @UseGuards(AuthGuard('jwt'), RolesGuard)
+   @Roles('SUPER_ADMIN', 'LAB_ADMIN')
    getEquipment(@Req() req: any, @Param('equipmentId', ParseUUIDPipe) equipmentId: string) {
       return this.equipmentManagementService.getEquipmentById(req.user, equipmentId);
    }
 
    @Post()
-   @UseGuards(AuthGuard('jwt'))
+   @UseGuards(AuthGuard('jwt'), RolesGuard)
    @UseInterceptors(
       FileInterceptor('image', {
          // Saves uploaded file to: /uploads/equipment
@@ -60,12 +64,13 @@ export class EquipmentManagementController {
 
    // ValidationPipe with whitelist and transform options to ensure DTO validation and transformation
    @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
+   @Roles('SUPER_ADMIN', 'LAB_ADMIN')
    createEquipment(@Req() req: any, @Body() body: CreateEquipmentDto, @UploadedFile() image?: any) {
       return this.equipmentManagementService.createEquipment(req.user, body, image);
    }
 
    @Patch(':equipmentId')
-   @UseGuards(AuthGuard('jwt'))
+   @UseGuards(AuthGuard('jwt'), RolesGuard)
    @UseInterceptors(
       FileInterceptor('image', {
          storage: diskStorage({
@@ -82,6 +87,7 @@ export class EquipmentManagementController {
       })
    )
    @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
+   @Roles('SUPER_ADMIN', 'LAB_ADMIN')
    updateEquipment(
       @Req() req: any,
       @Param('equipmentId', ParseUUIDPipe) equipmentId: string,
@@ -92,13 +98,15 @@ export class EquipmentManagementController {
    }
 
    @Delete(':equipmentId')
-   @UseGuards(AuthGuard('jwt'))
+   @UseGuards(AuthGuard('jwt'), RolesGuard)
+   @Roles('SUPER_ADMIN', 'LAB_ADMIN')
    deleteEquipment(@Req() req: any, @Param('equipmentId', ParseUUIDPipe) equipmentId: string) {
       return this.equipmentManagementService.deleteEquipment(req.user, equipmentId);
    }
 
    @Post(':equipmentId/qr')
-   @UseGuards(AuthGuard('jwt'))
+   @UseGuards(AuthGuard('jwt'), RolesGuard)
+   @Roles('SUPER_ADMIN', 'LAB_ADMIN')
    regenerateQr(@Req() req: any, @Param('equipmentId', ParseUUIDPipe) equipmentId: string) {
       return this.equipmentManagementService.regenerateEquipmentQr(req.user, equipmentId);
    }

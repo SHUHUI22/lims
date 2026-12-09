@@ -2,17 +2,17 @@ import {
    Body,
    Controller,
    Delete,
-   ForbiddenException,
    Get,
    Param,
    Patch,
    Post,
-   Req,
    UseGuards,
    UsePipes,
    ValidationPipe,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+import { Roles } from '../auth/roles.decorator';
+import { RolesGuard } from '../auth/roles.guard';
 import { CreditConfigService } from './credit-config.service';
 import { CreateCreditRuleDto } from './dto/create-credit-rule.dto';
 import { UpdateCreditRuleDto } from './dto/update-credit-rule.dto';
@@ -20,79 +20,71 @@ import { CreateAcademicPeriodDto } from './dto/create-academic-period.dto';
 import { UpdateAcademicPeriodDto } from './dto/update-academic-period.dto';
 
 @Controller('credit-configuration')
-@UseGuards(AuthGuard('jwt'))
+@UseGuards(AuthGuard('jwt'), RolesGuard)
 export class CreditConfigController {
    constructor(private readonly service: CreditConfigService) {}
 
-   private assertSuperAdmin(user: { role?: string }) {
-      if (user.role !== 'SUPER_ADMIN') {
-         throw new ForbiddenException({ code: 'forbidden' });
-      }
-   }
-
    // --- Rules ---
    @Get('rules')
-   getRules(@Req() req: any) {
+   getRules() {
       return this.service.getRules();
    }
 
    @Post('rules')
    @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
-   createRule(@Req() req: any, @Body() dto: CreateCreditRuleDto) {
-      this.assertSuperAdmin(req.user);
+   @Roles('SUPER_ADMIN')
+   createRule(@Body() dto: CreateCreditRuleDto) {
       return this.service.createRule(dto);
    }
 
    @Patch('rules/:configId')
    @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
+   @Roles('SUPER_ADMIN')
    updateRule(
-      @Req() req: any,
       @Param('configId') configId: string,
       @Body() dto: UpdateCreditRuleDto
    ) {
-      this.assertSuperAdmin(req.user);
       return this.service.updateRule(configId, dto);
    }
 
    @Delete('rules/:configId')
-   deleteRule(@Req() req: any, @Param('configId') configId: string) {
-      this.assertSuperAdmin(req.user);
+   @Roles('SUPER_ADMIN')
+   deleteRule(@Param('configId') configId: string) {
       return this.service.deleteRule(configId);
    }
 
    // --- Periods ---
    @Get('periods')
-   getPeriods(@Req() req: any) {
+   getPeriods() {
       return this.service.getPeriods();
    }
 
    @Post('periods')
    @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
-   createPeriod(@Req() req: any, @Body() dto: CreateAcademicPeriodDto) {
-      this.assertSuperAdmin(req.user);
+   @Roles('SUPER_ADMIN')
+   createPeriod(@Body() dto: CreateAcademicPeriodDto) {
       return this.service.createPeriod(dto);
    }
 
    @Patch('periods/:periodId')
    @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
+   @Roles('SUPER_ADMIN')
    updatePeriod(
-      @Req() req: any,
       @Param('periodId') periodId: string,
       @Body() dto: UpdateAcademicPeriodDto
    ) {
-      this.assertSuperAdmin(req.user);
       return this.service.updatePeriod(periodId, dto);
    }
 
    @Delete('periods/:periodId')
-   deletePeriod(@Req() req: any, @Param('periodId') periodId: string) {
-      this.assertSuperAdmin(req.user);
+   @Roles('SUPER_ADMIN')
+   deletePeriod(@Param('periodId') periodId: string) {
       return this.service.deletePeriod(periodId);
    }
 
    @Post('periods/:periodId/activate')
-   activatePeriod(@Req() req: any, @Param('periodId') periodId: string) {
-      this.assertSuperAdmin(req.user);
+   @Roles('SUPER_ADMIN')
+   activatePeriod(@Param('periodId') periodId: string) {
       return this.service.activatePeriod(periodId);
    }
 }

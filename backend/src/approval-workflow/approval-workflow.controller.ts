@@ -2,36 +2,27 @@ import {
    Body,
    Controller,
    Delete,
-   ForbiddenException,
    Get,
    Param,
    Put,
    Query,
-   Req,
    UseGuards,
    UsePipes,
    ValidationPipe,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+import { Roles } from '../auth/roles.decorator';
+import { RolesGuard } from '../auth/roles.guard';
 import { ApprovalWorkflowService } from './approval-workflow.service';
 import { SetStageApproverDto } from './dto/set-stage-approver.dto';
 
 @Controller('approval-workflows')
-@UseGuards(AuthGuard('jwt'))
+@UseGuards(AuthGuard('jwt'), RolesGuard)
 export class ApprovalWorkflowController {
    constructor(private readonly service: ApprovalWorkflowService) {}
 
-   private assertSuperAdmin(user: { role?: string }) {
-      if (user?.role !== 'SUPER_ADMIN') {
-         throw new ForbiddenException({
-            code: 'forbidden',
-            message: 'Only SUPER_ADMIN can configure approval workflows.',
-         });
-      }
-   }
-
    @Get()
-   getWorkflows(@Req() req: any) {
+   getWorkflows() {
       return this.service.getWorkflows();
    }
 
@@ -42,23 +33,21 @@ export class ApprovalWorkflowController {
 
    @Put('stages/:stageId/approver')
    @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
+   @Roles('SUPER_ADMIN')
    setStageApprover(
-      @Req() req: any,
       @Param('stageId') stageId: string,
       @Body() dto: SetStageApproverDto,
    ) {
-      this.assertSuperAdmin(req.user);
       return this.service.setStageApprover(stageId, dto);
    }
 
    @Delete('stages/:stageId/approver')
+   @Roles('SUPER_ADMIN')
    deleteStageApprover(
-      @Req() req: any,
       @Param('stageId') stageId: string,
       @Query('faculty_name') facultyName?: string,
       @Query('stage_approver_id') stageApproverId?: string,
    ) {
-      this.assertSuperAdmin(req.user);
       return this.service.deleteStageApprover(stageId, facultyName, stageApproverId);
    }
 }

@@ -2,7 +2,6 @@ import {
    Body,
    Controller,
    Delete,
-   ForbiddenException,
    Get,
    Param,
    Patch,
@@ -15,6 +14,8 @@ import {
    ParseUUIDPipe,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+import { Roles } from '../auth/roles.decorator';
+import { RolesGuard } from '../auth/roles.guard';
 import { ManageLabsService } from './manage-labs.service';
 import { AssignLabAdminDto } from './dto/assign-lab-admin.dto';
 
@@ -22,23 +23,15 @@ import { AssignLabAdminDto } from './dto/assign-lab-admin.dto';
 export class ManageLabsController {
    constructor(private manageLabsService: ManageLabsService) {}
 
-   private assertSuperAdmin(user: { role?: string }) {
-      if (user.role !== 'SUPER_ADMIN') {
-         throw new ForbiddenException({ code: 'forbidden' });
-      }
-   }
-
    @Get()
-   @UseGuards(AuthGuard('jwt'))
+   @UseGuards(AuthGuard('jwt'), RolesGuard)
+   @Roles('SUPER_ADMIN')
    getLabs(
-      @Req() req: any,
       @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
       @Query('pageSize', new DefaultValuePipe(20), ParseIntPipe) pageSize: number,
       @Query('q') q?: string,
       @Query('faculty_id') faculty_id?: string
    ) {
-      this.assertSuperAdmin(req.user);
-
       return this.manageLabsService.getLabs({ page, pageSize, q, faculty_id });
    }
 
@@ -49,25 +42,23 @@ export class ManageLabsController {
    }
 
    @Get('faculties')
-   @UseGuards(AuthGuard('jwt'))
-   getFaculties(@Req() req: any) {
-      this.assertSuperAdmin(req.user);
-
+   @UseGuards(AuthGuard('jwt'), RolesGuard)
+   @Roles('SUPER_ADMIN')
+   getFaculties() {
       return this.manageLabsService.getFaculties();
    }
 
    @Get('departments')
-   @UseGuards(AuthGuard('jwt'))
-   getDepartments(@Req() req: any, @Query('faculty_id') facultyId?: string) {
-      this.assertSuperAdmin(req.user);
-
+   @UseGuards(AuthGuard('jwt'), RolesGuard)
+   @Roles('SUPER_ADMIN')
+   getDepartments(@Query('faculty_id') facultyId?: string) {
       return this.manageLabsService.getDepartments(facultyId);
    }
 
    @Post()
-   @UseGuards(AuthGuard('jwt'))
+   @UseGuards(AuthGuard('jwt'), RolesGuard)
+   @Roles('SUPER_ADMIN')
    createLab(
-      @Req() req: any,
       @Body()
       body: {
          faculty_id: string;
@@ -76,15 +67,13 @@ export class ManageLabsController {
          location: string;
       }
    ) {
-      this.assertSuperAdmin(req.user);
-
       return this.manageLabsService.createLab(body);
    }
 
    @Patch(':labId')
-   @UseGuards(AuthGuard('jwt'))
+   @UseGuards(AuthGuard('jwt'), RolesGuard)
+   @Roles('SUPER_ADMIN')
    updateLab(
-      @Req() req: any,
       @Param('labId', ParseUUIDPipe) labId: string,
       @Body()
       body: {
@@ -94,16 +83,13 @@ export class ManageLabsController {
          location?: string;
       }
    ) {
-      this.assertSuperAdmin(req.user);
-
       return this.manageLabsService.updateLab(labId, body);
    }
 
    @Delete(':labId')
-   @UseGuards(AuthGuard('jwt'))
-   deleteLab(@Req() req: any, @Param('labId', ParseUUIDPipe) labId: string) {
-      this.assertSuperAdmin(req.user);
-
+   @UseGuards(AuthGuard('jwt'), RolesGuard)
+   @Roles('SUPER_ADMIN')
+   deleteLab(@Param('labId', ParseUUIDPipe) labId: string) {
       return this.manageLabsService.deleteLab(labId);
    }
 
@@ -114,26 +100,22 @@ export class ManageLabsController {
    }
 
    @Post(':labId/admins')
-   @UseGuards(AuthGuard('jwt'))
+   @UseGuards(AuthGuard('jwt'), RolesGuard)
+   @Roles('SUPER_ADMIN')
    assignAdmin(
-      @Req() req: any,
       @Param('labId', ParseUUIDPipe) labId: string,
       @Body() body: AssignLabAdminDto
    ) {
-      this.assertSuperAdmin(req.user);
-
       return this.manageLabsService.assignLabAdmin(labId, body.user_id);
    }
 
    @Delete(':labId/admins/:userId')
-   @UseGuards(AuthGuard('jwt'))
+   @UseGuards(AuthGuard('jwt'), RolesGuard)
+   @Roles('SUPER_ADMIN')
    unassignAdmin(
-      @Req() req: any,
       @Param('labId', ParseUUIDPipe) labId: string,
       @Param('userId') userId: string
    ) {
-      this.assertSuperAdmin(req.user);
-
       return this.manageLabsService.unassignLabAdmin(labId, userId);
    }
 }

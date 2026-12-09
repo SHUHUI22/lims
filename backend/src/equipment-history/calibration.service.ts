@@ -57,7 +57,7 @@ export class CalibrationService {
       };
    }
 
-   async updateRecord(id: string, body: any, file?: any) {
+   async updateRecord(equipmentId: string, id: string, body: any, file?: any) {
       const status = body.next_calibration
          ? this.getCalibrationStatus(body.next_calibration)
          : undefined;
@@ -67,7 +67,7 @@ export class CalibrationService {
          fileUrl = `/uploads/equipment/certificates/${file.filename}`;
 
          const oldRecord = await this.prisma.calibrationRecord.findUnique({
-            where: { calibration_id: id },
+            where: { calibration_id: id, equipment_id: equipmentId },
             select: { file_url: true },
          });
          if (oldRecord?.file_url) {
@@ -78,7 +78,7 @@ export class CalibrationService {
       }
 
       const record = await this.prisma.calibrationRecord.update({
-         where: { calibration_id: id },
+         where: { calibration_id: id, equipment_id: equipmentId },
          data: {
             date: body.date ? new Date(body.date) : undefined,
             calibrated_by: body.calibrated_by,
@@ -96,9 +96,9 @@ export class CalibrationService {
       };
    }
 
-   async deleteRecord(id: string) {
+   async deleteRecord(equipmentId: string, id: string) {
       const oldRecord = await this.prisma.calibrationRecord.findUnique({
-         where: { calibration_id: id },
+         where: { calibration_id: id, equipment_id: equipmentId },
          select: { file_url: true },
       });
       if (oldRecord?.file_url) {
@@ -106,7 +106,7 @@ export class CalibrationService {
       }
 
       await this.prisma.calibrationRecord.delete({
-         where: { calibration_id: id },
+         where: { calibration_id: id, equipment_id: equipmentId },
       });
       return { success: true };
    }

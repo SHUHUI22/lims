@@ -506,10 +506,6 @@ export class StarService {
     * Get overall STAR accreditation monitoring data across all laboratories (Super Admin & PTJ Admin)
     */
    async getMonitoringOverview(user: any, year?: number) {
-      if (user.role !== 'SUPER_ADMIN' && user.role !== 'PTJ_ADMIN') {
-         throw new ForbiddenException({ code: 'star_monitoring_restricted' });
-      }
-
       const cycleYear = year || new Date().getFullYear();
 
       const whereClause: any = {};
@@ -1283,10 +1279,6 @@ export class StarService {
    }
 
    async recordCommitteeDecision(user: any, body: RecordCommitteeDecisionDto) {
-      if (user.role !== 'SUPER_ADMIN') {
-         throw new ForbiddenException({ code: 'super_admin_required' });
-      }
-
       const targetYear = body.cycle_year || new Date().getFullYear();
       const meetingDate = new Date(`${body.meeting_date}T00:00:00.000Z`);
       if (Number.isNaN(meetingDate.getTime())) {
@@ -1386,12 +1378,7 @@ export class StarService {
       await this.ensureScMasterItems();
       const cycle = await this.getOrCreateAuditCycle(dto.lab_id, dto.cycle_year);
 
-      const isRfacOrAdmin =
-         user.role === 'SUPER_ADMIN' ||
-         user.role === 'PTJ_ADMIN' ||
-         user.role === 'RFAC_CHAIR' ||
-         user.role === 'RFAC_SECRETARIAT' ||
-         user.role === 'RFAC_REVIEWER';
+      const isRfacOrAdmin = user.role === 'SUPER_ADMIN' || user.role === 'PTJ_ADMIN';
 
       for (const item of dto.responses) {
          const existing = await this.prisma.starSafetyComplianceResponse.findUnique({
@@ -1941,7 +1928,7 @@ export class StarService {
    }
 
    /**
-    * Verify RTP (RFaC reviewer/PTj admin confirms the fix)
+    * Verify RTP (Super Admin confirms the fix)
     */
    async verifyRtp(rtpId: string, user: any, dto: VerifyRtpDto) {
       const rtp = await this.prisma.starRtp.findUnique({
@@ -1953,11 +1940,6 @@ export class StarService {
 
       if (!rtp) {
          throw new NotFoundException({ code: 'star_rtp_not_found' });
-      }
-
-      // Verification strictly requires Super Admin / RFaC Auditor authorization
-      if (user.role !== 'SUPER_ADMIN' && user.role !== 'PTJ_ADMIN') {
-         throw new ForbiddenException({ code: 'rfac_auditor_required' });
       }
 
       const updated = await this.prisma.starRtp.update({
@@ -2110,7 +2092,7 @@ export class StarService {
    }
 
    /**
-    * Request revision on RTP (RFaC reviewer/PTj admin rejects fix and requests revision from lab)
+    * Request revision on RTP (Super Admin rejects the fix and asks the lab to revise)
     */
    async requestRtpRevision(rtpId: string, user: any, dto: RequestRtpRevisionDto) {
       const rtp = await this.prisma.starRtp.findUnique({
@@ -2122,10 +2104,6 @@ export class StarService {
 
       if (!rtp) {
          throw new NotFoundException({ code: 'star_rtp_not_found' });
-      }
-
-      if (user.role !== 'SUPER_ADMIN' && user.role !== 'PTJ_ADMIN') {
-         throw new ForbiddenException({ code: 'rfac_auditor_required' });
       }
 
       const updated = await this.prisma.starRtp.update({
@@ -3678,10 +3656,6 @@ export class StarService {
     * increments current_attempt, and records reaudit_reason, reaudit_requested_by, reaudit_requested_at, and reaudit_stage.
     */
    async requestReaudit(user: any, body: RequestReauditDto) {
-      if (user.role !== 'SUPER_ADMIN') {
-         throw new ForbiddenException({ code: 'super_admin_required' });
-      }
-
       if (!body.lab_id) {
          throw new BadRequestException({ code: 'required_field_missing' });
       }
@@ -3992,17 +3966,6 @@ export class StarService {
     * Strictly filters out auditors from the same PTj/Faculty as the target lab and lab admins of this lab.
     */
    async getEligibleAuditors(user: any, labId: string) {
-      const isRfacOrAdmin =
-         user.role === 'SUPER_ADMIN' ||
-         user.role === 'PTJ_ADMIN' ||
-         user.role === 'RFAC_CHAIR' ||
-         user.role === 'RFAC_SECRETARIAT' ||
-         user.role === 'RFAC_REVIEWER';
-
-      if (!isRfacOrAdmin) {
-         throw new ForbiddenException({ code: 'star_rfac_admin_required' });
-      }
-
       const lab = await this.prisma.laboratory.findUnique({
          where: { lab_id: labId },
          include: { faculty: true, department: true },
@@ -4137,17 +4100,6 @@ export class StarService {
     * 3. Prerequisite: Self-Audit submitted and all RTPs verified
     */
    async assignVerificationAuditor(user: any, labId: string, dto: AssignAuditorDto) {
-      const isRfacOrAdmin =
-         user.role === 'SUPER_ADMIN' ||
-         user.role === 'PTJ_ADMIN' ||
-         user.role === 'RFAC_CHAIR' ||
-         user.role === 'RFAC_SECRETARIAT' ||
-         user.role === 'RFAC_REVIEWER';
-
-      if (!isRfacOrAdmin) {
-         throw new ForbiddenException({ code: 'star_rfac_admin_required' });
-      }
-
       const lab = await this.prisma.laboratory.findUnique({
          where: { lab_id: labId },
          include: { faculty: true },

@@ -12,10 +12,6 @@ export class ResultsService {
 
    // 1. Fetch completed bookings for results listing (based on role filters)
    async getAdminCompletedBookings(user: any) {
-      if (user.role !== 'SUPER_ADMIN' && user.role !== 'LAB_ADMIN') {
-         throw new ForbiddenException({ code: 'forbidden' });
-      }
-
       const whereClause: any = {
          status: 'COMPLETED',
       };

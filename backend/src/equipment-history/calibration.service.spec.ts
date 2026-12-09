@@ -106,7 +106,7 @@ describe('CalibrationService - Module 5: Equipment Management Module (UT-05-013 
 
     mockPrisma.calibrationRecord.update.mockResolvedValue(updatedRecord);
 
-    const result = await service.updateRecord(calibrationId, {
+    const result = await service.updateRecord(equipmentId, calibrationId, {
       next_calibration: '2027-10-15',
     });
 
@@ -114,7 +114,7 @@ describe('CalibrationService - Module 5: Equipment Management Module (UT-05-013 
     expect(result.next_calibration).toBe('2027-10-15');
     expect(mockPrisma.calibrationRecord.update).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { calibration_id: calibrationId },
+        where: { calibration_id: calibrationId, equipment_id: equipmentId },
         data: expect.objectContaining({
           next_calibration: newNextCalibrationDate,
         }),
@@ -134,12 +134,12 @@ describe('CalibrationService - Module 5: Equipment Management Module (UT-05-013 
 
     mockPrisma.calibrationRecord.findUnique.mockResolvedValue(existingRecord);
 
-    const result = await service.deleteRecord(calibrationId);
+    const result = await service.deleteRecord(equipmentId, calibrationId);
 
     expect(result).toEqual({ success: true });
     expect(mockStorage.deleteFile).toHaveBeenCalledWith(existingRecord.file_url);
     expect(mockPrisma.calibrationRecord.delete).toHaveBeenCalledWith({
-      where: { calibration_id: calibrationId },
+      where: { calibration_id: calibrationId, equipment_id: equipmentId },
     });
   });
 

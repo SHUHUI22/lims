@@ -3673,7 +3673,7 @@ export default function StarLabMonitoringPage() {
 
                               {/* Zone 3: Conditional Action Buttons */}
                               <div className="flex items-center gap-2 shrink-0">
-                                 {(isPending || isFailed) && !isArchivedCycle && (
+                                 {isSuperAdmin && (isPending || isFailed) && !isArchivedCycle && (
                                     <button
                                        type="button"
                                        onClick={() => setIsAssignModalOpen(true)}
@@ -3880,7 +3880,7 @@ export default function StarLabMonitoringPage() {
                               'All prerequisite Safety Compliance, Self-Audit, and associated RTP submissions have been completed and submitted. A cross-faculty auditor may now be assigned for verification.'
                            )}
                         </p>
-                        {!isArchivedCycle && (
+                        {isSuperAdmin && !isArchivedCycle && (
                            <button
                               type="button"
                               onClick={() => setIsAssignModalOpen(true)}

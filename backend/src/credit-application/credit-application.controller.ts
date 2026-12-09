@@ -10,16 +10,19 @@ import {
    ValidationPipe,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+import { Roles } from '../auth/roles.decorator';
+import { RolesGuard } from '../auth/roles.guard';
 import { CreditApplicationService } from './credit-application.service';
 import { CreateCreditApplicationDto } from './dto/create-credit-application.dto';
 import { ReviewCreditApplicationDto } from './dto/review-credit-application.dto';
 
 @Controller('credit-applications')
-@UseGuards(AuthGuard('jwt'))
+@UseGuards(AuthGuard('jwt'), RolesGuard)
 export class CreditApplicationController {
    constructor(private readonly service: CreditApplicationService) {}
 
    @Post()
+   @Roles('UG_STUDENT', 'PG_COURSEWORK_STUDENT', 'PG_RESEARCH_STUDENT', 'STAFF')
    @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
    apply(@Req() req: any, @Body() dto: CreateCreditApplicationDto) {
       return this.service.apply(req.user.user_id, dto);
@@ -43,11 +46,6 @@ export class CreditApplicationController {
    @Get('my-decisions')
    getMyDecisions(@Req() req: any) {
       return this.service.getMyDecisions(req.user.user_id);
-   }
-
-   @Get('all')
-   getAllApplications() {
-      return this.service.getAllApplications();
    }
 
    @Post(':id/review')

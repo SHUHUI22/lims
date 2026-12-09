@@ -6,11 +6,6 @@ describe('BlockedScheduleService - Module 5: Equipment Management Module (UT-05-
   let service: BlockedScheduleService;
   let mockPrisma: any;
 
-  const mockAdminUser = {
-    user_id: 'admin-user-01',
-    role: 'SUPER_ADMIN',
-  };
-
   const equipmentId = 'eq-nanodrop-01';
 
   beforeEach(async () => {
@@ -66,7 +61,7 @@ describe('BlockedScheduleService - Module 5: Equipment Management Module (UT-05-
 
     mockPrisma.blockedSchedule.create.mockResolvedValue(createdBlock);
 
-    const result = await service.createBlockedSchedule(mockAdminUser, equipmentId, {
+    const result = await service.createBlockedSchedule(equipmentId, {
       start_time: startTime.toISOString(),
       end_time: endTime.toISOString(),
       reason: 'Scheduled lab sensor diagnostic check',
@@ -114,7 +109,7 @@ describe('BlockedScheduleService - Module 5: Equipment Management Module (UT-05-
     mockPrisma.blockedSchedule.findUnique.mockResolvedValue(existingBlock);
     mockPrisma.blockedSchedule.update.mockResolvedValue(updatedBlock);
 
-    const result = await service.updateBlockedSchedule(mockAdminUser, equipmentId, blockId, {
+    const result = await service.updateBlockedSchedule(equipmentId, blockId, {
       end_time: newEndTime.toISOString(),
     });
 
@@ -144,9 +139,12 @@ describe('BlockedScheduleService - Module 5: Equipment Management Module (UT-05-
 
     mockPrisma.blockedSchedule.findUnique.mockResolvedValue(existingBlock);
 
-    const result = await service.deleteBlockedSchedule(mockAdminUser, equipmentId, blockId);
+    const result = await service.deleteBlockedSchedule(equipmentId, blockId);
 
     expect(result).toEqual({ success: true });
+    expect(mockPrisma.blockedSchedule.findUnique).toHaveBeenCalledWith({
+      where: { block_id: blockId, equipment_id: equipmentId },
+    });
     expect(mockPrisma.blockedSchedule.delete).toHaveBeenCalledWith({
       where: { block_id: blockId },
     });

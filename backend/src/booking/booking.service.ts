@@ -1213,10 +1213,6 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
 
    // 8. Admin: view booking applications
    async getAdminApplications(user: any) {
-      if (user.role !== 'SUPER_ADMIN' && user.role !== 'LAB_ADMIN') {
-         throw new ForbiddenException({ code: 'forbidden' });
-      }
-
       await this.expireStalePendingBookings();
 
       const whereClause: any = {};
@@ -1286,10 +1282,6 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
 
    // 9. Admin: approve/reject booking application
    async decideBooking(user: any, bookingId: string, action: 'APPROVE' | 'REJECT', remark?: string) {
-      if (user.role !== 'SUPER_ADMIN' && user.role !== 'LAB_ADMIN') {
-         throw new ForbiddenException({ code: 'forbidden' });
-      }
-
       await this.expireStalePendingBookings();
 
       const booking = await this.prisma.booking.findUnique({
@@ -1453,10 +1445,6 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
    }
 
    async deleteBooking(user: any, bookingId: string) {
-      if (user.role !== 'SUPER_ADMIN' && user.role !== 'LAB_ADMIN') {
-         throw new ForbiddenException({ code: 'forbidden' });
-      }
-
       const booking = await this.prisma.booking.findUnique({
          where: { booking_id: bookingId },
          include: {

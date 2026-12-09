@@ -606,47 +606,6 @@ export class CreditApplicationService {
       return applications.map((app) => this.formatApplicationResponse(app));
    }
 
-   async getAllApplications() {
-      const applications = await this.prisma.creditApplication.findMany({
-         orderBy: { submitted_at: 'desc' },
-         include: {
-            user: {
-               select: {
-                  user_id: true,
-                  full_name: true,
-                  email: true,
-                  contact_number: true,
-                  role: { select: { role_name: true } },
-                  internal_user: {
-                     select: {
-                        matric_or_staff_id: true,
-                        position: true,
-                        faculty: { select: { faculty_name: true } },
-                        department: { select: { department_name: true } },
-                     },
-                  },
-               },
-            },
-            academic_period: true,
-            credit_rule: true,
-            stage_reviews: {
-               orderBy: { stage_order: 'asc' },
-               include: {
-                  assigned_approver: {
-                     select: {
-                        user_id: true,
-                        full_name: true,
-                        email: true,
-                     },
-                  },
-               },
-            },
-         },
-      });
-
-      return applications.map((app) => this.formatApplicationResponse(app));
-   }
-
    async getPendingApprovals(userId: string) {
       const user = await this.prisma.user.findUnique({
          where: { user_id: userId },

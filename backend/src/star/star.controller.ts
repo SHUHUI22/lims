@@ -14,6 +14,8 @@ import {
    BadRequestException,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+import { Roles } from '../auth/roles.decorator';
+import { RolesGuard } from '../auth/roles.guard';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { mkdirSync } from 'fs';
@@ -57,7 +59,7 @@ const uploadEvidenceOptions = {
 };
 
 @Controller('star')
-@UseGuards(AuthGuard('jwt'))
+@UseGuards(AuthGuard('jwt'), RolesGuard)
 export class StarController {
    constructor(
       private readonly starService: StarService,
@@ -71,6 +73,7 @@ export class StarController {
    }
 
    @Get('monitoring-overview')
+   @Roles('SUPER_ADMIN', 'PTJ_ADMIN')
    async getMonitoringOverview(@Req() req: any, @Query('year') year?: string) {
       const cycleYear = year ? parseInt(year, 10) : undefined;
       return this.starService.getMonitoringOverview(req.user, cycleYear);
@@ -137,11 +140,13 @@ export class StarController {
    }
 
    @Post('admin/request-reaudit')
+   @Roles('SUPER_ADMIN')
    async requestReaudit(@Req() req: any, @Body() body: RequestReauditDto) {
       return this.starService.requestReaudit(req.user, body);
    }
 
    @Post('admin/committee-decision')
+   @Roles('SUPER_ADMIN')
    async recordCommitteeDecision(@Req() req: any, @Body() body: RecordCommitteeDecisionDto) {
       return this.starService.recordCommitteeDecision(req.user, body);
    }
@@ -192,6 +197,7 @@ export class StarController {
    }
 
    @Put('rtp/:rtpId/verify')
+   @Roles('SUPER_ADMIN')
    async verifyRtp(
       @Param('rtpId') rtpId: string,
       @Req() req: any,
@@ -201,6 +207,7 @@ export class StarController {
    }
 
    @Put('rtp/:rtpId/request-revision')
+   @Roles('SUPER_ADMIN')
    async requestRtpRevision(
       @Param('rtpId') rtpId: string,
       @Req() req: any,
@@ -210,11 +217,13 @@ export class StarController {
    }
 
    @Get('labs/:labId/eligible-auditors')
+   @Roles('SUPER_ADMIN')
    async getEligibleAuditors(@Req() req: any, @Param('labId') labId: string) {
       return this.starService.getEligibleAuditors(req.user, labId);
    }
 
    @Post('labs/:labId/assign-auditor')
+   @Roles('SUPER_ADMIN')
    async assignVerificationAuditor(
       @Req() req: any,
       @Param('labId') labId: string,

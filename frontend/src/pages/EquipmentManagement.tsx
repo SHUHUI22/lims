@@ -34,7 +34,6 @@ export default function EquipmentManagement() {
    const isSuperAdmin = role === 'SUPER_ADMIN';
    const navigate = useNavigate();
 
-   const canShowEquipment = useMemo(() => role === 'SUPER_ADMIN' || role === 'LAB_ADMIN', [role]);
 
    const getStatusBadgeStyle = (status: string) => {
       switch (status) {
@@ -128,12 +127,6 @@ export default function EquipmentManagement() {
    };
 
    const loadEquipment = async () => {
-      if (!canShowEquipment) {
-         setLoading(false);
-         setLoadError({ key: 'equipment.management.forbidden' });
-         return;
-      }
-
       try {
          setLoading(true);
          setLoadError(null);
@@ -152,7 +145,7 @@ export default function EquipmentManagement() {
 
    useEffect(() => {
       void loadEquipment();
-   }, [canShowEquipment, t]);
+   }, [t]);
 
    const handleDeleteClick = (equipment: EquipmentRow) => {
       setDeleteTarget(equipment);

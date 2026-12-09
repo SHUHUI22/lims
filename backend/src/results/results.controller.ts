@@ -9,9 +9,10 @@ import {
    UseGuards,
    UseInterceptors,
    UploadedFile,
-   ForbiddenException,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+import { Roles } from '../auth/roles.decorator';
+import { RolesGuard } from '../auth/roles.guard';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { mkdirSync } from 'fs';
@@ -43,24 +44,22 @@ export class ResultsController {
 
    // 1. Get completed bookings for results dashboard (Admin/Lab Admin only)
    @Get('admin')
-   @UseGuards(AuthGuard('jwt'))
+   @UseGuards(AuthGuard('jwt'), RolesGuard)
+   @Roles('SUPER_ADMIN', 'LAB_ADMIN')
    getAdminCompletedBookings(@Req() req: any) {
       return this.resultsService.getAdminCompletedBookings(req.user);
    }
 
    // 2. Upload/create result (Admin/Lab Admin only)
    @Post('upload')
-   @UseGuards(AuthGuard('jwt'))
+   @UseGuards(AuthGuard('jwt'), RolesGuard)
    @UseInterceptors(FileInterceptor('file', uploadInterceptorOptions))
+   @Roles('SUPER_ADMIN', 'LAB_ADMIN')
    uploadResult(
       @Req() req: any,
       @Body() body: { booking_id: string; classification: ResultClassification; remark?: string },
       @UploadedFile() file?: any
    ) {
-      if (req.user.role !== 'SUPER_ADMIN' && req.user.role !== 'LAB_ADMIN') {
-         throw new ForbiddenException({ code: 'forbidden' });
-      }
-
       const fileUrl = file
          ? JSON.stringify({
               file_url: `/uploads/results/${file.filename}`,

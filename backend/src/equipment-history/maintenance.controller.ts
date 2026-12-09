@@ -10,6 +10,7 @@ import {
    UseGuards,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+import { EquipmentAdminGuard } from '../equipment-management/equipment-admin.guard';
 import { MaintenanceService } from './maintenance.service';
 
 @Controller('equipment-management/:equipmentId/maintenance-history')
@@ -23,17 +24,27 @@ export class MaintenanceController {
    }
 
    @Post()
+   @UseGuards(EquipmentAdminGuard)
    createRecord(@Param('equipmentId', ParseUUIDPipe) equipmentId: string, @Body() body: any) {
       return this.service.createRecord(equipmentId, body);
    }
 
    @Patch(':id')
-   updateRecord(@Param('id', ParseUUIDPipe) id: string, @Body() body: any) {
-      return this.service.updateRecord(id, body);
+   @UseGuards(EquipmentAdminGuard)
+   updateRecord(
+      @Param('equipmentId', ParseUUIDPipe) equipmentId: string,
+      @Param('id', ParseUUIDPipe) id: string,
+      @Body() body: any
+   ) {
+      return this.service.updateRecord(equipmentId, id, body);
    }
 
    @Delete(':id')
-   deleteRecord(@Param('id', ParseUUIDPipe) id: string) {
-      return this.service.deleteRecord(id);
+   @UseGuards(EquipmentAdminGuard)
+   deleteRecord(
+      @Param('equipmentId', ParseUUIDPipe) equipmentId: string,
+      @Param('id', ParseUUIDPipe) id: string
+   ) {
+      return this.service.deleteRecord(equipmentId, id);
    }
 }
