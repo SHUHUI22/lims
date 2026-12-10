@@ -55,7 +55,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
       try {
          setLoading(true);
          const response = await getEquipmentCalibrationHistory(equipmentId);
-         setHistory(response.data || []);
+         setHistory(response.data);
          setError(null);
       } catch (err: any) {
          setError(getApiErrorText(err, 'equipment.calibration.load_failed'));

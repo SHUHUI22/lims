@@ -1,7 +1,9 @@
 import { CreditValidityType } from '@prisma/client';
 import { IsEnum, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Min } from 'class-validator';
+import { Trim } from '../../common/validation/trim.decorator';
 
 export class CreateCreditRuleDto {
+   @Trim()
    @IsString()
    @IsNotEmpty()
    user_category!: string;

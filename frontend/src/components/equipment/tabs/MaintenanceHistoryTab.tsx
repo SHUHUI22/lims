@@ -52,7 +52,7 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
       try {
          setLoading(true);
          const response = await getEquipmentMaintenanceHistory(equipmentId);
-         setHistory(response.data || []);
+         setHistory(response.data);
          setError(null);
       } catch (err: any) {
          setError(getApiErrorText(err, 'equipment.maintenance.load_failed'));

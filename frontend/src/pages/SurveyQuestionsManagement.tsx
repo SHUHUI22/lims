@@ -137,18 +137,14 @@ export default function SurveyQuestionsManagement() {
       e.preventDefault();
       setFormError('');
 
-
-      const sectionValue = formSection === 'CUSTOM' ? customSectionName.trim().toUpperCase() : formSection;
-      if (formSection === 'CUSTOM' && !sectionValue) {
-         setFormError(t('results.survey_questions.custom_section_required'));
-         return;
-      }
+      // required covers an empty custom section name, and the server rejects one made only of spaces
+      const sectionValue = formSection === 'CUSTOM' ? customSectionName.toUpperCase() : formSection;
 
       setFormLoading(true);
       try {
          await createQuestion({
             section: sectionValue,
-            description: formDescription.trim(),
+            description: formDescription,
          });
 
          // Reset Form
@@ -181,7 +177,7 @@ export default function SurveyQuestionsManagement() {
       setFormLoading(true);
       try {
          await updateQuestion(editQuestion.question_id, {
-            description: formDescription.trim(),
+            description: formDescription,
          });
 
          setEditQuestion(null);
@@ -483,7 +479,7 @@ export default function SurveyQuestionsManagement() {
                                     <label className="text-sm font-semibold text-secondary">{t('results.survey_questions.custom_section_name')} <span className="text-red">*</span></label>
                                     <input
                                        type="text"
-                                       required={showCustomSectionInput}
+                                       required
                                        placeholder={t('results.survey_questions.custom_section_placeholder')}
                                        value={customSectionName}
                                        onChange={(e) => setCustomSectionName(e.target.value.toUpperCase())}

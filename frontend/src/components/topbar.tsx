@@ -37,7 +37,7 @@ export default function Topbar({ onToggleSidebar }: { onToggleSidebar?: () => vo
       if (!getToken()) return;
       try {
          const response = await getNotifications();
-         const list = response.data || [];
+         const list = response.data;
          setNotifications(list);
          setUnreadCount(list.filter((n) => !n.is_read).length);
          setLoadError(null);

@@ -43,8 +43,7 @@ export const RequestReauditModal: React.FC<RequestReauditModalProps> = ({
 
    const handleSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
-      if (!reason.trim()) return;
-      await onConfirm(reason.trim());
+      await onConfirm(reason);
    };
 
    return (
@@ -132,7 +131,7 @@ export const RequestReauditModal: React.FC<RequestReauditModalProps> = ({
                   </button>
                   <button
                      type="submit"
-                     disabled={isSubmitting || !reason.trim()}
+                     disabled={isSubmitting}
                      className="flex-1 py-2.5 bg-red text-white hover:bg-red/90 font-bold rounded-xl shadow-md hover:shadow-lg transition active:scale-95 cursor-pointer text-sm disabled:opacity-50 flex items-center justify-center gap-1.5"
                   >
                      {isSubmitting ? (

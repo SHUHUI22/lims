@@ -1,4 +1,5 @@
-import { IsDateString, IsIn, IsNumber, IsOptional, IsString, IsUrl, Max, Min } from 'class-validator';
+import { IsDateString, IsIn, IsNumber, IsOptional, IsString, IsUrl } from 'class-validator';
+import { Trim } from '../../common/validation/trim.decorator';
 
 export class RecordCommitteeDecisionDto {
    @IsString()
@@ -11,19 +12,20 @@ export class RecordCommitteeDecisionDto {
    @IsIn(['AWARD_AS_PROPOSED', 'CHANGE_STAR_RATING'])
    decision: 'AWARD_AS_PROPOSED' | 'CHANGE_STAR_RATING';
 
+   // The 1-6 range and two decimal places are checked by StarService, which gives its own message
    @IsOptional()
    @IsNumber()
-   @Min(1)
-   @Max(6)
    awarded_star?: number;
 
    @IsDateString()
    meeting_date: string;
 
+   @Trim()
    @IsOptional()
    @IsString()
    meeting_minutes?: string;
 
+   @Trim()
    @IsOptional()
    @IsString()
    remarks?: string;

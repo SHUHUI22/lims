@@ -1,20 +1,36 @@
-import { Body, Controller, Get, Post, Req, Res, UseGuards, Injectable, ExecutionContext } from '@nestjs/common';
+import {
+   Body,
+   Controller,
+   Get,
+   Post,
+   Req,
+   Res,
+   UseGuards,
+   Injectable,
+   ExecutionContext,
+} from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { AuthGuard } from '@nestjs/passport';
+import {
+   DevLoginDto,
+   ForgotPasswordDto,
+   LoginDto,
+   ResetPasswordDto,
+} from './dto/auth-requests.dto';
 
 @Injectable()
 export class GoogleAuthGuard extends AuthGuard('google') {
    getAuthenticateOptions(context: ExecutionContext) {
       const request = context.switchToHttp().getRequest();
       console.log('[GoogleAuthGuard] path:', request.path, 'query state:', request.query?.state);
-      
+
       // Save state to request object so it survives Passport middleware processing
       if (request.query && request.query.state) {
          request.oauthState = request.query.state;
          console.log('[GoogleAuthGuard] saved oauthState:', request.oauthState);
       }
-      
+
       return {
          state: request.query.state,
          prompt: 'select_account',
@@ -32,23 +48,17 @@ export class AuthController {
    }
 
    @Post('login-external')
-   login(@Body() body: { email: string; password: string }) {
+   login(@Body() body: LoginDto) {
       return this.authService.login(body.email, body.password);
    }
 
    @Post('forgot-password')
-   forgotPassword(@Body() body: { email: string }) {
+   forgotPassword(@Body() body: ForgotPasswordDto) {
       return this.authService.forgotPassword(body.email);
    }
 
    @Post('reset-password')
-   resetPassword(
-      @Body()
-      body: {
-         token: string;
-         newPassword: string;
-      }
-   ) {
+   resetPassword(@Body() body: ResetPasswordDto) {
       return this.authService.resetPassword(body.token, body.newPassword);
    }
 
@@ -69,7 +79,7 @@ export class AuthController {
 
    // Dev-only endpoints for fast local testing
    @Post('dev-login')
-   devLogin(@Body() body: { persona_id: string }) {
+   devLogin(@Body() body: DevLoginDto) {
       return this.authService.devLogin(body.persona_id);
    }
 

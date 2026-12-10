@@ -570,6 +570,7 @@ describe('ReportsService - Module 9: Reporting Module', () => {
         meeting_date: new Date('2026-10-15'),
         valid_from: new Date('2026-10-15'),
         valid_until: new Date('2028-10-15'),
+        recorder: { full_name: 'Super Admin', email: 'admin@um.edu.my' },
       },
       sc_responses: [],
       audits: [

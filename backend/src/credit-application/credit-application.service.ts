@@ -132,7 +132,7 @@ export class CreditApplicationService {
 
       const totalApprovedFromApps = approvedApps.reduce(
          (sum, app) =>
-            sum + Number(app.approved_amount ?? app.requested_amount ?? 0),
+            sum + Number(app.approved_amount ?? app.requested_amount),
          0,
       );
 
@@ -250,11 +250,11 @@ export class CreditApplicationService {
                        a.faculty_name.toLowerCase() === userFacultyName.toLowerCase();
                     if (!matchesFaculty || !a.approver_user_id) return false;
 
-                    const hasSpecificDept = Boolean(a.department_name && a.department_name.trim());
+                    const hasSpecificDept = Boolean(a.department_name);
                     if (hasSpecificDept) {
                        return (
                           Boolean(userDepartmentName) &&
-                          a.department_name!.trim().toLowerCase() === userDepartmentName.trim().toLowerCase()
+                          a.department_name!.toLowerCase() === userDepartmentName.trim().toLowerCase()
                        );
                     }
                     // Faculty-wide approver covers all departments in that faculty
@@ -332,7 +332,7 @@ export class CreditApplicationService {
 
          // Pre-resolve supervisor user for Stage 1 if supervisor email is provided
          let resolvedSupervisorUserId: string | null = null;
-         const normalizedSupervisorEmail = dto.supervisor_email?.trim().toLowerCase();
+         const normalizedSupervisorEmail = dto.supervisor_email?.toLowerCase();
          if (normalizedSupervisorEmail) {
             let supervisorUser = await tx.user.findFirst({
                where: { email: { equals: normalizedSupervisorEmail, mode: 'insensitive' } },
@@ -354,7 +354,7 @@ export class CreditApplicationService {
                );
                const fullName =
 
-                  dirStaff?.full_name || dto.supervisor_name?.trim() || 'Academic Supervisor';
+                  dirStaff?.full_name || dto.supervisor_name || 'Academic Supervisor';
 
                supervisorUser = await tx.user.create({
                   data: {
@@ -401,7 +401,7 @@ export class CreditApplicationService {
          }
 
          // Create stage reviews
-         if (workflowRole?.workflow?.stages?.length) {
+         if (workflowRole?.workflow.stages.length) {
             for (let i = 0; i < workflowRole.workflow.stages.length; i++) {
                const stage = workflowRole.workflow.stages[i];
                const stageOrder = stage.stage_order;
@@ -422,13 +422,13 @@ export class CreditApplicationService {
                           (a) =>
                              a.faculty_name.toLowerCase() === userFacultyName.toLowerCase() &&
                              a.department_name &&
-                             a.department_name.trim().toLowerCase() === userDepartmentName.trim().toLowerCase()
+                             a.department_name.toLowerCase() === userDepartmentName.trim().toLowerCase()
                        )
                      : null;
                   const facultyApprover = stage.approvers.find(
                      (a) =>
                         a.faculty_name.toLowerCase() === userFacultyName.toLowerCase() &&
-                        (!a.department_name || !a.department_name.trim())
+                        !a.department_name
                   );
                   assignedApproverId = deptApprover?.approver_user_id || facultyApprover?.approver_user_id || null;
 
@@ -441,7 +441,7 @@ export class CreditApplicationService {
                   ) {
                      const isUg =
                         workflowRole.workflow.workflow_code === 'STUDENT_UG' ||
-                        user.role?.role_name === 'UG_STUDENT';
+                        user.role.role_name === 'UG_STUDENT';
                      const preferredPosition = isUg ? 'DEPUTY_DEAN_UG' : 'DEPUTY_DEAN_PG';
 
                      // Try to escalate strictly to Deputy Dean (UG or PG depending on applicant)
@@ -534,12 +534,12 @@ export class CreditApplicationService {
                   ? stageApprovers.find(
                        (a) =>
                           a.department_name &&
-                          a.department_name.trim().toLowerCase() === userDepartmentName.trim().toLowerCase() &&
+                          a.department_name.toLowerCase() === userDepartmentName.trim().toLowerCase() &&
                           a.approver_user_id
                     )
                   : null;
                const facultyApprover = stageApprovers.find(
-                  (a) => (!a.department_name || !a.department_name.trim()) && a.approver_user_id
+                  (a) => !a.department_name && a.approver_user_id
                );
                const resolvedApproverId = deptApprover?.approver_user_id || facultyApprover?.approver_user_id;
                if (resolvedApproverId) {
@@ -557,9 +557,9 @@ export class CreditApplicationService {
                }
             }
 
-            const rawId = createdApp.credit_application_id || '';
+            const rawId = createdApp.credit_application_id;
             const shortAppId = rawId.length > 8 ? `${rawId.substring(0, 8)}…` : rawId;
-            const applicantName = user?.full_name || 'Applicant';
+            const applicantName = user.full_name;
 
             for (const approverUserId of recipientUserIds) {
                await this.notificationService.createCreditNotification(
@@ -616,7 +616,7 @@ export class CreditApplicationService {
          throw new NotFoundException({ code: 'user_not_found' });
       }
 
-      const isSuperAdmin = user.role?.role_name === 'SUPER_ADMIN';
+      const isSuperAdmin = user.role.role_name === 'SUPER_ADMIN';
 
       const orConditions: any[] = [
          { assigned_approver_id: userId },
@@ -749,7 +749,7 @@ export class CreditApplicationService {
       const applications: any[] = [];
 
       for (const r of decidedReviews) {
-         if (r.credit_application && !seenAppIds.has(r.credit_application.credit_application_id)) {
+         if (!seenAppIds.has(r.credit_application.credit_application_id)) {
             seenAppIds.add(r.credit_application.credit_application_id);
             applications.push(this.formatApplicationResponse(r.credit_application));
          }
@@ -815,7 +815,7 @@ export class CreditApplicationService {
       }
 
       // Verify that reviewer is authorized to review the current active stage
-      const isReviewerSuperAdmin = reviewer.role?.role_name === 'SUPER_ADMIN';
+      const isReviewerSuperAdmin = reviewer.role.role_name === 'SUPER_ADMIN';
       const isAssigned = currentReview.assigned_approver_id === reviewerUserId;
       const isRfacFinal = (currentReview.stage_order === 3 || currentReview.stage_order === application.stage_reviews.length) && isReviewerSuperAdmin;
 
@@ -973,18 +973,18 @@ export class CreditApplicationService {
                      ? stageApprovers.find(
                           (a) =>
                              a.department_name &&
-                             a.department_name.trim().toLowerCase() === appDept.trim().toLowerCase() &&
+                             a.department_name.toLowerCase() === appDept.trim().toLowerCase() &&
                              a.approver_user_id
                        )
                      : null;
                   const facultyApprover = stageApprovers.find(
-                     (a) => (!a.department_name || !a.department_name.trim()) && a.approver_user_id
+                     (a) => !a.department_name && a.approver_user_id
                   );
                   const freshApprover = deptApprover || facultyApprover;
 
                   const isStudentWorkflow =
-                     Boolean(applicantUser?.role?.role_name?.includes('STUDENT')) ||
-                     Boolean(application.user.role?.role_name?.includes('STUDENT'));
+                     Boolean(applicantUser?.role.role_name.includes('STUDENT')) ||
+                     Boolean(application.user.role.role_name.includes('STUDENT'));
                   const isStudentStage2 = isStudentWorkflow && nextActiveReview.stage_order === 2;
 
                   const stage1Review = application.stage_reviews.find((r) => r.stage_order === 1);
@@ -998,8 +998,8 @@ export class CreditApplicationService {
                      // Configured approver found. Re-check collision if student Stage 2
                      if (isStudentStage2 && supervisorUserId && freshApprover.approver_user_id === supervisorUserId) {
                         const isUg =
-                           applicantUser?.role?.role_name === 'UG_STUDENT' ||
-                           application.user.role?.role_name === 'UG_STUDENT';
+                           applicantUser?.role.role_name === 'UG_STUDENT' ||
+                           application.user.role.role_name === 'UG_STUDENT';
                         const preferredPosition = isUg ? 'DEPUTY_DEAN_UG' : 'DEPUTY_DEAN_PG';
 
                         let escalatedApprover = stageApprovers.find(
@@ -1036,8 +1036,8 @@ export class CreditApplicationService {
                      // For student Stage 2: fallback to Deputy Dean UG/PG if configured
                      if (isStudentStage2) {
                         const isUg =
-                           applicantUser?.role?.role_name === 'UG_STUDENT' ||
-                           application.user.role?.role_name === 'UG_STUDENT';
+                           applicantUser?.role.role_name === 'UG_STUDENT' ||
+                           application.user.role.role_name === 'UG_STUDENT';
                         const preferredPosition = isUg ? 'DEPUTY_DEAN_UG' : 'DEPUTY_DEAN_PG';
 
                         const fallbackDeputyDean = await tx.approvalStageApprover.findFirst({
@@ -1290,7 +1290,7 @@ export class CreditApplicationService {
                      select: { user_id: true },
                   });
 
-                  const userRole = application.user.role?.role_name || '';
+                  const userRole = application.user.role.role_name || '';
                   const isUg = userRole === 'UG_STUDENT';
                   const isPg = userRole.includes('PG') || userRole === 'PG_STUDENT';
                   const isStudent = userRole.includes('STUDENT');
@@ -1459,7 +1459,7 @@ export class CreditApplicationService {
          if (tx.transaction_type === 'TOP_UP') {
             description = 'Approved credit application';
          } else if (tx.transaction_type === 'DEDUCTION') {
-            const eqName = tx.booking?.equipment?.equipment_name;
+            const eqName = tx.booking?.equipment.equipment_name;
             if (eqName) {
                description = `Booking - ${eqName}`;
             } else if (description) {
@@ -1484,7 +1484,7 @@ export class CreditApplicationService {
             applicationId: tx.credit_application_id,
             booking_id: tx.booking_id,
             bookingId: tx.booking_id,
-            equipmentName: tx.booking?.equipment?.equipment_name,
+            equipmentName: tx.booking?.equipment.equipment_name,
          };
       });
    }

@@ -202,8 +202,8 @@ export class SurveysService {
       try {
          if (booking.result && (booking.result.classification === 'ISO' || booking.result.classification === 'INDUSTRIAL')) {
             const classificationLabel = booking.result.classification === 'ISO' ? 'ISO' : 'Industrial';
-            const customerName = booking.user?.full_name || 'Customer';
-            const customerEmail = booking.user?.email || '';
+            const customerName = booking.user.full_name || 'Customer';
+            const customerEmail = booking.user.email || '';
             const shortBookingId = booking.booking_id.substring(0, 8).toUpperCase() + '...';
 
             const inAppMessage = `Customer survey completed for Booking ID: ${shortBookingId} , please proceed to email the confidential laboratory result (${classificationLabel}) to ${customerName} (${customerEmail}).`;
@@ -213,7 +213,7 @@ export class SurveysService {
             const footerText = 'You can log in to the LIMS portal to view more details and manage the results.';
 
             // Resolve recipients (PIC + Lab Admins of the lab + Result uploader)
-            const picEmails = booking.equipment?.pic_email
+            const picEmails = booking.equipment.pic_email
                ? booking.equipment.pic_email
                   .split(',')
                   .map((e: string) => e.trim().toLowerCase())
@@ -299,18 +299,15 @@ export class SurveysService {
             // If any picEmails are not registered user accounts, dispatch direct email
             for (const picEmail of picEmails) {
                if (!notifiedEmails.has(picEmail)) {
-                  try {
-                     await this.notificationService.sendDirectResultNotificationEmail(
-                        picEmail,
-                        booking.equipment?.pic_name || 'Person-in-Charge',
-                        emailTitle,
-                        emailContent,
-                        emailSubject,
-                        footerText
-                     );
-                  } catch (directErr) {
-                     console.error('Failed to send direct email to PIC:', picEmail, directErr);
-                  }
+                  // sendDirectResultNotificationEmail logs its own send failure and does not throw
+                  await this.notificationService.sendDirectResultNotificationEmail(
+                     picEmail,
+                     booking.equipment.pic_name || 'Person-in-Charge',
+                     emailTitle,
+                     emailContent,
+                     emailSubject,
+                     footerText
+                  );
                }
             }
          }

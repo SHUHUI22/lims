@@ -134,8 +134,8 @@ export default function EquipmentManagement() {
             getEquipmentList(),
             getAvailableLabs().catch(() => ({ data: [] as LaboratorySummary[] })),
          ]);
-         setEquipmentRows(equipmentResponse.data || []);
-         setLabs(labsResponse.data || []);
+         setEquipmentRows(equipmentResponse.data);
+         setLabs(labsResponse.data);
       } catch (err: any) {
          setLoadError(getApiErrorText(err, 'equipment.common.unable_to_load_equipment'));
       } finally {

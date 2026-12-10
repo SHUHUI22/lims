@@ -2,9 +2,7 @@ import { useEffect, useState } from 'react';
 import { getProfile, updateProfile, type ProfileResponse } from '../services/profile.api';
 import { getUser, setAuthUser, type AuthRole } from '../services/auth.storage';
 import { useTranslation } from 'react-i18next';
-import { apiCodeKey, getApiCode } from '../utils/apiMessage';
-
-const contactNumberPattern = /^[0-9]{9,12}$/;
+import { getApiKey } from '../utils/apiMessage';
 
 const Profile = () => {
    const { t } = useTranslation();
@@ -30,7 +28,7 @@ const Profile = () => {
             setProfile(response.data);
             setContactNumber(response.data.contact_number || '');
          } catch (error: any) {
-            setErrorMessage(apiCodeKey(getApiCode(error)) ?? 'profile.failed_to_load');
+            setErrorMessage(getApiKey(error, 'profile.failed_to_load'));
          } finally {
             setLoading(false);
          }
@@ -42,24 +40,13 @@ const Profile = () => {
    const handleSubmit = async (event: React.FormEvent) => {
       event.preventDefault();
 
-      const normalizedContact = contactNumber.trim();
-
-      if (!normalizedContact) {
-         setErrorMessage('profile.contact_number_required');
-         return;
-      }
-
-      if (!contactNumberPattern.test(normalizedContact)) {
-         setErrorMessage('profile.invalid_contact_number');
-         return;
-      }
-
+      // The contact number is optional; minLength and maxLength keep a given number to 9-12 digits
       try {
          setSaving(true);
          setErrorMessage('');
          setSuccessMessage('');
 
-         const response = await updateProfile({ contact_number: normalizedContact });
+         const response = await updateProfile({ contact_number: contactNumber });
 
          setProfile(response.data.profile);
          setSuccessMessage('profile.updated');
@@ -75,7 +62,7 @@ const Profile = () => {
             role: response.data.profile.role as AuthRole,
          });
       } catch (error: any) {
-         setErrorMessage(apiCodeKey(getApiCode(error)) ?? 'profile.update_failed');
+         setErrorMessage(getApiKey(error, 'profile.update_failed'));
       } finally {
          setSaving(false);
       }
@@ -161,7 +148,8 @@ const Profile = () => {
                      onChange={(event) => setContactNumber(event.target.value.replace(/\D/g, ''))}
                      placeholder={t('profile.contact_placeholder')}
                      inputMode="numeric"
-                     pattern="[0-9]*"
+                     minLength={9}
+                     maxLength={12}
                      className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium disabled:bg-field disabled:cursor-not-allowed"
                   />
                </div>

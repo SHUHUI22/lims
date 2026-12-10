@@ -163,20 +163,8 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
       }, 50);
    };
 
+   // The Assign button is disabled until an auditor is chosen and while verification is submitted (canSubmit)
    const handleSubmit = async () => {
-      if (!selectedAuditorId && !currentAssignedAuditorId) {
-         setErrorMsg(t('star.auditor.select_auditor_error', 'Please select an auditor to assign.'));
-         return;
-      }
-      if (isSubmitted) {
-         setErrorMsg(
-            t(
-               'star.auditor.already_submitted_no_reassign',
-               'Verification has already been submitted to the Committee and cannot be re-assigned or unassigned.'
-            )
-         );
-         return;
-      }
       try {
          setSubmitting(true);
          setErrorMsg('');

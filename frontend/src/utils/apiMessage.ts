@@ -32,6 +32,11 @@ export function getApiCode(errOrRes: unknown): string | undefined {
    return typeof code === 'string' ? code : undefined;
 }
 
+/** The `api.<code>` key of a response or error, or `fallbackKey` when the code has no translation. */
+export function getApiKey(errOrRes: unknown, fallbackKey: string): string {
+   return apiCodeKey(getApiCode(errOrRes)) ?? fallbackKey;
+}
+
 /** Reads the backend `params` (values for the code's message, e.g. `{ count: 3 }`). */
 export function getApiParams(errOrRes: unknown): Record<string, unknown> {
    const anyErr = errOrRes as { response?: { data?: { params?: unknown } }; data?: { params?: unknown } };

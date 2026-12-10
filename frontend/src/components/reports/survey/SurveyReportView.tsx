@@ -155,7 +155,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
 
    // Export to Excel
    const handleExportExcel = () => {
-      if (!data || filteredRecords.length === 0) return;
+      // the Export button is disabled when there are no records
 
       // Row 1: Category Headers (Merged across columns as in web system)
       const categoryHeaders: any[] = [

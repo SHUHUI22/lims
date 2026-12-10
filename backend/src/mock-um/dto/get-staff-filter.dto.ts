@@ -3,5 +3,3 @@ import { GetUsersFilterDto } from './get-users-filter.dto';
 
 export class GetStaffFilterDto extends GetUsersFilterDto {}
 export type { UmPositionCode };
-
-

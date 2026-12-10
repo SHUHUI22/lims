@@ -121,8 +121,7 @@ export const EquipmentBreakdownHistoryReportView: React.FC<EquipmentBreakdownHis
 
    // Export as Excel
    const handleExportExcel = () => {
-      if (!filteredRecords.length) return;
-
+      // the Export button is disabled when there are no records
       const headers = [
          t('equipment.breakdown.date_reported'),
          t('common.laboratory'),

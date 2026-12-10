@@ -12,6 +12,7 @@ import {
 import { AuthGuard } from '@nestjs/passport';
 import { BlockedScheduleService } from './blocked-schedule.service';
 import { EquipmentAdminGuard } from './equipment-admin.guard';
+import { BlockedScheduleDto } from './dto/blocked-schedule.dto';
 
 @Controller('equipment-management/:equipmentId/blocked-schedules')
 @UseGuards(AuthGuard('jwt'))
@@ -27,7 +28,7 @@ export class BlockedScheduleController {
    @UseGuards(EquipmentAdminGuard)
    createBlockedSchedule(
       @Param('equipmentId', ParseUUIDPipe) equipmentId: string,
-      @Body() body: any
+      @Body() body: BlockedScheduleDto
    ) {
       return this.service.createBlockedSchedule(equipmentId, body);
    }
@@ -37,7 +38,7 @@ export class BlockedScheduleController {
    updateBlockedSchedule(
       @Param('equipmentId', ParseUUIDPipe) equipmentId: string,
       @Param('id', ParseUUIDPipe) id: string,
-      @Body() body: any
+      @Body() body: BlockedScheduleDto
    ) {
       return this.service.updateBlockedSchedule(equipmentId, id, body);
    }

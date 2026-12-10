@@ -165,7 +165,7 @@ function ManageLabs() {
 
       try {
          const resp = await listLabAdmins(labId);
-         const loadedAdmins: LabAdminListItem[] = (resp.data || []).map((item: any) => ({
+         const loadedAdmins: LabAdminListItem[] = resp.data.map((item: any) => ({
             user_id: item.user_id,
             user: {
                user: {
@@ -196,7 +196,7 @@ function ManageLabs() {
       setSearchLoading(true);
       try {
          const resp = await searchInternalUsers(trimmedQuery, 20, 0, editingId ?? undefined);
-         setSearchResults(resp.data || []);
+         setSearchResults(resp.data);
       } catch (err) {
          console.error('people-directory search error', err);
          setSearchResults([]);
@@ -378,8 +378,8 @@ function ManageLabs() {
             await updateLab(editingId, {
                faculty_id: createForm.faculty_id,
                department_id: createForm.department_id,
-               lab_name: createForm.lab_name.trim(),
-               location: createForm.location.trim(),
+               lab_name: createForm.lab_name,
+               location: createForm.location,
             });
 
             const initialAdminIds = new Set(initialAdmins.map((admin) => admin.user_id));
@@ -402,8 +402,8 @@ function ManageLabs() {
             const resp = await createLab({
                faculty_id: createForm.faculty_id,
                department_id: createForm.department_id,
-               lab_name: createForm.lab_name.trim(),
-               location: createForm.location.trim(),
+               lab_name: createForm.lab_name,
+               location: createForm.location,
             });
 
             // assign any admins selected during creation

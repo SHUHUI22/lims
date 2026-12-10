@@ -61,7 +61,7 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
             setLoading(true);
             const response = await getEquipmentBreakdownHistory(equipmentId);
             if (mounted) {
-               setHistory(response.data || []);
+               setHistory(response.data);
                setError(null);
             }
          } catch (err: any) {

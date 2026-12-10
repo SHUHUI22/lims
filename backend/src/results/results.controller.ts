@@ -19,7 +19,7 @@ import { mkdirSync } from 'fs';
 import { extname, join } from 'path';
 import { ResultsService } from './results.service';
 import { StorageService } from '../storage/storage.service';
-import { ResultClassification } from '@prisma/client';
+import { UploadResultDto } from './dto/upload-result.dto';
 
 const uploadInterceptorOptions = {
    storage: diskStorage({
@@ -55,11 +55,7 @@ export class ResultsController {
    @UseGuards(AuthGuard('jwt'), RolesGuard)
    @UseInterceptors(FileInterceptor('file', uploadInterceptorOptions))
    @Roles('SUPER_ADMIN', 'LAB_ADMIN')
-   uploadResult(
-      @Req() req: any,
-      @Body() body: { booking_id: string; classification: ResultClassification; remark?: string },
-      @UploadedFile() file?: any
-   ) {
+   uploadResult(@Req() req: any, @Body() body: UploadResultDto, @UploadedFile() file?: any) {
       const fileUrl = file
          ? JSON.stringify({
               file_url: `/uploads/results/${file.filename}`,

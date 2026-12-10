@@ -91,6 +91,7 @@ export type CreateEquipmentPayload = {
    responsible_staff?: string;
    item_description?: string;
    image_file?: File | null;
+   remove_image?: 'true';
    processing_slots?: string;
 };
 

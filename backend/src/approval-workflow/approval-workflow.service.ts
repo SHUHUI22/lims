@@ -165,7 +165,7 @@ export class ApprovalWorkflowService {
          });
       }
 
-      const normalizedEmail = dto.email.trim().toLowerCase();
+      const normalizedEmail = dto.email.toLowerCase();
       let user = await this.prisma.user.findUnique({
          where: { email: normalizedEmail },
          include: { role: true },
@@ -185,7 +185,7 @@ export class ApprovalWorkflowService {
          user = await this.prisma.user.create({
             data: {
                email: normalizedEmail,
-               full_name: dto.full_name.trim(),
+               full_name: dto.full_name,
                role_id: ptjAdminRole.role_id,
                is_active: true,
             },
@@ -193,19 +193,19 @@ export class ApprovalWorkflowService {
          });
       }
 
-      const normalizedFaculty = dto.faculty_name.trim();
-      const normalizedDepartment = dto.department_name?.trim() ? dto.department_name.trim() : null;
-      const normalizedPosition = dto.approver_position_code.trim().toUpperCase();
+      const normalizedFaculty = dto.faculty_name;
+      const normalizedDepartment = dto.department_name || null;
+      const normalizedPosition = dto.approver_position_code.toUpperCase();
 
       // 1. Position vs Workflow Mismatch
-      if (stage.workflow?.workflow_code === 'STUDENT_UG' && normalizedPosition === 'DEPUTY_DEAN_PG') {
+      if (stage.workflow.workflow_code === 'STUDENT_UG' && normalizedPosition === 'DEPUTY_DEAN_PG') {
          throw new BadRequestException({
             code: 'position_workflow_mismatch',
             message: 'Deputy Dean (Postgraduate) cannot be assigned to the Undergraduate Student workflow.',
          });
       }
 
-      if (stage.workflow?.workflow_code === 'STUDENT_PG' && normalizedPosition === 'DEPUTY_DEAN_UG') {
+      if (stage.workflow.workflow_code === 'STUDENT_PG' && normalizedPosition === 'DEPUTY_DEAN_UG') {
          throw new BadRequestException({
             code: 'position_workflow_mismatch',
             message: 'Deputy Dean (Undergraduate) cannot be assigned to the Postgraduate Student workflow.',
@@ -216,7 +216,7 @@ export class ApprovalWorkflowService {
       const samePersonOtherStage = await this.prisma.approvalStageApprover.findFirst({
          where: {
             stage_id: { not: stageId },
-            stage: { workflow_id: stage.workflow?.workflow_id || stage.workflow_id },
+            stage: { workflow_id: stage.workflow.workflow_id || stage.workflow_id },
             approver_user_id: user.user_id,
             faculty_name: { equals: normalizedFaculty, mode: 'insensitive' },
             OR: [
@@ -355,9 +355,9 @@ export class ApprovalWorkflowService {
             });
 
             if (pr.status === 'PENDING') {
-               const rawId = pr.credit_application.credit_application_id || '';
+               const rawId = pr.credit_application.credit_application_id;
                const shortAppId = rawId.length > 8 ? `${rawId.substring(0, 8)}…` : rawId;
-               const applicantName = pr.credit_application.user?.full_name || 'Applicant';
+               const applicantName = pr.credit_application.user.full_name;
 
                await this.notificationService
                   .createCreditNotification(
@@ -409,7 +409,7 @@ export class ApprovalWorkflowService {
          where: {
             stage_id: stageId,
             ...(stageApproverId ? { stage_approver_id: stageApproverId } : {}),
-            ...(facultyName ? { faculty_name: facultyName.trim() } : {}),
+            ...(facultyName ? { faculty_name: facultyName } : {}),
          },
       });
 
@@ -419,7 +419,7 @@ export class ApprovalWorkflowService {
          where: {
             stage_id: stageId,
             ...(stageApproverId ? { stage_approver_id: stageApproverId } : {}),
-            ...(facultyName ? { faculty_name: facultyName.trim() } : {}),
+            ...(facultyName ? { faculty_name: facultyName } : {}),
          },
       });
 
@@ -462,9 +462,9 @@ export class ApprovalWorkflowService {
                // Only alert Super Admins immediately if the review is currently PENDING (active & stranded)
                // Downstream WAITING stages will notify Super Admins if/when the application advances to them
                if (review.status === 'PENDING') {
-                  const rawId = review.credit_application.credit_application_id || '';
+                  const rawId = review.credit_application.credit_application_id;
                   const shortAppId = rawId.length > 8 ? `${rawId.substring(0, 8)}…` : rawId;
-                  const userRoleName = review.credit_application.user?.role?.role_name || '';
+                  const userRoleName = review.credit_application.user.role.role_name;
 
                   const isUg = userRoleName === 'UG_STUDENT';
                   const isPg = userRoleName.includes('PG') || userRoleName === 'PG_STUDENT';
@@ -485,8 +485,8 @@ export class ApprovalWorkflowService {
                          : 'staff';
 
                   const facultyNameFound =
-                     review.credit_application.user?.internal_user?.faculty?.faculty_name ||
-                     review.credit_application.user?.internal_user?.department?.faculty?.faculty_name ||
+                     review.credit_application.user.internal_user?.faculty?.faculty_name ||
+                     review.credit_application.user.internal_user?.department?.faculty?.faculty_name ||
                      facultyName ||
                      'The faculty';
 

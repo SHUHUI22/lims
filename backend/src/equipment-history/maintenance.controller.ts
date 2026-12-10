@@ -12,6 +12,7 @@ import {
 import { AuthGuard } from '@nestjs/passport';
 import { EquipmentAdminGuard } from '../equipment-management/equipment-admin.guard';
 import { MaintenanceService } from './maintenance.service';
+import { MaintenanceRecordDto } from './dto/history-records.dto';
 
 @Controller('equipment-management/:equipmentId/maintenance-history')
 @UseGuards(AuthGuard('jwt'))
@@ -25,7 +26,10 @@ export class MaintenanceController {
 
    @Post()
    @UseGuards(EquipmentAdminGuard)
-   createRecord(@Param('equipmentId', ParseUUIDPipe) equipmentId: string, @Body() body: any) {
+   createRecord(
+      @Param('equipmentId', ParseUUIDPipe) equipmentId: string,
+      @Body() body: MaintenanceRecordDto
+   ) {
       return this.service.createRecord(equipmentId, body);
    }
 
@@ -34,7 +38,7 @@ export class MaintenanceController {
    updateRecord(
       @Param('equipmentId', ParseUUIDPipe) equipmentId: string,
       @Param('id', ParseUUIDPipe) id: string,
-      @Body() body: any
+      @Body() body: MaintenanceRecordDto
    ) {
       return this.service.updateRecord(equipmentId, id, body);
    }

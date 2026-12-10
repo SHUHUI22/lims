@@ -75,8 +75,6 @@ export default function CreditConfiguration() {
    const [isRuleModalOpen, setIsRuleModalOpen] = useState(false);
    const [isPeriodModalOpen, setIsPeriodModalOpen] = useState(false);
    // Validation message key shown in red inside the open form (translated at render).
-   const [ruleFormError, setRuleFormError] = useState<string | null>(null);
-   const [periodFormError, setPeriodFormError] = useState<string | null>(null);
    const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
 
    // Dynamic DB Faculties (with nested departments)
@@ -260,7 +258,6 @@ export default function CreditConfiguration() {
          max_lifetime_grants: '',
          isLifetimeGrantsUnlimited: true,
       });
-      setRuleFormError(null);
       setIsRuleModalOpen(true);
    };
 
@@ -274,7 +271,6 @@ export default function CreditConfiguration() {
          max_lifetime_grants: rule.max_lifetime_grants !== null ? String(rule.max_lifetime_grants) : '',
          isLifetimeGrantsUnlimited: rule.max_lifetime_grants === null,
       });
-      setRuleFormError(null);
       setIsRuleModalOpen(true);
    };
 
@@ -285,20 +281,6 @@ export default function CreditConfiguration() {
       const lifetimeCap = ruleForm.isLifetimeGrantsUnlimited
          ? null
          : parseInt(ruleForm.max_lifetime_grants, 10);
-
-      if (isNaN(limit) || limit < 0) {
-         setRuleFormError('credit.config.invalid_credit_limit');
-         return;
-      }
-      if (isNaN(appCap) || appCap < 0) {
-         setRuleFormError('credit.config.invalid_max_applications');
-         return;
-      }
-      if (!ruleForm.isLifetimeGrantsUnlimited && (lifetimeCap === null || isNaN(lifetimeCap) || lifetimeCap < 0)) {
-         setRuleFormError('credit.config.invalid_max_lifetime_grants');
-         return;
-      }
-      setRuleFormError(null);
 
       try {
          const payload = {
@@ -359,7 +341,6 @@ export default function CreditConfiguration() {
          end_date: '',
          status: 'UPCOMING',
       });
-      setPeriodFormError(null);
       setIsPeriodModalOpen(true);
    };
 
@@ -372,21 +353,11 @@ export default function CreditConfiguration() {
          end_date: period.end_date.split('T')[0],
          status: period.status,
       });
-      setPeriodFormError(null);
       setIsPeriodModalOpen(true);
    };
 
    const handlePeriodSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
-      if (!periodForm.period_name.trim()) {
-         setPeriodFormError('credit.config.period_name_required');
-         return;
-      }
-      if (!periodForm.start_date || !periodForm.end_date) {
-         setPeriodFormError('credit.config.period_dates_required');
-         return;
-      }
-      setPeriodFormError(null);
 
       try {
          const payload = {
@@ -1304,7 +1275,6 @@ export default function CreditConfiguration() {
                   {/* Modal Body & Footer */}
                   <form onSubmit={handleRuleSubmit} className="flex flex-col flex-1 min-h-0">
                      <div className="p-6 space-y-4 overflow-y-auto flex-1">
-                        {ruleFormError && <InlineError message={t(ruleFormError)} />}
                         {/* Category */}
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">{t('common.user_category')} <span className="text-red">*</span></label>
@@ -1332,6 +1302,7 @@ export default function CreditConfiguration() {
                            <input
                               type="number"
                               step="0.01"
+                              min="0"
                               placeholder="500.00"
                               required
                               value={ruleForm.max_credit_limit}
@@ -1373,6 +1344,7 @@ export default function CreditConfiguration() {
                            <input
                               type="number"
                               step="1"
+                              min="0"
                               placeholder="10"
                               required
                               value={ruleForm.max_application}
@@ -1408,9 +1380,10 @@ export default function CreditConfiguration() {
                            <input
                               type="number"
                               step="1"
+                              min="0"
                               placeholder={ruleForm.validity_type === 'STUDY_PERIOD' ? t('common.not_applicable') : '50'}
                               disabled={ruleForm.isLifetimeGrantsUnlimited || ruleForm.validity_type === 'STUDY_PERIOD'}
-                              required={!ruleForm.isLifetimeGrantsUnlimited && ruleForm.validity_type !== 'STUDY_PERIOD'}
+                              required
                               value={ruleForm.validity_type === 'STUDY_PERIOD' ? '' : ruleForm.max_lifetime_grants}
                               onChange={(e) => setRuleForm({ ...ruleForm, max_lifetime_grants: e.target.value })}
                               className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium disabled:bg-field disabled:cursor-not-allowed"
@@ -1459,7 +1432,6 @@ export default function CreditConfiguration() {
                   {/* Modal Body & Footer */}
                   <form onSubmit={handlePeriodSubmit} className="flex flex-col flex-1 min-h-0">
                      <div className="p-6 space-y-4 overflow-y-auto flex-1">
-                        {periodFormError && <InlineError message={t(periodFormError)} />}
                         {/* Period Name */}
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">{t('credit.config.period_name')} <span className="text-red">*</span></label>

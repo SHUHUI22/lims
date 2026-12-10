@@ -39,6 +39,7 @@ import { formatDate, formatDatetime } from '../utils/dateUtils';
 import { getApiErrorMessage, getApiErrorText, type ErrorText, getApiErrorTitle } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
 import { useErrorPopup } from '../hooks/useErrorPopup';
+import HiddenRequiredInput from '../components/HiddenRequiredInput';
 
 const PAGE_SIZE = 10;
 
@@ -250,18 +251,12 @@ export default function Result() {
 
       if (!surveyBooking) return;
 
-      // Validation check
-      const unanswered = surveyQuestions.filter((q) => !surveyRatings[q.question_id]);
-      if (unanswered.length > 0) {
-         setSurveyError(t('results.result.rate_all_criteria_err'));
-         return;
-      }
-
+      // each question's hidden required input stops the form until it is rated
       setSurveySubmitting(true);
       try {
          await submitSurvey({
             booking_id: surveyBooking.booking_id,
-            comment: surveyComment.trim() || null,
+            comment: surveyComment || null,
             ratings: surveyRatings,
          });
 
@@ -912,7 +907,8 @@ export default function Result() {
                                           </span>
 
                                           {/* 1 - 5 Ratings options */}
-                                          <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+                                          <div className="relative flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+                                             <HiddenRequiredInput value={surveyRatings[q.question_id] ? String(surveyRatings[q.question_id]) : ''} />
                                              {[1, 2, 3, 4, 5].map((val) => (
                                                 <label
                                                    key={val}

@@ -1,18 +1,13 @@
-import {
-   Controller,
-   Get,
-   Post,
-   Patch,
-   Delete,
-   Body,
-   Param,
-   Req,
-   UseGuards,
-} from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Req, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { SurveysService } from './surveys.service';
+import {
+   CreateSurveyQuestionDto,
+   SubmitSurveyDto,
+   UpdateSurveyQuestionDto,
+} from './dto/survey.dto';
 
 @Controller('surveys')
 export class SurveysController {
@@ -37,9 +32,7 @@ export class SurveysController {
    @Post('questions')
    @UseGuards(AuthGuard('jwt'), RolesGuard)
    @Roles('SUPER_ADMIN')
-   createQuestion(
-      @Body() body: { section: string; description: string; display_order?: number }
-   ) {
+   createQuestion(@Body() body: CreateSurveyQuestionDto) {
       return this.surveysService.createQuestion(body);
    }
 
@@ -47,10 +40,7 @@ export class SurveysController {
    @Patch('questions/:id')
    @UseGuards(AuthGuard('jwt'), RolesGuard)
    @Roles('SUPER_ADMIN')
-   updateQuestion(
-      @Param('id') id: string,
-      @Body() body: { section?: string; description?: string; display_order?: number }
-   ) {
+   updateQuestion(@Param('id') id: string, @Body() body: UpdateSurveyQuestionDto) {
       return this.surveysService.updateQuestion(id, body);
    }
 
@@ -65,14 +55,11 @@ export class SurveysController {
    // 6. Submit a customer survey
    @Post('submit')
    @UseGuards(AuthGuard('jwt'))
-   submitSurvey(
-      @Req() req: any,
-      @Body() body: { booking_id: string; comment: string | null; ratings: Record<string, number> }
-   ) {
+   submitSurvey(@Req() req: any, @Body() body: SubmitSurveyDto) {
       return this.surveysService.submitSurvey(
          req.user.user_id,
          body.booking_id,
-         body.comment,
+         body.comment || null,
          body.ratings
       );
    }

@@ -11,8 +11,6 @@ import {
    UploadedFile,
    UseGuards,
    UseInterceptors,
-   UsePipes,
-   ValidationPipe,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { Roles } from '../auth/roles.decorator';
@@ -61,9 +59,6 @@ export class EquipmentManagementController {
          }),
       })
    )
-
-   // ValidationPipe with whitelist and transform options to ensure DTO validation and transformation
-   @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
    @Roles('SUPER_ADMIN', 'LAB_ADMIN')
    createEquipment(@Req() req: any, @Body() body: CreateEquipmentDto, @UploadedFile() image?: any) {
       return this.equipmentManagementService.createEquipment(req.user, body, image);
@@ -86,7 +81,6 @@ export class EquipmentManagementController {
          }),
       })
    )
-   @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
    @Roles('SUPER_ADMIN', 'LAB_ADMIN')
    updateEquipment(
       @Req() req: any,

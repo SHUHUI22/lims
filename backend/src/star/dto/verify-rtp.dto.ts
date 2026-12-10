@@ -1,7 +1,9 @@
 import { IsNotEmpty, IsString } from 'class-validator';
+import { Trim } from '../../common/validation/trim.decorator';
 
 export class VerifyRtpDto {
-   @IsNotEmpty({ message: 'Verification remark is required' })
+   @Trim()
    @IsString()
+   @IsNotEmpty()
    verification_remark: string;
 }

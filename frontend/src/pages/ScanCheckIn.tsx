@@ -5,7 +5,7 @@ import { getToken } from '../services/auth.storage';
 import { getCheckInStatus, checkInEquipment } from '../services/booking';
 import { QrCode, CheckCircle, XCircle, Loader2, ArrowRight, AlertCircle, LogIn } from 'lucide-react';
 import AuthLayout from '../components/layouts/AuthLayout';
-import { getApiErrorMessage } from '../utils/apiMessage';
+import { getApiErrorMessage, getApiCode } from '../utils/apiMessage';
 
 type CheckInState =
    | 'LOADING'
@@ -80,7 +80,7 @@ export default function ScanCheckIn() {
          }
       } catch (err: any) {
          console.error('Failed to load check-in status:', err);
-         const errCode = err.response?.data?.code;
+         const errCode = getApiCode(err);
          if (errCode === 'invalid_qr_code') {
             setCheckInState('INVALID_QR');
          } else {
@@ -106,7 +106,7 @@ export default function ScanCheckIn() {
             setErrorMessage(getApiErrorMessage(t, res, 'booking.checkin.checkin_failed_try_again'));
          }
       } catch (err: any) {
-         const errCode = err.response?.data?.code;
+         const errCode = getApiCode(err);
          if (errCode === 'invalid_qr_code') {
             setCheckInState('INVALID_QR');
          } else {

@@ -40,7 +40,7 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
             setLoading(true);
             const response = await getEquipmentUsageLogs(equipmentId);
             if (mounted) {
-               setLogs(response.data || []);
+               setLogs(response.data);
                setError(null);
             }
          } catch (err: any) {

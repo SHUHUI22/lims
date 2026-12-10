@@ -1,4 +1,5 @@
 import api, { resolveAssetUrl } from './auth.api';
+import { parseStoredFile } from '../utils/storedFile';
 
 export { resolveAssetUrl };
 
@@ -7,33 +8,9 @@ export interface ParsedEvidenceFile {
    name: string;
 }
 
-export function parseEvidenceFile(raw: any): ParsedEvidenceFile | null {
-   if (!raw) return null;
-   if (typeof raw === 'object') {
-      const url = raw.file_url || raw.url;
-      if (!url) return null;
-      const name = raw.original_name || raw.name || url.split('/').pop() || 'Evidence';
-      return { url, name };
-   }
-   if (typeof raw === 'string') {
-      const trimmed = raw.trim();
-      if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
-         try {
-            const parsed = JSON.parse(trimmed);
-            if (parsed && typeof parsed === 'object') {
-               const url = parsed.file_url || parsed.url;
-               if (url) {
-                  const name = parsed.original_name || parsed.name || url.split('/').pop() || 'Evidence';
-                  return { url, name };
-               }
-            }
-         } catch {
-            // ignore JSON parse error, treat as raw url string
-         }
-      }
-      return { url: trimmed, name: trimmed.split('/').pop() || 'Evidence' };
-   }
-   return null;
+export function parseEvidenceFile(raw: unknown): ParsedEvidenceFile | null {
+   const file = parseStoredFile(raw, 'Evidence');
+   return file ? { url: file.file_url, name: file.original_name } : null;
 }
 
 export type StarRtpStatus = 'OPEN' | 'COMPLETED' | 'VERIFIED';

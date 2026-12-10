@@ -531,13 +531,15 @@ describe('BookingService - Module 3: Booking Management Module', () => {
       user_id: 'student-01',
       status: BookingStatus.REJECTED,
       start_time: futureDate,
-      equipment: {
-        equipment_id: 'nanodrop-01',
-        charging_type: 'TIME',
-        rate_per_hour_internal: new Prisma.Decimal(40),
-        lab_id: 'lab-01',
-        lab: { lab_name: 'Molecular Lab' },
-      },
+      equipment_id: 'nanodrop-01',
+    });
+    // the resubmission is checked against the equipment it now names
+    mockPrisma.equipment.findUnique.mockResolvedValue({
+      equipment_id: 'nanodrop-01',
+      charging_type: 'TIME',
+      rate_per_hour_internal: new Prisma.Decimal(40),
+      lab_id: 'lab-01',
+      lab: { lab_name: 'Molecular Lab' },
     });
 
     mockPrisma.booking.findFirst.mockResolvedValue(null); // New slot free
@@ -573,9 +575,11 @@ describe('BookingService - Module 3: Booking Management Module', () => {
           status: BookingStatus.PENDING,
           remark: null,
           rejected_at: null,
+          cost: new Prisma.Decimal(40),
         }),
       }),
     );
+    expect(mockPrisma.equipment.findUnique).toHaveBeenCalledWith({ where: { equipment_id: 'nanodrop-01' } });
   });
 
   // =========================================================================

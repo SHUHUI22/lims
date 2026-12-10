@@ -153,24 +153,21 @@ describe('ProfileService - Module 2: User Profile Module', () => {
       });
     });
 
-    it('UT-02-004: Update profile with an empty contact number', async () => {
-      await expect(
-        service.updateProfile('user-student-01', { contact_number: '' }),
-      ).rejects.toThrow(BadRequestException);
-
-      await expect(
-        service.updateProfile('user-student-01', { contact_number: '' }),
-      ).rejects.toMatchObject({
-        response: { code: 'contact_number_required' },
+    it('UT-02-004: Update profile with an empty contact number clears it', async () => {
+      prisma.user.update.mockResolvedValue({
+        user_id: 'user-student-01',
+        full_name: 'Goh Shu Hui',
+        email: '23004975@siswa.um.edu.my',
+        contact_number: null,
+        role: { role_name: 'UG_STUDENT' },
+        internal_user: null,
       });
 
-      await expect(
-        service.updateProfile('user-student-01', { contact_number: '   ' }),
-      ).rejects.toMatchObject({
-        response: { code: 'contact_number_required' },
-      });
+      await service.updateProfile('user-student-01', { contact_number: '' });
 
-      expect(prisma.user.update).not.toHaveBeenCalled();
+      expect(prisma.user.update).toHaveBeenCalledWith(
+        expect.objectContaining({ data: { contact_number: null } }),
+      );
     });
 
     it('UT-02-005: Update profile with an invalid contact number format', async () => {

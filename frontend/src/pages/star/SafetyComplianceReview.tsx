@@ -158,32 +158,30 @@ export default function SafetyComplianceReview() {
                responses: payloadResponses,
             });
 
-            if (res.data) {
-               setData(res.data);
-               dataRef.current = res.data;
-               setAnswers((prev) => {
-                  const merged: Record<string, AnswerState> = { ...prev };
-                  for (const it of res.data.items) {
-                     if (it.response) {
-                        const parsedEv = parseEvidenceFile(it.response.evidence_url);
-                        merged[it.sc_id] = {
-                           is_violate: merged[it.sc_id]?.is_violate ?? it.response.is_violate,
-                           evidence_url: merged[it.sc_id]?.evidence_url ?? parsedEv?.url ?? null,
-                           evidence_name: merged[it.sc_id]?.evidence_name ?? parsedEv?.name ?? null,
-                           remark: cleanRemark(merged[it.sc_id]?.remark ?? it.response.remark ?? ''),
-                        };
-                     } else {
-                        merged[it.sc_id] = {
-                           is_violate: merged[it.sc_id]?.is_violate ?? null,
-                           evidence_url: merged[it.sc_id]?.evidence_url ?? null,
-                           evidence_name: merged[it.sc_id]?.evidence_name ?? null,
-                           remark: cleanRemark(merged[it.sc_id]?.remark ?? ''),
-                        };
-                     }
+            setData(res.data);
+            dataRef.current = res.data;
+            setAnswers((prev) => {
+               const merged: Record<string, AnswerState> = { ...prev };
+               for (const it of res.data.items) {
+                  if (it.response) {
+                     const parsedEv = parseEvidenceFile(it.response.evidence_url);
+                     merged[it.sc_id] = {
+                        is_violate: merged[it.sc_id]?.is_violate ?? it.response.is_violate,
+                        evidence_url: merged[it.sc_id]?.evidence_url ?? parsedEv?.url ?? null,
+                        evidence_name: merged[it.sc_id]?.evidence_name ?? parsedEv?.name ?? null,
+                        remark: cleanRemark(merged[it.sc_id]?.remark ?? it.response.remark ?? ''),
+                     };
+                  } else {
+                     merged[it.sc_id] = {
+                        is_violate: merged[it.sc_id]?.is_violate ?? null,
+                        evidence_url: merged[it.sc_id]?.evidence_url ?? null,
+                        evidence_name: merged[it.sc_id]?.evidence_name ?? null,
+                        remark: cleanRemark(merged[it.sc_id]?.remark ?? ''),
+                     };
                   }
-                  return merged;
-               });
-            }
+               }
+               return merged;
+            });
 
             isDirtyRef.current = false;
             if (!silent) {
@@ -546,8 +544,9 @@ export default function SafetyComplianceReview() {
 
 
    // Handle Final Submit
+   // Only reached from the confirm dialog, which the disabled Submit button guards
    const handleSubmit = async () => {
-      if (!labId || !data || !canSubmit) return;
+      if (!labId || !data) return;
 
       try {
          setSubmitting(true);
@@ -1196,7 +1195,7 @@ export default function SafetyComplianceReview() {
                         <div className="flex justify-between py-1">
                            <span className="text-secondary">{t('star.sc.passed_timestamp', 'Submitted At')}:</span>
                            <span className="font-bold text-primary">
-                              {formatAuditTimestamp(passedCycleInfo?.sc_passed_at || data?.cycle?.sc_passed_at || new Date().toISOString())}
+                              {formatAuditTimestamp(passedCycleInfo?.sc_passed_at || data.cycle?.sc_passed_at || new Date().toISOString())}
                            </span>
                         </div>
                      </div>
@@ -1325,9 +1324,9 @@ export default function SafetyComplianceReview() {
             isOpen={isHistoryModalOpen}
             onClose={() => setIsHistoryModalOpen(false)}
             historySnapshots={historySnapshots}
-            labName={data?.lab?.lab_name}
+            labName={data.lab?.lab_name}
             labId={labId}
-            masterItems={data?.items}
+            masterItems={data.items}
          />
 
          {/* Quick RTP Inspection & Submission Modal */}

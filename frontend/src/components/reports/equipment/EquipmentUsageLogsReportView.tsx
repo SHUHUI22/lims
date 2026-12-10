@@ -96,8 +96,7 @@ export const EquipmentUsageLogsReportView: React.FC<EquipmentUsageLogsReportView
 
    // Export to Excel
    const handleExportExcel = () => {
-      if (filteredRecords.length === 0) return;
-
+      // the Export button is disabled when there are no records
       const headers = [
          t('common.date'),
          t('reports.common.time'),

@@ -128,8 +128,7 @@ export const EquipmentCalibrationHistoryReportView: React.FC<EquipmentCalibratio
 
    // Export as Excel
    const handleExportExcel = () => {
-      if (!filteredRecords.length) return;
-
+      // the Export button is disabled when there are no records
       const headers = [
          t('equipment.calibration.date_calibrated'),
          t('common.laboratory'),

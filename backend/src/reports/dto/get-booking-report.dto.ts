@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsDateString, IsOptional, IsString } from 'class-validator';
 
 export class GetBookingReportDto {
    @IsOptional()
@@ -13,12 +13,10 @@ export class GetBookingReportDto {
    @IsString()
    equipment_id?: string;
 
-   @IsNotEmpty()
-   @IsString()
+   @IsDateString()
    date_from: string;
 
-   @IsNotEmpty()
-   @IsString()
+   @IsDateString()
    date_to: string;
 }
 

@@ -125,6 +125,7 @@ export default function EditEquipment() {
          responsible_staff: values.responsible_staff,
          item_description: values.item_description,
          image_file: values.image_file,
+         remove_image: !values.image_file && !values.image_url ? ('true' as const) : undefined,
       };
 
       setSaving(true);

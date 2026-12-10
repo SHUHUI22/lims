@@ -39,6 +39,7 @@ import { getMockUmStaffList, type MockUmStaff } from '../services/mockUm';
 import { getApiErrorMessage, getApiErrorText, isServerUnavailable, type ErrorText, getApiErrorTitle } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
 import InlineError from '../components/InlineError';
+import HiddenRequiredInput from '../components/HiddenRequiredInput';
 
 type TabType = 'eligibility' | 'history';
 type EligibilityFilter = 'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED';
@@ -111,13 +112,11 @@ export default function CreditOverview() {
    const [supervisorSearchQuery, setSupervisorSearchQuery] = useState('');
    const [supervisorSearchResults, setSupervisorSearchResults] = useState<MockUmStaff[]>([]);
    const [isSearchingSupervisor] = useState(false);
-   const [supervisorError, setSupervisorError] = useState('');
    const [isSupervisorDropdownOpen, setIsSupervisorDropdownOpen] = useState(false);
    const supervisorDropdownRef = useRef<HTMLDivElement>(null);
    const [requestedAmount, setRequestedAmount] = useState('');
    const [justification, setJustification] = useState('');
    const [declarationConfirmed, setDeclarationConfirmed] = useState(false);
-   const [amountError, setAmountError] = useState('');
    const [profile, setProfile] = useState<ProfileResponse | null>(null);
    const [profileError, setProfileError] = useState<ErrorText | null>(null);
    const [profileReloadKey, setProfileReloadKey] = useState(0);
@@ -133,13 +132,11 @@ export default function CreditOverview() {
    const fetchCreditDetails = async () => {
       try {
          const res = await getCredits();
-         if (res.data) {
-            const used = Math.max(Number(res.data.credit_balance) - Number(res.data.remaining_credit), 0);
-            setTotalUsed(used);
-            setPendingHold(Number(res.data.pending_hold || 0));
-            setIsExpired(!!res.data.is_expired);
-            setExpiredAmount(Number(res.data.expired_amount || 0));
-         }
+         const used = Math.max(Number(res.data.credit_balance) - Number(res.data.remaining_credit), 0);
+         setTotalUsed(used);
+         setPendingHold(Number(res.data.pending_hold || 0));
+         setIsExpired(!!res.data.is_expired);
+         setExpiredAmount(Number(res.data.expired_amount || 0));
          setCreditError(null);
       } catch (e) {
          setCreditError(getApiErrorText(e, 'credit.overview.load_credit_failed'));
@@ -151,14 +148,14 @@ export default function CreditOverview() {
       await Promise.all([
          getMyCreditApplications()
             .then((res) => {
-               setApplications(res.data || []);
+               setApplications(res.data);
                setApplicationsError(null);
             })
             .catch((e) => setApplicationsError(getApiErrorText(e, 'credit.applications.load_failed'))),
          fetchCreditDetails(),
          getMyCreditTransactions()
             .then((res) => {
-               setTransactions(res.data || []);
+               setTransactions(res.data);
                setTransactionsError(null);
             })
             .catch((e) => setTransactionsError(getApiErrorText(e, 'credit.overview.load_transactions_failed'))),
@@ -192,7 +189,7 @@ export default function CreditOverview() {
          setLoadingRules(true);
          setRulesError(null);
          const response = await getCreditRules();
-         setRules(response.data || []);
+         setRules(response.data);
       } catch (error) {
          setRulesError(getApiErrorText(error, 'credit.overview.load_rules_failed'));
       } finally {
@@ -209,7 +206,7 @@ export default function CreditOverview() {
       const fetchPeriods = async () => {
          try {
             const response = await getAcademicPeriods();
-            setAcademicPeriods(response.data || []);
+            setAcademicPeriods(response.data);
          } catch (error) {
             console.error('Failed to fetch academic periods:', error);
          }
@@ -226,27 +223,6 @@ export default function CreditOverview() {
          setUserRule(null);
       }
    }, [rules, currentUser?.role]);
-
-   // Validate amount on input change
-   useEffect(() => {
-      if (requestedAmount && userRule) {
-         const amount = parseFloat(requestedAmount);
-         const maxLimit = parseFloat(String(userRule.max_credit_limit));
-         if (isNaN(amount) || amount <= 0) {
-            setAmountError(t('credit.overview.invalid_amount', 'Please enter a valid amount'));
-         } else if (amount > maxLimit) {
-            setAmountError(
-               t('credit.overview.amount_exceeds_limit', 'Requested amount exceeds your maximum limit of RM {{limit}}', {
-                  limit: maxLimit.toFixed(2),
-               })
-            );
-         } else {
-            setAmountError('');
-         }
-      } else {
-         setAmountError('');
-      }
-   }, [requestedAmount, userRule, t]);
 
    // Preload staff list when apply page opens
    const [allStaffList, setAllStaffList] = useState<MockUmStaff[]>([]);
@@ -311,7 +287,7 @@ export default function CreditOverview() {
       getMockUmStaffList()
          .then((res) => {
             if (isMounted) {
-               const staff = res.data || [];
+               const staff = res.data;
                setAllStaffList(staff);
             }
          })
@@ -365,7 +341,6 @@ export default function CreditOverview() {
       setSupervisorSearchQuery('');
       setSupervisorSearchResults([]);
       setIsSupervisorDropdownOpen(false);
-      setSupervisorError('');
    };
 
    const handleClearSupervisor = () => {
@@ -425,22 +400,18 @@ export default function CreditOverview() {
    const hasPendingApp = applications.some((app) => app.status === 'PENDING');
    const hasRemainingBalance = remainingBalance > 0;
 
+   // The Apply button is disabled when no application can be made
    const handleOpenApplyPage = () => {
-      if (!userRule || remainingApps <= 0 || hasRemainingBalance || hasPendingApp) {
-         return;
-      }
       setProjectTitle('');
       setSupervisorName('');
       setSupervisorEmail('');
       setSelectedSupervisor(null);
       setSupervisorSearchQuery('');
       setSupervisorSearchResults(allStaffList);
-      setSupervisorError('');
       setIsSupervisorDropdownOpen(false);
       setRequestedAmount('');
       setJustification('');
       setDeclarationConfirmed(false);
-      setAmountError('');
       setSearchParams({ apply: 'true' });
       window.scrollTo(0, 0);
       const mainContainer = document.querySelector('.overflow-y-auto');
@@ -453,7 +424,6 @@ export default function CreditOverview() {
       setSelectedSupervisor(null);
       setSupervisorSearchQuery('');
       setSupervisorSearchResults([]);
-      setSupervisorError('');
       setIsSupervisorDropdownOpen(false);
       setSearchParams({});
       window.scrollTo(0, 0);
@@ -471,50 +441,11 @@ export default function CreditOverview() {
       e.preventDefault();
       if (!userRule) return;
 
-      if (hasPendingApp) {
-         setStatusModal({
-            open: true,
-            type: 'error',
-            title: t('common.error', 'Error'),
-            message: t('credit.overview.pending_app_exists_err', 'You already have a credit application pending review.'),
-         });
-         return;
-      }
+      // The Apply button is disabled when an application is pending, the limit is reached
+      // or a balance remains, and the server enforces the same rules; required covers a student's supervisor
 
-      if (remainingApps <= 0) {
-         setStatusModal({
-            open: true,
-            type: 'error',
-            title: t('common.error', 'Error'),
-            message: t('credit.overview.max_applications_reached', 'Application limit reached for the active period'),
-         });
-         return;
-      }
-
-      if (hasRemainingBalance) {
-         setStatusModal({
-            open: true,
-            type: 'error',
-            title: t('common.error', 'Error'),
-            message: t('credit.overview.remaining_balance_blocked_banner',
-               'You have an active balance of RM {{balance}}. New credit applications are only permitted once your remaining balance is exhausted.',
-               { balance: remainingBalance.toFixed(2) }
-            ),
-         });
-         return;
-      }
-
-      if (isStudent && !selectedSupervisor) {
-         setSupervisorError(t('credit.overview.supervisor_required', 'Please search and select your supervisor from the UM directory.'));
-         return;
-      }
-
+      // required, min and max on the amount field cover empty, non-positive and over-limit amounts
       const amount = parseFloat(requestedAmount);
-      const maxLimit = parseFloat(String(userRule.max_credit_limit));
-
-      if (isNaN(amount) || amount <= 0 || amount > maxLimit) {
-         return; // Don't submit if validation fails
-      }
 
       setApplyingCredit(true);
       try {
@@ -1039,7 +970,7 @@ export default function CreditOverview() {
                <div className="p-4 bg-light-red border border-red/10 rounded-2xl text-sm text-red font-semibold flex items-center gap-2">
                   <AlertCircle size={18} className="text-red shrink-0" />
                   <span>
-                     {t('credit.overview.max_applications_reached', 'Application limit reached for the active period')}
+                     {t('credit.overview.max_applications_reached', 'Application limit reached for the active period.')}
                   </span>
                </div>
             </div>
@@ -1281,7 +1212,6 @@ export default function CreditOverview() {
                                        value={supervisorSearchQuery}
                                        onChange={(e) => {
                                           setSupervisorSearchQuery(e.target.value);
-                                          if (supervisorError) setSupervisorError('');
                                        }}
                                        onFocus={() => {
                                           if (supervisorSearchResults.length === 0 && allStaffList.length > 0) {
@@ -1293,11 +1223,10 @@ export default function CreditOverview() {
                                           'common.search_supervisor_placeholder',
                                           'Search supervisor by name or email (e.g. Ahmad or ahmad@um.edu.my)...'
                                        )}
-                                       className={`w-full rounded-xl border bg-white pl-10 pr-10 py-3 text-primary text-sm focus:outline-none transition font-medium ${supervisorError
-                                          ? 'border-red focus:border-red'
-                                          : 'border-light-gray focus:border-primary'
-                                          }`}
+                                       className="w-full rounded-xl border border-light-gray bg-white pl-10 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
                                     />
+                                    {/* only shown while no supervisor is chosen, so its value is always empty */}
+                                    <HiddenRequiredInput value="" required={isStudent} />
                                     {isSearchingSupervisor && (
                                        <div className="absolute right-3.5 top-1/2 -translate-y-1/2">
                                           <div className="h-4 w-4 animate-spin rounded-full border-2 border-light-gray border-t-primary" />
@@ -1320,13 +1249,6 @@ export default function CreditOverview() {
                                        </span>
                                     </label>
                                  </div>
-
-                                 {supervisorError && (
-                                    <span className="text-xs text-red font-semibold flex items-center gap-1 mt-1.5">
-                                       <AlertCircle size={14} />
-                                       {supervisorError}
-                                    </span>
-                                 )}
 
                                  {staffError && (
                                     <InlineError
@@ -1400,19 +1322,13 @@ export default function CreditOverview() {
                               type="number"
                               step="0.01"
                               min="0.01"
+                              max={userRule.max_credit_limit}
                               required
                               value={requestedAmount}
                               onChange={(e) => setRequestedAmount(e.target.value)}
                               placeholder={t('credit.overview.amount_placeholder', 'e.g. 500.00')}
-                              className={`w-full rounded-xl border bg-white px-4 py-3 text-primary text-sm focus:outline-none transition font-medium ${amountError ? 'border-red focus:border-red' : 'border-light-gray focus:border-primary'
-                                 }`}
+                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
                            />
-                           {amountError && (
-                              <span className="text-xs text-red font-semibold flex items-center gap-1.5 mt-0.5">
-                                 <AlertCircle size={14} className="shrink-0" />
-                                 <span>{amountError}</span>
-                              </span>
-                           )}
                         </div>
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary flex items-center gap-1">

@@ -136,8 +136,7 @@ export const EquipmentOverviewReportView: React.FC<EquipmentOverviewReportViewPr
 
    // Export to Excel
    const handleExportExcel = () => {
-      if (filteredEquipmentRecords.length === 0) return;
-
+      // the Export button is disabled when there are no records
       const headers = [
          t('equipment.common.equipment'),
          t('reports.equipment.tag_no'),

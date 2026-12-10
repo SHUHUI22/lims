@@ -2,7 +2,7 @@ import { ExecutionContext, ForbiddenException, NotFoundException } from '@nestjs
 import { EquipmentAdminGuard } from './equipment-admin.guard';
 import { PrismaService } from '../prisma/prisma.service';
 
-const contextFor = (user: { user_id?: string; role?: string } | undefined) =>
+const contextFor = (user: { user_id: string; role: string }) =>
    ({
       switchToHttp: () => ({ getRequest: () => ({ user, params: { equipmentId: 'eq-1' } }) }),
    }) as unknown as ExecutionContext;

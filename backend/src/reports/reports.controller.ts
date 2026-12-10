@@ -33,13 +33,8 @@ export class ReportsController {
    }
 
    @Get('star')
-   async getStarReport(@Req() req: any, @Query() query: GetStarReportDto) {
-      try {
-         return await this.reportsService.getStarReport(req.user, query);
-      } catch (err) {
-         console.error('[ReportsController.getStarReport] Error:', err);
-         throw err;
-      }
+   getStarReport(@Req() req: any, @Query() query: GetStarReportDto) {
+      return this.reportsService.getStarReport(req.user, query);
    }
 
    @Get('equipment/overview')

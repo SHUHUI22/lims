@@ -107,50 +107,6 @@ export class StarService {
    ) { }
 
    /**
-    * Safely delete single file, array of files/objects, JSON string, or comma-separated URLs from storage disk.
-    */
-   private deleteFileOrUrls(urlOrArray: any): void {
-      if (!urlOrArray) return;
-      if (typeof urlOrArray === 'string') {
-         let parsed = urlOrArray.trim();
-         if (parsed.startsWith('[') || parsed.startsWith('{')) {
-            try {
-               parsed = JSON.parse(parsed);
-            } catch {
-               parsed = urlOrArray.trim();
-            }
-         }
-         if (Array.isArray(parsed)) {
-            for (const item of parsed) {
-               this.deleteFileOrUrls(item);
-            }
-            return;
-         }
-         if (typeof parsed === 'string' && parsed.includes(',')) {
-            for (const u of parsed.split(',')) {
-               if (u.trim()) {
-                  this.deleteFileOrUrls(u.trim());
-               }
-            }
-            return;
-         }
-         if (typeof parsed === 'string' && parsed && parsed.includes('uploads/')) {
-            this.storageService.deleteFile(parsed);
-         }
-      } else if (Array.isArray(urlOrArray)) {
-         for (const item of urlOrArray) {
-            this.deleteFileOrUrls(item);
-         }
-      } else if (typeof urlOrArray === 'object') {
-         if (urlOrArray.file_url) {
-            this.deleteFileOrUrls(urlOrArray.file_url);
-         } else if (urlOrArray.url) {
-            this.deleteFileOrUrls(urlOrArray.url);
-         }
-      }
-   }
-
-   /**
     * Helper to format RTP with all statement and user metadata
     */
    private formatRtp(rtp: any, scItem?: any, scResponse?: any) {
@@ -626,7 +582,7 @@ export class StarService {
       };
 
       const labRows = labs.map((lab) => {
-         const activeCycle = lab.audit_cycles?.[0] || null;
+         const activeCycle = lab.audit_cycles[0] || null;
          const audits = activeCycle?.audits || [];
          const selfAudit = audits.find((a) => a.stage === AuditStage.SELF_AUDIT) || null;
          const isSelfAuditSubmitted = selfAudit?.status === StarAuditStatus.SUBMITTED;
@@ -697,9 +653,9 @@ export class StarService {
             lab_name: lab.lab_name,
             location: lab.location,
             faculty_id: lab.faculty_id,
-            faculty_name: lab.faculty?.faculty_name || '',
+            faculty_name: lab.faculty.faculty_name || '',
             department_id: lab.department_id,
-            department_name: lab.department?.department_name || '',
+            department_name: lab.department.department_name || '',
             audit_cycle_id: activeCycle?.audit_cycle_id || null,
             cycle_year: cycleYear,
             current_stage: currentStage,
@@ -788,12 +744,12 @@ export class StarService {
             }
          } else {
             // Lab passed SC -> unlocked / in Stage 2+
-            if (lab.self_audit_stats?.is_submitted) {
+            if (lab.self_audit_stats.is_submitted) {
                stage2Submitted++;
                const allRtpsVerified = lab.rtp_stats.total === lab.rtp_stats.verified;
                const noAuditorAssigned =
-                  !lab.verification_stats?.assigned_auditor_id &&
-                  !lab.self_audit_stats?.assigned_auditor_id;
+                  !lab.verification_stats.assigned_auditor_id &&
+                  !lab.self_audit_stats.assigned_auditor_id;
                const notCompleted = !(lab.completed_at && lab.committee_decision);
                if (allRtpsVerified && noAuditorAssigned && notCompleted) {
                   stage2ReadyToAssign++;
@@ -803,7 +759,7 @@ export class StarService {
             }
 
             if (lab.current_stage === AuditStage.VERIFICATION_AUDIT || lab.current_stage === AuditStage.COMMITTEE_DECISION) {
-               if (lab.verification_stats?.is_verified) {
+               if (lab.verification_stats.is_verified) {
                   stage3Verified++;
                } else {
                   stage3Pending++;
@@ -857,7 +813,7 @@ export class StarService {
       // Extract unique faculties for filters
       const facultyMap = new Map<string, string>();
       for (const lab of labs) {
-         if (lab.faculty?.faculty_id && lab.faculty?.faculty_name) {
+         if (lab.faculty.faculty_id && lab.faculty.faculty_name) {
             facultyMap.set(lab.faculty.faculty_id, lab.faculty.faculty_name);
          }
       }
@@ -1169,16 +1125,16 @@ export class StarService {
            })
          : null;
 
-      const dossierAuditorLabAdmin = verificationAudit?.assigned_auditor?.internal_user?.lab_admins?.find(
-         (la) => la.lab?.faculty_id && la.lab.faculty_id !== lab.faculty_id
-      ) || verificationAudit?.assigned_auditor?.internal_user?.lab_admins?.[0];
+      const dossierAuditorLabAdmin = verificationAudit?.assigned_auditor?.internal_user?.lab_admins.find(
+         (la) => la.lab.faculty_id && la.lab.faculty_id !== lab.faculty_id
+      ) || verificationAudit?.assigned_auditor?.internal_user?.lab_admins[0];
 
       const dossierAuditorFacultyName =
-         dossierAuditorLabAdmin?.lab?.faculty?.faculty_name ||
+         dossierAuditorLabAdmin?.lab.faculty.faculty_name ||
          verificationAudit?.assigned_auditor?.internal_user?.faculty?.faculty_name ||
          '';
       const dossierAuditorDepartmentName =
-         dossierAuditorLabAdmin?.lab?.department?.department_name ||
+         dossierAuditorLabAdmin?.lab.department.department_name ||
          verificationAudit?.assigned_auditor?.internal_user?.department?.department_name ||
          '';
 
@@ -1231,8 +1187,8 @@ export class StarService {
             lab_id: lab.lab_id,
             lab_name: lab.lab_name,
             location: lab.location,
-            faculty_name: lab.faculty?.faculty_name || '',
-            department_name: lab.department?.department_name || '',
+            faculty_name: lab.faculty.faculty_name || '',
+            department_name: lab.department.department_name || '',
          },
          stats: {
             total_items: masterItems.length,
@@ -1280,10 +1236,8 @@ export class StarService {
 
    async recordCommitteeDecision(user: any, body: RecordCommitteeDecisionDto) {
       const targetYear = body.cycle_year || new Date().getFullYear();
+      // RecordCommitteeDecisionDto has already checked meeting_date is a valid date
       const meetingDate = new Date(`${body.meeting_date}T00:00:00.000Z`);
-      if (Number.isNaN(meetingDate.getTime())) {
-         throw new BadRequestException({ code: 'star_meeting_date_required' });
-      }
 
       const validUntil = new Date(meetingDate);
       const meetingMonth = validUntil.getUTCMonth();
@@ -1350,8 +1304,8 @@ export class StarService {
                proposed_star: proposedStar,
                awarded_star: awardedStar,
                meeting_date: meetingDate,
-               meeting_minutes: body.meeting_minutes?.trim() || null,
-               remarks: body.remarks?.trim() || null,
+               meeting_minutes: body.meeting_minutes || null,
+               remarks: body.remarks || null,
                valid_from: meetingDate,
                valid_until: validUntil,
                recorded_by: user.user_id,
@@ -1414,14 +1368,14 @@ export class StarService {
                });
                if (existingRtp && existingRtp.status !== StarRtpStatus.VERIFIED) {
                   if (existingRtp.fix_evidence_url) {
-                     this.deleteFileOrUrls(existingRtp.fix_evidence_url);
+                     this.storageService.deleteFiles(existingRtp.fix_evidence_url);
                   }
                   await this.prisma.starRtp.delete({
                      where: { rtp_id: existingRtp.rtp_id },
                   });
                }
                if (existing.evidence_url) {
-                  this.deleteFileOrUrls(existing.evidence_url);
+                  this.storageService.deleteFiles(existing.evidence_url);
                }
                await this.prisma.starSafetyComplianceResponse.delete({
                   where: { sc_response_id: existing.sc_response_id },
@@ -1457,7 +1411,7 @@ export class StarService {
 
          // Clean up old evidence file if evidence_url is updated/removed
          if (existing && existing.evidence_url && item.evidence_url !== undefined && existing.evidence_url !== item.evidence_url) {
-            this.deleteFileOrUrls(existing.evidence_url);
+            this.storageService.deleteFiles(existing.evidence_url);
          }
 
          const response = await this.prisma.starSafetyComplianceResponse.upsert({
@@ -1502,7 +1456,7 @@ export class StarService {
             });
             if (existingRtp && existingRtp.status !== StarRtpStatus.VERIFIED) {
                if (existingRtp.fix_evidence_url) {
-                  this.deleteFileOrUrls(existingRtp.fix_evidence_url);
+                  this.storageService.deleteFiles(existingRtp.fix_evidence_url);
                }
                await this.prisma.starRtp.delete({
                   where: { rtp_id: existingRtp.rtp_id },
@@ -1694,7 +1648,7 @@ export class StarService {
       const staffMap = new Map<string, { user_id: string; full_name: string; email: string; staff_id?: string; role?: string }>();
 
       for (const admin of lab.lab_admins) {
-         if (admin.user?.user && admin.user.user.is_active !== false) {
+         if (admin.user.user.is_active !== false) {
             staffMap.set(admin.user.user.user_id, {
                user_id: admin.user.user.user_id,
                full_name: admin.user.user.full_name,
@@ -1824,8 +1778,8 @@ export class StarService {
       const updated = await this.prisma.starRtp.update({
          where: { rtp_id: rtpId },
          data: {
-            issue_description: dto.issue_description !== undefined ? (dto.issue_description?.trim() || null) : rtp.issue_description,
-            corrective_action: dto.corrective_action !== undefined ? (dto.corrective_action?.trim() || null) : rtp.corrective_action,
+            issue_description: dto.issue_description !== undefined ? (dto.issue_description || null) : rtp.issue_description,
+            corrective_action: dto.corrective_action !== undefined ? (dto.corrective_action || null) : rtp.corrective_action,
             responsible_user_id: dto.responsible_user_id !== undefined ? (dto.responsible_user_id || null) : rtp.responsible_user_id,
             target_date: dto.target_date ? new Date(dto.target_date) : rtp.target_date,
          },
@@ -1880,23 +1834,16 @@ export class StarService {
          throw new BadRequestException({ code: 'star_rtp_plan_required' });
       }
 
-      if (!dto.fix_evidence_url) {
-         throw new BadRequestException({ code: 'star_rtp_proof_required' });
-      }
-
-      if (
-         dto.fix_evidence_url !== undefined &&
-         rtp.fix_evidence_url &&
-         rtp.fix_evidence_url !== dto.fix_evidence_url
-      ) {
-         this.deleteFileOrUrls(rtp.fix_evidence_url);
+      // CompleteRtpDto requires fix_evidence_url
+      if (rtp.fix_evidence_url && rtp.fix_evidence_url !== dto.fix_evidence_url) {
+         this.storageService.deleteFiles(rtp.fix_evidence_url);
       }
 
       const updated = await this.prisma.starRtp.update({
          where: { rtp_id: rtpId },
          data: {
             completion_date: new Date(dto.completion_date),
-            fix_evidence_url: dto.fix_evidence_url !== undefined ? dto.fix_evidence_url : null,
+            fix_evidence_url: dto.fix_evidence_url,
             completion_remark: dto.completion_remark !== undefined ? dto.completion_remark : null,
             status: StarRtpStatus.COMPLETED,
          },
@@ -2242,7 +2189,7 @@ export class StarService {
          const totalOriginal = elementItems.length || element.total_original_list;
 
          const elementResponses = responses.filter(
-            (r) => r.checklist_item?.element_id === element.element_id
+            (r) => r.checklist_item.element_id === element.element_id
          );
 
          const numOfNa = elementResponses.filter((r) => r.audit_response === 'N/A').length;
@@ -2381,8 +2328,8 @@ export class StarService {
                lab_id: lab.lab_id,
                lab_name: lab.lab_name,
                location: lab.location,
-               faculty_name: lab.faculty?.faculty_name || '',
-               department_name: lab.department?.department_name || '',
+               faculty_name: lab.faculty.faculty_name || '',
+               department_name: lab.department.department_name || '',
             },
             available_cycles: allCycles,
             cycle: {
@@ -2630,16 +2577,16 @@ export class StarService {
          },
       });
 
-      const overviewAuditorLabAdmin = verificationAudit?.assigned_auditor?.internal_user?.lab_admins?.find(
-         (la) => la.lab?.faculty_id && la.lab.faculty_id !== lab.faculty_id
-      ) || verificationAudit?.assigned_auditor?.internal_user?.lab_admins?.[0];
+      const overviewAuditorLabAdmin = verificationAudit?.assigned_auditor?.internal_user?.lab_admins.find(
+         (la) => la.lab.faculty_id && la.lab.faculty_id !== lab.faculty_id
+      ) || verificationAudit?.assigned_auditor?.internal_user?.lab_admins[0];
 
       const overviewAuditorFacultyName =
-         overviewAuditorLabAdmin?.lab?.faculty?.faculty_name ||
+         overviewAuditorLabAdmin?.lab.faculty.faculty_name ||
          verificationAudit?.assigned_auditor?.internal_user?.faculty?.faculty_name ||
          '';
       const overviewAuditorDepartmentName =
-         overviewAuditorLabAdmin?.lab?.department?.department_name ||
+         overviewAuditorLabAdmin?.lab.department.department_name ||
          verificationAudit?.assigned_auditor?.internal_user?.department?.department_name ||
          '';
 
@@ -2666,8 +2613,8 @@ export class StarService {
             lab_id: lab.lab_id,
             lab_name: lab.lab_name,
             location: lab.location,
-            faculty_name: lab.faculty?.faculty_name || '',
-            department_name: lab.department?.department_name || '',
+            faculty_name: lab.faculty.faculty_name || '',
+            department_name: lab.department.department_name || '',
          },
          available_cycles: allCycles,
          cycle: {
@@ -2849,7 +2796,7 @@ export class StarService {
             });
             if (existingRtp && existingRtp.status !== StarRtpStatus.VERIFIED) {
                if (existingRtp.fix_evidence_url) {
-                  this.deleteFileOrUrls(existingRtp.fix_evidence_url);
+                  this.storageService.deleteFiles(existingRtp.fix_evidence_url);
                }
                await this.prisma.starRtp.delete({
                   where: { rtp_id: existingRtp.rtp_id },
@@ -2878,7 +2825,7 @@ export class StarService {
       }
 
       // Submission Guardrail: Submitting Self-Audit requires Stage 01 (Safety Compliance) to have 0 open violations
-      if (overview.cycle?.audit_cycle_id) {
+      if (overview.cycle.audit_cycle_id) {
          const openScRtps = await this.prisma.starRtp.count({
             where: {
                audit_cycle_id: overview.cycle.audit_cycle_id,
@@ -2912,7 +2859,7 @@ export class StarService {
          },
       });
 
-      if (overview.cycle?.audit_cycle_id) {
+      if (overview.cycle.audit_cycle_id) {
          // Check if there are any unverified RTPs in the cycle
          const unverifiedRtpsCount = await this.prisma.starRtp.count({
             where: {
@@ -3037,8 +2984,8 @@ export class StarService {
                lab_id: lab.lab_id,
                lab_name: lab.lab_name,
                location: lab.location,
-               faculty_name: lab.faculty?.faculty_name || '',
-               department_name: lab.department?.department_name || '',
+               faculty_name: lab.faculty.faculty_name || '',
+               department_name: lab.department.department_name || '',
             },
             available_cycles: allCycles,
             cycle: {
@@ -3338,7 +3285,7 @@ export class StarService {
       });
 
       const formatScoreList = (scores: any[]) =>
-         (scores || []).map((s) => ({
+         scores.map((s) => ({
             element_score_id: s.element_score_id,
             element_id: s.element_id,
             element_code: s.element?.element_code || s.element_code || '',
@@ -3381,8 +3328,8 @@ export class StarService {
             lab_id: lab.lab_id,
             lab_name: lab.lab_name,
             location: lab.location,
-            faculty_name: lab.faculty?.faculty_name || '',
-            department_name: lab.department?.department_name || '',
+            faculty_name: lab.faculty.faculty_name || '',
+            department_name: lab.department.department_name || '',
          },
          available_cycles: allCycles,
          cycle: {
@@ -3397,7 +3344,7 @@ export class StarService {
             reaudit_stage: cycle.reaudit_stage || null,
             reaudit_requested_by: cycle.reaudit_requested_by || null,
             reaudit_requester_name: (cycle as any).reaudit_requester?.full_name || null,
-            started_at: cycle.started_at || null,
+            started_at: cycle.started_at,
             completed_at: cycle.completed_at || null,
          },
          self_audit: {
@@ -3584,7 +3531,7 @@ export class StarService {
          });
          if (existingRtp) {
             if (existingRtp.fix_evidence_url) {
-               this.deleteFileOrUrls(existingRtp.fix_evidence_url);
+               this.storageService.deleteFiles(existingRtp.fix_evidence_url);
             }
             await this.prisma.starRtp.delete({
                where: { rtp_id: existingRtp.rtp_id },
@@ -3616,7 +3563,7 @@ export class StarService {
          throw new BadRequestException({ code: 'star_verification_incomplete', params: { count: overview.summary.unanswered_count } });
       }
 
-      if (!overview.verification_audit?.audit_id || !overview.cycle?.audit_cycle_id) {
+      if (!overview.verification_audit.audit_id || !overview.cycle.audit_cycle_id) {
          throw new BadRequestException({ code: 'star_cycle_not_initiated' });
       }
       const auditId = overview.verification_audit.audit_id;
@@ -3656,14 +3603,6 @@ export class StarService {
     * increments current_attempt, and records reaudit_reason, reaudit_requested_by, reaudit_requested_at, and reaudit_stage.
     */
    async requestReaudit(user: any, body: RequestReauditDto) {
-      if (!body.lab_id) {
-         throw new BadRequestException({ code: 'required_field_missing' });
-      }
-
-      if (!body.reaudit_reason || !body.reaudit_reason.trim()) {
-         throw new BadRequestException({ code: 'star_reaudit_reason_required' });
-      }
-
       const targetYear = body.cycle_year || new Date().getFullYear();
 
       const cycle = await this.prisma.labAuditCycle.findUnique({
@@ -3700,7 +3639,7 @@ export class StarService {
 
       const cycleId = cycle.audit_cycle_id;
       const currentAttempt = cycle.current_attempt;
-      const reauditReason = body.reaudit_reason.trim();
+      const reauditReason = body.reaudit_reason; // trimmed by RequestReauditDto
       const currentStage = cycle.current_stage;
 
       await this.prisma.$transaction(async (tx) => {
@@ -3726,7 +3665,7 @@ export class StarService {
 
          const scRespMap = new Map<string, any>();
          for (const r of scResponses) {
-            const itemId = r.sc_item?.sc_id || r.sc_item_id;
+            const itemId = r.sc_item.sc_id || r.sc_item_id;
             if (itemId) scRespMap.set(itemId, r);
          }
 
@@ -3764,8 +3703,8 @@ export class StarService {
          const selfAudit = cycle.audits.find((a) => a.stage === AuditStage.SELF_AUDIT);
          const saSnapshot = (selfAudit?.responses || []).map((r) => ({
             checklist_item_id: r.checklist_item_id,
-            item_number: r.checklist_item?.item_number || '',
-            checklist_item: r.checklist_item?.checklist_item || '',
+            item_number: r.checklist_item.item_number || '',
+            checklist_item: r.checklist_item.checklist_item || '',
             response: r.audit_response,
             evidence_url: r.audit_evidence_url,
             remark: r.remark,
@@ -3795,8 +3734,8 @@ export class StarService {
                const vr = verificationResponseMap.get(sr.checklist_item_id);
                return {
                   checklist_item_id: sr.checklist_item_id,
-                  item_number: sr.checklist_item?.item_number || '',
-                  checklist_item: sr.checklist_item?.checklist_item || '',
+                  item_number: sr.checklist_item.item_number || '',
+                  checklist_item: sr.checklist_item.checklist_item || '',
                   self_response: {
                      audit_response: sr.audit_response || null,
                      audit_evidence_url: sr.audit_evidence_url || null,
@@ -3818,7 +3757,7 @@ export class StarService {
          }
 
          // 4. Scores Snapshot
-         const scoresToSnapshot = (verificationAudit?.element_scores?.length ? verificationAudit.element_scores : selfAudit?.element_scores) || [];
+         const scoresToSnapshot = (verificationAudit?.element_scores.length ? verificationAudit.element_scores : selfAudit?.element_scores) || [];
 
          // 5. All RTPs for this cycle
          const cycleRtps = await tx.starRtp.findMany({
@@ -3846,7 +3785,7 @@ export class StarService {
          // 6. Calculate Star Rating if available
          let attemptStarRating: number | null = null;
          if (scoresToSnapshot.length > 0) {
-            const totalScore = scoresToSnapshot.reduce((acc, curr) => acc + Number(curr.contribution_rating || 0), 0);
+            const totalScore = scoresToSnapshot.reduce((acc, curr) => acc + Number(curr.contribution_rating), 0);
             attemptStarRating = Math.round(totalScore * 100) / 100;
          }
 
@@ -4014,17 +3953,17 @@ export class StarService {
       const eligible = users
          .map((u) => {
             const isLabAdmin =
-               u.role?.role_name === 'LAB_ADMIN' ||
+               u.role.role_name === 'LAB_ADMIN' ||
                Boolean(u.internal_user?.lab_admins && u.internal_user.lab_admins.length > 0);
             if (!isLabAdmin) return null;
 
             // Check conflict of interest: candidate is not a lab admin for this target lab
-            const isTargetLabAdmin = u.internal_user?.lab_admins?.some((la) => la.lab_id === labId);
+            const isTargetLabAdmin = u.internal_user?.lab_admins.some((la) => la.lab_id === labId);
             if (isTargetLabAdmin) return null;
 
             // Check if user administers lab(s) outside the target lab's faculty
-            const managedOutsideLab = u.internal_user?.lab_admins?.find(
-               (la) => la.lab?.faculty_id && la.lab.faculty_id !== lab.faculty_id
+            const managedOutsideLab = u.internal_user?.lab_admins.find(
+               (la) => la.lab.faculty_id && la.lab.faculty_id !== lab.faculty_id
             );
             const isInternalFacultyOutside =
                u.internal_user?.faculty_id && u.internal_user.faculty_id !== lab.faculty_id;
@@ -4033,13 +3972,13 @@ export class StarService {
                return null;
             }
 
-            const facultyId = managedOutsideLab?.lab?.faculty_id || u.internal_user?.faculty_id || '';
+            const facultyId = managedOutsideLab?.lab.faculty_id || u.internal_user?.faculty_id || '';
             const facultyName =
-               managedOutsideLab?.lab?.faculty?.faculty_name ||
+               managedOutsideLab?.lab.faculty.faculty_name ||
                u.internal_user?.faculty?.faculty_name ||
                'Cross-Faculty';
             const departmentName =
-               managedOutsideLab?.lab?.department?.department_name ||
+               managedOutsideLab?.lab.department.department_name ||
                u.internal_user?.department?.department_name ||
                '';
 
@@ -4074,7 +4013,7 @@ export class StarService {
             },
          },
       });
-      const answeredCount = existingVa?.responses?.length || 0;
+      const answeredCount = existingVa?.responses.length || 0;
       const isSubmitted = existingVa?.status === StarAuditStatus.SUBMITTED;
 
       return {
@@ -4082,8 +4021,8 @@ export class StarService {
             lab_id: lab.lab_id,
             lab_name: lab.lab_name,
             faculty_id: lab.faculty_id,
-            faculty_name: lab.faculty?.faculty_name || '',
-            department_name: lab.department?.department_name || '',
+            faculty_name: lab.faculty.faculty_name || '',
+            department_name: lab.department.department_name || '',
          },
          auditors: eligible,
          current_assigned_auditor_id: existingVa?.assigned_auditor_id || null,
@@ -4159,7 +4098,7 @@ export class StarService {
             // Delete draft evidence files
             for (const r of existingAudit.responses) {
                if (r.audit_evidence_url) {
-                  this.deleteFileOrUrls(r.audit_evidence_url);
+                  this.storageService.deleteFiles(r.audit_evidence_url);
                }
             }
             await this.prisma.starAuditResponse.deleteMany({
@@ -4219,19 +4158,19 @@ export class StarService {
       }
 
       const isLabAdmin =
-         auditorUser.role?.role_name === 'LAB_ADMIN' ||
-         Boolean(auditorUser.internal_user.lab_admins && auditorUser.internal_user.lab_admins.length > 0);
+         auditorUser.role.role_name === 'LAB_ADMIN' ||
+         auditorUser.internal_user.lab_admins.length > 0;
       if (!isLabAdmin) {
          throw new BadRequestException({ code: 'star_auditor_not_lab_admin' });
       }
 
-      const isTargetLabAdmin = auditorUser.internal_user.lab_admins?.some((la) => la.lab_id === labId);
+      const isTargetLabAdmin = auditorUser.internal_user.lab_admins.some((la) => la.lab_id === labId);
       if (isTargetLabAdmin) {
          throw new BadRequestException({ code: 'star_auditor_conflict_of_interest' });
       }
 
-      const managedOutsideLab = auditorUser.internal_user.lab_admins?.find(
-         (la) => la.lab?.faculty_id && la.lab.faculty_id !== lab.faculty_id
+      const managedOutsideLab = auditorUser.internal_user.lab_admins.find(
+         (la) => la.lab.faculty_id && la.lab.faculty_id !== lab.faculty_id
       );
       const isInternalFacultyOutside =
          auditorUser.internal_user.faculty_id &&
@@ -4245,7 +4184,7 @@ export class StarService {
       if (existingAudit && existingAudit.assigned_auditor_id && existingAudit.assigned_auditor_id !== auditorUser.user_id) {
          for (const r of existingAudit.responses) {
             if (r.audit_evidence_url) {
-               this.deleteFileOrUrls(r.audit_evidence_url);
+               this.storageService.deleteFiles(r.audit_evidence_url);
             }
          }
          await this.prisma.starAuditResponse.deleteMany({
@@ -4310,12 +4249,12 @@ export class StarService {
       }
 
       const auditorFacultyName =
-         managedOutsideLab?.lab?.faculty?.faculty_name ||
-         auditorUser.internal_user?.faculty?.faculty_name ||
+         managedOutsideLab?.lab.faculty.faculty_name ||
+         auditorUser.internal_user.faculty?.faculty_name ||
          '';
       const auditorDepartmentName =
-         managedOutsideLab?.lab?.department?.department_name ||
-         auditorUser.internal_user?.department?.department_name ||
+         managedOutsideLab?.lab.department.department_name ||
+         auditorUser.internal_user.department?.department_name ||
          '';
 
       return {
@@ -4401,8 +4340,8 @@ export class StarService {
 
       return uniqueAudits.map((a) => {
          const lab = a.audit_cycle.lab;
-         const unverifiedRtps = a.audit_cycle.rtps || [];
-         const selfAudit = a.audit_cycle.audits?.[0] || null;
+         const unverifiedRtps = a.audit_cycle.rtps;
+         const selfAudit = a.audit_cycle.audits[0] || null;
          const isSelfAuditSubmitted = selfAudit?.status === StarAuditStatus.SUBMITTED;
          const hasUnverifiedRtps = unverifiedRtps.length > 0;
          const isVerificationReady = isSelfAuditSubmitted && !hasUnverifiedRtps && a.audit_cycle.current_stage === AuditStage.VERIFICATION_AUDIT;
@@ -4441,8 +4380,8 @@ export class StarService {
                lab_id: lab.lab_id,
                lab_name: lab.lab_name,
                location: lab.location,
-               faculty_name: lab.faculty?.faculty_name || '',
-               department_name: lab.department?.department_name || '',
+               faculty_name: lab.faculty.faculty_name || '',
+               department_name: lab.department.department_name || '',
             },
          };
       });

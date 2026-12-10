@@ -35,6 +35,7 @@ import { SaveVerificationAuditDraftDto } from './dto/save-verification-audit-dra
 import { SubmitVerificationAuditDto } from './dto/submit-verification-audit.dto';
 import { RequestReauditDto } from './dto/request-reaudit.dto';
 import { RecordCommitteeDecisionDto } from './dto/record-committee-decision.dto';
+import { InitiateCycleDto } from './dto/initiate-cycle.dto';
 
 const uploadEvidenceOptions = {
    storage: diskStorage({
@@ -236,9 +237,9 @@ export class StarController {
    async initiateAuditCycle(
       @Req() req: any,
       @Param('labId') labId: string,
-      @Body() body?: { year?: number }
+      @Body() body: InitiateCycleDto
    ) {
-      return this.starService.initiateAuditCycle(req.user, labId, body?.year);
+      return this.starService.initiateAuditCycle(req.user, labId, body.year);
    }
 
    @Get('labs/:labId/history')

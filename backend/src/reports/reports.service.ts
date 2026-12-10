@@ -14,6 +14,18 @@ export class ReportsService {
    /**
     * Resolve the user's role-based laboratory and faculty scope.
     */
+   // Turns the report's date_from and date_to (already checked as dates by the query DTO)
+   // into a range covering both whole days
+   private getDateRange(dto: { date_from: string; date_to: string }) {
+      const fromDate = new Date(`${dto.date_from}T00:00:00.000Z`);
+      const toDate = new Date(`${dto.date_to}T23:59:59.999Z`);
+
+      if (fromDate > toDate) {
+         throw new BadRequestException({ code: 'start_date_after_end_date' });
+      }
+      return { fromDate, toDate };
+   }
+
    private async resolveUserScope(user: any) {
       if (user.role === 'SUPER_ADMIN') {
          return {
@@ -168,9 +180,7 @@ export class ReportsService {
 
       const facultyMap = new Map<string, string>();
       laboratories.forEach((l) => {
-         if (l.faculty) {
-            facultyMap.set(l.faculty.faculty_id, l.faculty.faculty_name);
-         }
+         facultyMap.set(l.faculty.faculty_id, l.faculty.faculty_name);
       });
 
       const faculties = Array.from(facultyMap.entries()).map(([id, name]) => ({
@@ -208,17 +218,7 @@ export class ReportsService {
    async getBookingReport(user: any, dto: GetBookingReportDto) {
       const scope = await this.resolveUserScope(user);
 
-      // Validate date inputs
-      const fromDate = new Date(`${dto.date_from}T00:00:00.000Z`);
-      const toDate = new Date(`${dto.date_to}T23:59:59.999Z`);
-
-      if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
-         throw new BadRequestException({ code: 'invalid_date_range' });
-      }
-
-      if (fromDate > toDate) {
-         throw new BadRequestException({ code: 'start_date_after_end_date' });
-      }
+      const { fromDate, toDate } = this.getDateRange(dto);
 
       // Build database query conditions
       const where: any = {
@@ -396,7 +396,7 @@ let rankingData: { name: string; count: number }[] = [];
 if (showLabBreakdown) {
    const labCounts = new Map<string, number>();
    bookings.forEach((b) => {
-      const labName = b.equipment?.lab?.lab_name || 'Unknown Lab';
+      const labName = b.equipment.lab.lab_name || 'Unknown Lab';
       labCounts.set(labName, (labCounts.get(labName) || 0) + 1);
    });
 
@@ -407,7 +407,7 @@ if (showLabBreakdown) {
 } else {
    const eqCounts = new Map<string, number>();
    bookings.forEach((b) => {
-      const eqName = b.equipment?.equipment_name || 'Unknown Equipment';
+      const eqName = b.equipment.equipment_name || 'Unknown Equipment';
       eqCounts.set(eqName, (eqCounts.get(eqName) || 0) + 1);
    });
 
@@ -449,7 +449,7 @@ bookings.forEach((b) => {
          month: 'short',
          year: 'numeric',
       });
-      const costNum = Number(b.cost ?? 0);
+      const costNum = Number(b.cost);
       const monthData = monthlyRevenueMap.get(monthKey);
       if (monthData) {
          if (b.booking_method === 'CREDIT') {
@@ -515,10 +515,10 @@ const paymentMethodData = [
       date: formattedDate,
       raw_date: b.date,
       time: `${formatTime(startTime)} - ${formatTime(endTime)}`,
-      laboratory: b.equipment?.lab?.lab_name || '—',
-      equipment: b.equipment?.equipment_name || '—',
-      user: b.user?.full_name || b.user?.email || '—',
-      user_email: b.user?.email || '',
+      laboratory: b.equipment.lab.lab_name || '—',
+      equipment: b.equipment.equipment_name || '—',
+      user: b.user.full_name || b.user.email || '—',
+      user_email: b.user.email || '',
       hours: Number(durationHours.toFixed(1)),
       cost: Number(b.cost),
       method: b.booking_method,
@@ -580,17 +580,7 @@ return {
    async getEquipmentOverviewReport(user: any, dto: GetEquipmentReportDto) {
       const scope = await this.resolveUserScope(user);
 
-      // Validate date inputs
-      const fromDate = new Date(`${dto.date_from}T00:00:00.000Z`);
-      const toDate = new Date(`${dto.date_to}T23:59:59.999Z`);
-
-      if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
-         throw new BadRequestException({ code: 'invalid_date_range' });
-      }
-
-      if (fromDate > toDate) {
-         throw new BadRequestException({ code: 'start_date_after_end_date' });
-      }
+      const { fromDate, toDate } = this.getDateRange(dto);
 
       // Build equipment query conditions
       const equipmentWhere: any = {};
@@ -727,7 +717,7 @@ return {
             equipment_id: eq.equipment_id,
             equipment_name: eq.equipment_name,
             tag_number: eq.tag_number,
-            laboratory: eq.lab?.lab_name || '—',
+            laboratory: eq.lab.lab_name || '—',
             status: eq.status, // ACTIVE, MAINTENANCE, CALIBRATION, IN_BREAKDOWN
             charging_type: isSample ? 'SAMPLE' : 'TIME',
             charging_type_label: isSample ? 'Per Sample' : 'Per Hour',
@@ -817,17 +807,7 @@ return {
    async getEquipmentUsageLogsReport(user: any, dto: GetEquipmentReportDto) {
       const scope = await this.resolveUserScope(user);
 
-      // Validate date inputs
-      const fromDate = new Date(`${dto.date_from}T00:00:00.000Z`);
-      const toDate = new Date(`${dto.date_to}T23:59:59.999Z`);
-
-      if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
-         throw new BadRequestException({ code: 'invalid_date_range' });
-      }
-
-      if (fromDate > toDate) {
-         throw new BadRequestException({ code: 'start_date_after_end_date' });
-      }
+      const { fromDate, toDate } = this.getDateRange(dto);
 
       // Build query conditions (COMPLETED bookings only)
       const where: any = {
@@ -999,7 +979,7 @@ return {
          }
 
          // User type bucket
-         const role = b.user?.role?.role_name;
+         const role = b.user.role.role_name;
          if (role === 'UG_STUDENT') userTypeCounts.UG_STUDENT++;
          else if (role === 'PG_COURSEWORK_STUDENT') userTypeCounts.PG_COURSEWORK_STUDENT++;
          else if (role === 'PG_RESEARCH_STUDENT') userTypeCounts.PG_RESEARCH_STUDENT++;
@@ -1017,10 +997,10 @@ return {
             date: formattedDate,
             raw_date: b.date,
             time: `${formatTime(startTime)} - ${formatTime(endTime)}`,
-            laboratory: b.equipment?.lab?.lab_name || '—',
-            equipment: b.equipment?.equipment_name || '—',
-            user: b.user?.full_name || b.user?.email || '—',
-            user_email: b.user?.email || '',
+            laboratory: b.equipment.lab.lab_name || '—',
+            equipment: b.equipment.equipment_name || '—',
+            user: b.user.full_name || b.user.email || '—',
+            user_email: b.user.email || '',
             hours: Number(durationHours.toFixed(1)),
          };
       });
@@ -1100,17 +1080,7 @@ return {
    async getEquipmentMaintenanceHistoryReport(user: any, dto: GetEquipmentReportDto) {
       const scope = await this.resolveUserScope(user);
 
-      // Validate date inputs
-      const fromDate = new Date(`${dto.date_from}T00:00:00.000Z`);
-      const toDate = new Date(`${dto.date_to}T23:59:59.999Z`);
-
-      if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
-         throw new BadRequestException({ code: 'invalid_date_range' });
-      }
-
-      if (fromDate > toDate) {
-         throw new BadRequestException({ code: 'start_date_after_end_date' });
-      }
+      const { fromDate, toDate } = this.getDateRange(dto);
 
       // Build query conditions
       const where: any = {
@@ -1220,13 +1190,13 @@ return {
             typeCounts[typeUpper] += 1;
          }
 
-         const equipName = m.equipment?.equipment_name || 'Unknown Equipment';
+         const equipName = m.equipment.equipment_name || 'Unknown Equipment';
          equipmentCountsMap.set(equipName, (equipmentCountsMap.get(equipName) || 0) + 1);
 
          return {
             maintenance_id: m.maintenance_id,
             date: m.date.toISOString().split('T')[0],
-            laboratory: m.equipment?.lab?.lab_name || '—',
+            laboratory: m.equipment.lab.lab_name || '—',
             equipment: equipName,
             type: m.type,
             performed_by: m.performed_by || '—',
@@ -1291,17 +1261,7 @@ return {
    async getEquipmentCalibrationHistoryReport(user: any, dto: GetEquipmentReportDto) {
       const scope = await this.resolveUserScope(user);
 
-      // Validate date inputs
-      const fromDate = new Date(`${dto.date_from}T00:00:00.000Z`);
-      const toDate = new Date(`${dto.date_to}T23:59:59.999Z`);
-
-      if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
-         throw new BadRequestException({ code: 'invalid_date_range' });
-      }
-
-      if (fromDate > toDate) {
-         throw new BadRequestException({ code: 'start_date_after_end_date' });
-      }
+      const { fromDate, toDate } = this.getDateRange(dto);
 
       // Build query conditions
       const where: any = {
@@ -1433,8 +1393,8 @@ return {
          if (!latestRecordByEquipment.has(c.equipment_id)) {
             latestRecordByEquipment.set(c.equipment_id, {
                equipment_id: c.equipment_id,
-               equipment_name: c.equipment?.equipment_name || 'Unknown Equipment',
-               laboratory: c.equipment?.lab?.lab_name || '—',
+               equipment_name: c.equipment.equipment_name || 'Unknown Equipment',
+               laboratory: c.equipment.lab.lab_name || '—',
                next_calibration: c.next_calibration.toISOString().split('T')[0],
                next_calibration_raw: c.next_calibration,
                most_recent_calibration: c.date.toISOString().split('T')[0],
@@ -1448,8 +1408,8 @@ return {
          return {
             calibration_id: c.calibration_id,
             date: c.date.toISOString().split('T')[0],
-            laboratory: c.equipment?.lab?.lab_name || '—',
-            equipment: c.equipment?.equipment_name || 'Unknown Equipment',
+            laboratory: c.equipment.lab.lab_name || '—',
+            equipment: c.equipment.equipment_name || 'Unknown Equipment',
             calibrated_by: c.calibrated_by || '—',
             certificate_no: c.certificate_no || '—',
             next_calibration: c.next_calibration.toISOString().split('T')[0],
@@ -1537,16 +1497,7 @@ return {
    async getEquipmentBreakdownHistoryReport(user: any, dto: GetEquipmentReportDto) {
       const scope = await this.resolveUserScope(user);
 
-      const fromDate = new Date(`${dto.date_from}T00:00:00.000Z`);
-      const toDate = new Date(`${dto.date_to}T23:59:59.999Z`);
-
-      if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
-         throw new BadRequestException({ code: 'invalid_date_range' });
-      }
-
-      if (fromDate > toDate) {
-         throw new BadRequestException({ code: 'start_date_after_end_date' });
-      }
+      const { fromDate, toDate } = this.getDateRange(dto);
 
       const where: any = {
          date_reported: {
@@ -1647,7 +1598,7 @@ return {
             monthlyMap.set(mKey, (monthlyMap.get(mKey) || 0) + 1);
          }
 
-         const isResolved = b.status?.toUpperCase() === 'RESOLVED';
+         const isResolved = b.status.toUpperCase() === 'RESOLVED';
          const statusKey = isResolved ? 'RESOLVED' : 'ONGOING';
          const statusLabel = isResolved ? 'Resolved' : 'Ongoing';
 
@@ -1660,7 +1611,7 @@ return {
          }
 
          // Equipment breakdown counts
-         const eqName = b.equipment?.equipment_name || 'Unknown Equipment';
+         const eqName = b.equipment.equipment_name || 'Unknown Equipment';
          if (!equipmentMap.has(b.equipment_id)) {
             equipmentMap.set(b.equipment_id, {
                equipment: eqName,
@@ -1686,7 +1637,7 @@ return {
          return {
             breakdown_id: b.breakdown_id,
             date_reported: b.date_reported.toISOString().split('T')[0],
-            laboratory: b.equipment?.lab?.lab_name || '—',
+            laboratory: b.equipment.lab.lab_name || '—',
             equipment: eqName,
             issue: b.issue,
             action_taken: b.action_taken || '—',
@@ -1770,16 +1721,7 @@ return {
          throw new ForbiddenException({ code: 'credit_report_lab_admin_denied' });
       }
 
-      const fromDate = new Date(`${dto.date_from}T00:00:00.000Z`);
-      const toDate = new Date(`${dto.date_to}T23:59:59.999Z`);
-
-      if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
-         throw new BadRequestException({ code: 'invalid_date_range' });
-      }
-
-      if (fromDate > toDate) {
-         throw new BadRequestException({ code: 'start_date_after_end_date' });
-      }
+      const { fromDate, toDate } = this.getDateRange(dto);
 
       let targetFacultyId: string | undefined = undefined;
       if (scope.isPtjAdmin) {
@@ -1853,7 +1795,7 @@ return {
       const processedCreditBookingIds = new Set<string>();
 
       deductionTransactions.forEach((tx) => {
-         const amountNum = Number(tx.amount ?? 0);
+         const amountNum = Number(tx.amount);
          totalCreditConsumed += amountNum;
 
          if (tx.booking_id) {
@@ -1872,7 +1814,7 @@ return {
             monthData.total += amountNum;
          }
 
-         const roleName = tx.user?.role?.role_name || '';
+         const roleName = tx.user.role.role_name || '';
          if (roleName === 'UG_STUDENT') {
             userTypeUsageMap.UG_STUDENT += amountNum;
          } else if (roleName === 'PG_COURSEWORK_STUDENT') {
@@ -1922,7 +1864,7 @@ return {
 
       fallbackCreditBookings.forEach((b) => {
          if (processedCreditBookingIds.has(b.booking_id)) return;
-         const costNum = Number(b.cost ?? 0);
+         const costNum = Number(b.cost);
          totalCreditConsumed += costNum;
 
          const bDate = new Date(b.approved_at ?? b.date);
@@ -1937,7 +1879,7 @@ return {
             monthData.total += costNum;
          }
 
-         const roleName = b.user?.role?.role_name || '';
+         const roleName = b.user.role.role_name || '';
          if (roleName === 'UG_STUDENT') {
             userTypeUsageMap.UG_STUDENT += costNum;
          } else if (roleName === 'PG_COURSEWORK_STUDENT') {
@@ -1978,7 +1920,7 @@ return {
       });
 
       paymentProofBookings.forEach((b) => {
-         const costNum = Number(b.cost ?? 0);
+         const costNum = Number(b.cost);
          totalPaymentRevenue += costNum;
 
          const bDate = new Date(b.approved_at ?? b.date);
@@ -2024,7 +1966,7 @@ return {
          },
       });
 
-      let totalCreditGranted = topUpTransactions.reduce((acc, tx) => acc + Number(tx.amount ?? 0), 0);
+      let totalCreditGranted = topUpTransactions.reduce((acc, tx) => acc + Number(tx.amount), 0);
 
       const userTypeGrantedMap: Record<string, number> = {
          UG_STUDENT: 0,
@@ -2035,8 +1977,8 @@ return {
       };
 
       topUpTransactions.forEach((tx) => {
-         const amountNum = Number(tx.amount ?? 0);
-         const roleName = tx.user?.role?.role_name || '';
+         const amountNum = Number(tx.amount);
+         const roleName = tx.user.role.role_name || '';
          if (roleName === 'UG_STUDENT') {
             userTypeGrantedMap.UG_STUDENT += amountNum;
          } else if (roleName === 'PG_COURSEWORK_STUDENT') {
@@ -2073,12 +2015,12 @@ return {
             },
          });
          totalCreditGranted = approvedApps.reduce(
-            (acc, a) => acc + Number(a.approved_amount ?? a.requested_amount ?? 0),
+            (acc, a) => acc + Number(a.approved_amount ?? a.requested_amount),
             0,
          );
          approvedApps.forEach((app) => {
-            const amountNum = Number(app.approved_amount ?? app.requested_amount ?? 0);
-            const roleName = app.user?.role?.role_name || '';
+            const amountNum = Number(app.approved_amount ?? app.requested_amount);
+            const roleName = app.user.role.role_name || '';
             if (roleName === 'UG_STUDENT') {
                userTypeGrantedMap.UG_STUDENT += amountNum;
             } else if (roleName === 'PG_COURSEWORK_STUDENT') {
@@ -2105,7 +2047,7 @@ return {
          expiredWhere.user = { internal_user: { is: { faculty_id: targetFacultyId } } };
       }
       const expiredTransactions = await this.prisma.creditTransaction.findMany({ where: expiredWhere });
-      let totalCreditExpired = expiredTransactions.reduce((acc, tx) => acc + Number(tx.amount ?? 0), 0);
+      let totalCreditExpired = expiredTransactions.reduce((acc, tx) => acc + Number(tx.amount), 0);
 
       // 4. Query Internal Users Who Have Received Credit for Current User Credit Balances Table
       const userWhere: any = {
@@ -2218,7 +2160,7 @@ return {
             }
          }
 
-         const roleName = u.role?.role_name || '';
+         const roleName = u.role.role_name || '';
          let userCategory = 'Other';
          if (roleName === 'UG_STUDENT') userCategory = 'Undergraduate';
          else if (roleName === 'PG_COURSEWORK_STUDENT') userCategory = 'PG Coursework';
@@ -2519,8 +2461,8 @@ return {
 
                criteriaRatings[ans.question_id] = rating;
 
-               const sec = (ans.question?.section || '').toUpperCase();
-               if (sec === 'OVERALL' || (ans.question?.description || '').toLowerCase().includes('overall')) {
+               const sec = (ans.question.section || '').toUpperCase();
+               if (sec === 'OVERALL' || (ans.question.description || '').toLowerCase().includes('overall')) {
                   overallServiceRating = rating;
                }
 
@@ -2556,7 +2498,7 @@ return {
          return {
             survey_id: r.survey_id,
             booking_id: r.booking_id,
-            laboratory: r.booking?.equipment?.lab?.lab_name || '—',
+            laboratory: r.booking.equipment.lab.lab_name || '—',
             ratings: criteriaRatings,
             average_rating: responseAverage,
          };
@@ -2796,13 +2738,13 @@ return {
          let proposedStarRating: number | null = null;
          if (verificationAudit && verificationAudit.element_scores.length > 0) {
             const sumContribution = verificationAudit.element_scores.reduce(
-               (acc, s) => acc + Number(s.contribution_rating || 0),
+               (acc, s) => acc + Number(s.contribution_rating),
                0
             );
             proposedStarRating = Math.round(sumContribution * 100) / 100;
          } else if (selfAudit && selfAudit.element_scores.length > 0) {
             const sumContribution = selfAudit.element_scores.reduce(
-               (acc, s) => acc + Number(s.contribution_rating || 0),
+               (acc, s) => acc + Number(s.contribution_rating),
                0
             );
             proposedStarRating = Math.round(sumContribution * 100) / 100;
@@ -2819,7 +2761,6 @@ return {
          const prevDecision = latestCompletedCycle?.committee_decision || null;
          const isPrevExpired = Boolean(
             prevDecision &&
-            prevDecision.valid_until &&
             new Date(prevDecision.valid_until) < now
          );
 
@@ -2827,7 +2768,6 @@ return {
          const isCompleted = Boolean(activeCycle?.completed_at && decision);
          const isExpired = Boolean(
             decision &&
-            decision.valid_until &&
             new Date(decision.valid_until) < now
          );
          let currentStatusBadge = 'Not Started';
@@ -2909,9 +2849,9 @@ return {
          // Map Table 3: Corrective Action Plans (RTP)
          const rtpItems = (activeCycle?.rtps || []).map((r) => {
             let refAndSource = 'Audit';
-            if (r.sc_response?.sc_item?.sc_code) {
+            if (r.sc_response?.sc_item.sc_code) {
                refAndSource = r.sc_response.sc_item.sc_code;
-            } else if (r.audit_response?.checklist_item?.item_number) {
+            } else if (r.audit_response?.checklist_item.item_number) {
                refAndSource = r.audit_response.checklist_item.item_number;
             }
             return {
@@ -2951,7 +2891,7 @@ return {
             totalSelfContribution += sContrib;
             totalVerContribution += vContrib;
 
-            const totalOriginal = Number(el.total_original_list || el.checklist_items?.length || 0);
+            const totalOriginal = Number(el.total_original_list || el.checklist_items.length || 0);
 
             return {
                element_code: el.element_code,
@@ -2984,7 +2924,7 @@ return {
             (activeCycle?.sc_responses && activeCycle.sc_responses.length > 0)
          );
          const isChecklistAuditReached = Boolean(
-            selfAudit && (selfAudit.status === StarAuditStatus.SUBMITTED || (selfAudit.responses && selfAudit.responses.length > 0))
+            selfAudit && (selfAudit.status === StarAuditStatus.SUBMITTED || selfAudit.responses.length > 0)
          );
          const isRtpReached = rtpItems.length > 0;
          const isAuditSummaryReached = Boolean(
@@ -2999,8 +2939,8 @@ return {
             lab_profile: {
                lab_id: lab.lab_id,
                lab_name: lab.lab_name,
-               faculty_name: lab.faculty?.faculty_name || '-',
-               department_name: lab.department?.department_name || '-',
+               faculty_name: lab.faculty.faculty_name || '-',
+               department_name: lab.department.department_name || '-',
                location: lab.location || '-',
                cycle_year: cycleYear,
                current_status_badge: currentStatusBadge,
@@ -3013,8 +2953,8 @@ return {
                   ? {
                        cycle_year: latestCompletedCycle!.cycle_year,
                        awarded_rating: Number(prevDecision.awarded_star).toFixed(2),
-                       valid_from: prevDecision.valid_from ? new Date(prevDecision.valid_from).toISOString() : null,
-                       valid_until: prevDecision.valid_until ? new Date(prevDecision.valid_until).toISOString() : null,
+                       valid_from: new Date(prevDecision.valid_from).toISOString(),
+                       valid_until: new Date(prevDecision.valid_until).toISOString(),
                        is_expired: isPrevExpired,
                     }
                   : null,
@@ -3053,8 +2993,8 @@ return {
                valid_until: decision?.valid_until ? new Date(decision.valid_until).toISOString() : null,
                meeting_date: decision?.meeting_date ? new Date(decision.meeting_date).toISOString() : null,
                meeting_minutes: decision?.meeting_minutes || null,
-               recorded_by_name: decision?.recorder?.full_name || null,
-               recorded_by_email: decision?.recorder?.email || null,
+               recorded_by_name: decision?.recorder.full_name || null,
+               recorded_by_email: decision?.recorder.email || null,
                recorded_at: decision?.recorded_at ? new Date(decision.recorded_at).toISOString() : null,
             },
          };
@@ -3107,15 +3047,13 @@ return {
       const isValidAwarded = (decision: (typeof allLiveCycles)[number]['committee_decision']) =>
          Boolean(
             decision &&
-               decision.valid_from &&
-               decision.valid_until &&
                new Date(decision.valid_from) <= now &&
                new Date(decision.valid_until) >= now
          );
 
       // Table records for the selected cycle_year
       const records = labs.map((lab) => {
-         const activeCycle = lab.audit_cycles?.[0] || null;
+         const activeCycle = lab.audit_cycles[0] || null;
          const decision = activeCycle?.committee_decision || null;
          const audits = activeCycle?.audits || [];
          const verAudit = audits.find((a) => a.stage === AuditStage.VERIFICATION_AUDIT);
@@ -3123,16 +3061,16 @@ return {
 
          let proposedRating: number | null = null;
          if (verAudit && verAudit.element_scores.length > 0) {
-            const sum = verAudit.element_scores.reduce((acc, s) => acc + Number(s.contribution_rating || 0), 0);
+            const sum = verAudit.element_scores.reduce((acc, s) => acc + Number(s.contribution_rating), 0);
             proposedRating = Math.round(sum * 100) / 100;
          } else if (selfAud && selfAud.element_scores.length > 0) {
-            const sum = selfAud.element_scores.reduce((acc, s) => acc + Number(s.contribution_rating || 0), 0);
+            const sum = selfAud.element_scores.reduce((acc, s) => acc + Number(s.contribution_rating), 0);
             proposedRating = Math.round(sum * 100) / 100;
          }
 
          const finalAwarded = decision?.awarded_star ? Number(decision.awarded_star) : null;
          const isComp = Boolean(activeCycle?.completed_at && decision);
-         const isExp = Boolean(decision && decision.valid_until && new Date(decision.valid_until) < now);
+         const isExp = Boolean(decision && new Date(decision.valid_until) < now);
 
          const priorCycle = allLiveCycles.find(
             (c) => c.lab_id === lab.lab_id && c.cycle_year < cycleYear && c.committee_decision?.awarded_star !== null && c.committee_decision?.awarded_star !== undefined
@@ -3141,7 +3079,6 @@ return {
          const isPrevExp = Boolean(
             !activeCycle &&
             prevDec &&
-            prevDec.valid_until &&
             new Date(prevDec.valid_until) < now
          );
 
@@ -3175,7 +3112,7 @@ return {
             lab_id: lab.lab_id,
             lab_name: lab.lab_name,
             faculty_id: lab.faculty_id,
-            faculty_name: lab.faculty?.faculty_name || '-',
+            faculty_name: lab.faculty.faculty_name || '-',
             cycle_year: cycleYear,
             current_stage_status: currentStageStatus,
             proposed_rating: proposedRating !== null ? proposedRating.toFixed(2) : '-',

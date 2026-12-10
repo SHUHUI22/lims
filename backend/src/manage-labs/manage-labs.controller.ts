@@ -18,6 +18,7 @@ import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { ManageLabsService } from './manage-labs.service';
 import { AssignLabAdminDto } from './dto/assign-lab-admin.dto';
+import { CreateLabDto, UpdateLabDto } from './dto/lab.dto';
 
 @Controller('manage-labs')
 export class ManageLabsController {
@@ -58,31 +59,14 @@ export class ManageLabsController {
    @Post()
    @UseGuards(AuthGuard('jwt'), RolesGuard)
    @Roles('SUPER_ADMIN')
-   createLab(
-      @Body()
-      body: {
-         faculty_id: string;
-         department_id: string;
-         lab_name: string;
-         location: string;
-      }
-   ) {
+   createLab(@Body() body: CreateLabDto) {
       return this.manageLabsService.createLab(body);
    }
 
    @Patch(':labId')
    @UseGuards(AuthGuard('jwt'), RolesGuard)
    @Roles('SUPER_ADMIN')
-   updateLab(
-      @Param('labId', ParseUUIDPipe) labId: string,
-      @Body()
-      body: {
-         faculty_id?: string;
-         department_id?: string;
-         lab_name?: string;
-         location?: string;
-      }
-   ) {
+   updateLab(@Param('labId', ParseUUIDPipe) labId: string, @Body() body: UpdateLabDto) {
       return this.manageLabsService.updateLab(labId, body);
    }
 
@@ -102,20 +86,14 @@ export class ManageLabsController {
    @Post(':labId/admins')
    @UseGuards(AuthGuard('jwt'), RolesGuard)
    @Roles('SUPER_ADMIN')
-   assignAdmin(
-      @Param('labId', ParseUUIDPipe) labId: string,
-      @Body() body: AssignLabAdminDto
-   ) {
+   assignAdmin(@Param('labId', ParseUUIDPipe) labId: string, @Body() body: AssignLabAdminDto) {
       return this.manageLabsService.assignLabAdmin(labId, body.user_id);
    }
 
    @Delete(':labId/admins/:userId')
    @UseGuards(AuthGuard('jwt'), RolesGuard)
    @Roles('SUPER_ADMIN')
-   unassignAdmin(
-      @Param('labId', ParseUUIDPipe) labId: string,
-      @Param('userId') userId: string
-   ) {
+   unassignAdmin(@Param('labId', ParseUUIDPipe) labId: string, @Param('userId') userId: string) {
       return this.manageLabsService.unassignLabAdmin(labId, userId);
    }
 }

@@ -18,6 +18,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { mkdirSync } from 'fs';
 import { extname, join } from 'path';
+import { CalibrationRecordDto } from './dto/history-records.dto';
 
 const uploadInterceptorOptions = {
    storage: diskStorage({
@@ -48,7 +49,7 @@ export class CalibrationController {
    @UseInterceptors(FileInterceptor('file', uploadInterceptorOptions))
    createRecord(
       @Param('equipmentId', ParseUUIDPipe) equipmentId: string,
-      @Body() body: any,
+      @Body() body: CalibrationRecordDto,
       @UploadedFile() file?: any
    ) {
       return this.service.createRecord(equipmentId, body, file);
@@ -60,7 +61,7 @@ export class CalibrationController {
    updateRecord(
       @Param('equipmentId', ParseUUIDPipe) equipmentId: string,
       @Param('id', ParseUUIDPipe) id: string,
-      @Body() body: any,
+      @Body() body: CalibrationRecordDto,
       @UploadedFile() file?: any
    ) {
       return this.service.updateRecord(equipmentId, id, body, file);

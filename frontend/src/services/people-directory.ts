@@ -10,15 +10,7 @@ export type InternalUserSearchItem = {
 export const searchInternalUsers = (q = '', limit = 20, offset = 0, labId?: string) => {
    const params = { role: 'INTERNAL', q: q || undefined, limit, offset, labId: labId || undefined };
 
-   return api
-      .get<InternalUserSearchItem[]>('/people-directory', { params })
-      .catch(async (error) => {
-         if (error?.response?.status === 404) {
-            return api.get<InternalUserSearchItem[]>('/directory', { params });
-         }
-
-         throw error;
-      });
+   return api.get<InternalUserSearchItem[]>('/people-directory', { params });
 };
 
 export default {};

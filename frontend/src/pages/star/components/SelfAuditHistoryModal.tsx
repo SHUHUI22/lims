@@ -78,7 +78,7 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
       ) {
          return true;
       }
-      let rawSaList = activeSnapshot?.self_audit_snapshot;
+      let rawSaList = activeSnapshot.self_audit_snapshot;
       if (typeof rawSaList === 'string') {
          try {
             rawSaList = JSON.parse(rawSaList);

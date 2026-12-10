@@ -213,15 +213,6 @@ export default function ResultManagement() {
 
       if (!activeBooking) return;
 
-      // Validation fallback (native browser form validation handles required fields)
-      if (uploadClassification === 'NON_ISO' && !uploadFile) {
-         return;
-      }
-
-      if ((uploadClassification === 'ISO' || uploadClassification === 'INDUSTRIAL') && !uploadRemark.trim()) {
-         return;
-      }
-
       setUploadLoading(true);
       try {
          const formData = new FormData();
@@ -230,7 +221,7 @@ export default function ResultManagement() {
          if (uploadClassification === 'NON_ISO' && uploadFile) {
             formData.append('file', uploadFile);
          }
-         if (uploadRemark.trim()) {
+         if (uploadRemark) {
             formData.append('remark', uploadRemark);
          }
 
@@ -664,7 +655,7 @@ export default function ResultManagement() {
                                                 </span>
                                                 <input
                                                    type="file"
-                                                   required={uploadClassification === 'NON_ISO'}
+                                                   required
                                                    className="absolute inset-0 opacity-0 cursor-pointer"
                                                    onChange={(e) => {
                                                       if (e.target.files && e.target.files.length > 0) {

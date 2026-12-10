@@ -734,7 +734,7 @@ export default function SelfAuditPage() {
                         <span className="text-secondary font-medium text-[11px]">{t('star.common.self_audit_rating', 'Self-Audit Rating')}:</span>
                         <Star size={13} className="text-yellow fill-yellow shrink-0" />
                         <span className="text-amber-950 font-extrabold text-xs">
-                           {data?.summary?.total_contribution?.toFixed(2) || '0.00'}
+                           {data.summary?.total_contribution?.toFixed(2) || '0.00'}
                         </span>
                      </div>
 
@@ -838,7 +838,7 @@ export default function SelfAuditPage() {
                         >
                            <span className="text-secondary font-medium text-[11px]">{t('star.common.self_audit_rating', 'Self-Audit Rating')}:</span>
                            <Star size={13} className="text-yellow fill-yellow shrink-0" />
-                           <span className="text-amber-950 font-extrabold text-xs tabular-nums">{data?.summary?.total_contribution?.toFixed(2) || '0.00'}</span>
+                           <span className="text-amber-950 font-extrabold text-xs tabular-nums">{data.summary?.total_contribution?.toFixed(2) || '0.00'}</span>
                         </div>
                      </div>
 
@@ -1240,8 +1240,8 @@ export default function SelfAuditPage() {
                isOpen={isHistoryModalOpen}
                onClose={() => setIsHistoryModalOpen(false)}
                historySnapshots={historySnapshots}
-               elements={data?.elements}
-               labName={data?.lab?.lab_name}
+               elements={data.elements}
+               labName={data.lab?.lab_name}
             />
          )}
       </div>

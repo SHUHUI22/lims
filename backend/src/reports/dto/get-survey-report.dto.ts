@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsDateString, IsOptional, IsString } from 'class-validator';
 
 export class GetSurveyReportDto {
    @IsOptional()
@@ -9,12 +9,10 @@ export class GetSurveyReportDto {
    @IsString()
    lab_id?: string;
 
-   @IsNotEmpty()
-   @IsString()
+   @IsDateString()
    date_from: string;
 
-   @IsNotEmpty()
-   @IsString()
+   @IsDateString()
    date_to: string;
 }
 

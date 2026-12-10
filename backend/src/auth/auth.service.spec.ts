@@ -6,6 +6,11 @@ import { MailerService } from '@nestjs-modules/mailer';
 import { MockUmService } from '../mock-um/mock-um.service';
 import { BadRequestException, UnauthorizedException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
+import { createValidationPipe } from '../common/validation/validation.pipe';
+import { RegisterDto } from './dto/register.dto';
+import { LoginDto } from './dto/auth-requests.dto';
+
+const validationPipe = createValidationPipe();
 
 jest.mock('bcrypt', () => ({
   hash: jest.fn().mockResolvedValue('$2b$10$mockedHashedPassword'),
@@ -136,23 +141,15 @@ describe('AuthService - Module 1: Authentication Module', () => {
       });
     });
 
+    // empty required fields are rejected by RegisterDto in the global validation pipe
     it('UT-01-003: Register with an empty required field', async () => {
       await expect(
-        service.register({
-          full_name: 'Test External',
-          email: 'external@gmail.com',
-          password: '',
-        } as any),
-      ).rejects.toThrow(BadRequestException);
-
-      await expect(
-        service.register({
-          full_name: 'Test External',
-          email: 'external@gmail.com',
-          password: '',
-        } as any),
+        validationPipe.transform(
+          { full_name: 'Test External', email: 'external@gmail.com', password: '' },
+          { type: 'body', metatype: RegisterDto },
+        ),
       ).rejects.toMatchObject({
-        response: { code: 'required_field_missing' },
+        response: { code: 'validation_failed', fields: ['password'] },
       });
     });
 
@@ -283,15 +280,15 @@ describe('AuthService - Module 1: Authentication Module', () => {
       });
     });
 
+    // empty required fields are rejected by LoginDto in the global validation pipe
     it('UT-01-010: Login with an empty required field', async () => {
       await expect(
-        service.login('external@gmail.com', ''),
-      ).rejects.toThrow(BadRequestException);
-
-      await expect(
-        service.login('external@gmail.com', ''),
+        validationPipe.transform(
+          { email: 'external@gmail.com', password: '' },
+          { type: 'body', metatype: LoginDto },
+        ),
       ).rejects.toMatchObject({
-        response: { code: 'required_field_missing' },
+        response: { code: 'validation_failed', fields: ['password'] },
       });
     });
 
@@ -378,6 +375,14 @@ describe('AuthService - Module 1: Authentication Module', () => {
       ).rejects.toMatchObject({
         response: { code: 'invalid_or_expired_token' },
       });
+      expect(prisma.externalUser.update).not.toHaveBeenCalled();
+    });
+
+    it('Setting a weak new password is refused before the reset link is checked', async () => {
+      await expect(service.resetPassword('valid-active-token', 'weakpass')).rejects.toMatchObject({
+        response: { code: 'password_validation' },
+      });
+      expect(jwtService.verify).not.toHaveBeenCalled();
       expect(prisma.externalUser.update).not.toHaveBeenCalled();
     });
   });

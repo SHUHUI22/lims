@@ -752,13 +752,13 @@ export default function VerificationAuditPage() {
 
    const isReadyForVerification = Boolean(
       isSubmitted ||
-      data?.cycle?.completed_at ||
+      data.cycle?.completed_at ||
       (self_audit?.status === 'SUBMITTED' &&
-         !data?.has_unverified_rtps &&
-         (data?.cycle?.current_stage === 'VERIFICATION_AUDIT' ||
-            data?.cycle?.current_stage === 'COMMITTEE_DECISION'))
+         !data.has_unverified_rtps &&
+         (data.cycle?.current_stage === 'VERIFICATION_AUDIT' ||
+            data.cycle?.current_stage === 'COMMITTEE_DECISION'))
    );
-   const currentAttempt = data?.cycle?.current_attempt || 1;
+   const currentAttempt = data.cycle?.current_attempt || 1;
    const isCycleInReAudit = Boolean(currentAttempt > 1 && !isReadyForVerification);
    const isNotStarted = Boolean(currentAttempt <= 1 && !isReadyForVerification);
 
@@ -843,7 +843,7 @@ export default function VerificationAuditPage() {
                   isOpen={isHistoryModalOpen}
                   onClose={() => setIsHistoryModalOpen(false)}
                   historySnapshots={historySnapshots}
-                  elements={data?.elements}
+                  elements={data.elements}
                   labName={lab?.lab_name}
                />
             )}
@@ -1361,7 +1361,7 @@ export default function VerificationAuditPage() {
                isOpen={isHistoryModalOpen}
                onClose={() => setIsHistoryModalOpen(false)}
                historySnapshots={historySnapshots}
-               elements={data?.elements}
+               elements={data.elements}
                labName={lab?.lab_name}
             />
          )}

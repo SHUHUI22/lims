@@ -5,7 +5,7 @@ import AuthLayout from '../components/layouts/AuthLayout';
 import { Link } from 'react-router-dom';
 import { resetPassword } from '../services/auth.api';
 import { useTranslation } from 'react-i18next';
-import { apiCodeKey, getApiCode } from '../utils/apiMessage';
+import { getApiKey } from '../utils/apiMessage';
 
 const ResetPassword = () => {
    const { t } = useTranslation();
@@ -74,8 +74,8 @@ const ResetPassword = () => {
    // Form Validation
    // ======================
 
-   const isFormInvalid =
-      !newPassword || !confirmNewPassword || !!newPasswordError || !!confirmPasswordError;
+   // required covers empty fields; these are the strength and match rules
+   const isFormInvalid = !!newPasswordError || !!confirmPasswordError;
 
    // ======================
    // Submit
@@ -95,7 +95,7 @@ const ResetPassword = () => {
             newPassword: newPassword,
          });
 
-         setSuccessMessage(apiCodeKey(getApiCode(res)) ?? 'api.password_reset_success');
+         setSuccessMessage(getApiKey(res, 'api.password_reset_success'));
 
          // clear form
          setNewPassword('');
@@ -106,7 +106,7 @@ const ResetPassword = () => {
             navigate('/login-external');
          }, 3000);
       } catch (err: any) {
-         setErrorMessage(apiCodeKey(getApiCode(err)) ?? 'auth.invalid_or_expired_token');
+         setErrorMessage(getApiKey(err, 'auth.invalid_or_expired_token'));
       }
    };
 

@@ -31,6 +31,42 @@ export class StorageService {
    }
 
    /**
+    * Deletes every stored file a saved value points to: a path, a `{ file_url }` or `{ url }` object,
+    * a list of those, the same as JSON text, or comma-separated paths.
+    * Only paths inside an uploads folder are deleted.
+    */
+   deleteFiles(value: unknown): void {
+      if (!value) return;
+      if (Array.isArray(value)) {
+         value.forEach((item) => this.deleteFiles(item));
+         return;
+      }
+      if (typeof value === 'object') {
+         const file = value as { file_url?: unknown; url?: unknown };
+         this.deleteFiles(file.file_url || file.url);
+         return;
+      }
+      if (typeof value !== 'string') return;
+
+      const text = value.trim();
+      if (text.startsWith('[') || text.startsWith('{')) {
+         try {
+            this.deleteFiles(JSON.parse(text));
+            return;
+         } catch {
+            // not JSON: treat it as a path below
+         }
+      }
+      if (text.includes(',')) {
+         text.split(',').forEach((part) => this.deleteFiles(part));
+         return;
+      }
+      if (text.includes('uploads/')) {
+         this.deleteFile(text);
+      }
+   }
+
+   /**
     * Uploads a raw buffer to storage (local disk or cloud).
     * @param buffer The file buffer to write.
     * @param relativePath The target relative path (e.g., 'uploads/equipment/qrs/123.png').

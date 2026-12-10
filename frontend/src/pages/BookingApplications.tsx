@@ -10,7 +10,7 @@ import BookingDetailsModal from '../components/BookingDetailsModal';
 import { formatDate } from '../utils/dateUtils';
 import { getApiCode, getApiErrorMessage, getApiErrorText, type ErrorText, getApiErrorTitle } from '../utils/apiMessage';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
-import { Eye, AlertCircle, Search, Trash2, ChevronDown, Inbox, Clock, ClipboardList } from 'lucide-react';
+import { Eye, Search, Trash2, ChevronDown, Inbox, Clock, ClipboardList } from 'lucide-react';
 import LoadError from '../components/LoadError';
 
 const PAGE_SIZE = 10;
@@ -61,7 +61,6 @@ export default function BookingApplications() {
    // Rejection Modal State
    const [rejectId, setRejectId] = useState<string | null>(null);
    const [rejectionRemark, setRejectionRemark] = useState('');
-   const [rejectionError, setRejectionError] = useState('');
    const [actionLoading, setActionLoading] = useState(false);
 
    const [statusModal, setStatusModal] = useState<{
@@ -201,21 +200,15 @@ export default function BookingApplications() {
    const openRejectModal = (bookingId: string) => {
       setRejectId(bookingId);
       setRejectionRemark('');
-      setRejectionError('');
    };
 
    const closeRejectModal = () => {
       setRejectId(null);
       setRejectionRemark('');
-      setRejectionError('');
    };
 
    const handleRejectSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
-      if (!rejectionRemark.trim()) {
-         setRejectionError(t('common.reason_description_placeholder'));
-         return;
-      }
       if (!rejectId) return;
 
       setActionLoading(true);
@@ -633,13 +626,6 @@ export default function BookingApplications() {
                   {/* Modal Body & Footer */}
                   <form onSubmit={handleRejectSubmit} className="flex flex-col flex-1 min-h-0">
                      <div className="p-6 space-y-4 overflow-y-auto flex-1">
-                        {rejectionError && (
-                           <div className="flex items-center gap-2 p-3 bg-red/10 border border-red/20 text-red text-sm font-semibold rounded-xl animate-shake">
-                              <AlertCircle size={18} className="shrink-0" />
-                              <span>{rejectionError}</span>
-                           </div>
-                        )}
-
                         <div className="flex flex-col gap-2">
                            <label className="text-sm font-semibold text-secondary">
                               {t('booking.applications.rejection_reason_label')} <span className="text-red">*</span>
@@ -648,10 +634,7 @@ export default function BookingApplications() {
                               required
                               rows={4}
                               value={rejectionRemark}
-                              onChange={(e) => {
-                                 setRejectionRemark(e.target.value);
-                                 if (rejectionError) setRejectionError('');
-                              }}
+                              onChange={(e) => setRejectionRemark(e.target.value)}
                               placeholder={t('booking.applications.specify_rejection_reason')}
                               className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
                            />

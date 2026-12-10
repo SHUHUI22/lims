@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import { registerUser } from '../services/auth.api';
-import { apiCodeKey, getApiCode } from '../utils/apiMessage';
+import { getApiKey } from '../utils/apiMessage';
 
 const Register = () => {
    const { t } = useTranslation();
@@ -64,7 +64,8 @@ const Register = () => {
    // ======================
    // Form Validation
    // ======================
-   const isFormInvalid = !password || !confirmPassword || !!passwordError || !!confirmPasswordError;
+   // required covers empty fields; these are the strength and match rules
+   const isFormInvalid = !!passwordError || !!confirmPasswordError;
 
    // ======================
    // Submit
@@ -84,14 +85,14 @@ const Register = () => {
             password: password,
          });
 
-         setSuccessMessage(apiCodeKey(getApiCode(res)) ?? 'api.register_success');
+         setSuccessMessage(getApiKey(res, 'api.register_success'));
 
          setName('');
          setEmail('');
          setPassword('');
          setConfirmPassword('');
       } catch (err: any) {
-         setErrorMessage(apiCodeKey(getApiCode(err)) ?? 'auth.register_failed');
+         setErrorMessage(getApiKey(err, 'auth.register_failed'));
       }
    };
 

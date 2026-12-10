@@ -11,10 +11,6 @@ export class ManageLabsService {
    constructor(private prisma: PrismaService) {}
 
    // Trim user-provided text fields before validation/storage
-   private normalizeText(value: string) {
-      return value.trim();
-   }
-
    // Reusable include object for Prisma queries to fetch faculty, department, and equipment counts
    private labInclude = {
       faculty: true,
@@ -135,22 +131,9 @@ export class ManageLabsService {
       lab_name: string;
       location: string;
    }) {
-      const labName = this.normalizeText(body.lab_name || '');
-      const location = this.normalizeText(body.location || '');
-
-      if (!body.faculty_id) {
-         throw new BadRequestException({ code: 'faculty_id_required' });
-      }
-      if (!body.department_id) {
-         throw new BadRequestException({ code: 'department_id_required' });
-      }
-      if (!labName) {
-         throw new BadRequestException({ code: 'lab_name_required' });
-      }
-
-      if (!location) {
-         throw new BadRequestException({ code: 'location_required' });
-      }
+      // CreateLabDto has already trimmed the text fields and rejected empty ones
+      const labName = body.lab_name;
+      const location = body.location;
 
       await this.ensureFacultyExists(body.faculty_id);
       await this.ensureDepartmentExists(body.department_id, body.faculty_id);
@@ -196,20 +179,12 @@ export class ManageLabsService {
       const targetFacultyId = body.faculty_id ?? existingLab.faculty_id;
 
       if (body.faculty_id !== undefined) {
-         if (!body.faculty_id) {
-            throw new BadRequestException({ code: 'faculty_id_required' });
-         }
-
          await this.ensureFacultyExists(body.faculty_id);
 
          data.faculty_id = body.faculty_id;
       }
 
       if (body.department_id !== undefined) {
-         if (!body.department_id) {
-            throw new BadRequestException({ code: 'department_id_required' });
-         }
-
          await this.ensureDepartmentExists(body.department_id, targetFacultyId);
 
          data.department_id = body.department_id;
@@ -218,23 +193,11 @@ export class ManageLabsService {
       }
 
       if (body.lab_name !== undefined) {
-         const labName = this.normalizeText(body.lab_name);
-
-         if (!labName) {
-            throw new BadRequestException({ code: 'lab_name_required' });
-         }
-
-         data.lab_name = labName;
+         data.lab_name = body.lab_name;
       }
 
       if (body.location !== undefined) {
-         const location = this.normalizeText(body.location);
-
-         if (!location) {
-            throw new BadRequestException({ code: 'location_required' });
-         }
-
-         data.location = location;
+         data.location = body.location;
       }
 
       if (Object.keys(data).length === 0) {
@@ -322,13 +285,10 @@ export class ManageLabsService {
       });
    }
 
-   async listLabAdminsForUser(user: { user_id?: string; role?: string }, labId: string) {
-      if (!user?.role) {
-         throw new ForbiddenException({ code: 'forbidden' });
-      }
-
+   // user comes from the JWT, which always carries user_id and role
+   async listLabAdminsForUser(user: { user_id: string; role: string }, labId: string) {
       if (user.role !== 'SUPER_ADMIN') {
-         const allowed = await this.isUserLabAdmin(user.user_id ?? '', labId);
+         const allowed = await this.isUserLabAdmin(user.user_id, labId);
          if (!allowed) {
             throw new ForbiddenException({ code: 'forbidden' });
          }
@@ -348,9 +308,7 @@ export class ManageLabsService {
    // - LAB_ADMIN: only labs where the user is assigned as lab admin
    // - PTJ_ADMIN: only labs belonging to this PTJ admin's faculty
    // - others (SUPER_ADMIN, students, staff, external users): all labs
-   async getLabsForUser(user: { user_id?: string; role?: string }) {
-      if (!user) return [];
-
+   async getLabsForUser(user: { user_id: string; role: string }) {
       if (user.role === 'LAB_ADMIN') {
          // find labs where this user is assigned as lab admin
          const rows = await this.prisma.laboratory.findMany({

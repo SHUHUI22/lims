@@ -36,7 +36,7 @@ export const AssignedAuditsPage: React.FC = () => {
          .then((res) => {
             if (!isMounted) return;
             setError(null);
-            setAudits(res.data || []);
+            setAudits(res.data);
          })
          .catch((err: unknown) => {
             if (!isMounted) return;

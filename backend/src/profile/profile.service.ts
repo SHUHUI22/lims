@@ -54,14 +54,10 @@ export class ProfileService {
          throw new BadRequestException({ code: 'no_fields_to_update' });
       }
 
-      const normalizedContact = body.contact_number?.trim();
+      // The contact number is optional: empty clears it (UpdateProfileDto has trimmed it)
+      const normalizedContact = body.contact_number || null;
 
-      // Check empty after trimming
-      if (!normalizedContact) {
-         throw new BadRequestException({ code: 'contact_number_required' });
-      }
-
-      if (!/^[0-9]{9,12}$/.test(normalizedContact)) {
+      if (normalizedContact && !/^[0-9]{9,12}$/.test(normalizedContact)) {
          throw new BadRequestException({ code: 'invalid_contact_number' });
       }
 

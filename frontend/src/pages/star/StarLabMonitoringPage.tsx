@@ -321,17 +321,17 @@ export default function StarLabMonitoringPage() {
    })();
 
    const openCommitteeConfirmation = () => {
-      if (!committeeMeetingDate || !Number.isFinite(finalCommitteeStar) || finalCommitteeStar < 1 || finalCommitteeStar > 6 || committeeMinutesUrlError) {
+      if (!Number.isFinite(finalCommitteeStar) || finalCommitteeStar < 1 || finalCommitteeStar > 6 || committeeMinutesUrlError) {
          return;
       }
       setIsCommitteeConfirmOpen(true);
    };
 
    const handleCommitteeDecision = async () => {
-      if (!labId || !committeeMeetingDate) return;
+      if (!labId) return;
       try {
          setCommitteeSubmitting(true);
-         let meetingMinutes = committeeMinutesMode === 'URL' ? committeeMinutes.trim() || null : null;
+         let meetingMinutes = committeeMinutesMode === 'URL' ? committeeMinutes || null : null;
          if (committeeMinutesMode === 'FILE' && committeeMinutesFile) {
             const uploaded = await uploadEvidenceFile(committeeMinutesFile, 'committee');
             meetingMinutes = JSON.stringify(uploaded);
@@ -343,7 +343,7 @@ export default function StarLabMonitoringPage() {
             awarded_star: finalCommitteeStar,
             meeting_date: committeeMeetingDate,
             meeting_minutes: meetingMinutes,
-            remarks: committeeRemarks.trim() || null,
+            remarks: committeeRemarks || null,
          });
          setIsCommitteeConfirmOpen(false);
          await reloadData();
@@ -1305,7 +1305,7 @@ export default function StarLabMonitoringPage() {
 
    const { lab, cycle, stats } = data;
    const isScSubmitted = Boolean(
-      data?.cycle?.is_sc_submitted !== undefined
+      data.cycle?.is_sc_submitted !== undefined
          ? data.cycle.is_sc_submitted
          : (cycle.sc_submitted_at || (cycle.is_sc_pass && cycle.sc_passed_at) || cycle.current_stage !== 'SAFETY_COMPLIANCE')
    );
@@ -1477,8 +1477,8 @@ export default function StarLabMonitoringPage() {
             const scStatus: 'COMPLETED' | 'CURRENT' | 'LATER' = isScDone ? 'COMPLETED' : 'CURRENT';
 
             const isSaSubmitted = Boolean(
-               data?.self_audit?.is_submitted ||
-               data?.self_audit?.status === 'SUBMITTED' ||
+               data.self_audit?.is_submitted ||
+               data.self_audit?.status === 'SUBMITTED' ||
                selfAuditData?.summary?.is_submitted ||
                selfAuditData?.audit?.status === 'SUBMITTED' ||
                currentStage === 'VERIFICATION_AUDIT' ||
@@ -1863,7 +1863,7 @@ export default function StarLabMonitoringPage() {
          {/* TAB 1: SAFETY COMPLIANCE (READ-ONLY EVALUATION TABLE WITH RFAC ACTION) */}
          {activeTab === 'SAFETY_COMPLIANCE' &&
             (!activeSnapshot && !isScSubmitted ? (
-               (data?.cycle.current_attempt || 1) > 1 ? (
+               (data.cycle.current_attempt || 1) > 1 ? (
                   <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Clock size={48} className="mb-2 opacity-40 text-primary" />
                      <p className="text-lg font-bold text-secondary">
@@ -2308,7 +2308,7 @@ export default function StarLabMonitoringPage() {
                (!selfAuditData ||
                   !selfAuditData.summary?.is_submitted ||
                   selfAuditData.audit?.status !== 'SUBMITTED') ? (
-               (data?.cycle.current_attempt || 1) > 1 ? (
+               (data.cycle.current_attempt || 1) > 1 ? (
                   <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Clock size={48} className="mb-2 opacity-40 text-primary" />
                      <p className="text-lg font-bold text-secondary">
@@ -2413,7 +2413,7 @@ export default function StarLabMonitoringPage() {
                                                       new Date(b.answered_at).getTime() -
                                                       new Date(a.answered_at).getTime()
                                                 )[0]?.answered_at) ||
-                                          data?.cycle?.started_at;
+                                          data.cycle?.started_at;
 
                                        return saDateStr
                                           ? `${isSaIncomplete ? `${t('star.common.archived_on', 'Archived on')}: ` : ''}${formatDatetime(saDateStr)}`
@@ -2950,7 +2950,7 @@ export default function StarLabMonitoringPage() {
                   snapshotRtps={displayedSnapshotRtps || []}
                />
             ) : !isScSubmitted ? (
-               (data?.cycle.current_attempt || 1) > 1 ? (
+               (data.cycle.current_attempt || 1) > 1 ? (
                   <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Clock size={48} className="mb-2 opacity-40 text-primary" />
                      <p className="text-lg font-bold text-secondary">
@@ -3007,7 +3007,7 @@ export default function StarLabMonitoringPage() {
                <RtpManagement
                   labId={labId || ''}
                   isRfacAuditor={true}
-                  year={selectedYear || data?.cycle?.cycle_year}
+                  year={selectedYear || data.cycle?.cycle_year}
                   readOnly={isArchivedCycle}
                />
             ))}
@@ -3053,7 +3053,7 @@ export default function StarLabMonitoringPage() {
 
                      const _assignedAuditor =
                         activeSnapshot.submitter ||
-                        data?.verification_audit?.assigned_auditor ||
+                        data.verification_audit?.assigned_auditor ||
                         selfAuditData?.verification_audit?.assigned_auditor;
                      void _assignedAuditor;
                      const starRating =
@@ -3388,8 +3388,8 @@ export default function StarLabMonitoringPage() {
                   const isSaSubmitted =
                      selfAuditData?.summary?.is_submitted ||
                      selfAuditData?.audit?.status === 'SUBMITTED';
-                  const rtpTotal = data?.stats?.rtp_summary?.total || 0;
-                  const rtpVerified = data?.stats?.rtp_summary?.verified || 0;
+                  const rtpTotal = data.stats?.rtp_summary?.total || 0;
+                  const rtpVerified = data.stats?.rtp_summary?.verified || 0;
                   const hasUnverifiedRtps =
                      (rtpTotal > 0 && rtpVerified < rtpTotal) ||
                      Boolean(verificationAuditData?.has_unverified_rtps);
@@ -3467,7 +3467,7 @@ export default function StarLabMonitoringPage() {
                   }
 
                   const verificationAudit =
-                     data?.verification_audit || selfAuditData?.verification_audit || null;
+                     data.verification_audit || selfAuditData?.verification_audit || null;
                   const assignedAuditor = verificationAudit?.assigned_auditor || null;
                   const isAuditorAssigned = Boolean(
                      verificationAudit?.assigned_auditor_id || assignedAuditor
@@ -3701,7 +3701,7 @@ export default function StarLabMonitoringPage() {
                                           <span className="text-amber-950 font-extrabold text-xs">
                                              {Number(
                                                 verificationAuditData?.summary?.star_rating ??
-                                                (data?.verification_audit as any)?.star_rating ??
+                                                (data.verification_audit as any)?.star_rating ??
                                                 0
                                              ).toFixed(2)}
                                           </span>
@@ -4501,7 +4501,7 @@ export default function StarLabMonitoringPage() {
                      : Number(
                         verificationAuditData?.summary?.star_rating ??
                         verificationAuditData?.verification_audit?.star_rating ??
-                        (data?.verification_audit as any)?.star_rating ??
+                        (data.verification_audit as any)?.star_rating ??
                         0
                      );
 
@@ -4665,7 +4665,7 @@ export default function StarLabMonitoringPage() {
                onClose={() => setIsVerificationHistoryModalOpen(false)}
                historySnapshots={historySnapshots}
                elements={selfAuditData?.elements || []}
-               labName={data?.lab?.lab_name || selfAuditData?.lab?.lab_name || 'Laboratory'}
+               labName={data.lab?.lab_name || selfAuditData?.lab?.lab_name || 'Laboratory'}
             />
          )}
 
@@ -4674,17 +4674,17 @@ export default function StarLabMonitoringPage() {
             isOpen={isAssignModalOpen}
             onClose={() => setIsAssignModalOpen(false)}
             labId={labId || ''}
-            labName={data?.lab?.lab_name || selfAuditData?.lab?.lab_name || 'Laboratory'}
-            facultyName={data?.lab?.faculty_name || selfAuditData?.lab?.faculty_name || ''}
-            departmentName={data?.lab?.department_name || selfAuditData?.lab?.department_name || ''}
-            location={data?.lab?.location || selfAuditData?.lab?.location || ''}
+            labName={data.lab?.lab_name || selfAuditData?.lab?.lab_name || 'Laboratory'}
+            facultyName={data.lab?.faculty_name || selfAuditData?.lab?.faculty_name || ''}
+            departmentName={data.lab?.department_name || selfAuditData?.lab?.department_name || ''}
+            location={data.lab?.location || selfAuditData?.lab?.location || ''}
             currentAssignedAuditorId={
-               data?.verification_audit?.assigned_auditor_id ||
+               data.verification_audit?.assigned_auditor_id ||
                selfAuditData?.verification_audit?.assigned_auditor_id ||
                null
             }
             currentAssignedAuditor={
-               data?.verification_audit?.assigned_auditor ||
+               data.verification_audit?.assigned_auditor ||
                selfAuditData?.verification_audit?.assigned_auditor ||
                null
             }

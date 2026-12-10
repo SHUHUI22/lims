@@ -25,8 +25,9 @@ import { getProfile, type ProfileResponse } from '../services/profile.api';
 import { getApiErrorMessage, getApiErrorText, type ErrorText, getApiErrorTitle } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
 import InlineError from '../components/InlineError';
+import HiddenRequiredInput from '../components/HiddenRequiredInput';
+import { STUDENT_AND_STAFF_ROLES } from '../config/navigation';
 
-const STUDENT_AND_STAFF_ROLES = ['UG_STUDENT', 'PG_COURSEWORK_STUDENT', 'PG_RESEARCH_STUDENT', 'STAFF'];
 const TIME_SLOTS = [
    '08:00', '08:30', '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
    '12:00', '12:30', '13:00', '13:30', '14:00', '14:30',
@@ -68,6 +69,15 @@ type SelectedSlot = {
    slot_id?: string;
 };
 
+// Monday 00:00 of the week the date falls in
+const getWeekStart = (date: Date) => {
+   const monday = new Date(date);
+   const day = monday.getDay();
+   monday.setDate(monday.getDate() - day + (day === 0 ? -6 : 1));
+   monday.setHours(0, 0, 0, 0);
+   return monday;
+};
+
 export default function BookEquipment() {
    const { t, i18n } = useTranslation();
    const isBm = i18n.language === 'bm' || i18n.language?.startsWith('ms');
@@ -76,9 +86,8 @@ export default function BookEquipment() {
    const bookingToModify = location.state?.bookingToModify as BookingRow | undefined;
 
    const user = getUser();
-   const isInternal = user?.role
-      ? STUDENT_AND_STAFF_ROLES.includes(user.role) || user.role === 'LAB_ADMIN' || user.role === 'SUPER_ADMIN'
-      : false;
+   // The route admits only students, staff and external users
+   const isInternal = user?.role ? STUDENT_AND_STAFF_ROLES.includes(user.role) : false;
 
    const [step, setStep] = useState(0);
    const [equipments, setEquipments] = useState<any[]>([]);
@@ -90,12 +99,7 @@ export default function BookEquipment() {
    const [labs, setLabs] = useState<Array<{ lab_id: string; lab_name: string }>>([]);
    const [credits, setCredits] = useState<CreditDetails | null>(null);
    const [selectedEquipment, setSelectedEquipment] = useState<any>(null);
-   const [currentWeekStart, setCurrentWeekStart] = useState<Date>(() => {
-      const today = new Date();
-      const day = today.getDay();
-      const diff = today.getDate() - day + (day === 0 ? -6 : 1);
-      return new Date(today.setDate(diff));
-   });
+   const [currentWeekStart, setCurrentWeekStart] = useState<Date>(() => getWeekStart(new Date()));
    const [selectedSlot, setSelectedSlot] = useState<SelectedSlot | null>(null);
    const [availability, setAvailability] = useState<AvailabilityResponse | null>(null);
    const [showImagePreview, setShowImagePreview] = useState(false);
@@ -161,7 +165,7 @@ export default function BookEquipment() {
 
          // Fetch all available labs in the system
          const labsRes = await getAvailableLabs();
-         const sortedLabs = (labsRes.data || []).sort((a, b) => a.lab_name.localeCompare(b.lab_name));
+         const sortedLabs = labsRes.data.sort((a, b) => a.lab_name.localeCompare(b.lab_name));
          setLabs(sortedLabs);
 
          if (isInternal) {
@@ -196,12 +200,7 @@ export default function BookEquipment() {
                setBookingMethod(shouldUsePaymentProof ? 'PAYMENT_PROOF' : (targetBooking?.booking_method || (isInternal ? 'CREDIT' : 'PAYMENT_PROOF')));
 
                if (modifyBooking) {
-                  const bDate = new Date(modifyBooking.start_time);
-                  const day = bDate.getDay();
-                  const diff = bDate.getDate() - day + (day === 0 ? -6 : 1);
-                  const mon = new Date(bDate.setDate(diff));
-                  mon.setHours(0, 0, 0, 0);
-                  setCurrentWeekStart(mon);
+                  setCurrentWeekStart(getWeekStart(new Date(modifyBooking.start_time)));
                }
 
                if (targetBooking?.supporting_document_url) {
@@ -261,7 +260,7 @@ export default function BookEquipment() {
       getMockUmStaffList()
          .then((res) => {
             if (isMounted) {
-               setAllStaffList(res.data || []);
+               setAllStaffList(res.data);
             }
          })
          .catch((err) => {
@@ -278,9 +277,7 @@ export default function BookEquipment() {
       if (!isInternal) return;
       getProfile()
          .then((res) => {
-            if (res.data) {
-               setProfile(res.data);
-            }
+            setProfile(res.data);
          })
          .catch((err) => {
             console.error('Failed to load user profile in BookEquipment:', err);
@@ -558,6 +555,37 @@ export default function BookEquipment() {
 
    const prevNumSamplesRef = useRef<number | ''>(1);
 
+   // Clears what a repeated or modified booking preloaded, so it does not carry over to other equipment
+   const resetBookingForm = () => {
+      setSelectedSlot(null);
+      setProjectTitle('');
+      setSupervisor('');
+      setSelectedSupervisor(null);
+      setSupervisorSearchQuery('');
+      setNumSamples(1);
+      setBookingMethod(isInternal ? 'CREDIT' : 'PAYMENT_PROOF');
+      setRepeatBookingPrefersPaymentProof(false);
+      setAgreedTerms(false);
+      setPaymentProof(null);
+      setSupportingDocs([]);
+      setFormError('');
+      setCurrentWeekStart(getWeekStart(new Date()));
+   };
+
+   const showSlotError = (message: string) => {
+      setStatusModal({ open: true, type: 'error', title: t('booking.book.booking_failed_title'), message });
+   };
+
+   // Samples still free in a processing slot on the given day
+   const getRemainingSlotCapacity = (day: Date, slot: { slot_id: string; max_sample_capacity: number }) => {
+      const pad = (n: number) => n.toString().padStart(2, '0');
+      const dayStr = `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
+      const booked = (availability?.bookings || [])
+         .filter((b) => b.date === dayStr && b.processing_slot_id === slot.slot_id)
+         .reduce((sum, b) => sum + (b.num_samples ?? 0), 0);
+      return slot.max_sample_capacity - booked;
+   };
+
    useEffect(() => {
       if (selectedEquipment && isSampleType && selectedSlot && selectedSlot.slot_id) {
          const slotsNeeded = Math.ceil(effectiveNumSamples * Number(selectedEquipment.avg_duration_per_sample ?? 0) * 2);
@@ -568,7 +596,8 @@ export default function BookEquipment() {
          const slot = availability?.slots?.find((s: any) => s.slot_id === selectedSlot.slot_id);
          let canAccommodate = false;
 
-         if (slot && endIdx <= TIME_SLOTS.length - 1) {
+         // A processing slot ends within the day, so staying inside it is enough
+         if (slot) {
             const sEndIdx = TIME_SLOTS.indexOf(slot.end_time);
             if (endIdx <= sEndIdx) {
                let rangeValid = true;
@@ -580,18 +609,8 @@ export default function BookEquipment() {
                   }
                }
 
-               if (rangeValid) {
-                  const slotBookings = availability?.bookings?.filter((b) => {
-                     const pad = (n: number) => n.toString().padStart(2, '0');
-                     const dayStr = `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
-                     return b.date === dayStr && b.processing_slot_id === slot.slot_id;
-                  }) || [];
-                  const totalBooked = slotBookings.reduce((sum, b) => sum + (b.num_samples ?? 0), 0);
-                  const remaining = slot.max_sample_capacity - totalBooked;
-
-                  if (effectiveNumSamples <= remaining) {
-                     canAccommodate = true;
-                  }
+               if (rangeValid && effectiveNumSamples <= getRemainingSlotCapacity(day, slot)) {
+                  canAccommodate = true;
                }
             }
          }
@@ -606,12 +625,7 @@ export default function BookEquipment() {
             prevNumSamplesRef.current = numSamples;
          } else {
             setNumSamples(prevNumSamplesRef.current);
-            setStatusModal({
-               open: true,
-               type: 'error',
-               title: t('booking.book.booking_failed_title'),
-               message: t('booking.book.booking_cannot_be_accommodated') || 'The selected booking cannot be accommodated. Please choose an earlier start time or different time slot or reduce the number of samples.',
-            });
+            showSlotError(t('booking.book.booking_cannot_be_accommodated'));
          }
       } else {
          prevNumSamplesRef.current = numSamples;
@@ -620,12 +634,7 @@ export default function BookEquipment() {
 
    const handleSlotClick = (day: Date, slotIdx: number) => {
       if (isOriginalBookingSlot(day, slotIdx) && getSlotStatus(day, slotIdx) !== 'AVAILABLE') {
-         setStatusModal({
-            open: true,
-            type: 'error',
-            title: t('booking.book.booking_failed_title'),
-            message: t('booking.book.slot_no_longer_available'),
-         });
+         showSlotError(t('booking.book.slot_no_longer_available'));
          return;
       }
 
@@ -639,57 +648,18 @@ export default function BookEquipment() {
          const startIdx = slotIdx;
          const endIdx = slotIdx + slotsNeeded;
 
-         if (endIdx > TIME_SLOTS.length - 1) {
-            setStatusModal({
-               open: true,
-               type: 'error',
-               title: t('booking.book.booking_failed_title'),
-               message: t('booking.book.booking_cannot_be_accommodated') || 'The selected booking cannot be accommodated. Please choose an earlier start time or different time slot or reduce the number of samples.',
-            });
-            return;
-         }
-
-         // Check if the selected range exceeds the boundaries of this processing slot
+         // The booking must end within this processing slot (which ends within the day)
+         // and fit the slot's remaining sample capacity
          const slotEndIdx = TIME_SLOTS.indexOf(slot.end_time);
-         if (endIdx > slotEndIdx) {
-            setStatusModal({
-               open: true,
-               type: 'error',
-               title: t('booking.book.booking_failed_title'),
-               message: t('booking.book.booking_cannot_be_accommodated') || 'The selected booking cannot be accommodated. Please choose an earlier start time or different time slot or reduce the number of samples.',
-            });
-            return;
-         }
-
-         // Check if the requested samples exceed the remaining capacity of the processing slot
-         const bookings = availability?.bookings || [];
-         const slotBookings = bookings.filter((b) => {
-            const pad = (n: number) => n.toString().padStart(2, '0');
-            const dayStr = `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
-            return b.date === dayStr && b.processing_slot_id === slot.slot_id;
-         });
-         const totalBooked = slotBookings.reduce((sum, b) => sum + (b.num_samples ?? 0), 0);
-         const remaining = slot.max_sample_capacity - totalBooked;
-
-         if (effectiveNumSamples > remaining) {
-            setStatusModal({
-               open: true,
-               type: 'error',
-               title: t('booking.book.booking_failed_title'),
-               message: t('booking.book.booking_cannot_be_accommodated') || 'The selected booking cannot be accommodated. Please choose an earlier start time or different time slot or reduce the number of samples.',
-            });
+         if (endIdx > slotEndIdx || effectiveNumSamples > getRemainingSlotCapacity(day, slot)) {
+            showSlotError(t('booking.book.booking_cannot_be_accommodated'));
             return;
          }
 
          // Check if all cells in the range are available
          for (let i = startIdx; i < endIdx; i++) {
             if (getSlotStatus(day, i) !== 'AVAILABLE') {
-               setStatusModal({
-                  open: true,
-                  type: 'error',
-                  title: t('booking.book.booking_failed_title'),
-                  message: t('booking.book.range_contains_unavailable_err') || 'The selected range contains unavailable time slots.',
-               });
+               showSlotError(t('booking.book.range_contains_unavailable_err'));
                return;
             }
          }
@@ -721,24 +691,14 @@ export default function BookEquipment() {
          const durationHours = (selectedSlot.endIndex - slotIdx) * 0.5;
 
          if (durationHours > maxHours) {
-            setStatusModal({
-               open: true,
-               type: 'error',
-               title: t('booking.book.booking_failed_title'),
-               message: t('booking.book.max_hours_limit_err', { max: maxHours }),
-            });
+            showSlotError(t('booking.book.max_hours_limit_err', { max: maxHours }));
             return;
          }
 
          // Check if there are any unavailable slots in between
          for (let i = slotIdx; i < selectedSlot.startIndex; i++) {
             if (getSlotStatus(day, i) !== 'AVAILABLE') {
-               setStatusModal({
-                  open: true,
-                  type: 'error',
-                  title: t('booking.book.booking_failed_title'),
-                  message: t('booking.book.range_contains_unavailable_err'),
-               });
+               showSlotError(t('booking.book.range_contains_unavailable_err'));
                return;
             }
          }
@@ -754,24 +714,14 @@ export default function BookEquipment() {
          const durationHours = (slotIdx + 1 - selectedSlot.startIndex) * 0.5;
 
          if (durationHours > maxHours) {
-            setStatusModal({
-               open: true,
-               type: 'error',
-               title: t('booking.book.booking_failed_title'),
-               message: t('booking.book.max_hours_limit_err', { max: maxHours }),
-            });
+            showSlotError(t('booking.book.max_hours_limit_err', { max: maxHours }));
             return;
          }
 
          // Check if there are any unavailable slots in between
          for (let i = selectedSlot.startIndex; i <= slotIdx; i++) {
             if (getSlotStatus(day, i) !== 'AVAILABLE') {
-               setStatusModal({
-                  open: true,
-                  type: 'error',
-                  title: t('booking.book.booking_failed_title'),
-                  message: t('booking.book.range_contains_unavailable_err'),
-               });
+               showSlotError(t('booking.book.range_contains_unavailable_err'));
                return;
             }
          }
@@ -836,19 +786,7 @@ export default function BookEquipment() {
    // Final Booking Submission
    const handleBookNowSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
-      if (!agreedTerms) {
-         setFormError(t('booking.book.agree_terms_err'));
-         return;
-      }
-      if (!projectTitle.trim() || (isInternal && !supervisor.trim())) {
-         setFormError(t('booking.book.project_title_supervisor_req_err'));
-         return;
-      }
-      if (bookingMethod === 'PAYMENT_PROOF' && !paymentProof) {
-         setFormError(t('booking.book.payment_receipt_req_err'));
-         return;
-      }
-
+      // required covers the title and the supervisor picker; the server rejects a title made only of spaces
       setSubmitting(true);
       setFormError('');
 
@@ -1105,6 +1043,7 @@ export default function BookEquipment() {
             <div className="flex items-center gap-4 shrink-0">
                <button
                   onClick={() => {
+                     resetBookingForm();
                      setStep(0);
                      navigate(location.pathname, { replace: true, state: {} });
                   }}
@@ -1795,6 +1734,7 @@ export default function BookEquipment() {
                                        )}
                                        className="w-full rounded-lg border border-light-gray bg-white pl-9 pr-4 py-2.5 text-primary text-sm focus:border-primary focus:outline-none transition font-medium placeholder:text-secondary/60"
                                     />
+                                    <HiddenRequiredInput value={supervisor} />
                                  </div>
 
                                  {staffError && (

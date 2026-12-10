@@ -11,8 +11,6 @@ import {
    UploadedFiles,
    UseGuards,
    UseInterceptors,
-   UsePipes,
-   ValidationPipe,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { Roles } from '../auth/roles.decorator';
@@ -23,6 +21,8 @@ import { mkdirSync } from 'fs';
 import { extname, join } from 'path';
 import { BookingService } from './booking.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
+import { DecideBookingDto } from './dto/decide-booking.dto';
+import { AvailabilityQueryDto } from './dto/availability-query.dto';
 
 const uploadInterceptorOptions = {
    storage: diskStorage({
@@ -72,10 +72,13 @@ export class BookingController {
    @UseGuards(AuthGuard('jwt'))
    getAvailability(
       @Param('equipmentId') equipmentId: string,
-      @Query('start_date') startDate: string,
-      @Query('end_date') endDate: string
+      @Query() query: AvailabilityQueryDto
    ) {
-      return this.bookingService.getEquipmentAvailability(equipmentId, startDate, endDate);
+      return this.bookingService.getEquipmentAvailability(
+         equipmentId,
+         query.start_date,
+         query.end_date
+      );
    }
 
    @Post()
@@ -89,7 +92,6 @@ export class BookingController {
          uploadInterceptorOptions
       )
    )
-   @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
    createBooking(
       @Req() req: any,
       @Body() body: CreateBookingDto,
@@ -109,7 +111,6 @@ export class BookingController {
          uploadInterceptorOptions
       )
    )
-   @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
    modifyBooking(
       @Req() req: any,
       @Param('bookingId') bookingId: string,
@@ -131,7 +132,7 @@ export class BookingController {
    decideBooking(
       @Req() req: any,
       @Param('bookingId') bookingId: string,
-      @Body() body: { action: 'APPROVE' | 'REJECT'; remark?: string }
+      @Body() body: DecideBookingDto
    ) {
       return this.bookingService.decideBooking(req.user, bookingId, body.action, body.remark);
    }
@@ -148,7 +149,7 @@ export class BookingController {
    getCheckInStatus(
       @Req() req: any,
       @Param('equipmentId') equipmentId: string,
-      @Query('token') token?: string,
+      @Query('token') token?: string
    ) {
       return this.bookingService.getCheckInStatus(req.user, equipmentId, token);
    }
@@ -158,7 +159,7 @@ export class BookingController {
    checkIn(
       @Req() req: any,
       @Param('equipmentId') equipmentId: string,
-      @Query('token') token?: string,
+      @Query('token') token?: string
    ) {
       return this.bookingService.checkIn(req.user, equipmentId, token);
    }

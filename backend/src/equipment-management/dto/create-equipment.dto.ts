@@ -1,19 +1,24 @@
-import { IsDateString, IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsDateString, IsEnum, IsIn, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { EquipmentStatus, ChargingType } from '@prisma/client';
+import { Trim } from '../../common/validation/trim.decorator';
 
 export class CreateEquipmentDto {
+   @Trim()
    @IsString()
    @IsNotEmpty()
    equipment_name!: string;
 
+   @Trim()
    @IsString()
    @IsNotEmpty()
    tag_number!: string;
 
+   @Trim()
    @IsString()
    @IsNotEmpty()
    category!: string;
 
+   @Trim()
    @IsString()
    @IsNotEmpty()
    lab_location!: string;
@@ -30,6 +35,7 @@ export class CreateEquipmentDto {
    @IsOptional()
    purchase_value?: string;
 
+   @Trim()
    @IsString()
    @IsOptional()
    serial_number?: string;
@@ -66,10 +72,12 @@ export class CreateEquipmentDto {
    @IsOptional()
    rate_sample_external?: string;
 
+   @Trim()
    @IsString()
    @IsOptional()
    responsible_staff?: string;
 
+   @Trim()
    @IsString()
    @IsOptional()
    item_description?: string;
@@ -77,4 +85,9 @@ export class CreateEquipmentDto {
    @IsString()
    @IsOptional()
    processing_slots?: string;
+
+   // Sent on update when the user removes the current image
+   @IsIn(['true'])
+   @IsOptional()
+   remove_image?: string;
 }

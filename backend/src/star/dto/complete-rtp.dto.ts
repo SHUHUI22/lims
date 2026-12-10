@@ -1,12 +1,12 @@
-import { IsDateString, IsOptional, IsString } from 'class-validator';
+import { IsDateString, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class CompleteRtpDto {
    @IsDateString()
    completion_date: string;
 
-   @IsOptional()
    @IsString()
-   fix_evidence_url?: string | null;
+   @IsNotEmpty()
+   fix_evidence_url: string;
 
    @IsOptional()
    @IsString()

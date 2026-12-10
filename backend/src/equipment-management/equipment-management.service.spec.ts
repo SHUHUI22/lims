@@ -6,7 +6,9 @@ import { EquipmentStatus, ChargingType, Prisma } from '@prisma/client';
 import { validate } from 'class-validator';
 import { plainToInstance } from 'class-transformer';
 import { CreateEquipmentDto } from './dto/create-equipment.dto';
-import { BadRequestException } from '@nestjs/common';
+import { createValidationPipe } from '../common/validation/validation.pipe';
+
+const validationPipe = createValidationPipe();
 
 describe('EquipmentManagementService - Module 5: Equipment Management Module (UT-05-001 - UT-05-006)', () => {
   let service: EquipmentManagementService;
@@ -216,15 +218,18 @@ describe('EquipmentManagementService - Module 5: Equipment Management Module (UT
     expect(nameError).toBeDefined();
     expect(nameError?.constraints).toHaveProperty('isNotEmpty');
 
-    // 2. Service level validation fails if lab_location is missing
+    // 2. The global validation pipe trims lab_location and rejects it when blank
     await expect(
-      service.createEquipment(mockAdminUser, {
-        equipment_name: 'Nanodrop',
-        tag_number: 'TAG-01',
-        category: 'Spectroscopy',
-        lab_location: '', // Missing lab location
-      } as any),
-    ).rejects.toThrow(BadRequestException);
+      validationPipe.transform(
+        {
+          equipment_name: 'Nanodrop',
+          tag_number: 'TAG-01',
+          category: 'Spectroscopy',
+          lab_location: '   ', // Blank lab location
+        },
+        { type: 'body', metatype: CreateEquipmentDto },
+      ),
+    ).rejects.toMatchObject({ response: { code: 'validation_failed', fields: ['lab_location'] } });
     expect(mockPrisma.equipment.create).not.toHaveBeenCalled();
   });
 

@@ -150,8 +150,7 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
 
    // Export to Excel
    const handleExportExcel = () => {
-      if (filteredRecords.length === 0) return;
-
+      // the Export button is disabled when there are no records
       const headers = [
          t('booking.common.booking_id'),
          t('common.date'),

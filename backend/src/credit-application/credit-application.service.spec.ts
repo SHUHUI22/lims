@@ -398,6 +398,7 @@ describe('CreditApplicationService - Automatic Credit Control Module (UT-04-011 
     mPrisma.user.findUnique.mockResolvedValue({
       user_id: reviewerUserId,
       full_name: 'Prof. Dr. Tan',
+      role: { role_name: 'STAFF' },
     });
 
     const result = await creditApplicationService.reviewStage(applicationId, reviewerUserId, {
@@ -453,6 +454,7 @@ describe('CreditApplicationService - Automatic Credit Control Module (UT-04-011 
     mPrisma.user.findUnique.mockResolvedValue({
       user_id: reviewerUserId,
       full_name: 'Prof. Dr. Tan',
+      role: { role_name: 'STAFF' },
     });
 
     const result = await creditApplicationService.reviewStage(applicationId, reviewerUserId, {
@@ -507,6 +509,7 @@ describe('CreditApplicationService - Automatic Credit Control Module (UT-04-011 
     mPrisma.user.findUnique.mockResolvedValue({
       user_id: adminUserId,
       full_name: 'Super Admin',
+      role: { role_name: 'SUPER_ADMIN' },
     });
 
     mPrisma.creditBalance.findUnique.mockResolvedValue(null);

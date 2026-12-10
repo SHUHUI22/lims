@@ -29,6 +29,7 @@ import { formatDate as formatLocalizedDate } from '../../../utils/dateUtils';
 import { useErrorPopup } from '../../../hooks/useErrorPopup';
 import InlineError from '../../../components/InlineError';
 import { getApiErrorText, type ErrorText } from '../../../utils/apiMessage';
+import HiddenRequiredInput from '../../../components/HiddenRequiredInput';
 
 interface RtpModalProps {
    isOpen: boolean;
@@ -207,16 +208,8 @@ export default function RtpModal({
    };
 
    // Handle Save Plan
+   // The hidden required input under the PIC picker stops the form when no PIC is assigned
    const handleSavePlan = async () => {
-      if (!responsibleUserId) {
-         setErrorMsg(
-            t(
-               'star.rtp.pic_required',
-               'Please assign a PIC (Responsible Person) before saving the plan.'
-            )
-         );
-         return;
-      }
       try {
          setSavingPlan(true);
          setErrorMsg('');
@@ -224,7 +217,7 @@ export default function RtpModal({
          const res = await saveRtpPlan(rtp.rtp_id, {
             issue_description: issueDesc,
             corrective_action: correctiveAction,
-            responsible_user_id: responsibleUserId || undefined,
+            responsible_user_id: responsibleUserId,
             target_date: targetDate || undefined,
          });
          setSuccessMsg(t('star.rtp.plan_saved', 'Corrective action plan saved successfully.'));
@@ -255,23 +248,15 @@ export default function RtpModal({
    };
 
    // Handle Submit Completion
+   // The hidden required input next to the upload button stops the form when no proof is uploaded
    const handleSubmitCompletion = async () => {
-      if (!fixEvidenceUrl) {
-         setErrorMsg(
-            t(
-               'star.rtp.proof_required',
-               'Proof of fix document is required before submitting corrective action.'
-            )
-         );
-         return;
-      }
       try {
          setSubmittingFix(true);
          setErrorMsg('');
          setSuccessMsg('');
-         const fixPayload = fixEvidenceUrl
-            ? (fixEvidenceName ? JSON.stringify({ file_url: fixEvidenceUrl, original_name: fixEvidenceName }) : fixEvidenceUrl)
-            : null;
+         const fixPayload = fixEvidenceName
+            ? JSON.stringify({ file_url: fixEvidenceUrl, original_name: fixEvidenceName })
+            : fixEvidenceUrl;
          const res = await completeRtp(rtp.rtp_id, {
             completion_date: completionDate,
             fix_evidence_url: fixPayload,
@@ -300,7 +285,7 @@ export default function RtpModal({
          setErrorMsg('');
          setSuccessMsg('');
          const res = await verifyRtp(rtp.rtp_id, {
-            verification_remark: verificationRemark.trim(),
+            verification_remark: verificationRemark,
          });
          setSuccessMsg(t('star.rtp.verified_success', 'RTP verified successfully.'));
          if (onRtpUpdated) onRtpUpdated(res.data.rtp);
@@ -320,7 +305,7 @@ export default function RtpModal({
          setErrorMsg('');
          setSuccessMsg('');
          const res = await requestRtpRevision(rtp.rtp_id, {
-            revision_remark: verificationRemark.trim(),
+            revision_remark: verificationRemark,
          });
          setSuccessMsg(
             t(
@@ -481,7 +466,7 @@ export default function RtpModal({
                      </label>
                      <textarea
                         rows={4}
-                        required={!isVerified && !isRfacReviewer}
+                        required
                         disabled={isVerified || isRfacReviewer}
                         value={issueDesc}
                         onChange={(e) => setIssueDesc(e.target.value)}
@@ -501,7 +486,7 @@ export default function RtpModal({
                      </label>
                      <textarea
                         rows={4}
-                        required={!isVerified && !isRfacReviewer}
+                        required
                         disabled={isVerified || isRfacReviewer}
                         value={correctiveAction}
                         onChange={(e) => setCorrectiveAction(e.target.value)}
@@ -614,6 +599,7 @@ export default function RtpModal({
                                        <X size={14} />
                                     </button>
                                  )}
+                                 <HiddenRequiredInput value={responsibleUserId} />
                               </div>
 
                               {staffError && (
@@ -623,16 +609,6 @@ export default function RtpModal({
                                     className="mt-2"
                                  />
                               )}
-
-                              {/* Hidden input for HTML5 required form validation */}
-                              <input
-                                 type="text"
-                                 tabIndex={-1}
-                                 className="sr-only"
-                                 required={!isVerified && !isRfacReviewer}
-                                 value={responsibleUserId}
-                                 onChange={() => {}}
-                              />
 
                               {/* Dropdown Results */}
                               {isPicDropdownOpen && (
@@ -681,7 +657,7 @@ export default function RtpModal({
                         </label>
                         <input
                            type="date"
-                           required={!isVerified && !isRfacReviewer}
+                           required
                            disabled={isVerified || isRfacReviewer}
                            value={targetDate}
                            onChange={(e) => setTargetDate(e.target.value)}
@@ -708,24 +684,7 @@ export default function RtpModal({
                <form
                   onSubmit={(e) => {
                      e.preventDefault();
-                     if (!isPlanSaved) {
-                        setErrorMsg(
-                           t(
-                              'star.rtp.complete_plan_first_hint',
-                              'Please complete and save Section 1 (Corrective Action Plan) before submitting execution details.'
-                           )
-                        );
-                        return;
-                     }
-                     if (!fixEvidenceUrl) {
-                        setErrorMsg(
-                           t(
-                              'star.rtp.proof_required',
-                              'Proof of fix document is required before submitting corrective action.'
-                           )
-                        );
-                        return;
-                     }
+                     // The submit button stays disabled until Section 1 is saved
                      void handleSubmitCompletion();
                   }}
                   className="p-5 sm:p-6 bg-slate-50 border border-light-gray rounded-2xl space-y-4"
@@ -758,7 +717,7 @@ export default function RtpModal({
                         </label>
                         <input
                            type="date"
-                           required={!isVerified && !isRfacReviewer && isPlanSaved}
+                           required
                            disabled={isVerified || isRfacReviewer || !isPlanSaved}
                            value={completionDate}
                            onChange={(e) => setCompletionDate(e.target.value)}
@@ -848,6 +807,8 @@ export default function RtpModal({
                            </div>
                         ) : (
                            /* Editable State with NO File Attached: Dashed Upload Button (44px) */
+                           <div className="relative">
+                           <HiddenRequiredInput value={fixEvidenceUrl} />
                            <button
                               type="button"
                               disabled={uploadingFix || !isPlanSaved}
@@ -862,6 +823,7 @@ export default function RtpModal({
                               )}
                               <span className="truncate">{t('star.common.upload_evidence', 'Upload Evidence')}</span>
                            </button>
+                           </div>
                         )}
                      </div>
                   </div>

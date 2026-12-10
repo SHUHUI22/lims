@@ -367,7 +367,7 @@ export class DashboardService {
          });
 
          users.forEach((u) => {
-            const role = u.role?.role_name;
+            const role = u.role.role_name;
             if (role === 'UG_STUDENT') distribution.undergraduate += 1;
             else if (role === 'PG_COURSEWORK_STUDENT') distribution.postgraduateCoursework += 1;
             else if (role === 'PG_RESEARCH_STUDENT') distribution.postgraduateResearch += 1;
@@ -409,7 +409,7 @@ export class DashboardService {
       });
 
       bookingsWithUsers.forEach((b) => {
-         const role = b.user?.role?.role_name;
+         const role = b.user.role.role_name;
          if (role === 'UG_STUDENT') distribution.undergraduate += 1;
          else if (role === 'PG_COURSEWORK_STUDENT') distribution.postgraduateCoursework += 1;
          else if (role === 'PG_RESEARCH_STUDENT') distribution.postgraduateResearch += 1;

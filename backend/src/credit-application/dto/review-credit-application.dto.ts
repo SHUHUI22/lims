@@ -1,5 +1,6 @@
 import { IsEnum, IsNumber, IsOptional, IsPositive, IsString } from 'class-validator';
 import { Type } from 'class-transformer';
+import { Trim } from '../../common/validation/trim.decorator';
 
 export enum ReviewDecision {
    APPROVED = 'APPROVED',
@@ -16,6 +17,7 @@ export class ReviewCreditApplicationDto {
    @Type(() => Number)
    approved_amount?: number;
 
+   @Trim()
    @IsString()
    @IsOptional()
    remarks?: string;

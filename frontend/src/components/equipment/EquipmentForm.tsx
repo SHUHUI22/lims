@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { getAvailableLabs } from '../../services/manage.labs';
 import { resolveAssetUrl } from '../../services/auth.api';
 import ImagePreviewModal from '../ImagePreviewModal';
+import HiddenRequiredInput from '../HiddenRequiredInput';
 
 export type EquipmentFormValues = {
    equipment_name: string;
@@ -72,20 +73,29 @@ type DropdownFieldProps = {
    placeholder: ReactNode;
    isOpen: boolean;
    disabled?: boolean;
+   required?: boolean;
    onToggle: () => void;
    items: DropdownItem[];
 };
+
+// First required field in a tab that the browser says is empty or invalid
+function firstInvalidField(tab: HTMLElement | null) {
+   return tab?.querySelector<HTMLInputElement>('input:invalid, select:invalid, textarea:invalid') ?? null;
+}
 
 function DropdownField({
    displayValue,
    placeholder,
    isOpen,
    disabled = false,
+   required = false,
    onToggle,
    items,
 }: DropdownFieldProps) {
    return (
       <div className="relative">
+         {/* The dropdown is a button, so this lets the browser's required check cover it */}
+         {required && <HiddenRequiredInput value={displayValue ? 'selected' : ''} disabled={disabled} />}
          <button
             type="button"
             onClick={onToggle}
@@ -218,31 +228,57 @@ export default function EquipmentForm({
    const [statusDropdownOpen, setStatusDropdownOpen] = useState(false);
    const [chargingTypeDropdownOpen, setChargingTypeDropdownOpen] = useState(false);
    const formRef = useRef<HTMLFormElement | null>(null);
+   const basicTabRef = useRef<HTMLDivElement | null>(null);
+   const additionalTabRef = useRef<HTMLDivElement | null>(null);
+   const [showSlotErrors, setShowSlotErrors] = useState(false);
+   const [isAdditionalComplete, setIsAdditionalComplete] = useState(true);
 
-   const isRequiredFieldsComplete =
-      formValues.equipment_name.trim() !== '' &&
-      formValues.tag_number.trim() !== '' &&
-      formValues.category.trim() !== '' &&
-      Boolean(formValues.lab_location) &&
-      formValues.status.trim() !== '' &&
-      formValues.purchase_date.trim() !== '' &&
-      formValues.purchase_value.trim() !== '' &&
-      formValues.serial_number.trim() !== '' &&
-      (formValues.charging_type === 'SAMPLE' ? (
-         formValues.max_samples_per_day.trim() !== '' &&
-         formValues.avg_duration_per_sample.trim() !== '' &&
-         formValues.rate_sample_internal.trim() !== '' &&
-         formValues.rate_sample_external.trim() !== '' &&
-         formValues.processing_slots.length > 0 &&
-         formValues.processing_slots.every(s => s.start_time && s.end_time && Number(s.max_sample_capacity) > 0) &&
-         formValues.processing_slots.reduce((sum, s) => sum + (Number(s.max_sample_capacity) || 0), 0) <= (Number(formValues.max_samples_per_day) || 999)
-      ) : (
-         formValues.max_hours_slot.trim() !== '' &&
-         formValues.rate_hour_internal.trim() !== '' &&
-         formValues.rate_hour_external.trim() !== ''
-      )) &&
-      (formValues.responsible_staff_id ? true : formValues.responsible_staff.trim() !== '') &&
-      formValues.item_description.trim() !== '';
+   // Slot rules the browser's required check cannot cover; their messages show under the slots table
+   const slotCapacityTotal = formValues.processing_slots.reduce((sum, s) => sum + (Number(s.max_sample_capacity) || 0), 0);
+   const slotsExceedDailyMax = slotCapacityTotal > (Number(formValues.max_samples_per_day) || 999);
+   const hasInvalidSlots =
+      formValues.charging_type === 'SAMPLE' && (formValues.processing_slots.length === 0 || slotsExceedDailyMax);
+
+   // After each change, ask the browser whether the Additional tab's required fields are filled,
+   // so the Basic tab's button can say Next until they are
+   useEffect(() => {
+      setIsAdditionalComplete(!firstInvalidField(additionalTabRef.current) && !hasInvalidSlots);
+   }, [formValues, hasInvalidSlots]);
+
+   // Both tabs stay mounted, so the browser checks required fields on the hidden tab too.
+   // Show the tab that holds the first empty field, then let the browser show its message there.
+   const reportInvalidTab = (tab: 'basic' | 'additional') => {
+      setActiveTab(tab);
+      requestAnimationFrame(() => {
+         const ref = tab === 'basic' ? basicTabRef : additionalTabRef;
+         firstInvalidField(ref.current)?.reportValidity();
+      });
+   };
+
+   const handleFormSubmit = () => {
+      if (isReadOnly) return;
+
+      if (firstInvalidField(basicTabRef.current)) {
+         reportInvalidTab('basic');
+         return;
+      }
+      // Basic tab is complete: Next moves on to the Additional tab
+      if (activeTab === 'basic' && !isAdditionalComplete) {
+         setActiveTab('additional');
+         return;
+      }
+      if (firstInvalidField(additionalTabRef.current)) {
+         reportInvalidTab('additional');
+         return;
+      }
+      if (hasInvalidSlots) {
+         setActiveTab('additional');
+         setShowSlotErrors(true);
+         return;
+      }
+
+      handleSave();
+   };
 
    const isReadOnly = mode === 'view';
 
@@ -296,7 +332,7 @@ export default function EquipmentForm({
             const resp = await getAvailableLabs();
             if (!mounted) return;
             setLabs(
-               (resp.data || []).map((lab) => ({
+               resp.data.map((lab) => ({
                   ...lab,
                   label: `${lab.lab_name}${lab.location ? ` - ${lab.location}` : ''}`,
                }))
@@ -559,23 +595,13 @@ export default function EquipmentForm({
          <form
             className="flex flex-1 flex-col space-y-6"
             ref={formRef}
+            noValidate
             onSubmit={(e) => {
-               // let browser perform constraint validation first; if invalid, report and stop
-               if (!formRef.current?.checkValidity()) {
-                  e.preventDefault();
-                  formRef.current?.reportValidity();
-                  return;
-               }
-
                e.preventDefault();
-
-               if (isReadOnly) return;
-
-               handleSave();
+               handleFormSubmit();
             }}
          >
-            {activeTab === 'basic' && (
-               <div className="flex flex-1 flex-col gap-6">
+            <div ref={basicTabRef} className={`${activeTab === 'basic' ? 'flex' : 'hidden'} flex-1 flex-col gap-6`}>
                   <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(320px,0.9fr)]">
                      <div className="rounded-2xl border border-light-gray bg-white p-6 shadow-sm">
                            <div className="grid gap-6 md:grid-cols-2">
@@ -669,6 +695,7 @@ export default function EquipmentForm({
                                              ?.label
                                        }
                                        placeholder={t('equipment.form.select_lab')}
+                                       required
                                        isOpen={labDropdownOpen}
                                        disabled={isReadOnly}
                                        onToggle={() => setLabDropdownOpen((s) => !s)}
@@ -706,6 +733,7 @@ export default function EquipmentForm({
                                        <DropdownField
                                           displayValue={formValues.responsible_staff}
                                           placeholder={t('equipment.form.select_pic')}
+                                          required
                                           isOpen={picDropdownOpen}
                                           disabled={isReadOnly}
                                           onToggle={() => setPicDropdownOpen((s) => !s)}
@@ -876,7 +904,6 @@ export default function EquipmentForm({
                         </div>
                      </div>
                   </div>
-               )}
 
                <ImagePreviewModal
                   open={showImagePreview}
@@ -894,8 +921,10 @@ export default function EquipmentForm({
                   onClose={() => setShowQrPreview(false)}
                />
 
-               {activeTab === 'additional' && (
-                  <div className="rounded-2xl border border-light-gray bg-white p-6 shadow-sm space-y-4">
+                  <div
+                     ref={additionalTabRef}
+                     className={`rounded-2xl border border-light-gray bg-white p-6 shadow-sm space-y-4 ${activeTab === 'additional' ? '' : 'hidden'}`}
+                  >
                      <div className="grid gap-4 md:grid-cols-2">
                         <label className="block">
                            <span className="mb-2 block text-xs font-semibold text-secondary">
@@ -1065,7 +1094,12 @@ export default function EquipmentForm({
                                     )}
                                  </div>
                                  {formValues.processing_slots.length === 0 ? (
-                                    <div className="text-sm text-secondary italic py-3 bg-field rounded-xl border border-light-gray text-center">
+                                    <div
+                                       className={`text-sm py-3 rounded-xl border text-center ${showSlotErrors
+                                          ? 'text-red font-semibold bg-light-red/30 border-red'
+                                          : 'text-secondary italic bg-field border-light-gray'
+                                          }`}
+                                    >
                                        {t('equipment.form.no_slots_configured')}
                                     </div>
                                  ) : (
@@ -1132,7 +1166,7 @@ export default function EquipmentForm({
                                        </table>
                                     </div>
                                  )}
-                                 {formValues.processing_slots.reduce((sum, s) => sum + (Number(s.max_sample_capacity) || 0), 0) > (Number(formValues.max_samples_per_day) || 999) && (
+                                 {slotsExceedDailyMax && (
                                     <div className="text-xs text-red font-semibold mt-1">
                                        * {t('equipment.form.slot_capacity_exceeds_max_daily')}
                                     </div>
@@ -1211,7 +1245,6 @@ export default function EquipmentForm({
                         />
                      </label>
                   </div>
-               )}
 
                <div className="flex justify-end gap-3 pt-2">
                   {mode === 'view' && (
@@ -1227,10 +1260,14 @@ export default function EquipmentForm({
                   {mode !== 'view' && (
                      <button
                         type="submit"
-                        disabled={isSubmitting || !isRequiredFieldsComplete}
+                        disabled={isSubmitting}
                         className="rounded-xl bg-primary px-8 py-2.5 font-semibold text-white transition hover:bg-selected active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary disabled:active:scale-100 cursor-pointer shadow-xs"
                      >
-                        {isSubmitting ? t('common.saving') : t('common.save_changes')}
+                        {isSubmitting
+                           ? t('common.saving')
+                           : activeTab === 'basic' && !isAdditionalComplete
+                              ? t('common.next')
+                              : t('common.save_changes')}
                      </button>
                   )}
                </div>

@@ -139,8 +139,7 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
 
    // Export as Excel
    const handleExportExcel = () => {
-      if (!filteredRecords.length) return;
-
+      // the Export button is disabled when there are no records
       const headers = [
          t('common.date'),
          t('common.laboratory'),

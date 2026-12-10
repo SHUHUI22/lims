@@ -15,15 +15,15 @@ export class EquipmentAdminGuard implements CanActivate {
 
    async canActivate(context: ExecutionContext): Promise<boolean> {
       const req = context.switchToHttp().getRequest<{
-         user?: { user_id?: string; role?: string };
+         user: { user_id: string; role: string };
          params: { equipmentId?: string };
       }>();
       const { user } = req;
 
-      if (user?.role === 'SUPER_ADMIN') {
+      if (user.role === 'SUPER_ADMIN') {
          return true;
       }
-      if (user?.role !== 'LAB_ADMIN' || !user.user_id) {
+      if (user.role !== 'LAB_ADMIN') {
          throw new ForbiddenException({ code: 'forbidden' });
       }
 

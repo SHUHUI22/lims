@@ -100,13 +100,13 @@ export default function CreditApplicationsManagement() {
          ]);
 
          if (decisionsRes.status === 'fulfilled') {
-            setMyDecisions(decisionsRes.value.data || []);
+            setMyDecisions(decisionsRes.value.data);
             setDecisionsError(null);
          } else {
             setDecisionsError(getApiErrorText(decisionsRes.reason, 'credit.applications.load_failed'));
          }
          if (pendingRes.status === 'fulfilled') {
-            const pendingList = (pendingRes.value.data || []).map((item) => item.application);
+            const pendingList = pendingRes.value.data.map((item) => item.application);
             setPendingApprovals(pendingList);
             setPendingError(null);
          } else {
@@ -172,7 +172,7 @@ export default function CreditApplicationsManagement() {
 
             if (!isNaN(amount) && amount > maxRuleLimit) {
                setApprovedAmountError(
-                  t('credit.applications.amount_cannot_exceed_requested', 'Approved amount cannot exceed maximum limit of RM {{amt}}', {
+                  t('credit.applications.amount_cannot_exceed_requested', 'Approved amount cannot exceed maximum limit of RM {{amt}}.', {
                      amt: maxRuleLimit.toFixed(2),
                   })
                );
@@ -284,9 +284,6 @@ export default function CreditApplicationsManagement() {
 
       const numAmount = parseFloat(approvedAmountInput);
       if (decision === 'APPROVED' && isFinalRfacStage) {
-         if (isNaN(numAmount) || numAmount <= 0) {
-            return;
-         }
          const currentRuleLimit = currentActiveApp.credit_rule?.max_credit_limit
             ? Number(currentActiveApp.credit_rule.max_credit_limit)
             : Infinity;
@@ -301,7 +298,7 @@ export default function CreditApplicationsManagement() {
 
          if (numAmount > maxRuleLimit) {
             setApprovedAmountError(
-               t('credit.applications.amount_cannot_exceed_requested', 'Approved amount cannot exceed maximum limit of RM {{amt}}', {
+               t('credit.applications.amount_cannot_exceed_requested', 'Approved amount cannot exceed maximum limit of RM {{amt}}.', {
                   amt: maxRuleLimit.toFixed(2),
                })
             );
@@ -315,7 +312,7 @@ export default function CreditApplicationsManagement() {
          await reviewCreditApplication(currentActiveApp.credit_application_id || currentActiveApp.id, {
             decision,
             approved_amount: decision === 'APPROVED' && isFinalRfacStage ? numAmount : undefined,
-            remarks: remarks.trim() || undefined,
+            remarks: remarks || undefined,
          });
 
          handleBackToList();

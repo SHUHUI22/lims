@@ -387,7 +387,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
          setLoading(true);
          const response = await getEquipmentBlockedSchedules(equipmentId);
          setHistory(
-            (response.data || []).sort(
+            response.data.sort(
                (a: BlockedSchedule, b: BlockedSchedule) =>
                   new Date(b.start_time).getTime() - new Date(a.start_time).getTime()
             )

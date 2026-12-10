@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import AuthLayout from '../components/layouts/AuthLayout';
 import { useTranslation } from 'react-i18next';
 import { forgotPassword } from '../services/auth.api';
-import { apiCodeKey, getApiCode } from '../utils/apiMessage';
+import { getApiKey } from '../utils/apiMessage';
 
 const ForgotPassword = () => {
    const { t } = useTranslation();
@@ -22,10 +22,10 @@ const ForgotPassword = () => {
             email,
          });
 
-         setSuccessMessage(apiCodeKey(getApiCode(res)) ?? 'api.reset_email_sent');
+         setSuccessMessage(getApiKey(res, 'api.reset_email_sent'));
          setEmail('');
       } catch (err: any) {
-         setErrorMessage(apiCodeKey(getApiCode(err)) ?? 'auth.send_reset_link_failed');
+         setErrorMessage(getApiKey(err, 'auth.send_reset_link_failed'));
       }
    };
 
@@ -57,6 +57,7 @@ const ForgotPassword = () => {
                   id="email"
                   name="email"
                   type="email"
+                  required
                   placeholder={t('common.email')}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}

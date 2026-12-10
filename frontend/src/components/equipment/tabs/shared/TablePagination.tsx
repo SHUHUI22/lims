@@ -44,18 +44,15 @@ export default function TablePagination({
    const from = (page - 1) * pageSize + 1;
    const to = Math.min(page * pageSize, total);
 
+   // the buttons are disabled on the first and last page
    const handlePrev = () => {
-      if (page > 1) {
-         if (onPageChange) onPageChange(page - 1);
-         else onPrev?.();
-      }
+      if (onPageChange) onPageChange(page - 1);
+      else onPrev?.();
    };
 
    const handleNext = () => {
-      if (page < totalPages) {
-         if (onPageChange) onPageChange(page + 1);
-         else onNext?.();
-      }
+      if (onPageChange) onPageChange(page + 1);
+      else onNext?.();
    };
 
    const handlePageClick = (p: number) => {

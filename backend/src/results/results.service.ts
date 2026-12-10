@@ -126,7 +126,7 @@ export class ResultsService {
          if (fileUrl) {
             throw new BadRequestException({ code: 'result_file_not_allowed' });
          }
-         if (!remark || !remark.trim()) {
+         if (!remark) {
             throw new BadRequestException({ code: 'result_remark_required' });
          }
       }
@@ -353,12 +353,10 @@ export class ResultsService {
 
       return {
          survey_required: false,
-         result: booking.result
-            ? {
-               ...booking.result,
-               survey_response: booking.survey_response,
-            }
-            : null,
+         result: {
+            ...booking.result,
+            survey_response: booking.survey_response,
+         },
       };
    }
 }

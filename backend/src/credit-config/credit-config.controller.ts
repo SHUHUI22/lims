@@ -1,15 +1,4 @@
-import {
-   Body,
-   Controller,
-   Delete,
-   Get,
-   Param,
-   Patch,
-   Post,
-   UseGuards,
-   UsePipes,
-   ValidationPipe,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
@@ -31,19 +20,14 @@ export class CreditConfigController {
    }
 
    @Post('rules')
-   @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
    @Roles('SUPER_ADMIN')
    createRule(@Body() dto: CreateCreditRuleDto) {
       return this.service.createRule(dto);
    }
 
    @Patch('rules/:configId')
-   @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
    @Roles('SUPER_ADMIN')
-   updateRule(
-      @Param('configId') configId: string,
-      @Body() dto: UpdateCreditRuleDto
-   ) {
+   updateRule(@Param('configId') configId: string, @Body() dto: UpdateCreditRuleDto) {
       return this.service.updateRule(configId, dto);
    }
 
@@ -60,19 +44,14 @@ export class CreditConfigController {
    }
 
    @Post('periods')
-   @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
    @Roles('SUPER_ADMIN')
    createPeriod(@Body() dto: CreateAcademicPeriodDto) {
       return this.service.createPeriod(dto);
    }
 
    @Patch('periods/:periodId')
-   @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
    @Roles('SUPER_ADMIN')
-   updatePeriod(
-      @Param('periodId') periodId: string,
-      @Body() dto: UpdateAcademicPeriodDto
-   ) {
+   updatePeriod(@Param('periodId') periodId: string, @Body() dto: UpdateAcademicPeriodDto) {
       return this.service.updatePeriod(periodId, dto);
    }
 

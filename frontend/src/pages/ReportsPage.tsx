@@ -224,16 +224,7 @@ export default function ReportsPage() {
 
    // Fetch and Generate Report (Booking, Equipment, Credit, Survey, or STAR)
    const handleViewReport = async () => {
-      if (isLabAdmin && reportCategory === 'CREDIT_REVENUE') {
-         setFormErrorKey('reports.common.credit_access_denied');
-         return;
-      }
-
       if (reportCategory !== 'STAR') {
-         if (!dateFrom || !dateTo) {
-            setFormErrorKey('reports.common.select_both_dates');
-            return;
-         }
          if (new Date(dateFrom) > new Date(dateTo)) {
             setFormErrorKey('reports.common.date_from_after_to');
             return;

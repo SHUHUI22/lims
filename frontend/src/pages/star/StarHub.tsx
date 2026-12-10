@@ -133,9 +133,9 @@ export default function StarHub() {
          .then(([res, assignedRes]) => {
             if (!isMounted) return;
             setError(null);
-            const labsList = Array.isArray(res?.data) ? res.data : [];
+            const labsList = res.data;
             setLabs(labsList);
-            setAssignedAudits(Array.isArray(assignedRes?.data) ? assignedRes.data : []);
+            setAssignedAudits(assignedRes.data);
             if (labsList.length > 0) {
                if (labIdParam && labsList.some((l) => l.lab_id === labIdParam)) {
                   setSelectedLabId(labIdParam);
@@ -164,31 +164,29 @@ export default function StarHub() {
          const targetYear = selectedCycleYear || currentYear;
          getCycleRtps(selectedLabId, targetYear)
             .then((res) => {
-               if (res.data) {
-                  const rtps = res.data.rtps || [];
-                  const scRtps = rtps.filter((r) => r.source === 'SAFETY_COMPLIANCE' || Boolean(r.sc_response_id));
-                  const saRtps = rtps.filter((r) => r.source === 'SELF_AUDIT' || Boolean(r.audit_response_id));
+               const rtps = res.data.rtps || [];
+               const scRtps = rtps.filter((r) => r.source === 'SAFETY_COMPLIANCE' || Boolean(r.sc_response_id));
+               const saRtps = rtps.filter((r) => r.source === 'SELF_AUDIT' || Boolean(r.audit_response_id));
 
-                  const sc_open = scRtps.filter((r) => r.status === 'OPEN' && r.is_flagged_by_rfac).length;
-                  const sc_completed = scRtps.filter((r) => r.status === 'COMPLETED').length;
-                  const sc_verified = scRtps.filter((r) => r.status === 'VERIFIED').length;
-                  const sc_unverified = scRtps.filter((r) => r.status !== 'VERIFIED').length;
-                  const self_audit_open = saRtps.filter((r) => r.status === 'OPEN').length;
+               const sc_open = scRtps.filter((r) => r.status === 'OPEN' && r.is_flagged_by_rfac).length;
+               const sc_completed = scRtps.filter((r) => r.status === 'COMPLETED').length;
+               const sc_verified = scRtps.filter((r) => r.status === 'VERIFIED').length;
+               const sc_unverified = scRtps.filter((r) => r.status !== 'VERIFIED').length;
+               const self_audit_open = saRtps.filter((r) => r.status === 'OPEN').length;
 
-                  setRtpSummary({
-                     total: res.data.summary?.total ?? rtps.length,
-                     open: res.data.summary?.open ?? rtps.filter((r) => r.status === 'OPEN').length,
-                     completed: res.data.summary?.completed ?? rtps.filter((r) => r.status === 'COMPLETED').length,
-                     verified: res.data.summary?.verified ?? rtps.filter((r) => r.status === 'VERIFIED').length,
-                     sc_count: scRtps.length,
-                     sc_open,
-                     sc_completed,
-                     sc_verified,
-                     sc_unverified,
-                     self_audit_count: saRtps.length,
-                     self_audit_open,
-                  });
-               }
+               setRtpSummary({
+                  total: res.data.summary?.total ?? rtps.length,
+                  open: res.data.summary?.open ?? rtps.filter((r) => r.status === 'OPEN').length,
+                  completed: res.data.summary?.completed ?? rtps.filter((r) => r.status === 'COMPLETED').length,
+                  verified: res.data.summary?.verified ?? rtps.filter((r) => r.status === 'VERIFIED').length,
+                  sc_count: scRtps.length,
+                  sc_open,
+                  sc_completed,
+                  sc_verified,
+                  sc_unverified,
+                  self_audit_count: saRtps.length,
+                  self_audit_open,
+               });
             })
             .catch(() => { });
       }
@@ -336,7 +334,7 @@ export default function StarHub() {
    const isInitiateAvailable = Boolean(isInitiateEligible && !isCurrentCycleStarted);
 
    const handleInitiateAudit = async () => {
-      if (!selectedLab || !isInitiateAvailable || isInitiating) return;
+      if (!selectedLab) return; // the button is disabled when initiating is not available
       setIsInitiating(true);
       try {
          const targetYear = currentYear;

@@ -1,14 +1,4 @@
-import {
-   Body,
-   Controller,
-   Get,
-   Param,
-   Post,
-   Req,
-   UseGuards,
-   UsePipes,
-   ValidationPipe,
-} from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Req, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
@@ -23,7 +13,6 @@ export class CreditApplicationController {
 
    @Post()
    @Roles('UG_STUDENT', 'PG_COURSEWORK_STUDENT', 'PG_RESEARCH_STUDENT', 'STAFF')
-   @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
    apply(@Req() req: any, @Body() dto: CreateCreditApplicationDto) {
       return this.service.apply(req.user.user_id, dto);
    }
@@ -49,7 +38,6 @@ export class CreditApplicationController {
    }
 
    @Post(':id/review')
-   @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
    review(
       @Req() req: any,
       @Param('id') applicationId: string,
