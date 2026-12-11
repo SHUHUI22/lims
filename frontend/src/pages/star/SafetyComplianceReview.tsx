@@ -45,6 +45,7 @@ import { formatDate as formatLocalizedDate, formatDatetime } from '../../utils/d
 import { apiErrorMessage, getApiErrorText, type ErrorText } from '../../utils/apiMessage';
 import LoadError from '../../components/LoadError';
 import { useErrorPopup } from '../../hooks/useErrorPopup';
+import { DOCUMENT_ACCEPT } from '../../utils/validationRules';
 
 const cleanRemark = (str?: string | null) => {
    if (!str) return '';
@@ -1062,6 +1063,7 @@ export default function SafetyComplianceReview() {
                                           {/* Hidden File Input */}
                                           <input
                                              type="file"
+                                             accept={DOCUMENT_ACCEPT}
                                              ref={(el) => {
                                                 fileInputRefs.current[item.sc_id] = el;
                                              }}

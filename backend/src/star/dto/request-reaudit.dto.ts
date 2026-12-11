@@ -1,9 +1,8 @@
-import { IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsOptional, IsString, IsUUID } from 'class-validator';
 import { Trim } from '../../common/validation/trim.decorator';
 
 export class RequestReauditDto {
-   @IsString()
-   @IsNotEmpty()
+   @IsUUID()
    lab_id: string;
 
    @IsOptional()

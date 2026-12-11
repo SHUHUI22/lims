@@ -213,6 +213,12 @@ export class CreditApplicationService {
             : user.role.role_name === 'STAFF'
             ? 'STAFF'
             : 'STUDENT_PG');
+
+      // A student's first approval stage is their supervisor, so a student must name one (CreditOverview requires it too)
+      if (workflowCode.startsWith('STUDENT') && !dto.supervisor_email) {
+         throw new BadRequestException({ code: 'supervisor_required' });
+      }
+
       const workflowLabel =
          workflowCode === 'STUDENT_UG'
             ? 'Undergraduate Student'

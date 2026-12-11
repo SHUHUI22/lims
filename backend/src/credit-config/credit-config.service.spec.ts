@@ -177,7 +177,7 @@ describe('CreditConfigService - Automatic Credit Control Module (UT-04-001 - UT-
         status: AcademicPeriodStatus.ACTIVE,
       }),
     ).rejects.toMatchObject({
-      response: { code: 'invalid_dates' },
+      response: { code: 'start_date_after_end_date' },
     });
     expect(mockPrisma.academicPeriod.create).not.toHaveBeenCalled();
   });

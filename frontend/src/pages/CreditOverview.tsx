@@ -1158,6 +1158,7 @@ export default function CreditOverview() {
                            <input
                               type="text"
                               required
+                              maxLength={255}
                               value={projectTitle}
                               onChange={(e) => setProjectTitle(e.target.value)}
                               placeholder={t('credit.overview.research_title_placeholder', 'e.g. Synthesis of Nanomaterials for Energy Storage')}

@@ -1834,6 +1834,13 @@ export class StarService {
          throw new BadRequestException({ code: 'star_rtp_plan_required' });
       }
 
+      // a fix cannot be completed in the future. The form already limits it to the user's today;
+      // one day of slack here covers a server clock in another time zone (e.g. UTC vs UTC+8).
+      const latestCompletionDate = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      if (dto.completion_date.slice(0, 10) > latestCompletionDate) {
+         throw new BadRequestException({ code: 'star_rtp_completion_date_in_future' });
+      }
+
       // CompleteRtpDto requires fix_evidence_url
       if (rtp.fix_evidence_url && rtp.fix_evidence_url !== dto.fix_evidence_url) {
          this.storageService.deleteFiles(rtp.fix_evidence_url);

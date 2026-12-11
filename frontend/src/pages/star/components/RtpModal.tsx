@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-   AlertCircle,
    AlertTriangle,
    CheckCircle2,
    ExternalLink,
@@ -30,6 +29,7 @@ import { useErrorPopup } from '../../../hooks/useErrorPopup';
 import InlineError from '../../../components/InlineError';
 import { getApiErrorText, type ErrorText } from '../../../utils/apiMessage';
 import HiddenRequiredInput from '../../../components/HiddenRequiredInput';
+import { DOCUMENT_ACCEPT } from '../../../utils/validationRules';
 
 interface RtpModalProps {
    isOpen: boolean;
@@ -95,7 +95,6 @@ export default function RtpModal({
    const [requestingRevision, setRequestingRevision] = useState(false);
    const [rfacAction, setRfacAction] = useState<'verify' | 'revision' | null>(null);
    const [uploadingFix, setUploadingFix] = useState(false);
-   const [errorMsg, setErrorMsg] = useState('');
    const [successMsg, setSuccessMsg] = useState('');
 
    const fixFileInputRef = useRef<HTMLInputElement | null>(null);
@@ -148,7 +147,6 @@ export default function RtpModal({
          setFixEvidenceName(parsedFix?.name || '');
          setCompletionRemark(rtp.completion_remark || '');
          setVerificationRemark(rtp.status === 'VERIFIED' ? rtp.verification_remark || '' : '');
-         setErrorMsg('');
          setSuccessMsg('');
          setPicSearchQuery('');
          setIsPicDropdownOpen(false);
@@ -212,7 +210,6 @@ export default function RtpModal({
    const handleSavePlan = async () => {
       try {
          setSavingPlan(true);
-         setErrorMsg('');
          setSuccessMsg('');
          const res = await saveRtpPlan(rtp.rtp_id, {
             issue_description: issueDesc,
@@ -235,7 +232,6 @@ export default function RtpModal({
    const handleFixFileUpload = async (file: File) => {
       try {
          setUploadingFix(true);
-         setErrorMsg('');
          const res = await uploadEvidenceFile(file, 'rtp');
          setFixEvidenceUrl(res.file_url);
          setFixEvidenceName(res.original_name);
@@ -252,7 +248,6 @@ export default function RtpModal({
    const handleSubmitCompletion = async () => {
       try {
          setSubmittingFix(true);
-         setErrorMsg('');
          setSuccessMsg('');
          const fixPayload = fixEvidenceName
             ? JSON.stringify({ file_url: fixEvidenceUrl, original_name: fixEvidenceName })
@@ -282,7 +277,6 @@ export default function RtpModal({
    const handleVerify = async () => {
       try {
          setVerifying(true);
-         setErrorMsg('');
          setSuccessMsg('');
          const res = await verifyRtp(rtp.rtp_id, {
             verification_remark: verificationRemark,
@@ -302,7 +296,6 @@ export default function RtpModal({
    const handleRequestRevision = async () => {
       try {
          setRequestingRevision(true);
-         setErrorMsg('');
          setSuccessMsg('');
          const res = await requestRtpRevision(rtp.rtp_id, {
             revision_remark: verificationRemark,
@@ -384,12 +377,6 @@ export default function RtpModal({
                   <div className="flex items-center gap-2 p-3 bg-light-green border border-green text-green text-sm font-semibold rounded-xl animate-in fade-in">
                      <CheckCircle2 size={18} />
                      <span>{successMsg}</span>
-                  </div>
-               )}
-               {errorMsg && (
-                  <div className="flex items-center gap-2 p-3 bg-red/10 border border-red/20 text-red text-sm font-semibold rounded-xl animate-shake">
-                     <AlertCircle size={18} />
-                     <span>{errorMsg}</span>
                   </div>
                )}
                {errorPopup}
@@ -719,6 +706,7 @@ export default function RtpModal({
                            type="date"
                            required
                            disabled={isVerified || isRfacReviewer || !isPlanSaved}
+                           max={new Date().toLocaleDateString('en-CA')} // today (YYYY-MM-DD): a fix cannot be done in the future
                            value={completionDate}
                            onChange={(e) => setCompletionDate(e.target.value)}
                            className="w-full rounded-xl border border-light-gray bg-white px-4 h-11 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer disabled:bg-field disabled:cursor-default disabled:opacity-100 disabled:text-primary"
@@ -734,6 +722,7 @@ export default function RtpModal({
 
                         <input
                            type="file"
+                           accept={DOCUMENT_ACCEPT}
                            ref={fixFileInputRef}
                            className="hidden"
                            onChange={(e) => {

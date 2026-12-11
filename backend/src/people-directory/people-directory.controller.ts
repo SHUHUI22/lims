@@ -5,6 +5,7 @@ import {
    UseGuards,
    DefaultValuePipe,
    ParseIntPipe,
+   BadRequestException,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { Roles } from '../auth/roles.decorator';
@@ -25,6 +26,12 @@ export class PeopleDirectoryController {
       @Query('limit', new DefaultValuePipe(20), ParseIntPipe) limit?: number,
       @Query('offset', new DefaultValuePipe(0), ParseIntPipe) offset?: number
    ) {
+      // paging numbers: a negative offset or a limit below 1 is a 400 instead of a database error
+      const failed = [...(offset! < 0 ? ['offset'] : []), ...(limit! < 1 ? ['limit'] : [])];
+      if (failed.length) {
+         throw new BadRequestException({ code: 'validation_failed', fields: failed });
+      }
+
       if (role && role.toUpperCase() !== 'INTERNAL') {
          return [];
       }

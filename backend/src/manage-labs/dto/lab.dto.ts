@@ -1,13 +1,11 @@
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, IsUUID } from 'class-validator';
 import { Trim } from '../../common/validation/trim.decorator';
 
 export class CreateLabDto {
-   @IsString()
-   @IsNotEmpty()
+   @IsUUID()
    faculty_id!: string;
 
-   @IsString()
-   @IsNotEmpty()
+   @IsUUID()
    department_id!: string;
 
    @Trim()
@@ -24,13 +22,11 @@ export class CreateLabDto {
 // every field is optional, but one that is sent must not be empty
 export class UpdateLabDto {
    @IsOptional()
-   @IsString()
-   @IsNotEmpty()
+   @IsUUID()
    faculty_id?: string;
 
    @IsOptional()
-   @IsString()
-   @IsNotEmpty()
+   @IsUUID()
    department_id?: string;
 
    @IsOptional()

@@ -70,7 +70,6 @@ export default function VerificationAuditPage() {
    const [loading, setLoading] = useState(true);
    const [savingDraft, setSavingDraft] = useState(false);
    const [submitting, setSubmitting] = useState(false);
-   const [errorMsg, setErrorMsg] = useState('');
    const [loadError, setLoadError] = useState<ErrorText | null>(null);
    const [successBanner, setSuccessBanner] = useState('');
    const [uploadingItemId, setUploadingItemId] = useState<string | null>(null);
@@ -95,7 +94,6 @@ export default function VerificationAuditPage() {
       if (!labId) return;
       try {
          setLoading(true);
-         setErrorMsg('');
          setLoadError(null);
          const [res, historyRes] = await Promise.all([
             getVerificationAuditOverview(labId, targetYear),
@@ -176,7 +174,6 @@ export default function VerificationAuditPage() {
                   has_unverified_rtps: false,
                };
             });
-            setErrorMsg('');
             setResponses({});
             responsesRef.current = {};
             isDirtyRef.current = false;
@@ -349,7 +346,6 @@ export default function VerificationAuditPage() {
       if (!labId || isReadOnly) return;
       try {
          if (!silent) setSavingDraft(true);
-         setErrorMsg('');
          const payload = {
             lab_id: labId,
             responses: Object.values(responsesToSave).map((r) => ({
@@ -534,7 +530,6 @@ export default function VerificationAuditPage() {
       if (!labId) return;
       try {
          setSubmitting(true);
-         setErrorMsg('');
          const payload = {
             lab_id: labId,
             responses: Object.values(responses).map((r) => ({
@@ -978,13 +973,7 @@ export default function VerificationAuditPage() {
             </div>
          </div>
 
-         {/* Alerts (Error / Success) */}
-         {errorMsg && (
-            <div className="rounded-2xl border border-red/20 bg-light-red/30 p-3.5 flex items-start gap-2.5 text-xs text-red">
-               <AlertCircle size={16} className="shrink-0 mt-0.5" />
-               <p className="font-semibold">{errorMsg}</p>
-            </div>
-         )}
+         {/* Success alert */}
          {successBanner && (
             <div className="rounded-2xl border border-teal/20 bg-light-teal/50 p-3.5 flex items-start gap-2.5 text-xs text-teal font-bold animate-in fade-in">
                <CheckCircle2 size={16} className="shrink-0 mt-0.5" />

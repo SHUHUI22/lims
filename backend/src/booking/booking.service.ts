@@ -620,7 +620,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       }
 
       if (reqEnd <= reqStart) {
-         throw new BadRequestException({ code: 'invalid_time_range' });
+         throw new BadRequestException({ code: 'start_time_after_end_time' });
       }
 
       const durationHours = (reqEnd.getTime() - reqStart.getTime()) / (1000 * 60 * 60);
@@ -776,7 +776,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       });
 
       if (!booking) {
-         throw new NotFoundException({ code: 'no_booking_found' });
+         throw new NotFoundException({ code: 'booking_not_found' });
       }
 
       if (booking.user_id !== user.user_id) {
@@ -905,7 +905,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       });
 
       if (!booking) {
-         throw new NotFoundException({ code: 'no_booking_found' });
+         throw new NotFoundException({ code: 'booking_not_found' });
       }
 
       if (booking.user_id !== user.user_id) {
@@ -1111,7 +1111,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       });
 
       if (!booking) {
-         throw new NotFoundException({ code: 'no_booking_found' });
+         throw new NotFoundException({ code: 'booking_not_found' });
       }
 
       if (user.role === 'LAB_ADMIN') {
@@ -1271,7 +1271,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       });
 
       if (!booking) {
-         throw new NotFoundException({ code: 'no_booking_found' });
+         throw new NotFoundException({ code: 'booking_not_found' });
       }
 
       if (user.role === 'LAB_ADMIN') {

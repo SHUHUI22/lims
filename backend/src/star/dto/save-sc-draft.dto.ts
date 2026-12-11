@@ -1,16 +1,27 @@
-import { IsArray, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsArray, IsBoolean, IsNumber, IsOptional, IsString, ValidateNested, IsUUID } from 'class-validator';
+import { Type } from 'class-transformer';
 
-// shape of one answer; the items are checked by StarService, not by the validation pipe
+// one answer; null is_violate means not answered yet
 export class SafetyComplianceItemResponseDto {
+   @IsUUID()
    sc_item_id: string;
+
+   @IsOptional()
+   @IsBoolean()
    is_violate: boolean | null;
+
+   // a path, or JSON text { file_url, original_name }
+   @IsOptional()
+   @IsString()
    evidence_url?: string | null;
+
+   @IsOptional()
+   @IsString()
    remark?: string | null;
 }
 
 export class SaveSafetyComplianceDraftDto {
-   @IsString()
-   @IsNotEmpty()
+   @IsUUID()
    lab_id: string;
 
    @IsOptional()
@@ -18,5 +29,7 @@ export class SaveSafetyComplianceDraftDto {
    cycle_year?: number;
 
    @IsArray()
+   @ValidateNested({ each: true })
+   @Type(() => SafetyComplianceItemResponseDto)
    responses: SafetyComplianceItemResponseDto[];
 }

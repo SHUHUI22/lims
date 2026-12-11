@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -23,11 +23,9 @@ export class BlockedScheduleService {
       const startTime = new Date(body.start_time);
       const endTime = new Date(body.end_time);
 
-      if (isNaN(startTime.getTime()) || isNaN(endTime.getTime())) {
-         throw new ConflictException({ code: 'invalid_time_range' });
-      }
+      // BlockedScheduleDto has already rejected a value that is not a date
       if (startTime >= endTime) {
-         throw new ConflictException({ code: 'start_time_after_end_time' });
+         throw new BadRequestException({ code: 'start_time_after_end_time' });
       }
 
       // Check overlap
@@ -69,7 +67,7 @@ export class BlockedScheduleService {
       const endTime = body.end_time ? new Date(body.end_time) : block.end_time;
 
       if (startTime >= endTime) {
-         throw new ConflictException({ code: 'start_time_after_end_time' });
+         throw new BadRequestException({ code: 'start_time_after_end_time' });
       }
 
       // Check overlap (excluding the current schedule)

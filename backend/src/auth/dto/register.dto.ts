@@ -13,10 +13,6 @@ export class RegisterDto {
    @IsNotEmpty()
    email!: string;
 
-   @IsOptional()
-   @IsString()
-   contact_number?: string;
-
    @IsString()
    @IsNotEmpty()
    password!: string;

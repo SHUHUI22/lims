@@ -1,22 +1,21 @@
-import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsDateString, IsEnum, IsNotEmpty, IsOptional, IsString, MaxLength, IsUUID } from 'class-validator';
 import { BookingMethod } from '@prisma/client';
 import { Trim } from '../../common/validation/trim.decorator';
 
 export class CreateBookingDto {
-   @IsString()
-   @IsNotEmpty()
+   @IsUUID()
    equipment_id!: string;
 
    @IsNotEmpty()
-   @IsString()
+   @IsDateString()
    date!: string;
 
    @IsNotEmpty()
-   @IsString()
+   @IsDateString()
    start_time!: string;
 
    @IsNotEmpty()
-   @IsString()
+   @IsDateString()
    end_time!: string;
 
    @IsEnum(BookingMethod)
@@ -26,6 +25,7 @@ export class CreateBookingDto {
    @Trim()
    @IsString()
    @IsNotEmpty()
+   @MaxLength(255)
    project_title!: string;
 
    @Trim()
@@ -37,7 +37,7 @@ export class CreateBookingDto {
    @IsOptional()
    num_samples?: string;
 
-   @IsString()
+   @IsUUID()
    @IsOptional()
    processing_slot_id?: string;
 

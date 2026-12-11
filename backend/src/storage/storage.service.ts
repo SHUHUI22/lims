@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { existsSync, rmSync, mkdirSync, writeFileSync } from 'fs';
-import { join, dirname, extname } from 'path';
+import { join, dirname, extname, resolve, sep } from 'path';
 
 @Injectable()
 export class StorageService {
@@ -19,15 +19,25 @@ export class StorageService {
             // treat as plain string
          }
       }
-      const relativePath = targetPath.startsWith('/') ? targetPath.slice(1) : targetPath;
-      const absolutePath = join(process.cwd(), relativePath);
-      if (existsSync(absolutePath)) {
+      const absolutePath = this.resolveUploadPath(targetPath);
+      if (absolutePath && existsSync(absolutePath)) {
          try {
             rmSync(absolutePath, { force: true });
          } catch (e) {
             console.error('Failed to remove file:', absolutePath, e);
          }
       }
+   }
+
+   /**
+    * The absolute path of a stored file, or null when the path leads outside
+    * the uploads folder (or outside `uploads/<subfolder>` when one is given), e.g. with "..".
+    */
+   resolveUploadPath(fileUrl: string, subfolder = ''): string | null {
+      const root = resolve(process.cwd(), 'uploads', subfolder);
+      const relativePath = fileUrl.trim().replace(/^\/+/, '');
+      const absolutePath = resolve(process.cwd(), relativePath);
+      return absolutePath.startsWith(root + sep) ? absolutePath : null;
    }
 
    /**

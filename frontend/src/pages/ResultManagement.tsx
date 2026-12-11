@@ -49,6 +49,7 @@ import { formatDate, formatDatetime } from '../utils/dateUtils';
 import { getApiErrorMessage, getApiErrorText, type ErrorText, getApiErrorTitle } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
 import { useErrorPopup } from '../hooks/useErrorPopup';
+import { DOCUMENT_ACCEPT } from '../utils/validationRules';
 
 const PAGE_SIZE = 10;
 
@@ -655,6 +656,7 @@ export default function ResultManagement() {
                                                 </span>
                                                 <input
                                                    type="file"
+                                                   accept={DOCUMENT_ACCEPT}
                                                    required
                                                    className="absolute inset-0 opacity-0 cursor-pointer"
                                                    onChange={(e) => {

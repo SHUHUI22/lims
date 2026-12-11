@@ -15,24 +15,10 @@ import { AuthGuard } from '@nestjs/passport';
 import { EquipmentAdminGuard } from '../equipment-management/equipment-admin.guard';
 import { CalibrationService } from './calibration.service';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import { mkdirSync } from 'fs';
-import { extname, join } from 'path';
 import { CalibrationRecordDto } from './dto/history-records.dto';
+import { diskUploadOptions } from '../common/upload/upload-options';
 
-const uploadInterceptorOptions = {
-   storage: diskStorage({
-      destination: (_req: any, _file: any, callback: any) => {
-         const uploadDir = join(process.cwd(), 'uploads', 'equipment', 'certificates');
-         mkdirSync(uploadDir, { recursive: true });
-         callback(null, uploadDir);
-      },
-      filename: (_req: any, file: any, callback: any) => {
-         const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-         callback(null, `${uniqueSuffix}${extname(file.originalname)}`);
-      },
-   }),
-};
+const uploadInterceptorOptions = diskUploadOptions('equipment/certificates');
 
 @Controller('equipment-management/:equipmentId/calibration-history')
 @UseGuards(AuthGuard('jwt'))

@@ -52,7 +52,6 @@ export default function SurveyQuestionsManagement() {
    const [formSection, setFormSection] = useState('SERVICE');
    const [formDescription, setFormDescription] = useState('');
    const [formLoading, setFormLoading] = useState(false);
-   const [formError, setFormError] = useState('');
    const [showCustomSectionInput, setShowCustomSectionInput] = useState(false);
    const [customSectionName, setCustomSectionName] = useState('');
    const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -135,7 +134,6 @@ export default function SurveyQuestionsManagement() {
 
    const handleAddSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
-      setFormError('');
 
       // required covers an empty custom section name, and the server rejects one made only of spaces
       const sectionValue = formSection === 'CUSTOM' ? customSectionName.toUpperCase() : formSection;
@@ -170,7 +168,6 @@ export default function SurveyQuestionsManagement() {
 
    const handleEditSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
-      setFormError('');
 
       if (!editQuestion) return;
 
@@ -203,7 +200,6 @@ export default function SurveyQuestionsManagement() {
    const openEditModal = (q: SurveyQuestion) => {
       setEditQuestion(q);
       setFormDescription(q.description);
-      setFormError('');
 
       const standardSections = ['SERVICE', 'STAFF', 'GENERAL', 'OVERALL'];
       if (!standardSections.includes(q.section)) {
@@ -221,7 +217,6 @@ export default function SurveyQuestionsManagement() {
       setIsAddOpen(true);
       setFormSection('SERVICE');
       setFormDescription('');
-      setFormError('');
       setShowCustomSectionInput(false);
       setCustomSectionName('');
    };
@@ -421,12 +416,6 @@ export default function SurveyQuestionsManagement() {
                   {/* Modal Body & Footer */}
                   <form onSubmit={editQuestion ? handleEditSubmit : handleAddSubmit} className="flex flex-col flex-1 min-h-0">
                      <div className="p-6 space-y-4 overflow-y-auto flex-1">
-                        {formError && (
-                           <div className="flex items-center gap-2 p-3 bg-red/10 border border-red/20 text-red text-sm font-semibold rounded-xl animate-shake">
-                              <AlertCircle size={18} />
-                              <span>{formError}</span>
-                           </div>
-                        )}
 
                         {editQuestion && editQuestion.has_answers && (
                            <div className="flex items-start gap-2.5 p-3 bg-light-yellow border border-yellow/40 rounded-xl text-xs font-medium text-amber-900 leading-relaxed">

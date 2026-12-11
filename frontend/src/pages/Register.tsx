@@ -5,6 +5,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import { registerUser } from '../services/auth.api';
 import { getApiKey } from '../utils/apiMessage';
+import { PASSWORD_REGEX } from '../utils/validationRules';
 
 const Register = () => {
    const { t } = useTranslation();
@@ -31,11 +32,10 @@ const Register = () => {
    // Password Validation
    // ======================
    const validatePassword = (value: string) => {
-      const regex = /^(?=.*[0-9])(?=.*[!@#$%^&*])[A-Za-z0-9!@#$%^&*]{8,}$/;
 
       setPassword(value);
 
-      if (!regex.test(value)) {
+      if (!PASSWORD_REGEX.test(value)) {
          setPasswordError('auth.password_validation');
       } else {
          setPasswordError('');

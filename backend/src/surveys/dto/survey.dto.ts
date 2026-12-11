@@ -1,4 +1,4 @@
-import { IsInt, IsNotEmpty, IsObject, IsOptional, IsString } from 'class-validator';
+import { IsInt, IsNotEmpty, IsObject, IsOptional, IsString, IsUUID } from 'class-validator';
 import { Trim } from '../../common/validation/trim.decorator';
 
 export class CreateSurveyQuestionDto {
@@ -38,8 +38,7 @@ export class UpdateSurveyQuestionDto {
 
 // each rating is checked (present, in range) by SurveysService against the active questions
 export class SubmitSurveyDto {
-   @IsString()
-   @IsNotEmpty()
+   @IsUUID()
    booking_id!: string;
 
    @Trim()

@@ -1,13 +1,13 @@
 import { Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString } from 'class-validator';
+import { IsInt, IsOptional, IsUUID } from 'class-validator';
 
 export class GetStarReportDto {
    @IsOptional()
-   @IsString()
+   @IsUUID()
    faculty_id?: string;
 
    @IsOptional()
-   @IsString()
+   @IsUUID()
    lab_id?: string;
 
    @IsOptional()

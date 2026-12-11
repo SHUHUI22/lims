@@ -18,6 +18,7 @@ import TablePagination from './shared/TablePagination';
 import ConfirmModal from '../../ConfirmModal';
 import { getApiErrorText, type ErrorText } from '../../../utils/apiMessage';
 import { useErrorPopup } from '../../../hooks/useErrorPopup';
+import { DOCUMENT_ACCEPT } from '../../../utils/validationRules';
 
 export type CalibrationHistoryTabProps = {
    equipmentId: string;
@@ -357,6 +358,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
                            <input
                               type="date"
                               required
+                              min={formDate}
                               value={formNextCalibration}
                               onChange={(e) => setFormNextCalibration(e.target.value)}
                               className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110"
@@ -426,7 +428,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
                                  <input
                                     ref={fileInputRef}
                                     type="file"
-                                    accept=".pdf,.png,.jpg,.jpeg"
+                                    accept={DOCUMENT_ACCEPT}
                                     className="hidden"
                                     onChange={(e) => {
                                        const file = e.target.files?.[0] || null;
@@ -444,7 +446,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
                                  <input
                                     ref={fileInputRef}
                                     type="file"
-                                    accept=".pdf,.png,.jpg,.jpeg"
+                                    accept={DOCUMENT_ACCEPT}
                                     className="absolute inset-0 opacity-0 cursor-pointer"
                                     onChange={(e) => {
                                        const file = e.target.files?.[0] || null;

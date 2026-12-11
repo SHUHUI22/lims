@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards, ParseUUIDPipe } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
@@ -27,13 +27,13 @@ export class CreditConfigController {
 
    @Patch('rules/:configId')
    @Roles('SUPER_ADMIN')
-   updateRule(@Param('configId') configId: string, @Body() dto: UpdateCreditRuleDto) {
+   updateRule(@Param('configId', ParseUUIDPipe) configId: string, @Body() dto: UpdateCreditRuleDto) {
       return this.service.updateRule(configId, dto);
    }
 
    @Delete('rules/:configId')
    @Roles('SUPER_ADMIN')
-   deleteRule(@Param('configId') configId: string) {
+   deleteRule(@Param('configId', ParseUUIDPipe) configId: string) {
       return this.service.deleteRule(configId);
    }
 
@@ -51,19 +51,19 @@ export class CreditConfigController {
 
    @Patch('periods/:periodId')
    @Roles('SUPER_ADMIN')
-   updatePeriod(@Param('periodId') periodId: string, @Body() dto: UpdateAcademicPeriodDto) {
+   updatePeriod(@Param('periodId', ParseUUIDPipe) periodId: string, @Body() dto: UpdateAcademicPeriodDto) {
       return this.service.updatePeriod(periodId, dto);
    }
 
    @Delete('periods/:periodId')
    @Roles('SUPER_ADMIN')
-   deletePeriod(@Param('periodId') periodId: string) {
+   deletePeriod(@Param('periodId', ParseUUIDPipe) periodId: string) {
       return this.service.deletePeriod(periodId);
    }
 
    @Post('periods/:periodId/activate')
    @Roles('SUPER_ADMIN')
-   activatePeriod(@Param('periodId') periodId: string) {
+   activatePeriod(@Param('periodId', ParseUUIDPipe) periodId: string) {
       return this.service.activatePeriod(periodId);
    }
 }

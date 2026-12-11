@@ -1,4 +1,4 @@
-import { Controller, Get, Patch, Delete, Param, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Patch, Delete, Param, Req, UseGuards, ParseUUIDPipe } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { NotificationService } from './notification.service';
 
@@ -19,7 +19,7 @@ export class NotificationController {
    }
 
    @Patch(':id/read')
-   async markAsRead(@Req() req: any, @Param('id') id: string) {
+   async markAsRead(@Req() req: any, @Param('id', ParseUUIDPipe) id: string) {
       return this.notificationService.markAsRead(id, req.user.user_id);
    }
 
@@ -30,7 +30,7 @@ export class NotificationController {
    }
 
    @Delete(':id')
-   async deleteNotification(@Req() req: any, @Param('id') id: string) {
+   async deleteNotification(@Req() req: any, @Param('id', ParseUUIDPipe) id: string) {
       await this.notificationService.deleteNotification(id, req.user.user_id);
       return { success: true };
    }

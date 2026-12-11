@@ -16,6 +16,7 @@ import {
    type SelfAuditResponseItem,
    resolveAssetUrl,
 } from '../../../services/star';
+import { DOCUMENT_ACCEPT } from '../../../utils/validationRules';
 
 interface SelfAuditTableProps {
    items: StarChecklistItemInfo[];
@@ -309,6 +310,7 @@ export const SelfAuditTable: React.FC<SelfAuditTableProps> = ({
                                           {/* Hidden File Input */}
                                           <input
                                              type="file"
+                                             accept={DOCUMENT_ACCEPT}
                                              ref={(el) => {
                                                 fileInputRefs.current[item.item_number] = el;
                                              }}

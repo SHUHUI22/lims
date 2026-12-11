@@ -5,6 +5,7 @@ import { getAvailableLabs } from '../../services/manage.labs';
 import { resolveAssetUrl } from '../../services/auth.api';
 import ImagePreviewModal from '../ImagePreviewModal';
 import HiddenRequiredInput from '../HiddenRequiredInput';
+import { IMAGE_ACCEPT } from '../../utils/validationRules';
 
 export type EquipmentFormValues = {
    equipment_name: string;
@@ -829,7 +830,7 @@ export default function EquipmentForm({
                                     <input
                                        ref={imageInputRef}
                                        type="file"
-                                       accept="image/*"
+                                       accept={IMAGE_ACCEPT}
                                        className="hidden"
                                        onChange={(event) =>
                                           handleImageChange(event.target.files?.[0] ?? null)
@@ -846,7 +847,7 @@ export default function EquipmentForm({
                                     <input
                                        ref={imageInputRef}
                                        type="file"
-                                       accept="image/*"
+                                       accept={IMAGE_ACCEPT}
                                        disabled={isReadOnly}
                                        className="absolute inset-0 opacity-0 cursor-pointer disabled:cursor-not-allowed"
                                        onChange={(event) =>
@@ -928,7 +929,7 @@ export default function EquipmentForm({
                      <div className="grid gap-4 md:grid-cols-2">
                         <label className="block">
                            <span className="mb-2 block text-xs font-semibold text-secondary">
-                              {t('equipment.fields.purchase_date')} <span className="text-red">*</span>
+                              {t('equipment.fields.purchase_date')}
                            </span>
                            <input
                               type="date"
@@ -936,14 +937,13 @@ export default function EquipmentForm({
                               onChange={(event) => updateField('purchase_date', event.target.value)}
                               disabled={isReadOnly}
                               name="purchase_date"
-                              required
                               className={controlClassName}
                            />
                         </label>
 
                         <label className="block">
                            <span className="mb-2 block text-xs font-semibold text-secondary">
-                              {t('equipment.fields.purchase_value_rm')} <span className="text-red">*</span>
+                              {t('equipment.fields.purchase_value_rm')}
                            </span>
                            <input
                               value={formValues.purchase_value}
@@ -952,7 +952,9 @@ export default function EquipmentForm({
                               }
                               disabled={isReadOnly}
                               name="purchase_value"
-                              required
+                              type="number"
+                              min="0"
+                              step="0.01"
                               placeholder="e.g. 3500.00"
                               className={controlClassName}
                            />
@@ -960,14 +962,13 @@ export default function EquipmentForm({
 
                         <label className="block">
                            <span className="mb-2 block text-xs font-semibold text-secondary">
-                              {t('equipment.fields.serial_number')} <span className="text-red">*</span>
+                              {t('equipment.fields.serial_number')}
                            </span>
                            <input
                               value={formValues.serial_number}
                               onChange={(event) => updateField('serial_number', event.target.value)}
                               disabled={isReadOnly}
                               name="serial_number"
-                              required
                               placeholder="e.g. 0011223344"
                               className={controlClassName}
                            />
@@ -1021,6 +1022,9 @@ export default function EquipmentForm({
                                     }
                                     disabled={isReadOnly}
                                     name="max_samples_per_day"
+                                    type="number"
+                                    min="1"
+                                    step="1"
                                     required
                                     placeholder="e.g. 10"
                                     className={controlClassName}
@@ -1038,6 +1042,9 @@ export default function EquipmentForm({
                                     }
                                     disabled={isReadOnly}
                                     name="avg_duration_per_sample"
+                                    type="number"
+                                    min="0.01"
+                                    step="0.01"
                                     required
                                     placeholder="e.g. 1.0"
                                     className={controlClassName}
@@ -1055,6 +1062,9 @@ export default function EquipmentForm({
                                     }
                                     disabled={isReadOnly}
                                     name="rate_sample_internal"
+                                    type="number"
+                                    min="0.01"
+                                    step="0.01"
                                     required
                                     placeholder="e.g. 20.00"
                                     className={controlClassName}
@@ -1072,6 +1082,9 @@ export default function EquipmentForm({
                                     }
                                     disabled={isReadOnly}
                                     name="rate_sample_external"
+                                    type="number"
+                                    min="0.01"
+                                    step="0.01"
                                     required
                                     placeholder="e.g. 35.00"
                                     className={controlClassName}
@@ -1186,6 +1199,9 @@ export default function EquipmentForm({
                                     }
                                     disabled={isReadOnly}
                                     name="max_hours_slot"
+                                    type="number"
+                                    min="1"
+                                    step="1"
                                     required
                                     placeholder="e.g. 5"
                                     className={controlClassName}
@@ -1203,6 +1219,9 @@ export default function EquipmentForm({
                                     }
                                     disabled={isReadOnly}
                                     name="rate_hour_internal"
+                                    type="number"
+                                    min="0.01"
+                                    step="0.01"
                                     required
                                     placeholder="e.g. 50.00"
                                     className={controlClassName}
@@ -1220,6 +1239,9 @@ export default function EquipmentForm({
                                     }
                                     disabled={isReadOnly}
                                     name="rate_hour_external"
+                                    type="number"
+                                    min="0.01"
+                                    step="0.01"
                                     required
                                     placeholder="e.g. 80.00"
                                     className={controlClassName}
@@ -1231,7 +1253,7 @@ export default function EquipmentForm({
 
                      <label className="block">
                         <span className="mb-2 block text-xs font-semibold text-secondary">
-                           {t('equipment.common.item_description')} <span className="text-red">*</span>
+                           {t('equipment.common.item_description')}
                         </span>
                         <textarea
                            value={formValues.item_description}
@@ -1239,7 +1261,6 @@ export default function EquipmentForm({
                            disabled={isReadOnly}
                            rows={8}
                            name="item_description"
-                           required
                            placeholder={t('equipment.form.item_description_placeholder')}
                            className={controlClassName}
                         />

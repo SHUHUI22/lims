@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { resetPassword } from '../services/auth.api';
 import { useTranslation } from 'react-i18next';
 import { getApiKey } from '../utils/apiMessage';
+import { PASSWORD_REGEX } from '../utils/validationRules';
 
 const ResetPassword = () => {
    const { t } = useTranslation();
@@ -38,11 +39,10 @@ const ResetPassword = () => {
    // ======================
 
    const validatePassword = (value: string) => {
-      const regex = /^(?=.*[0-9])(?=.*[!@#$%^&*])[A-Za-z0-9!@#$%^&*]{8,}$/;
 
       setNewPassword(value);
 
-      if (!regex.test(value)) {
+      if (!PASSWORD_REGEX.test(value)) {
          setNewPasswordError('auth.password_validation');
       } else {
          setNewPasswordError('');

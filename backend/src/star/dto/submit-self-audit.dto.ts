@@ -1,9 +1,9 @@
-import { IsArray, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsArray, IsNumber, IsOptional, ValidateNested, IsUUID } from 'class-validator';
+import { Type } from 'class-transformer';
 import { SelfAuditItemResponseDto } from './save-self-audit-draft.dto';
 
 export class SubmitSelfAuditDto {
-   @IsString()
-   @IsNotEmpty()
+   @IsUUID()
    lab_id: string;
 
    @IsOptional()
@@ -11,5 +11,7 @@ export class SubmitSelfAuditDto {
    cycle_year?: number;
 
    @IsArray()
+   @ValidateNested({ each: true })
+   @Type(() => SelfAuditItemResponseDto)
    responses: SelfAuditItemResponseDto[];
 }

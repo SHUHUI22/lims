@@ -48,6 +48,20 @@ const getAppStages = (app?: CreditApplication | null): StageReview[] => {
    return [];
 };
 
+/**
+ * The most RFaC can approve: the higher of the max limit when the application was
+ * submitted and the current max limit (a lowered limit does not cut earlier applications).
+ */
+const getApprovalLimits = (app: CreditApplication) => {
+   const currentRuleLimit = app.credit_rule?.max_credit_limit ? Number(app.credit_rule.max_credit_limit) : Infinity;
+   const rawSubmissionLimit = app.ruleLimitAtSubmission ?? app.rule_limit_at_submission;
+   const submissionLimit = rawSubmissionLimit != null ? Number(rawSubmissionLimit) : null;
+   const maxAllowed = submissionLimit != null
+      ? Math.max(submissionLimit, currentRuleLimit === Infinity ? 0 : currentRuleLimit)
+      : currentRuleLimit;
+   return { currentRuleLimit, submissionLimit, maxAllowed };
+};
+
 export default function CreditApplicationsManagement() {
    const { t, i18n } = useTranslation();
    const { showActionError, errorPopup } = useErrorPopup();
@@ -79,7 +93,6 @@ export default function CreditApplicationsManagement() {
    // Review Form State (for In-Page Review)
    const [decision, setDecision] = useState<'APPROVED' | 'REJECTED'>('APPROVED');
    const [approvedAmountInput, setApprovedAmountInput] = useState<string>('');
-   const [approvedAmountError, setApprovedAmountError] = useState<string>('');
    const [remarks, setRemarks] = useState('');
    const [submittingReview, setSubmittingReview] = useState(false);
 
@@ -139,53 +152,16 @@ export default function CreditApplicationsManagement() {
       if (currentActiveApp && isReviewMode) {
          setDecision('APPROVED');
          const requested = Number(currentActiveApp.requestedAmount ?? 0);
-         const currentRuleLimit = currentActiveApp.credit_rule?.max_credit_limit
-            ? Number(currentActiveApp.credit_rule.max_credit_limit)
-            : Infinity;
+         const { currentRuleLimit } = getApprovalLimits(currentActiveApp);
          const prefillAmount = currentRuleLimit !== Infinity ? Math.min(requested, currentRuleLimit) : requested;
          setApprovedAmountInput(
             currentActiveApp.approvedAmount !== null && currentActiveApp.approvedAmount !== undefined
                ? String(currentActiveApp.approvedAmount)
                : String(prefillAmount)
          );
-         setApprovedAmountError('');
          setRemarks('');
       }
    }, [currentActiveApp?.id, currentActiveApp?.credit_application_id, isReviewMode]);
-
-   // Validate approved amount on input change for RFaC
-   useEffect(() => {
-      if (decision === 'APPROVED' && isFinalRfacStage && currentActiveApp) {
-         if (approvedAmountInput) {
-            const amount = parseFloat(approvedAmountInput);
-            const currentRuleLimit = currentActiveApp.credit_rule?.max_credit_limit
-               ? Number(currentActiveApp.credit_rule.max_credit_limit)
-               : Infinity;
-            const submissionLimit = currentActiveApp.ruleLimitAtSubmission != null
-               ? Number(currentActiveApp.ruleLimitAtSubmission)
-               : (currentActiveApp.rule_limit_at_submission != null
-                  ? Number(currentActiveApp.rule_limit_at_submission)
-                  : null);
-            const maxRuleLimit = submissionLimit != null
-               ? Math.max(submissionLimit, currentRuleLimit === Infinity ? 0 : currentRuleLimit)
-               : currentRuleLimit;
-
-            if (!isNaN(amount) && amount > maxRuleLimit) {
-               setApprovedAmountError(
-                  t('credit.applications.amount_cannot_exceed_requested', 'Approved amount cannot exceed maximum limit of RM {{amt}}.', {
-                     amt: maxRuleLimit.toFixed(2),
-                  })
-               );
-            } else {
-               setApprovedAmountError('');
-            }
-         } else {
-            setApprovedAmountError('');
-         }
-      } else {
-         setApprovedAmountError('');
-      }
-   }, [approvedAmountInput, decision, isFinalRfacStage, currentActiveApp, t]);
 
    const getMyReview = (app: CreditApplication) => {
       const stages = getAppStages(app);
@@ -263,7 +239,6 @@ export default function CreditApplicationsManagement() {
             ? String(app.approvedAmount)
             : String(app.requestedAmount)
       );
-      setApprovedAmountError('');
       setRemarks('');
    };
 
@@ -282,29 +257,8 @@ export default function CreditApplicationsManagement() {
       e.preventDefault();
       if (!currentActiveApp) return;
 
+      // the amount's limits are checked by the browser (min/max on the input)
       const numAmount = parseFloat(approvedAmountInput);
-      if (decision === 'APPROVED' && isFinalRfacStage) {
-         const currentRuleLimit = currentActiveApp.credit_rule?.max_credit_limit
-            ? Number(currentActiveApp.credit_rule.max_credit_limit)
-            : Infinity;
-         const submissionLimit = currentActiveApp.ruleLimitAtSubmission != null
-            ? Number(currentActiveApp.ruleLimitAtSubmission)
-            : (currentActiveApp.rule_limit_at_submission != null
-               ? Number(currentActiveApp.rule_limit_at_submission)
-               : null);
-         const maxRuleLimit = submissionLimit != null
-            ? Math.max(submissionLimit, currentRuleLimit === Infinity ? 0 : currentRuleLimit)
-            : currentRuleLimit;
-
-         if (numAmount > maxRuleLimit) {
-            setApprovedAmountError(
-               t('credit.applications.amount_cannot_exceed_requested', 'Approved amount cannot exceed maximum limit of RM {{amt}}.', {
-                  amt: maxRuleLimit.toFixed(2),
-               })
-            );
-            return;
-         }
-      }
 
       setSubmittingReview(true);
 
@@ -1074,17 +1028,7 @@ export default function CreditApplicationsManagement() {
 
                         {/* Approved Amount Input - Only RFaC (Final Stage) can adjust amount */}
                         {decision === 'APPROVED' && isFinalRfacStage && (() => {
-                           const currentRuleLimit = currentActiveApp.credit_rule?.max_credit_limit
-                              ? Number(currentActiveApp.credit_rule.max_credit_limit)
-                              : Infinity;
-                           const submissionLimit = currentActiveApp.ruleLimitAtSubmission != null
-                              ? Number(currentActiveApp.ruleLimitAtSubmission)
-                              : (currentActiveApp.rule_limit_at_submission != null
-                                 ? Number(currentActiveApp.rule_limit_at_submission)
-                                 : null);
-                           const maxAllowed = submissionLimit != null
-                              ? Math.max(submissionLimit, currentRuleLimit === Infinity ? 0 : currentRuleLimit)
-                              : currentRuleLimit;
+                           const { currentRuleLimit, submissionLimit, maxAllowed } = getApprovalLimits(currentActiveApp);
                            const isRuleLowered = currentRuleLimit !== Infinity && submissionLimit != null && submissionLimit > currentRuleLimit;
 
                            return (
@@ -1102,12 +1046,12 @@ export default function CreditApplicationsManagement() {
                                     type="number"
                                     step="0.01"
                                     min="0.01"
+                                    max={maxAllowed === Infinity ? undefined : maxAllowed}
                                     value={approvedAmountInput}
                                     onChange={(e) => setApprovedAmountInput(e.target.value)}
                                     placeholder="e.g. 500.00"
                                     required
-                                    className={`w-full rounded-xl border bg-white px-4 py-3 text-primary text-sm focus:outline-none transition font-medium ${approvedAmountError ? 'border-red focus:border-red' : 'border-light-gray focus:border-primary'
-                                       }`}
+                                    className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
                                  />
                                  {isRuleLowered && (
                                     <span className="text-xs text-amber-800 font-semibold flex items-center gap-1.5 mt-0.5">
@@ -1121,12 +1065,6 @@ export default function CreditApplicationsManagement() {
                                              }
                                           )}
                                        </span>
-                                    </span>
-                                 )}
-                                 {approvedAmountError && (
-                                    <span className="text-xs text-red font-semibold flex items-center gap-1.5 mt-0.5">
-                                       <AlertCircle size={14} className="shrink-0" />
-                                       <span>{approvedAmountError}</span>
                                     </span>
                                  )}
                               </div>

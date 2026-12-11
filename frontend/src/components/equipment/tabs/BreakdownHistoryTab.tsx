@@ -381,6 +381,7 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
                                  <input
                                     type="date"
                                     required
+                                    min={formDateReported}
                                     value={formResolvedDate}
                                     onChange={(e) => setFormResolvedDate(e.target.value)}
                                     className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110"

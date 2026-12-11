@@ -93,7 +93,7 @@ export class ManageLabsController {
    @Delete(':labId/admins/:userId')
    @UseGuards(AuthGuard('jwt'), RolesGuard)
    @Roles('SUPER_ADMIN')
-   unassignAdmin(@Param('labId', ParseUUIDPipe) labId: string, @Param('userId') userId: string) {
+   unassignAdmin(@Param('labId', ParseUUIDPipe) labId: string, @Param('userId', ParseUUIDPipe) userId: string) {
       return this.manageLabsService.unassignLabAdmin(labId, userId);
    }
 }

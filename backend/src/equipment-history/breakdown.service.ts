@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { toDateString } from './date.utils';
+import { assertNotBefore, toDateString } from './date.utils';
 
 @Injectable()
 export class BreakdownService {
@@ -20,6 +20,7 @@ export class BreakdownService {
    }
 
    async createRecord(equipmentId: string, body: any) {
+      assertNotBefore(body.resolved_date, body.date_reported, 'resolved_date_before_reported');
       const record = await this.prisma.breakdownRecord.create({
          data: {
             equipment_id: equipmentId,
@@ -39,6 +40,7 @@ export class BreakdownService {
    }
 
    async updateRecord(equipmentId: string, id: string, body: any) {
+      assertNotBefore(body.resolved_date, body.date_reported, 'resolved_date_before_reported');
       const record = await this.prisma.breakdownRecord.update({
          where: { breakdown_id: id, equipment_id: equipmentId },
          data: {

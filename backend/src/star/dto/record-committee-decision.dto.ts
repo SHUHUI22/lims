@@ -1,8 +1,8 @@
-import { IsDateString, IsIn, IsNumber, IsOptional, IsString, IsUrl } from 'class-validator';
+import { IsDateString, IsIn, IsNumber, IsOptional, IsString, IsUUID } from 'class-validator';
 import { Trim } from '../../common/validation/trim.decorator';
 
 export class RecordCommitteeDecisionDto {
-   @IsString()
+   @IsUUID()
    lab_id: string;
 
    @IsOptional()

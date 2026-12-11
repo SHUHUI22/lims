@@ -17,6 +17,7 @@ import {
    type SelfAuditResponseItem,
    resolveAssetUrl,
 } from '../../../services/star';
+import { DOCUMENT_ACCEPT } from '../../../utils/validationRules';
 
 interface VerificationAuditTableProps {
    items: VerificationAuditItem[];
@@ -407,7 +408,7 @@ export const VerificationAuditTable: React.FC<VerificationAuditTableProps> = ({
                                                 e.target.value = '';
                                              }
                                           }}
-                                          accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx"
+                                          accept={DOCUMENT_ACCEPT}
                                           className="hidden"
                                        />
 

@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Put, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Put, Query, UseGuards, ParseUUIDPipe } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
@@ -16,20 +16,20 @@ export class ApprovalWorkflowController {
    }
 
    @Get(':workflowId')
-   getWorkflowById(@Param('workflowId') workflowId: string) {
+   getWorkflowById(@Param('workflowId', ParseUUIDPipe) workflowId: string) {
       return this.service.getWorkflowById(workflowId);
    }
 
    @Put('stages/:stageId/approver')
    @Roles('SUPER_ADMIN')
-   setStageApprover(@Param('stageId') stageId: string, @Body() dto: SetStageApproverDto) {
+   setStageApprover(@Param('stageId', ParseUUIDPipe) stageId: string, @Body() dto: SetStageApproverDto) {
       return this.service.setStageApprover(stageId, dto);
    }
 
    @Delete('stages/:stageId/approver')
    @Roles('SUPER_ADMIN')
    deleteStageApprover(
-      @Param('stageId') stageId: string,
+      @Param('stageId', ParseUUIDPipe) stageId: string,
       @Query('faculty_name') facultyName?: string,
       @Query('stage_approver_id') stageApproverId?: string
    ) {

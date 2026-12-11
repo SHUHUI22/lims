@@ -96,10 +96,7 @@ export class CreditConfigService {
       const endDate = new Date(dto.end_date);
 
       if (startDate > endDate) {
-         throw new BadRequestException({
-            code: 'invalid_dates',
-            message: 'Start date must be before end date.',
-         });
+         throw new BadRequestException({ code: 'start_date_after_end_date' });
       }
 
       if (dto.status === AcademicPeriodStatus.ACTIVE) {
@@ -138,10 +135,7 @@ export class CreditConfigService {
          const start = dto.start_date ? new Date(dto.start_date) : existing.start_date;
          const end = dto.end_date ? new Date(dto.end_date) : existing.end_date;
          if (start > end) {
-            throw new BadRequestException({
-               code: 'invalid_dates',
-               message: 'Start date must be before end date.',
-            });
+            throw new BadRequestException({ code: 'start_date_after_end_date' });
          }
          if (dto.start_date !== undefined) updatedData.start_date = start;
          if (dto.end_date !== undefined) updatedData.end_date = end;

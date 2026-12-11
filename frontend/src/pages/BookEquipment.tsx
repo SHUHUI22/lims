@@ -27,6 +27,7 @@ import LoadError from '../components/LoadError';
 import InlineError from '../components/InlineError';
 import HiddenRequiredInput from '../components/HiddenRequiredInput';
 import { STUDENT_AND_STAFF_ROLES } from '../config/navigation';
+import { DOCUMENT_ACCEPT } from '../utils/validationRules';
 
 const TIME_SLOTS = [
    '08:00', '08:30', '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
@@ -123,7 +124,6 @@ export default function BookEquipment() {
       const url = URL.createObjectURL(file);
       window.open(url, '_blank');
    };
-   const [formError, setFormError] = useState('');
    const [submitting, setSubmitting] = useState(false);
    const [numSamples, setNumSamples] = useState<number | ''>(1);
    const effectiveNumSamples = numSamples === '' ? 1 : numSamples;
@@ -374,7 +374,6 @@ export default function BookEquipment() {
       setSupervisor(formattedSupervisor);
       setSupervisorSearchQuery('');
       setIsSupervisorDropdownOpen(false);
-      setFormError('');
    };
 
    const handleClearSupervisor = () => {
@@ -568,7 +567,6 @@ export default function BookEquipment() {
       setAgreedTerms(false);
       setPaymentProof(null);
       setSupportingDocs([]);
-      setFormError('');
       setCurrentWeekStart(getWeekStart(new Date()));
    };
 
@@ -769,7 +767,6 @@ export default function BookEquipment() {
    // Step transitions
    const handleNextToStep2 = () => {
       if (!selectedSlot) return;
-      setFormError('');
       // Check credit sufficiency
       if (isInternal && credits && !repeatBookingPrefersPaymentProof) {
          const cost = getBookingCost();
@@ -788,7 +785,6 @@ export default function BookEquipment() {
       e.preventDefault();
       // required covers the title and the supervisor picker; the server rejects a title made only of spaces
       setSubmitting(true);
-      setFormError('');
 
       // Build date / times
       const day = selectedSlot!.date;
@@ -1655,11 +1651,6 @@ export default function BookEquipment() {
             <div className="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-light-gray h-full min-h-0">
                <form onSubmit={handleBookNowSubmit} className="space-y-4 h-full flex flex-col justify-between min-h-0">
                   <div className="space-y-4 flex-1 overflow-y-auto pr-1 thin-scrollbar">
-                     {formError && (
-                        <div className="bg-red/10 text-red text-xs font-semibold p-3 rounded-xl">
-                           {formError}
-                        </div>
-                     )}
 
                      {/* Research Title */}
                      <div className="space-y-2">
@@ -1669,6 +1660,7 @@ export default function BookEquipment() {
                         <input
                            required
                            type="text"
+                           maxLength={255}
                            value={projectTitle}
                            onChange={(e) => setProjectTitle(e.target.value)}
                            placeholder={t('credit.overview.research_title_placeholder')}
@@ -1853,6 +1845,7 @@ export default function BookEquipment() {
                                     </span>
                                     <input
                                        type="file"
+                                       accept={DOCUMENT_ACCEPT}
                                        multiple
                                        className="absolute inset-0 opacity-0 cursor-pointer"
                                        onChange={(e) => {
@@ -1874,6 +1867,7 @@ export default function BookEquipment() {
                               </span>
                               <input
                                  type="file"
+                                 accept={DOCUMENT_ACCEPT}
                                  multiple
                                  className="absolute inset-0 opacity-0 cursor-pointer"
                                  onChange={(e) => {
@@ -2067,6 +2061,7 @@ export default function BookEquipment() {
                                  </span>
                                  <input
                                     type="file"
+                                    accept={DOCUMENT_ACCEPT}
                                     required
                                     className="absolute inset-0 opacity-0 cursor-pointer"
                                     onChange={(e) => {

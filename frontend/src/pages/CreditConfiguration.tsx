@@ -1302,7 +1302,7 @@ export default function CreditConfiguration() {
                            <input
                               type="number"
                               step="0.01"
-                              min="0"
+                              min="0.01"
                               placeholder="500.00"
                               required
                               value={ruleForm.max_credit_limit}
@@ -1486,6 +1486,7 @@ export default function CreditConfiguration() {
                            <input
                               type="date"
                               required
+                              min={periodForm.start_date}
                               value={periodForm.end_date}
                               onChange={(e) => setPeriodForm({ ...periodForm, end_date: e.target.value })}
                               className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"

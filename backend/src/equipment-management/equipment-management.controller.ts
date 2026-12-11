@@ -16,11 +16,12 @@ import { AuthGuard } from '@nestjs/passport';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import { mkdirSync } from 'fs';
-import { extname, join } from 'path';
 import { EquipmentManagementService } from './equipment-management.service';
 import { CreateEquipmentDto } from './dto/create-equipment.dto';
+import { diskUploadOptions, IMAGE_TYPES } from '../common/upload/upload-options';
+
+// equipment photos are saved to uploads/equipment
+const equipmentImageOptions = diskUploadOptions('equipment', IMAGE_TYPES);
 
 @Controller('equipment-management')
 export class EquipmentManagementController {
@@ -43,21 +44,7 @@ export class EquipmentManagementController {
    @Post()
    @UseGuards(AuthGuard('jwt'), RolesGuard)
    @UseInterceptors(
-      FileInterceptor('image', {
-         // Saves uploaded file to: /uploads/equipment
-         // Creates folder if it doesn't exist
-         storage: diskStorage({
-            destination: (_req, _file, callback) => {
-               const uploadDir = join(process.cwd(), 'uploads', 'equipment');
-               mkdirSync(uploadDir, { recursive: true });
-               callback(null, uploadDir);
-            },
-            filename: (_req, file, callback) => {
-               const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-               callback(null, `${uniqueSuffix}${extname(file.originalname)}`);
-            },
-         }),
-      })
+      FileInterceptor('image', equipmentImageOptions)
    )
    @Roles('SUPER_ADMIN', 'LAB_ADMIN')
    createEquipment(@Req() req: any, @Body() body: CreateEquipmentDto, @UploadedFile() image?: any) {
@@ -67,19 +54,7 @@ export class EquipmentManagementController {
    @Patch(':equipmentId')
    @UseGuards(AuthGuard('jwt'), RolesGuard)
    @UseInterceptors(
-      FileInterceptor('image', {
-         storage: diskStorage({
-            destination: (_req, _file, callback) => {
-               const uploadDir = join(process.cwd(), 'uploads', 'equipment');
-               mkdirSync(uploadDir, { recursive: true });
-               callback(null, uploadDir);
-            },
-            filename: (_req, file, callback) => {
-               const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-               callback(null, `${uniqueSuffix}${extname(file.originalname)}`);
-            },
-         }),
-      })
+      FileInterceptor('image', equipmentImageOptions)
    )
    @Roles('SUPER_ADMIN', 'LAB_ADMIN')
    updateEquipment(

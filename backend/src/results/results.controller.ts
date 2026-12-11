@@ -9,31 +9,18 @@ import {
    UseGuards,
    UseInterceptors,
    UploadedFile,
+   ParseUUIDPipe,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import { mkdirSync } from 'fs';
-import { extname, join } from 'path';
 import { ResultsService } from './results.service';
 import { StorageService } from '../storage/storage.service';
 import { UploadResultDto } from './dto/upload-result.dto';
+import { diskUploadOptions } from '../common/upload/upload-options';
 
-const uploadInterceptorOptions = {
-   storage: diskStorage({
-      destination: (_req: any, _file: any, callback: any) => {
-         const uploadDir = join(process.cwd(), 'uploads', 'results');
-         mkdirSync(uploadDir, { recursive: true });
-         callback(null, uploadDir);
-      },
-      filename: (_req: any, file: any, callback: any) => {
-         const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-         callback(null, `${uniqueSuffix}${extname(file.originalname)}`);
-      },
-   }),
-};
+const uploadInterceptorOptions = diskUploadOptions('results');
 
 @Controller('results')
 export class ResultsController {
@@ -74,7 +61,7 @@ export class ResultsController {
    // 3. Delete result (Admin/Lab Admin only)
    @Delete(':resultId')
    @UseGuards(AuthGuard('jwt'))
-   async deleteResult(@Req() req: any, @Param('resultId') resultId: string) {
+   async deleteResult(@Req() req: any, @Param('resultId', ParseUUIDPipe) resultId: string) {
       const fileUrl = await this.resultsService.deleteResult(req.user, resultId);
       if (fileUrl) {
          this.storageService.deleteFile(fileUrl);
@@ -85,7 +72,7 @@ export class ResultsController {
    // 4. Download / check survey before downloading (General User & Admins)
    @Get('download/:bookingId')
    @UseGuards(AuthGuard('jwt'))
-   downloadResult(@Req() req: any, @Param('bookingId') bookingId: string) {
+   downloadResult(@Req() req: any, @Param('bookingId', ParseUUIDPipe) bookingId: string) {
       return this.resultsService.downloadResult(req.user, bookingId);
    }
 }

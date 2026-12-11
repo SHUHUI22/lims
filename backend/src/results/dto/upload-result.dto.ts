@@ -1,12 +1,11 @@
-import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsEnum, IsOptional, IsString, IsUUID } from 'class-validator';
 import { ResultClassification } from '@prisma/client';
 import { Trim } from '../../common/validation/trim.decorator';
 
 // sent as multipart form data; whether a file or remark is needed depends on the
 // classification, which ResultsService checks
 export class UploadResultDto {
-   @IsString()
-   @IsNotEmpty()
+   @IsUUID()
    booking_id!: string;
 
    @IsEnum(ResultClassification)

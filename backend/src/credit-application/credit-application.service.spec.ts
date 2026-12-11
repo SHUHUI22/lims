@@ -195,6 +195,48 @@ describe('CreditApplicationService - Automatic Credit Control Module (UT-04-011 
     expect(mPrisma.creditApplication.create).toHaveBeenCalled();
   });
 
+  // A student's first stage is the supervisor, so the server rejects a student application without one
+  it('UT-04-011b: Reject a student credit application without a supervisor', async () => {
+    mPrisma.user.findUnique.mockResolvedValue({
+      user_id: 'student-pgr-01',
+      full_name: 'Ali Researcher',
+      role: { role_name: 'PG_RESEARCH_STUDENT' },
+      role_id: 'role-pgr',
+      internal_user: {
+        faculty: { faculty_name: 'Faculty of Science' },
+        department: { department_name: 'Department of Chemistry' },
+      },
+    });
+    mPrisma.creditRule.findFirst.mockResolvedValue({
+      config_id: 'rule-pgr',
+      max_credit_limit: new Prisma.Decimal(3000),
+      validity_type: CreditValidityType.ACADEMIC_YEAR,
+      max_application: 1,
+    });
+    mPrisma.academicPeriod.findFirst.mockResolvedValue({
+      period_id: 'period-ay-2026',
+      period_type: 'ACADEMIC_YEAR',
+      status: 'ACTIVE',
+      end_date: new Date('2027-09-19'),
+    });
+    mPrisma.creditApplication.count.mockResolvedValue(0);
+    mPrisma.creditApplication.findFirst.mockResolvedValue(null);
+    mPrisma.creditBalance.findUnique.mockResolvedValue(null);
+    mPrisma.booking.findMany.mockResolvedValue([]);
+    mPrisma.approvalWorkflowApplicantRole.findFirst.mockResolvedValue({
+      workflow: { workflow_code: 'STUDENT_PG', stages: [] },
+    });
+
+    await expect(
+      creditApplicationService.apply('student-pgr-01', {
+        project_title: 'Nanomaterial Characterisation Research',
+        requested_amount: 3000,
+        justification: 'Required for advanced spectroscopy analysis',
+      }),
+    ).rejects.toMatchObject({ response: { code: 'supervisor_required' } });
+    expect(mPrisma.creditApplication.create).not.toHaveBeenCalled();
+  });
+
   // =========================================================================
   // UT-04-012: Apply for credit with an amount exceeding the maximum credit limit
   // =========================================================================

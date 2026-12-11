@@ -1,4 +1,4 @@
-import { IsDateString, IsOptional, IsString } from 'class-validator';
+import { IsDateString, IsOptional, IsString, IsUUID, ValidateIf } from 'class-validator';
 import { Trim } from '../../common/validation/trim.decorator';
 
 export class SaveRtpPlanDto {
@@ -12,8 +12,9 @@ export class SaveRtpPlanDto {
    @IsString()
    corrective_action?: string;
 
-   @IsOptional()
-   @IsString()
+   // empty clears the person in charge
+   @ValidateIf((o: SaveRtpPlanDto) => Boolean(o.responsible_user_id))
+   @IsUUID()
    responsible_user_id?: string;
 
    @IsOptional()

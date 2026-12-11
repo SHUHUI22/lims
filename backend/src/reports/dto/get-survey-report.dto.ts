@@ -1,12 +1,12 @@
-import { IsDateString, IsOptional, IsString } from 'class-validator';
+import { IsDateString, IsOptional, IsUUID } from 'class-validator';
 
 export class GetSurveyReportDto {
    @IsOptional()
-   @IsString()
+   @IsUUID()
    faculty_id?: string;
 
    @IsOptional()
-   @IsString()
+   @IsUUID()
    lab_id?: string;
 
    @IsDateString()

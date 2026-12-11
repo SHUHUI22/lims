@@ -1,5 +1,10 @@
 import { EquipmentStatus, Prisma } from '@prisma/client';
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+   ForbiddenException,
+   Injectable,
+   NotFoundException,
+   BadRequestException,
+} from '@nestjs/common';
 import * as QRCode from 'qrcode';
 import { randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
@@ -66,6 +71,50 @@ export class EquipmentManagementService {
       });
 
       return this.storageService.uploadBuffer(buffer, `uploads/equipment/qrs/${fileName}`);
+   }
+
+   // Checks a per-sample equipment's processing slots, which the form sends as a JSON list, before anything is saved:
+   // at least one slot, each with a start, an end and a whole-number capacity of 1 or more,
+   // and a total capacity no larger than the samples per day. Other charging types have no slots.
+   private parseProcessingSlots(body: CreateEquipmentDto) {
+      if (body.charging_type !== 'SAMPLE') return undefined;
+
+      let raw: unknown;
+      try {
+         raw = JSON.parse(body.processing_slots ?? '');
+      } catch {
+         raw = null;
+      }
+      if (!Array.isArray(raw) || raw.length === 0) {
+         throw new BadRequestException({ code: 'invalid_processing_slots' });
+      }
+
+      const slots = raw.map(
+         (slot: { start_time?: unknown; end_time?: unknown; max_sample_capacity?: unknown }) => {
+            const capacity = Number(slot.max_sample_capacity);
+            if (
+               typeof slot.start_time !== 'string' ||
+               !slot.start_time.trim() ||
+               typeof slot.end_time !== 'string' ||
+               !slot.end_time.trim() ||
+               !Number.isInteger(capacity) ||
+               capacity < 1
+            ) {
+               throw new BadRequestException({ code: 'invalid_processing_slots' });
+            }
+            return {
+               start_time: slot.start_time,
+               end_time: slot.end_time,
+               max_sample_capacity: capacity,
+            };
+         }
+      );
+
+      const totalCapacity = slots.reduce((sum, slot) => sum + slot.max_sample_capacity, 0);
+      if (totalCapacity > Number(body.max_samples_per_day)) {
+         throw new BadRequestException({ code: 'slot_capacity_exceeds_daily_max' });
+      }
+      return slots;
    }
 
    private async resolveLaboratory(user: EquipmentListUser, labLocation: string) {
@@ -175,6 +224,7 @@ export class EquipmentManagementService {
    }
 
    async createEquipment(user: EquipmentListUser, body: CreateEquipmentDto, image?: any) {
+      const processingSlots = this.parseProcessingSlots(body);
       const lab = await this.resolveLaboratory(user, body.lab_location);
 
       const imageUrl = image ? `/uploads/equipment/${image.filename}` : null;
@@ -234,15 +284,7 @@ export class EquipmentManagementService {
             pic_email: picEmail,
             image_url: imageUrl,
             qr_url: null,
-            processing_slots: (body.charging_type === 'SAMPLE' && body.processing_slots)
-               ? {
-                    create: JSON.parse(body.processing_slots).map((s: any) => ({
-                       start_time: s.start_time,
-                       end_time: s.end_time,
-                       max_sample_capacity: Number.parseInt(s.max_sample_capacity, 10),
-                    })),
-                 }
-               : undefined,
+            processing_slots: processingSlots ? { create: processingSlots } : undefined,
          },
          include: {
             lab: {
@@ -291,6 +333,7 @@ export class EquipmentManagementService {
       body: CreateEquipmentDto,
       image?: any
    ) {
+      const processingSlots = this.parseProcessingSlots(body);
       const existingEquipment = await this.prisma.equipment.findUnique({
          where: { equipment_id: equipmentId },
          include: {
@@ -383,15 +426,7 @@ export class EquipmentManagementService {
             pic_name: picName || null,
             pic_email: picEmail,
             image_url: nextImageUrl,
-            processing_slots: (body.charging_type === 'SAMPLE' && body.processing_slots)
-               ? {
-                    create: JSON.parse(body.processing_slots).map((s: any) => ({
-                       start_time: s.start_time,
-                       end_time: s.end_time,
-                       max_sample_capacity: Number.parseInt(s.max_sample_capacity, 10),
-                    })),
-                 }
-               : undefined,
+            processing_slots: processingSlots ? { create: processingSlots } : undefined,
          },
          include: {
             lab: {

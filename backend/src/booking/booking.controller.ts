@@ -11,33 +11,21 @@ import {
    UploadedFiles,
    UseGuards,
    UseInterceptors,
+   ParseUUIDPipe,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import { mkdirSync } from 'fs';
-import { extname, join } from 'path';
 import { BookingService } from './booking.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
 import { DecideBookingDto } from './dto/decide-booking.dto';
 import { AvailabilityQueryDto } from './dto/availability-query.dto';
+import { diskUploadOptions } from '../common/upload/upload-options';
 
-const uploadInterceptorOptions = {
-   storage: diskStorage({
-      destination: (_req: any, file: any, callback: any) => {
-         const subfolder = file.fieldname === 'payment_proof' ? 'proofs' : 'documents';
-         const uploadDir = join(process.cwd(), 'uploads', 'bookings', subfolder);
-         mkdirSync(uploadDir, { recursive: true });
-         callback(null, uploadDir);
-      },
-      filename: (_req: any, file: any, callback: any) => {
-         const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-         callback(null, `${uniqueSuffix}${extname(file.originalname)}`);
-      },
-   }),
-};
+const uploadInterceptorOptions = diskUploadOptions((_req, file) =>
+   file.fieldname === 'payment_proof' ? 'bookings/proofs' : 'bookings/documents',
+);
 
 @Controller('equipment-booking')
 export class BookingController {
@@ -71,7 +59,7 @@ export class BookingController {
    @Get(':equipmentId/availability')
    @UseGuards(AuthGuard('jwt'))
    getAvailability(
-      @Param('equipmentId') equipmentId: string,
+      @Param('equipmentId', ParseUUIDPipe) equipmentId: string,
       @Query() query: AvailabilityQueryDto
    ) {
       return this.bookingService.getEquipmentAvailability(
@@ -113,7 +101,7 @@ export class BookingController {
    )
    modifyBooking(
       @Req() req: any,
-      @Param('bookingId') bookingId: string,
+      @Param('bookingId', ParseUUIDPipe) bookingId: string,
       @Body() body: CreateBookingDto,
       @UploadedFiles() files: { payment_proof?: any[]; supporting_document?: any[] }
    ) {
@@ -122,7 +110,7 @@ export class BookingController {
 
    @Post(':bookingId/cancel')
    @UseGuards(AuthGuard('jwt'))
-   cancelBooking(@Req() req: any, @Param('bookingId') bookingId: string) {
+   cancelBooking(@Req() req: any, @Param('bookingId', ParseUUIDPipe) bookingId: string) {
       return this.bookingService.cancelBooking(req.user, bookingId);
    }
 
@@ -131,7 +119,7 @@ export class BookingController {
    @Roles('SUPER_ADMIN', 'LAB_ADMIN')
    decideBooking(
       @Req() req: any,
-      @Param('bookingId') bookingId: string,
+      @Param('bookingId', ParseUUIDPipe) bookingId: string,
       @Body() body: DecideBookingDto
    ) {
       return this.bookingService.decideBooking(req.user, bookingId, body.action, body.remark);
@@ -140,7 +128,7 @@ export class BookingController {
    @Delete(':bookingId')
    @UseGuards(AuthGuard('jwt'), RolesGuard)
    @Roles('SUPER_ADMIN', 'LAB_ADMIN')
-   deleteBooking(@Req() req: any, @Param('bookingId') bookingId: string) {
+   deleteBooking(@Req() req: any, @Param('bookingId', ParseUUIDPipe) bookingId: string) {
       return this.bookingService.deleteBooking(req.user, bookingId);
    }
 
@@ -148,7 +136,7 @@ export class BookingController {
    @UseGuards(AuthGuard('jwt'))
    getCheckInStatus(
       @Req() req: any,
-      @Param('equipmentId') equipmentId: string,
+      @Param('equipmentId', ParseUUIDPipe) equipmentId: string,
       @Query('token') token?: string
    ) {
       return this.bookingService.getCheckInStatus(req.user, equipmentId, token);
@@ -158,7 +146,7 @@ export class BookingController {
    @UseGuards(AuthGuard('jwt'))
    checkIn(
       @Req() req: any,
-      @Param('equipmentId') equipmentId: string,
+      @Param('equipmentId', ParseUUIDPipe) equipmentId: string,
       @Query('token') token?: string
    ) {
       return this.bookingService.checkIn(req.user, equipmentId, token);
@@ -166,7 +154,7 @@ export class BookingController {
 
    @Get(':bookingId')
    @UseGuards(AuthGuard('jwt'))
-   getBookingDetails(@Req() req: any, @Param('bookingId') bookingId: string) {
+   getBookingDetails(@Req() req: any, @Param('bookingId', ParseUUIDPipe) bookingId: string) {
       return this.bookingService.getBookingDetails(req.user, bookingId);
    }
 }

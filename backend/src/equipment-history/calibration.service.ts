@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { toDateString } from './date.utils';
+import { assertNotBefore, toDateString } from './date.utils';
 import { StorageService } from '../storage/storage.service';
 
 @Injectable()
@@ -33,6 +33,7 @@ export class CalibrationService {
    }
 
     async createRecord(equipmentId: string, body: any, file?: any) {
+      assertNotBefore(body.next_calibration, body.date, 'next_calibration_before_date');
       const status = this.getCalibrationStatus(body.next_calibration);
       const fileUrl = file
          ? `/uploads/equipment/certificates/${file.filename}`
@@ -58,6 +59,7 @@ export class CalibrationService {
    }
 
    async updateRecord(equipmentId: string, id: string, body: any, file?: any) {
+      assertNotBefore(body.next_calibration, body.date, 'next_calibration_before_date');
       const status = body.next_calibration
          ? this.getCalibrationStatus(body.next_calibration)
          : undefined;

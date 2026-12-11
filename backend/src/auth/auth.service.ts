@@ -70,7 +70,6 @@ export class AuthService {
          data: {
             full_name: dto.full_name,
             email: dto.email,
-            contact_number: dto.contact_number,
             role_id: role.role_id,
 
             external_user: {

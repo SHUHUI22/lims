@@ -2,7 +2,6 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
    FileBarChart,
-   AlertCircle,
    Loader2,
    ChevronDown,
    Info,
@@ -89,7 +88,6 @@ export default function ReportsPage() {
    const [activeReportMeta, setActiveReportMeta] = useState<ActiveReportMeta | null>(null);
    const [reportLoading, setReportLoading] = useState(false);
    // form check message key (missing dates etc.), shown as the red bar in the form
-   const [formErrorKey, setFormErrorKey] = useState<string | null>(null);
    // report request failed: error card in the report area
    const [reportLoadError, setReportLoadError] = useState<ErrorText | null>(null);
    // filter options failed: nothing in the form can work, so the form is replaced by the error card
@@ -224,16 +222,8 @@ export default function ReportsPage() {
 
    // Fetch and Generate Report (Booking, Equipment, Credit, Survey, or STAR)
    const handleViewReport = async () => {
-      if (reportCategory !== 'STAR') {
-         if (new Date(dateFrom) > new Date(dateTo)) {
-            setFormErrorKey('reports.common.date_from_after_to');
-            return;
-         }
-      }
-
       try {
          setReportLoading(true);
-         setFormErrorKey(null);
          setReportLoadError(null);
 
          if (reportCategory === 'STAR') {
@@ -420,7 +410,6 @@ export default function ReportsPage() {
       const { from, to } = calculateDatesForPeriod('LAST_12_MONTHS');
       setDateFrom(from);
       setDateTo(to);
-      setFormErrorKey(null);
       setReportLoadError(null);
       setReportData(null);
       setEquipmentReportData(null);
@@ -773,6 +762,7 @@ export default function ReportsPage() {
                            <input
                               type="date"
                               required
+                              min={dateFrom}
                               value={dateTo}
                               onChange={(e) => {
                                  setDateTo(e.target.value);
@@ -807,12 +797,6 @@ export default function ReportsPage() {
                      </div>
                   )}
 
-                  {formErrorKey && (
-                     <div className="rounded-xl bg-light-red border border-red/30 px-3.5 py-2 text-xs font-semibold text-red-max flex items-center gap-2">
-                        <AlertCircle size={15} className="shrink-0 text-red" />
-                        <span>{t(formErrorKey)}</span>
-                     </div>
-                  )}
 
                   {/* Outdated Notice if filters have changed */}
                   {isReportOutdated && (

@@ -1,16 +1,29 @@
-import { IsArray, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsArray, IsIn, IsNumber, IsOptional, IsString, ValidateNested, IsUUID } from 'class-validator';
+import { Type } from 'class-transformer';
 
-// shape of one answer; the items are checked by StarService, not by the validation pipe
+export const AUDIT_RESPONSES = ['YES', 'NO', 'N/A'] as const;
+
+// one answer; null audit_response means not answered yet
 export class SelfAuditItemResponseDto {
+   @IsUUID()
    checklist_item_id: string;
-   audit_response?: 'YES' | 'NO' | 'N/A' | null;
-   audit_evidence_url?: any; // JSON array of uploaded files [{ file_url, original_name }]
+
+   @IsOptional()
+   @IsIn(AUDIT_RESPONSES)
+   audit_response?: (typeof AUDIT_RESPONSES)[number] | null;
+
+   // uploaded files [{ file_url, original_name }]
+   @IsOptional()
+   @IsArray()
+   audit_evidence_url?: any;
+
+   @IsOptional()
+   @IsString()
    remark?: string | null;
 }
 
 export class SaveSelfAuditDraftDto {
-   @IsString()
-   @IsNotEmpty()
+   @IsUUID()
    lab_id: string;
 
    @IsOptional()
@@ -18,5 +31,7 @@ export class SaveSelfAuditDraftDto {
    cycle_year?: number;
 
    @IsArray()
+   @ValidateNested({ each: true })
+   @Type(() => SelfAuditItemResponseDto)
    responses: SelfAuditItemResponseDto[];
 }

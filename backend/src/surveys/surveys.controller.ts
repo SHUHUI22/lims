@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Req, UseGuards, ParseUUIDPipe } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
@@ -40,7 +40,7 @@ export class SurveysController {
    @Patch('questions/:id')
    @UseGuards(AuthGuard('jwt'), RolesGuard)
    @Roles('SUPER_ADMIN')
-   updateQuestion(@Param('id') id: string, @Body() body: UpdateSurveyQuestionDto) {
+   updateQuestion(@Param('id', ParseUUIDPipe) id: string, @Body() body: UpdateSurveyQuestionDto) {
       return this.surveysService.updateQuestion(id, body);
    }
 
@@ -48,7 +48,7 @@ export class SurveysController {
    @Delete('questions/:id')
    @UseGuards(AuthGuard('jwt'), RolesGuard)
    @Roles('SUPER_ADMIN')
-   toggleQuestionActive(@Param('id') id: string) {
+   toggleQuestionActive(@Param('id', ParseUUIDPipe) id: string) {
       return this.surveysService.toggleQuestionActive(id);
    }
 

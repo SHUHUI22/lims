@@ -103,7 +103,6 @@ describe('AuthService - Module 1: Authentication Module', () => {
         email: 'external@gmail.com',
         password: 'Password123!',
         confirm_password: 'Password123!',
-        contact_number: '0123456789',
       });
 
       expect(prisma.user.findUnique).toHaveBeenCalledWith({ where: { email: 'external@gmail.com' } });

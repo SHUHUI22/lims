@@ -1,9 +1,9 @@
-import { IsArray, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsArray, IsNumber, IsOptional, ValidateNested, IsUUID } from 'class-validator';
+import { Type } from 'class-transformer';
 import { SafetyComplianceItemResponseDto } from './save-sc-draft.dto';
 
 export class SubmitSafetyComplianceDto {
-   @IsString()
-   @IsNotEmpty()
+   @IsUUID()
    lab_id: string;
 
    @IsOptional()
@@ -11,5 +11,7 @@ export class SubmitSafetyComplianceDto {
    cycle_year?: number;
 
    @IsArray()
+   @ValidateNested({ each: true })
+   @Type(() => SafetyComplianceItemResponseDto)
    responses: SafetyComplianceItemResponseDto[];
 }

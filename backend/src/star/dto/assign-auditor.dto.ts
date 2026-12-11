@@ -1,7 +1,7 @@
-import { IsOptional, IsString } from 'class-validator';
+import { IsOptional, IsUUID } from 'class-validator';
 
 export class AssignAuditorDto {
    @IsOptional()
-   @IsString()
+   @IsUUID()
    auditor_user_id?: string | null;
 }

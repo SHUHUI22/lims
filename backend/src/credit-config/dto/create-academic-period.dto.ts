@@ -1,5 +1,5 @@
 import { AcademicPeriodType, AcademicPeriodStatus } from '@prisma/client';
-import { IsEnum, IsNotEmpty, IsString } from 'class-validator';
+import { IsDateString, IsEnum, IsNotEmpty, IsString } from 'class-validator';
 import { Trim } from '../../common/validation/trim.decorator';
 
 export class CreateAcademicPeriodDto {
@@ -12,11 +12,11 @@ export class CreateAcademicPeriodDto {
    @IsNotEmpty()
    period_type!: AcademicPeriodType;
 
-   @IsString()
+   @IsDateString()
    @IsNotEmpty()
    start_date!: string;
 
-   @IsString()
+   @IsDateString()
    @IsNotEmpty()
    end_date!: string;
 

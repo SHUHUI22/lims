@@ -54,3 +54,23 @@ describe('StorageService.deleteFiles', () => {
       expect(deleted()).toEqual([]);
    });
 });
+
+describe('StorageService.resolveUploadPath', () => {
+   const service = new StorageService();
+
+   it('accepts a path inside uploads, with or without a leading slash', () => {
+      expect(service.resolveUploadPath('/uploads/star/a.png')).not.toBeNull();
+      expect(service.resolveUploadPath('uploads/star/a.png', 'star')).not.toBeNull();
+   });
+
+   it('refuses paths that leave uploads (or the given subfolder) through ".."', () => {
+      expect(service.resolveUploadPath('uploads/star/../../.env')).toBeNull();
+      expect(service.resolveUploadPath('uploads/star/../bookings/a.pdf', 'star')).toBeNull();
+      expect(service.resolveUploadPath('src/main.ts')).toBeNull();
+      expect(service.resolveUploadPath('uploads')).toBeNull();
+   });
+
+   it('refuses JSON text, so it cannot smuggle a path past the check', () => {
+      expect(service.resolveUploadPath('{"x":"uploads/star/","file_url":"src/main.ts"}', 'star')).toBeNull();
+   });
+});

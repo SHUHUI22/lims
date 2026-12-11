@@ -164,7 +164,8 @@ export class SurveysService {
          if (rating === undefined || rating === null) {
             throw new BadRequestException({ code: 'survey_rating_required' });
          }
-         if (rating < 1 || rating > 5) {
+         // whole numbers only: "abc" or 3.5 would otherwise slip past the range check
+         if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
             throw new BadRequestException({ code: 'survey_rating_out_of_range' });
          }
       }

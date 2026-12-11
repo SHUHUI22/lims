@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Req, UseGuards, ParseUUIDPipe } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
@@ -40,7 +40,7 @@ export class CreditApplicationController {
    @Post(':id/review')
    review(
       @Req() req: any,
-      @Param('id') applicationId: string,
+      @Param('id', ParseUUIDPipe) applicationId: string,
       @Body() dto: ReviewCreditApplicationDto
    ) {
       return this.service.reviewStage(applicationId, req.user.user_id, dto);

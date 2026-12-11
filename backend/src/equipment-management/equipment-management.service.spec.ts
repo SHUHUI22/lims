@@ -226,10 +226,92 @@ describe('EquipmentManagementService - Module 5: Equipment Management Module (UT
           tag_number: 'TAG-01',
           category: 'Spectroscopy',
           lab_location: '   ', // Blank lab location
+          max_hours_slot: '4',
+          rate_hour_internal: '30',
+          rate_hour_external: '50',
         },
         { type: 'body', metatype: CreateEquipmentDto },
       ),
     ).rejects.toMatchObject({ response: { code: 'validation_failed', fields: ['lab_location'] } });
+    expect(mockPrisma.equipment.create).not.toHaveBeenCalled();
+  });
+
+  // The server requires each charging type's own fields, and checks the processing slots
+  it('UT-05-003b: Enforce the fields required by the charging type', async () => {
+    const base = {
+      equipment_name: 'Nanodrop',
+      tag_number: 'TAG-01',
+      category: 'Spectroscopy',
+      lab_location: 'INFRA Microbiology',
+    };
+    const validateBody = (body: Record<string, unknown>) => validationPipe.transform(body, { type: 'body', metatype: CreateEquipmentDto });
+
+    // per hour: the hourly fields are required, and the sample fields are not
+    await expect(
+      validateBody({
+        ...base,
+        charging_type: ChargingType.TIME,
+        max_hours_slot: '4',
+        rate_hour_internal: '30',
+      }),
+    ).rejects.toMatchObject({
+      response: { code: 'validation_failed', fields: ['rate_hour_external'] },
+    });
+    await expect(
+      validateBody({
+        ...base,
+        charging_type: ChargingType.TIME,
+        max_hours_slot: '4',
+        rate_hour_internal: '30',
+        rate_hour_external: '50',
+        rate_sample_internal: '',
+      }),
+    ).resolves.toBeDefined();
+
+    // per sample: the sample fields and the slots are required, and the hourly fields are not
+    await expect(
+      validateBody({
+        ...base,
+        charging_type: ChargingType.SAMPLE,
+        max_samples_per_day: '8',
+        rate_hour_internal: '',
+      }),
+    ).rejects.toMatchObject({
+      response: {
+        code: 'validation_failed',
+        fields: ['avg_duration_per_sample', 'rate_sample_internal', 'rate_sample_external', 'processing_slots'],
+      },
+    });
+
+    // the slots themselves are checked before anything is saved
+    const sampleDto = {
+      ...base,
+      charging_type: ChargingType.SAMPLE,
+      max_samples_per_day: '8',
+      avg_duration_per_sample: '1',
+      rate_sample_internal: '25',
+      rate_sample_external: '45',
+    } as CreateEquipmentDto;
+    const slots = (list: unknown) => ({ ...sampleDto, processing_slots: JSON.stringify(list) });
+
+    await expect(service.createEquipment(mockAdminUser, { ...sampleDto, processing_slots: 'not json' })).rejects.toMatchObject({
+      response: { code: 'invalid_processing_slots' },
+    });
+    await expect(service.createEquipment(mockAdminUser, slots([]))).rejects.toMatchObject({
+      response: { code: 'invalid_processing_slots' },
+    });
+    await expect(
+      service.createEquipment(mockAdminUser, slots([{ start_time: '09:00', end_time: '', max_sample_capacity: '5' }])),
+    ).rejects.toMatchObject({ response: { code: 'invalid_processing_slots' } });
+    await expect(
+      service.createEquipment(
+        mockAdminUser,
+        slots([
+          { start_time: '09:00', end_time: '12:00', max_sample_capacity: '5' },
+          { start_time: '13:00', end_time: '17:00', max_sample_capacity: '5' },
+        ]),
+      ),
+    ).rejects.toMatchObject({ response: { code: 'slot_capacity_exceeds_daily_max' } });
     expect(mockPrisma.equipment.create).not.toHaveBeenCalled();
   });
 

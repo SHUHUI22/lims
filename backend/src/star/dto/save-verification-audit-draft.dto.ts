@@ -1,15 +1,20 @@
-import { IsArray, IsOptional, IsString, IsNumber } from 'class-validator';
+import { IsArray, IsIn, IsOptional, IsString, IsNumber, ValidateNested, IsUUID } from 'class-validator';
+import { Type } from 'class-transformer';
+import { AUDIT_RESPONSES } from './save-self-audit-draft.dto';
 
+// one answer; null audit_response means not answered yet
 export class VerificationAuditItemResponseDto {
-   @IsString()
+   @IsUUID()
    checklist_item_id: string;
 
    @IsOptional()
-   @IsString()
-   audit_response?: 'YES' | 'NO' | 'N/A' | null;
+   @IsIn(AUDIT_RESPONSES)
+   audit_response?: (typeof AUDIT_RESPONSES)[number] | null;
 
+   // uploaded files [{ file_url, original_name }]
    @IsOptional()
-   audit_evidence_url?: any; // JSON array of uploaded files [{ file_url, original_name }]
+   @IsArray()
+   audit_evidence_url?: any;
 
    @IsOptional()
    @IsString()
@@ -17,7 +22,7 @@ export class VerificationAuditItemResponseDto {
 }
 
 export class SaveVerificationAuditDraftDto {
-   @IsString()
+   @IsUUID()
    lab_id: string;
 
    @IsOptional()
@@ -25,5 +30,7 @@ export class SaveVerificationAuditDraftDto {
    cycle_year?: number;
 
    @IsArray()
+   @ValidateNested({ each: true })
+   @Type(() => VerificationAuditItemResponseDto)
    responses: VerificationAuditItemResponseDto[];
 }

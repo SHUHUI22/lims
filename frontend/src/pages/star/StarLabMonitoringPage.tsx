@@ -64,6 +64,7 @@ import { formatDate as formatLocalizedDate, formatDatetime } from '../../utils/d
 import { getApiErrorText, type ErrorText } from '../../utils/apiMessage';
 import LoadError from '../../components/LoadError';
 import { useErrorPopup } from '../../hooks/useErrorPopup';
+import { DOCUMENT_ACCEPT } from '../../utils/validationRules';
 
 type ActiveTab = 'SAFETY_COMPLIANCE' | 'SELF_AUDIT' | 'VERIFICATION_AUDIT' | 'COMMITTEE_DECISION' | 'RTP';
 
@@ -4371,7 +4372,7 @@ export default function StarLabMonitoringPage() {
                                  </span>
                                  <input
                                     type="file"
-                                    accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                                    accept={DOCUMENT_ACCEPT}
                                     className="absolute inset-0 cursor-pointer opacity-0"
                                     onChange={(event) =>
                                        setCommitteeMinutesFile(event.target.files?.[0] || null)

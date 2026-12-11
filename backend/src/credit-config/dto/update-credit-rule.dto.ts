@@ -1,5 +1,5 @@
 import { CreditValidityType } from '@prisma/client';
-import { IsEnum, IsInt, IsNumber, IsOptional, IsString, Min } from 'class-validator';
+import { IsEnum, IsInt, IsNumber, IsOptional, IsString, Min, IsPositive } from 'class-validator';
 import { Trim } from '../../common/validation/trim.decorator';
 
 export class UpdateCreditRuleDto {
@@ -8,8 +8,8 @@ export class UpdateCreditRuleDto {
    @IsOptional()
    user_category?: string;
 
-   @IsNumber()
-   @Min(0)
+   @IsNumber({ maxDecimalPlaces: 2 })
+   @IsPositive()
    @IsOptional()
    max_credit_limit?: number;
 
