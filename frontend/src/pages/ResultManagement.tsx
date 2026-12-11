@@ -41,14 +41,14 @@ import { getAvailableLabs, type LaboratorySummary } from '../services/manage.lab
 import { resolveAssetUrl } from '../services/auth.api';
 import { parseEvidenceFile } from '../services/star';
 import ConfirmModal from '../components/ConfirmModal';
-import StatusModal from '../components/StatusModal';
 import BookingDetailsModal from '../components/BookingDetailsModal';
 import ImagePreviewModal from '../components/ImagePreviewModal';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
 import { formatDate, formatDatetime } from '../utils/dateUtils';
-import { getApiErrorMessage, getApiErrorText, type ErrorText, getApiErrorTitle } from '../utils/apiMessage';
+import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
 import { useErrorPopup } from '../hooks/useErrorPopup';
+import { useSuccessPopup } from '../hooks/useSuccessPopup';
 import { DOCUMENT_ACCEPT } from '../utils/validationRules';
 
 const PAGE_SIZE = 10;
@@ -56,6 +56,7 @@ const PAGE_SIZE = 10;
 export default function ResultManagement() {
    const { t } = useTranslation();
    const { showActionError, errorPopup } = useErrorPopup();
+   const { showSuccess, successPopup } = useSuccessPopup();
    const navigate = useNavigate();
    const user = getUser();
    const isSuperAdmin = user?.role === 'SUPER_ADMIN';
@@ -154,12 +155,6 @@ export default function ResultManagement() {
    };
 
    const [detailBooking, setDetailBooking] = useState<any | null>(null);
-   const [statusModal, setStatusModal] = useState<{
-      open: boolean;
-      type: 'success' | 'error';
-      title: string;
-      message: string;
-   } | null>(null);
 
    const loadData = async () => {
       setLoading(true);
@@ -190,20 +185,10 @@ export default function ResultManagement() {
          await deleteResult(deleteResultId);
          setDeleteResultId(null);
          setSearchParams({}); // Return to list view
-         setStatusModal({
-            open: true,
-            type: 'success',
-            title: t('common.delete_successful'),
-            message: t('results.management.delete_success_msg'),
-         });
          void loadData();
       } catch (err: any) {
-         setStatusModal({
-            open: true,
-            type: 'error',
-            title: getApiErrorTitle(t, err, t('common.delete_failed')),
-            message: getApiErrorMessage(t, err, 'results.management.failed_delete_result'),
-         });
+         setDeleteResultId(null);
+         showActionError(err, 'common.delete_failed', 'results.management.failed_delete_result');
       } finally {
          setActionLoading(false);
       }
@@ -232,12 +217,7 @@ export default function ResultManagement() {
          setUploadRemark('');
          setSearchParams({}); // Return to list view
 
-         setStatusModal({
-            open: true,
-            type: 'success',
-            title: t('results.management.upload_successful'),
-            message: t('results.management.upload_success_msg'),
-         });
+         showSuccess('results.management.upload_successful', 'results.management.upload_success_msg');
          void loadData();
       } catch (err: any) {
          showActionError(err, 'common.upload_failed', 'results.management.failed_upload_result');
@@ -715,7 +695,7 @@ export default function ResultManagement() {
                                        disabled={uploadLoading}
                                        className="flex-1 py-3 bg-primary text-white hover:bg-selected font-bold rounded-xl shadow-md hover:shadow-lg transition cursor-pointer text-sm disabled:opacity-50"
                                     >
-                                       {uploadLoading ? t('common.submitting') : t('results.management.submit_result')}
+                                       {t('results.management.submit_result')}{uploadLoading && '...'}
                                     </button>
                                  </div>
                               </form>
@@ -1372,9 +1352,8 @@ export default function ResultManagement() {
          {/* Delete Confirmation Modal */}
          <ConfirmModal
             open={!!deleteResultId}
-            title={t('results.management.delete_result')}
+            variant="danger"
             message={t('results.management.delete_result_confirm')}
-            confirmLabel={t('common.delete')}
             loading={actionLoading}
             onConfirm={handleDeleteConfirm}
             onCancel={() => setDeleteResultId(null)}
@@ -1390,15 +1369,7 @@ export default function ResultManagement() {
 
          {/* Status Message Modal */}
          {errorPopup}
-         {statusModal && (
-            <StatusModal
-               open={statusModal.open}
-               type={statusModal.type}
-               title={statusModal.title}
-               message={statusModal.message}
-               onClose={() => setStatusModal(null)}
-            />
-         )}
+         {successPopup}
 
          {/* Image Preview Modal */}
          {previewImage && (

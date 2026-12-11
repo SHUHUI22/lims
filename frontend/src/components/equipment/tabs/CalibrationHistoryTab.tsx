@@ -113,12 +113,11 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
          setIsDeleting(true);
          await deleteEquipmentCalibration(equipmentId, deleteTargetId);
          setHistory((prev) => prev.filter((item) => item.calibration_id !== deleteTargetId));
-         setDeleteTargetId(null);
       } catch (err) {
-         setDeleteTargetId(null);
          showActionError(err, 'common.delete_failed', 'equipment.calibration.failed_delete_calibration_record');
       } finally {
          setIsDeleting(false);
+         setDeleteTargetId(null);
       }
    };
 
@@ -470,10 +469,8 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
          {/* Confirm Delete Modal */}
          <ConfirmModal
             open={deleteTargetId !== null}
-            title={t('common.confirm_delete') || 'Confirm Delete'}
+            variant="danger"
             message={t('equipment.calibration.delete_calibration_record_confirmation')}
-            confirmLabel={t('common.delete') || 'Delete'}
-            cancelLabel={t('common.cancel') || 'Cancel'}
             loading={isDeleting}
             onCancel={() => setDeleteTargetId(null)}
             onConfirm={handleDeleteConfirm}

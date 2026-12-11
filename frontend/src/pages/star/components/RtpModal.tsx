@@ -95,7 +95,6 @@ export default function RtpModal({
    const [requestingRevision, setRequestingRevision] = useState(false);
    const [rfacAction, setRfacAction] = useState<'verify' | 'revision' | null>(null);
    const [uploadingFix, setUploadingFix] = useState(false);
-   const [successMsg, setSuccessMsg] = useState('');
 
    const fixFileInputRef = useRef<HTMLInputElement | null>(null);
    const picDropdownRef = useRef<HTMLDivElement | null>(null);
@@ -147,7 +146,6 @@ export default function RtpModal({
          setFixEvidenceName(parsedFix?.name || '');
          setCompletionRemark(rtp.completion_remark || '');
          setVerificationRemark(rtp.status === 'VERIFIED' ? rtp.verification_remark || '' : '');
-         setSuccessMsg('');
          setPicSearchQuery('');
          setIsPicDropdownOpen(false);
       }
@@ -210,16 +208,13 @@ export default function RtpModal({
    const handleSavePlan = async () => {
       try {
          setSavingPlan(true);
-         setSuccessMsg('');
          const res = await saveRtpPlan(rtp.rtp_id, {
             issue_description: issueDesc,
             corrective_action: correctiveAction,
             responsible_user_id: responsibleUserId,
             target_date: targetDate || undefined,
          });
-         setSuccessMsg(t('star.rtp.plan_saved', 'Corrective action plan saved successfully.'));
          if (onRtpUpdated) onRtpUpdated(res.data.rtp);
-         setTimeout(() => setSuccessMsg(''), 3000);
       } catch (err: any) {
          console.error('Failed to save RTP plan:', err);
          showActionError(err, 'common.save_failed', 'star.rtp.save_plan_failed');
@@ -248,7 +243,6 @@ export default function RtpModal({
    const handleSubmitCompletion = async () => {
       try {
          setSubmittingFix(true);
-         setSuccessMsg('');
          const fixPayload = fixEvidenceName
             ? JSON.stringify({ file_url: fixEvidenceUrl, original_name: fixEvidenceName })
             : fixEvidenceUrl;
@@ -257,14 +251,7 @@ export default function RtpModal({
             fix_evidence_url: fixPayload,
             completion_remark: completionRemark ? completionRemark : null,
          });
-         setSuccessMsg(
-            t(
-               'star.rtp.completed_success',
-               'Corrective action submitted and marked as COMPLETED.'
-            )
-         );
          if (onRtpUpdated) onRtpUpdated(res.data.rtp);
-         setTimeout(() => setSuccessMsg(''), 4000);
       } catch (err: any) {
          console.error('Failed to submit RTP completion:', err);
          showActionError(err, 'common.submit_failed', 'star.rtp.complete_failed');
@@ -277,13 +264,10 @@ export default function RtpModal({
    const handleVerify = async () => {
       try {
          setVerifying(true);
-         setSuccessMsg('');
          const res = await verifyRtp(rtp.rtp_id, {
             verification_remark: verificationRemark,
          });
-         setSuccessMsg(t('star.rtp.verified_success', 'RTP verified successfully.'));
          if (onRtpUpdated) onRtpUpdated(res.data.rtp);
-         setTimeout(() => setSuccessMsg(''), 4000);
       } catch (err: any) {
          console.error('Failed to verify RTP:', err);
          showActionError(err, 'common.update_failed', 'star.rtp.verify_failed');
@@ -296,18 +280,10 @@ export default function RtpModal({
    const handleRequestRevision = async () => {
       try {
          setRequestingRevision(true);
-         setSuccessMsg('');
          const res = await requestRtpRevision(rtp.rtp_id, {
             revision_remark: verificationRemark,
          });
-         setSuccessMsg(
-            t(
-               'star.rtp.revision_requested_success',
-               'Revision requested from laboratory successfully.'
-            )
-         );
          if (onRtpUpdated) onRtpUpdated(res.data.rtp);
-         setTimeout(() => setSuccessMsg(''), 4000);
       } catch (err: any) {
          console.error('Failed to request revision:', err);
          showActionError(err, 'common.request_failed', 'star.rtp.request_revision_failed');
@@ -372,13 +348,6 @@ export default function RtpModal({
 
             {/* Scrollable Body */}
             <div className="p-6 space-y-6 overflow-y-auto flex-1 min-h-0 thin-scrollbar">
-               {/* Success / Error Messages */}
-               {successMsg && (
-                  <div className="flex items-center gap-2 p-3 bg-light-green border border-green text-green text-sm font-semibold rounded-xl animate-in fade-in">
-                     <CheckCircle2 size={18} />
-                     <span>{successMsg}</span>
-                  </div>
-               )}
                {errorPopup}
 
                {/* Auditor Revision Request Feedback Callout */}
@@ -569,7 +538,7 @@ export default function RtpModal({
                                     }}
                                     placeholder={
                                        loadingStaff
-                                          ? t('common.loading_details') || 'Loading staff...'
+                                          ? t('common.loading_details')
                                           : t(
                                                'star.rtp.search_pic_placeholder',
                                                'Search PIC by name or email...'
@@ -660,8 +629,7 @@ export default function RtpModal({
                            disabled={savingPlan}
                            className="rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-white transition hover:bg-selected active:scale-95 cursor-pointer disabled:opacity-50 inline-flex items-center gap-2"
                         >
-                           {savingPlan && <Loader2 size={16} className="animate-spin" />}
-                           <span>{t('star.rtp.save_plan_btn', 'Save Plan')}</span>
+                           <span>{t('star.rtp.save_plan_btn')}{savingPlan && '...'}</span>
                         </button>
                      </div>
                   )}
@@ -843,11 +811,11 @@ export default function RtpModal({
                            disabled={submittingFix || !isPlanSaved}
                            className="rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-white transition hover:bg-selected active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2"
                         >
-                           {submittingFix && <Loader2 size={16} className="animate-spin" />}
                            <span>
                               {isCompleted
-                                 ? t('star.rtp.update_fix_btn', 'Update Fix Submission')
-                                 : t('star.rtp.submit_fix_btn', 'Submit Corrective Action')}
+                                 ? t('star.rtp.update_fix_btn')
+                                 : t('star.rtp.submit_fix_btn')}
+                              {submittingFix && '...'}
                            </span>
                         </button>
                      </div>
@@ -934,10 +902,7 @@ export default function RtpModal({
                            title={!isCompleted ? 'Fix must be marked as COMPLETED before requesting revision' : ''}
                            className="rounded-xl border border-orange bg-light-orange/80 hover:bg-orange hover:text-white text-orange px-4 py-2.5 text-sm font-bold transition active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2 shadow-2xs"
                         >
-                           {requestingRevision && (
-                              <Loader2 size={16} className="animate-spin" />
-                           )}
-                           <span>{t('star.rtp.request_revision_btn', 'Request Revision')}</span>
+                           <span>{t('star.rtp.request_revision_btn')}{requestingRevision && '...'}</span>
                         </button>
 
                         <button
@@ -947,10 +912,7 @@ export default function RtpModal({
                            title={!isCompleted ? 'Fix must be marked as COMPLETED by lab before RFaC verification' : ''}
                            className="rounded-xl bg-green hover:bg-[#256629] px-4 py-2.5 text-sm font-bold text-white transition active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2 shadow-2xs"
                         >
-                           {verifying && (
-                              <Loader2 size={16} className="animate-spin" />
-                           )}
-                           <span>{t('star.rtp.verify_btn', 'Verify Corrective Action')}</span>
+                           <span>{t('star.rtp.verify_btn')}{verifying && '...'}</span>
                         </button>
                      </div>
                   </form>
@@ -967,9 +929,9 @@ export default function RtpModal({
                <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95"
+                  className="px-4 py-2 bg-secondary text-white hover:bg-gray-500 text-sm font-bold rounded-lg cursor-pointer transition active:scale-95"
                >
-                  {t('common.cancel', 'Cancel')}
+                  {t('common.cancel')}
                </button>
             </div>
          </div>

@@ -22,9 +22,8 @@ import {
    toggleQuestionActive,
    type SurveyQuestion,
 } from '../services/surveys';
-import StatusModal from '../components/StatusModal';
 import SurveyPreviewModal from '../components/SurveyPreviewModal';
-import { getApiErrorMessage, getApiErrorText, type ErrorText, getApiErrorTitle } from '../utils/apiMessage';
+import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
 import { useErrorPopup } from '../hooks/useErrorPopup';
 
@@ -56,12 +55,6 @@ export default function SurveyQuestionsManagement() {
    const [customSectionName, setCustomSectionName] = useState('');
    const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
-   const [statusModal, setStatusModal] = useState<{
-      open: boolean;
-      type: 'success' | 'error';
-      title: string;
-      message: string;
-   } | null>(null);
 
    const loadQuestions = async () => {
       setLoading(true);
@@ -85,12 +78,7 @@ export default function SurveyQuestionsManagement() {
          await toggleQuestionActive(id);
          void loadQuestions();
       } catch (err: any) {
-         setStatusModal({
-            open: true,
-            type: 'error',
-            title: getApiErrorTitle(t, err, t('common.update_failed')),
-            message: getApiErrorMessage(t, err, 'results.survey_questions.failed_toggle_question_status'),
-         });
+         showActionError(err, 'common.update_failed', 'results.survey_questions.failed_toggle_question_status');
       }
    };
 
@@ -123,12 +111,7 @@ export default function SurveyQuestionsManagement() {
          }
          void loadQuestions();
       } catch (err: any) {
-         setStatusModal({
-            open: true,
-            type: 'error',
-            title: getApiErrorTitle(t, err, t('common.update_failed')),
-            message: getApiErrorMessage(t, err, 'results.survey_questions.failed_update_question_order'),
-         });
+         showActionError(err, 'common.update_failed', 'results.survey_questions.failed_update_question_order');
       }
    };
 
@@ -151,13 +134,6 @@ export default function SurveyQuestionsManagement() {
          setCustomSectionName('');
          setShowCustomSectionInput(false);
          setIsAddOpen(false);
-
-         setStatusModal({
-            open: true,
-            type: 'success',
-            title: t('results.survey_questions.question_added'),
-            message: t('results.survey_questions.question_added_msg'),
-         });
          void loadQuestions();
       } catch (err: any) {
          showActionError(err, 'common.save_failed', 'results.survey_questions.failed_create_question');
@@ -182,13 +158,6 @@ export default function SurveyQuestionsManagement() {
          setFormSection('SERVICE');
          setCustomSectionName('');
          setShowCustomSectionInput(false);
-
-         setStatusModal({
-            open: true,
-            type: 'success',
-            title: t('results.survey_questions.question_updated'),
-            message: t('results.survey_questions.question_updated_msg'),
-         });
          void loadQuestions();
       } catch (err: any) {
          showActionError(err, 'common.save_failed', 'results.survey_questions.failed_update_question');
@@ -507,7 +476,7 @@ export default function SurveyQuestionsManagement() {
                               setEditQuestion(null);
                            }}
                            disabled={formLoading}
-                           className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
+                           className="px-4 py-2 bg-secondary text-white hover:bg-gray-500 text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
                         >
                            {t('common.cancel')}
                         </button>
@@ -516,7 +485,7 @@ export default function SurveyQuestionsManagement() {
                            disabled={formLoading}
                            className="px-4 py-2 bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 shadow-xs disabled:opacity-50"
                         >
-                           {formLoading ? t('common.saving') : (editQuestion ? t('common.save_changes') : t('results.survey_questions.add_question'))}
+                           {editQuestion ? t('common.save_changes') : t('results.survey_questions.add_question')}{formLoading && '...'}
                         </button>
                      </div>
                   </form>
@@ -531,17 +500,8 @@ export default function SurveyQuestionsManagement() {
             questions={flatQuestions}
          />
 
-         {/* Success/Error status modals */}
+         {/* Error popup */}
          {errorPopup}
-         {statusModal && (
-            <StatusModal
-               open={statusModal.open}
-               type={statusModal.type}
-               title={statusModal.title}
-               message={statusModal.message}
-               onClose={() => setStatusModal(null)}
-            />
-         )}
       </div>
    );
 }

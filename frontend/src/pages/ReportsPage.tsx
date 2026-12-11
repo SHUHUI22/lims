@@ -2,7 +2,6 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
    FileBarChart,
-   Loader2,
    ChevronDown,
    Info,
 } from 'lucide-react';
@@ -700,10 +699,7 @@ export default function ReportsPage() {
                            disabled={reportLoading || metaLoading}
                            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-selected px-6 py-2.5 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:opacity-50"
                         >
-                           {(reportLoading || metaLoading) && (
-                              <Loader2 size={15} className="animate-spin" />
-                           )}
-                           <span>{t('reports.common.view_report')}</span>
+                           <span>{t('reports.common.view_report')}{(reportLoading || metaLoading) && '...'}</span>
                         </button>
                         <button
                            type="button"
@@ -779,10 +775,7 @@ export default function ReportsPage() {
                               disabled={reportLoading || metaLoading}
                               className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-selected px-4 py-2.5 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:opacity-50"
                            >
-                              {(reportLoading || metaLoading) && (
-                                 <Loader2 size={15} className="animate-spin" />
-                              )}
-                              <span>{t('reports.common.view_report')}</span>
+                              <span>{t('reports.common.view_report')}{(reportLoading || metaLoading) && '...'}</span>
                            </button>
                            <button
                               type="button"

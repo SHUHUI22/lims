@@ -15,7 +15,6 @@ import {
    AlertTriangle,
    Inbox,
    Star,
-   ArrowRight,
    UserCheck,
    FileClock,
    Clock,
@@ -43,6 +42,7 @@ import { formatDate as formatLocalizedDate } from '../../utils/dateUtils';
 import { getApiErrorText, type ErrorText } from '../../utils/apiMessage';
 import LoadError from '../../components/LoadError';
 import { useErrorPopup } from '../../hooks/useErrorPopup';
+import StarSubmittedModal from './components/StarSubmittedModal';
 
 const formatAuditTimestamp = (dateStr?: string | null) => {
    if (!dateStr) return '';
@@ -71,7 +71,7 @@ export default function VerificationAuditPage() {
    const [savingDraft, setSavingDraft] = useState(false);
    const [submitting, setSubmitting] = useState(false);
    const [loadError, setLoadError] = useState<ErrorText | null>(null);
-   const [successBanner, setSuccessBanner] = useState('');
+   const [successMsg, setSuccessMsg] = useState('');
    const [uploadingItemId, setUploadingItemId] = useState<string | null>(null);
 
    const [data, setData] = useState<VerificationAuditOverviewResponse | null>(null);
@@ -359,8 +359,8 @@ export default function VerificationAuditPage() {
          setData(res.data);
          isDirtyRef.current = false;
          if (!silent) {
-            setSuccessBanner(t('star.verification.draft_saved', 'Draft saved successfully.'));
-            setTimeout(() => setSuccessBanner(''), 4000);
+            setSuccessMsg(t('star.common.draft_saved'));
+            setTimeout(() => setSuccessMsg(''), 4000);
          }
       } catch (err: unknown) {
          console.error('Failed to save draft:', err);
@@ -545,6 +545,7 @@ export default function VerificationAuditPage() {
          setIsSuccessModalOpen(true);
       } catch (err: unknown) {
          console.error('Failed to submit verification audit:', err);
+         setIsConfirmSubmitOpen(false);
          showActionError(err, 'common.submit_failed', 'star.verification.submit_failed');
       } finally {
          setSubmitting(false);
@@ -973,14 +974,6 @@ export default function VerificationAuditPage() {
             </div>
          </div>
 
-         {/* Success alert */}
-         {successBanner && (
-            <div className="rounded-2xl border border-teal/20 bg-light-teal/50 p-3.5 flex items-start gap-2.5 text-xs text-teal font-bold animate-in fade-in">
-               <CheckCircle2 size={16} className="shrink-0 mt-0.5" />
-               <p>{successBanner}</p>
-            </div>
-         )}
-
 
          {/* Executive Unified Outcome Card (Submitted) or Floating Progress Toolbar (In Progress) */}
          {isSubmitted ? (
@@ -1193,6 +1186,14 @@ export default function VerificationAuditPage() {
                      </button>
                   </div>
                </div>
+
+               {/* Notification messages */}
+               {successMsg && (
+                  <div className="mt-2.5 rounded-xl bg-light-green px-3 py-1.5 text-xs font-semibold text-green flex items-center gap-1.5">
+                     <CheckCircle2 size={14} />
+                     <span>{successMsg}</span>
+                  </div>
+               )}
             </div>
          )}
 
@@ -1355,55 +1356,31 @@ export default function VerificationAuditPage() {
             />
          )}
 
-         {/* Submission Success Celebration Modal */}
+         {/* Submission Success Modal */}
          {isSuccessModalOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-dropdown-fade-in">
-               <div className="w-full max-w-lg rounded-3xl bg-white p-8 shadow-2xl space-y-6 text-center">
-                  <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-light-green text-green">
-                     <UserCheck size={44} className="animate-bounce" />
-                  </div>
-
-                  <div className="space-y-2">
-                     <h2 className="text-2xl font-extrabold text-primary">
-                        {t('star.verification.submitted_title', 'Audit Verification Submitted Successfully')}
-                     </h2>
-                     <p className="text-sm text-secondary leading-relaxed">
-                        {t(
-                           'star.verification.submitted_desc',
-                           'Your verification audit findings and proposed rating have been submitted to the Committee.'
-                        )}
-                     </p>
-                  </div>
-
-                  <div className="rounded-2xl border border-light-gray bg-field p-4 space-y-2 text-xs text-left">
-                     <div className="flex justify-between py-1 border-b border-light-gray">
-                        <span className="text-secondary">{t('common.laboratory', 'Laboratory')}:</span>
-                        <span className="font-bold text-primary">{lab?.lab_name}</span>
-                     </div>
-                     <div className="flex justify-between py-1 border-b border-light-gray">
-                        <span className="text-secondary">{t('star.common.auditor_verified_rating', 'Auditor-Verified Rating')}:</span>
-                        <span className="font-bold text-primary flex items-center gap-1">
+            <StarSubmittedModal
+               icon={UserCheck}
+               title={t('star.verification.submitted_title')}
+               message={t('star.verification.submitted_desc')}
+               rows={[
+                  { label: t('common.laboratory'), value: lab?.lab_name },
+                  {
+                     label: t('star.common.auditor_verified_rating'),
+                     value: (
+                        <>
                            <Star size={13} className="text-yellow fill-yellow" />
                            <span>{(verification_audit.star_rating || liveVerificationScoreCalc.star_rating).toFixed(2)}</span>
-                        </span>
-                     </div>
-                     <div className="flex justify-between py-1">
-                        <span className="text-secondary">{t('star.common.submitted_timestamp', 'Submitted Timestamp')}:</span>
-                        <span className="font-bold text-primary">
-                           {formatAuditTimestamp(verification_audit.submitted_at || new Date().toISOString())}
-                        </span>
-                     </div>
-                  </div>
-
-                  <button
-                     onClick={returnToStarHub}
-                     className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary hover:bg-selected px-6 py-3.5 text-sm font-bold text-white shadow-lg transition active:scale-95 cursor-pointer"
-                  >
-                     <span>{t('star.common.return_to_hub', 'Return to STAR Dashboard')}</span>
-                     <ArrowRight size={16} />
-                  </button>
-               </div>
-            </div>
+                        </>
+                     ),
+                  },
+                  {
+                     label: t('star.common.submitted_timestamp'),
+                     value: formatAuditTimestamp(verification_audit.submitted_at || new Date().toISOString()),
+                  },
+               ]}
+               actionLabel={t('star.common.return_to_hub')}
+               onAction={returnToStarHub}
+            />
          )}
       </div>
    );

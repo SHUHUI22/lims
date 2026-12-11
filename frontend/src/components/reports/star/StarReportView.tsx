@@ -22,7 +22,6 @@ import {
    ExternalLink,
    Inbox,
    Info,
-   Loader2,
    MessageSquare,
    Paperclip,
    Search,
@@ -2044,8 +2043,7 @@ export default function StarReportView({
                   className="inline-flex items-center rounded-xl bg-teal hover:bg-green px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                   title={t('reports.common.download_excel_tooltip')}
                >
-                  {exportingSpreadsheet && <Loader2 size={13} className="animate-spin mr-1.5" />}
-                  <span>{exportingSpreadsheet ? t('reports.star.exporting_excel') : t('reports.common.export_excel')}</span>
+                  <span>{t('reports.common.export_excel')}{exportingSpreadsheet && '...'}</span>
                </button>
                <button
                   type="button"
@@ -2054,8 +2052,7 @@ export default function StarReportView({
                   className="inline-flex items-center rounded-xl bg-red hover:bg-red-max px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:opacity-50"
                   title={t('reports.common.export_pdf')}
                >
-                  {exportingPdf && <Loader2 size={13} className="animate-spin mr-1.5" />}
-                  <span>{exportingPdf ? t('reports.common.exporting_pdf') : t('reports.common.export_pdf')}</span>
+                  <span>{t('reports.common.export_pdf')}{exportingPdf && '...'}</span>
                </button>
             </div>
          </div>
@@ -2603,14 +2600,18 @@ export default function StarReportView({
                                           {scItemText(it, i18n.language)}
                                        </td>
                                        <td className="px-4 py-4 text-center whitespace-nowrap align-middle border-r border-light-gray">
-                                          <span
-                                             className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ${it.is_violate
-                                                ? 'bg-light-red text-red border border-red/20'
-                                                : 'bg-light-green text-green border border-green/20'
-                                                }`}
-                                          >
-                                             {it.is_violate ? t('star.common.violation') : t('star.common.no_violation')}
-                                          </span>
+                                          {it.is_violate === null ? (
+                                             <span className="text-secondary">-</span>
+                                          ) : (
+                                             <span
+                                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ${it.is_violate
+                                                   ? 'bg-light-red text-red border border-red/20'
+                                                   : 'bg-light-green text-green border border-green/20'
+                                                   }`}
+                                             >
+                                                {it.is_violate ? t('star.common.violation') : t('star.common.no_violation')}
+                                             </span>
+                                          )}
                                        </td>
                                        <td className="px-4 py-4 align-middle font-semibold text-primary leading-snug border-r border-light-gray">
                                           {renderEvidenceCell(it.evidence_url, t)}

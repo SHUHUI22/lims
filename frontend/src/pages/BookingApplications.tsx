@@ -4,19 +4,22 @@ import { useTranslation } from 'react-i18next';
 import { getAdminApplications, decideBooking, deleteBooking, type BookingRow } from '../services/booking';
 import { getUser } from '../services/auth.storage';
 import { getAvailableLabs, type LaboratorySummary } from '../services/manage.labs';
-import StatusModal from '../components/StatusModal';
 import ConfirmModal from '../components/ConfirmModal';
 import BookingDetailsModal from '../components/BookingDetailsModal';
 import { formatDate } from '../utils/dateUtils';
-import { getApiCode, getApiErrorMessage, getApiErrorText, type ErrorText, getApiErrorTitle } from '../utils/apiMessage';
+import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
 import { Eye, Search, Trash2, ChevronDown, Inbox, Clock, ClipboardList } from 'lucide-react';
 import LoadError from '../components/LoadError';
+import { useErrorPopup } from '../hooks/useErrorPopup';
+import { useSuccessPopup } from '../hooks/useSuccessPopup';
 
 const PAGE_SIZE = 10;
 
 export default function BookingApplications() {
    const { t } = useTranslation();
+   const { showActionError, errorPopup } = useErrorPopup();
+   const { showSuccess, successPopup } = useSuccessPopup();
    const [searchParams] = useSearchParams();
    const bookingIdParam = searchParams.get('booking_id');
    const user = getUser();
@@ -63,21 +66,15 @@ export default function BookingApplications() {
    const [rejectionRemark, setRejectionRemark] = useState('');
    const [actionLoading, setActionLoading] = useState(false);
 
-   const [statusModal, setStatusModal] = useState<{
-      open: boolean;
-      type: 'success' | 'error';
-      title: string;
-      message: string;
-      onClose?: () => void;
-   } | null>(null);
 
    // Detail Modal State
    const [detailBooking, setDetailBooking] = useState<BookingRow | null>(null);
 
    const [confirmModal, setConfirmModal] = useState<{
-      open: boolean;
-      title: string;
+      title?: string;
       message: string;
+      variant?: 'danger' | 'primary';
+      confirmLabel?: string;
       onConfirm: () => void;
    } | null>(null);
 
@@ -121,43 +118,20 @@ export default function BookingApplications() {
 
    const handleApprove = (bookingId: string) => {
       setConfirmModal({
-         open: true,
-         title: t('booking.applications.confirm_booking'),
+         title: t('booking.applications.approve_booking_title'),
          message: t('booking.applications.confirm_approve_booking'),
+         variant: 'primary',
+         confirmLabel: t('common.approve'),
          onConfirm: async () => {
             setActionLoading(true);
             try {
                await decideBooking(bookingId, 'APPROVE');
                setConfirmModal(null);
                setDetailBooking(null);
-               setStatusModal({
-                  open: true,
-                  type: 'success',
-                  title: t('booking.applications.approve_success_title'),
-                  message: t('booking.applications.decision_success'),
-                  onClose: () => loadApplications(),
-               });
+               showSuccess('booking.applications.approve_success_title', 'booking.applications.approve_success_msg', () => void loadApplications());
             } catch (err: any) {
                setConfirmModal(null);
-               const errData = err.response?.data;
-               const code = getApiCode(err);
-               if (code === 'insufficient_credits_for_approval' || code === 'insufficient_credits') {
-                  const req = errData?.required !== undefined ? Number(errData.required).toFixed(2) : '0.00';
-                  const avail = errData?.available !== undefined ? Number(errData.available).toFixed(2) : '0.00';
-                  setStatusModal({
-                     open: true,
-                     type: 'error',
-                     title: getApiErrorTitle(t, err, t('booking.applications.approve_failed_title')),
-                     message: t('api.insufficient_credits_for_approval', { required: req, available: avail }),
-                  });
-               } else {
-                  setStatusModal({
-                     open: true,
-                     type: 'error',
-                     title: getApiErrorTitle(t, err, t('booking.applications.approve_failed_title')),
-                     message: getApiErrorMessage(t, err, 'booking.applications.booking_action_failed'),
-                  });
-               }
+               showActionError(err, 'booking.applications.approve_failed_title', 'booking.applications.approve_failed_msg');
             } finally {
                setActionLoading(false);
             }
@@ -167,29 +141,17 @@ export default function BookingApplications() {
 
    const handleDelete = (bookingId: string) => {
       setConfirmModal({
-         open: true,
-         title: t('booking.applications.delete_booking'),
          message: t('booking.applications.confirm_delete_booking'),
+         variant: 'danger',
          onConfirm: async () => {
             setActionLoading(true);
             try {
                await deleteBooking(bookingId);
                setConfirmModal(null);
-               setStatusModal({
-                  open: true,
-                  type: 'success',
-                  title: t('common.delete_successful'),
-                  message: t('booking.applications.delete_success_msg'),
-                  onClose: () => loadApplications(),
-               });
+               void loadApplications();
             } catch (err: any) {
                setConfirmModal(null);
-               setStatusModal({
-                  open: true,
-                  type: 'error',
-                  title: getApiErrorTitle(t, err, t('common.delete_failed')),
-                  message: getApiErrorMessage(t, err, 'booking.applications.booking_action_failed'),
-               });
+               showActionError(err, 'common.delete_failed', 'booking.applications.delete_booking_failed');
             } finally {
                setActionLoading(false);
             }
@@ -216,20 +178,9 @@ export default function BookingApplications() {
          await decideBooking(rejectId, 'REJECT', rejectionRemark);
          closeRejectModal();
          setDetailBooking(null);
-         setStatusModal({
-            open: true,
-            type: 'success',
-            title: t('booking.applications.reject_success_title'),
-            message: t('booking.applications.decision_success'),
-            onClose: () => loadApplications(),
-         });
+         showSuccess('booking.applications.reject_success_title', 'booking.applications.reject_success_msg', () => void loadApplications());
       } catch (err: any) {
-         setStatusModal({
-            open: true,
-            type: 'error',
-            title: getApiErrorTitle(t, err, t('booking.applications.reject_failed_title')),
-            message: getApiErrorMessage(t, err, 'booking.applications.booking_action_failed'),
-         });
+         showActionError(err, 'booking.applications.reject_failed_title', 'booking.applications.reject_failed_msg');
       } finally {
          setActionLoading(false);
       }
@@ -647,7 +598,7 @@ export default function BookingApplications() {
                            type="button"
                            onClick={closeRejectModal}
                            disabled={actionLoading}
-                           className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
+                           className="px-4 py-2 bg-secondary text-white hover:bg-gray-500 text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
                         >
                            {t('common.cancel')}
                         </button>
@@ -656,7 +607,7 @@ export default function BookingApplications() {
                            disabled={actionLoading}
                            className="px-4 py-2 bg-red-max text-white hover:bg-red text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 shadow-xs disabled:opacity-50"
                         >
-                           {actionLoading ? t('common.submitting') : t('common.reject')}
+                           {t('common.reject')}{actionLoading && '...'}
                         </button>
                      </div>
                   </form>
@@ -696,26 +647,17 @@ export default function BookingApplications() {
                </>
             )}
          </BookingDetailsModal>
-         <StatusModal
-            open={!!statusModal?.open}
-            type={statusModal?.type || 'success'}
-            title={statusModal?.title || ''}
-            message={statusModal?.message || ''}
-            onClose={() => {
-               const cb = statusModal?.onClose;
-               setStatusModal(null);
-               if (cb) cb();
-            }}
-         />
+         {errorPopup}
+         {successPopup}
          <ConfirmModal
-            open={!!confirmModal?.open}
-            title={confirmModal?.title || ''}
-            message={confirmModal?.message || ''}
+            open={confirmModal !== null}
+            title={confirmModal?.title}
+            message={confirmModal?.message}
+            variant={confirmModal?.variant}
+            confirmLabel={confirmModal?.confirmLabel}
             loading={actionLoading}
-            onConfirm={confirmModal?.onConfirm || (() => {})}
-            onCancel={() => {
-               if (!actionLoading) setConfirmModal(null);
-            }}
+            onConfirm={confirmModal?.onConfirm ?? (() => {})}
+            onCancel={() => setConfirmModal(null)}
          />
       </div>
    );

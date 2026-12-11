@@ -183,7 +183,7 @@ export default function ScanCheckIn() {
             {checkInState === 'LOADING' && (
                <div className="flex flex-col items-center justify-center py-12">
                   <Loader2 className="animate-spin text-primary mb-4" size={40} />
-                  <p className="text-sm font-semibold text-secondary">{t('common.loading_details') || 'Loading details...'}</p>
+                  <p className="text-sm font-semibold text-secondary">{t('common.loading_details')}</p>
                </div>
             )}
 
@@ -233,14 +233,8 @@ export default function ScanCheckIn() {
                      disabled={checkingIn}
                      className="w-full inline-flex items-center justify-center gap-2 bg-primary text-white font-bold py-3.5 px-6 rounded-xl hover:bg-selected disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 transition-all cursor-pointer shadow-md shadow-primary/20"
                   >
-                     {checkingIn ? (
-                        <>
-                           <Loader2 size={18} className="animate-spin" />
-                           <span>{t('booking.checkin.checking_in') || 'Verifying...'}</span>
-                        </>
-                     ) : (
-                        <span>{t('booking.checkin.confirm_checkin') || 'Confirm Check-In'}</span>
-                     )}
+                     {t('booking.checkin.confirm_checkin')}
+                     {checkingIn && '...'}
                   </button>
                   
                   <button

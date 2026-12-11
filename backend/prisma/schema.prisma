@@ -596,7 +596,7 @@ model StarSafetyComplianceResponse {
   audit_cycle    LabAuditCycle            @relation(fields: [audit_cycle_id], references: [audit_cycle_id], onDelete: Cascade)
   sc_item_id     String
   sc_item        StarSafetyComplianceItem @relation(fields: [sc_item_id], references: [sc_id], onDelete: Cascade)
-  is_violate     Boolean                  @default(false)
+  is_violate     Boolean?                 @default(false)
   evidence_url   String?
   remark         String?
   submitted_by   String?

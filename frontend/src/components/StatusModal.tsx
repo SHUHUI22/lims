@@ -6,7 +6,7 @@ import { CheckCircle, AlertCircle } from 'lucide-react';
 type StatusModalProps = {
    open: boolean;
    type: 'success' | 'error';
-   title: string;
+   title?: string;
    message: React.ReactNode;
    buttonLabel?: string;
    onClose: () => void;

@@ -58,6 +58,7 @@ import { AssignAuditorModal } from './components/AssignAuditorModal';
 import { VerificationAuditTable } from './components/VerificationAuditTable';
 import { VerificationAuditHistoryModal } from './components/VerificationAuditHistoryModal';
 import ConfirmModal from '../../components/ConfirmModal';
+import DiscardRtpConfirmModal from './components/DiscardRtpConfirmModal';
 import { getUser } from '../../services/auth.storage';
 import RequestReauditModal from './components/RequestReauditModal';
 import { formatDate as formatLocalizedDate, formatDatetime } from '../../utils/dateUtils';
@@ -349,6 +350,7 @@ export default function StarLabMonitoringPage() {
          setIsCommitteeConfirmOpen(false);
          await reloadData();
       } catch (err: any) {
+         setIsCommitteeConfirmOpen(false);
          showActionError(err, 'common.submit_failed', 'star.committee.decision_failed');
       } finally {
          setCommitteeSubmitting(false);
@@ -1206,6 +1208,7 @@ export default function StarLabMonitoringPage() {
          await reloadData();
       } catch (err: any) {
          console.error('Failed to flag item as violation:', err);
+         setItemToFlag(null);
          showActionError(err, 'common.update_failed', 'star.monitoring.flag_failed');
       } finally {
          setFlaggingId(null);
@@ -1236,6 +1239,7 @@ export default function StarLabMonitoringPage() {
          await reloadData();
       } catch (err: any) {
          console.error('Failed to clear violation flag:', err);
+         setItemToClear(null);
          showActionError(err, 'common.update_failed', 'star.monitoring.clear_flag_failed');
       } finally {
          setFlaggingId(null);
@@ -1266,7 +1270,7 @@ export default function StarLabMonitoringPage() {
          <div className="flex h-96 flex-col items-center justify-center gap-3">
             <Loader2 className="h-10 w-10 animate-spin text-primary" />
             <p className="text-sm font-medium text-secondary">
-               {t('common.loading_details') || 'Loading laboratory monitoring dossier...'}
+               {t('common.loading_details')}
             </p>
          </div>
       );
@@ -2287,7 +2291,7 @@ export default function StarLabMonitoringPage() {
                <div className="flex h-64 flex-col items-center justify-center gap-3 bg-white rounded-2xl border border-light-gray p-8">
                   <div className="h-8 w-8 animate-spin rounded-full border-3 border-primary border-t-transparent" />
                   <p className="text-xs font-medium text-secondary">
-                     {t('common.loading_details') || 'Loading Self-Audit data...'}
+                     {t('common.loading_details')}
                   </p>
                </div>
             ) : selfAuditError ? (
@@ -3019,7 +3023,7 @@ export default function StarLabMonitoringPage() {
                <div className="flex h-64 flex-col items-center justify-center gap-3 bg-white rounded-2xl border border-light-gray p-8">
                   <div className="h-8 w-8 animate-spin rounded-full border-3 border-primary border-t-transparent" />
                   <p className="text-xs font-medium text-secondary">
-                     {t('common.loading_details') || 'Loading Verification Audit data...'}
+                     {t('common.loading_details')}
                   </p>
                </div>
             ) : verificationAuditError || selfAuditError ? (
@@ -4562,27 +4566,24 @@ export default function StarLabMonitoringPage() {
          <ConfirmModal
             open={isCommitteeConfirmOpen}
             variant="primary"
-            title={t('star.committee.confirm_title', 'Confirm Record Committee Decision?')}
+            title={t('star.committee.confirm_title')}
             message={
                <div className="space-y-3 text-center">
                   <p className="text-sm text-secondary">
-                     {t(
-                        'star.committee.confirm_message',
-                        'Please check the final rating and validity dates before recording the decision.'
-                     )}
+                     {t('star.committee.confirm_message')}
                   </p>
                   <div className="rounded-2xl border border-light-gray bg-field p-4 space-y-2 text-xs text-left">
                      <div className="flex justify-between gap-4 py-1 border-b border-light-gray">
-                        <span className="text-secondary">{t('star.common.decision', 'Decision')}</span>
+                        <span className="text-secondary">{t('star.common.decision')}</span>
                         <span className="text-right font-bold text-primary">
                            {committeeDecision === 'AWARD_AS_PROPOSED'
-                              ? t('star.committee.award_as_proposed', 'Award As Proposed')
-                              : t('star.committee.change_star_rating', 'Change Star Rating')}
+                              ? t('star.committee.award_as_proposed')
+                              : t('star.committee.change_star_rating')}
                         </span>
                      </div>
                      <div className="flex justify-between gap-4 py-1 border-b border-light-gray">
                         <span className="text-secondary">
-                           {t('star.common.final_awarded_rating', 'Final Awarded Rating')}
+                           {t('star.common.final_awarded_rating')}
                         </span>
                         <span className="text-right font-bold text-primary">
                            {Number.isFinite(finalCommitteeStar)
@@ -4592,13 +4593,13 @@ export default function StarLabMonitoringPage() {
                         </span>
                      </div>
                      <div className="flex justify-between gap-4 py-1 border-b border-light-gray">
-                        <span className="text-secondary">{t('star.common.valid_from', 'Valid From')}</span>
+                        <span className="text-secondary">{t('star.common.valid_from')}</span>
                         <span className="text-right font-bold text-primary">
                            {formatCommitteeDate(committeeMeetingDate)}
                         </span>
                      </div>
                      <div className="flex justify-between gap-4 py-1">
-                        <span className="text-secondary">{t('common.valid_until', 'Valid Until')}</span>
+                        <span className="text-secondary">{t('common.valid_until')}</span>
                         <span className="text-right font-bold text-primary">
                            {formatCommitteeDate(committeeValidUntil)}
                         </span>
@@ -4606,8 +4607,7 @@ export default function StarLabMonitoringPage() {
                   </div>
                </div>
             }
-            confirmLabel={t('star.committee.confirm_decision', 'Confirm Decision')}
-            cancelLabel={t('common.cancel', 'Cancel')}
+            confirmLabel={t('star.committee.confirm_decision')}
             loading={committeeSubmitting}
             onConfirm={() => void handleCommitteeDecision()}
             onCancel={() => setIsCommitteeConfirmOpen(false)}
@@ -4616,8 +4616,7 @@ export default function StarLabMonitoringPage() {
          {/* Flag as Violation Confirmation Modal */}
          <ConfirmModal
             open={Boolean(itemToFlag)}
-            variant="warning"
-            title={t('star.sc.confirm_flag_violation_title', 'Flag Item as Violation?')}
+            title={t('star.sc.confirm_flag_violation_title')}
             message={
                itemToFlag ? (
                   <p className="text-sm text-secondary leading-relaxed px-1">
@@ -4629,31 +4628,25 @@ export default function StarLabMonitoringPage() {
                   </p>
                ) : null
             }
-            confirmLabel={t('star.sc.confirm_flag_btn', 'Yes, Flag as Violation')}
-            cancelLabel={t('common.cancel', 'Cancel')}
+            confirmLabel={t('star.sc.confirm_flag_btn')}
             loading={Boolean(flaggingId && itemToFlag && flaggingId === itemToFlag.sc_id)}
             onConfirm={executeFlagViolation}
             onCancel={() => setItemToFlag(null)}
          />
 
          {/* Restore Compliance / Clear Flag Confirmation Modal */}
-         <ConfirmModal
-            open={Boolean(itemToClear)}
-            variant="warning"
-            title={t('star.sc.confirm_clear_flag_title', 'Remove Violation Flag?')}
-            message={
-               itemToClear ? (
-                  <p className="text-sm text-secondary leading-relaxed px-1">
-                     {t(
-                        'star.sc.confirm_clear_flag_desc',
-                        'This will remove the violation flag for {{code}} and remove its associated Corrective Action Plan (RTP). Do you want to proceed?',
-                        { code: itemToClear.sc_code }
-                     )}
-                  </p>
-               ) : null
+         {/* A flagged item always has a plan: the server keeps it when verified, otherwise discards it */}
+         <DiscardRtpConfirmModal
+            pending={
+               itemToClear
+                  ? {
+                       code: itemToClear.sc_code,
+                       from: t('star.sc.violation_observed'),
+                       to: t('star.common.no_violation'),
+                       isVerified: itemToClear.response?.rtp?.status === 'VERIFIED',
+                    }
+                  : null
             }
-            confirmLabel={t('star.sc.confirm_clear_flag_btn', 'Yes, Remove Flag')}
-            cancelLabel={t('common.cancel', 'Cancel')}
             loading={Boolean(flaggingId && itemToClear && flaggingId === itemToClear.sc_id)}
             onConfirm={executeClearFlag}
             onCancel={() => setItemToClear(null)}

@@ -30,10 +30,10 @@ import {
    type StageReview,
 } from '../services/credit-application.api';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
-import StatusModal from '../components/StatusModal';
 import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
 import { useErrorPopup } from '../hooks/useErrorPopup';
+import { useSuccessPopup } from '../hooks/useSuccessPopup';
 
 const PAGE_SIZE = 10;
 
@@ -65,6 +65,7 @@ const getApprovalLimits = (app: CreditApplication) => {
 export default function CreditApplicationsManagement() {
    const { t, i18n } = useTranslation();
    const { showActionError, errorPopup } = useErrorPopup();
+   const { showSuccess, successPopup } = useSuccessPopup();
    const currentUser = getUser();
    const [searchParams, setSearchParams] = useSearchParams();
 
@@ -97,12 +98,6 @@ export default function CreditApplicationsManagement() {
    const [submittingReview, setSubmittingReview] = useState(false);
 
    // Status Notification Modal
-   const [statusModal, setStatusModal] = useState<{
-      open: boolean;
-      type: 'success' | 'error';
-      title: string;
-      message: string;
-   } | null>(null);
 
    const loadData = async () => {
       setLoading(true);
@@ -270,12 +265,7 @@ export default function CreditApplicationsManagement() {
          });
 
          handleBackToList();
-         setStatusModal({
-            open: true,
-            type: 'success',
-            title: t('credit.applications.review_submitted', 'Review Submitted'),
-            message: t('credit.applications.review_submitted_msg', 'Your decision has been submitted successfully.'),
-         });
+         showSuccess('credit.applications.review_submitted', 'credit.applications.review_submitted_msg');
          await loadData();
       } catch (err: any) {
          showActionError(err, 'common.submit_failed', 'credit.applications.review_failed');
@@ -1010,7 +1000,7 @@ export default function CreditApplicationsManagement() {
                                  }`}
                            >
                               <CheckCircle2 size={18} className="text-green" />
-                              <span>{t('common.approve', 'Approve')}</span>
+                              <span>{t('common.approve')}</span>
                            </button>
 
                            <button
@@ -1109,7 +1099,7 @@ export default function CreditApplicationsManagement() {
                                  disabled={submittingReview}
                                  className="flex-1 py-2.5 border border-light-gray text-secondary hover:text-primary hover:bg-slate-50 font-bold rounded-xl text-sm transition cursor-pointer"
                               >
-                                 {t('common.cancel', 'Cancel')}
+                                 {t('common.cancel')}
                               </button>
                               <button
                                  type="submit"
@@ -1119,16 +1109,10 @@ export default function CreditApplicationsManagement() {
                                     : 'bg-red hover:bg-red-max'
                                     }`}
                               >
-                                 {submittingReview ? (
-                                    <>
-                                       <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                                       <span>{t('common.submitting')}</span>
-                                    </>
-                                 ) : (
-                                    decision === 'APPROVED'
-                                       ? t('credit.applications.confirm_approval', 'Confirm Approval')
-                                       : t('credit.applications.confirm_rejection', 'Confirm Rejection')
-                                 )}
+                                 {decision === 'APPROVED'
+                                    ? t('credit.applications.confirm_approval')
+                                    : t('credit.applications.confirm_rejection')}
+                                 {submittingReview && '...'}
                               </button>
                            </>
                         ) : userCanDoReview ? (
@@ -1148,15 +1132,7 @@ export default function CreditApplicationsManagement() {
 
             {/* Status Modal Notification */}
             {errorPopup}
-            {statusModal && (
-               <StatusModal
-                  open={statusModal.open}
-                  type={statusModal.type}
-                  title={statusModal.title}
-                  message={statusModal.message}
-                  onClose={() => setStatusModal(null)}
-               />
-            )}
+            {successPopup}
          </div>
       );
    }
@@ -1522,15 +1498,7 @@ export default function CreditApplicationsManagement() {
 
          {/* Status Modal Notification */}
          {errorPopup}
-         {statusModal && (
-            <StatusModal
-               open={statusModal.open}
-               type={statusModal.type}
-               title={statusModal.title}
-               message={statusModal.message}
-               onClose={() => setStatusModal(null)}
-            />
-         )}
+         {successPopup}
       </div>
    );
 }

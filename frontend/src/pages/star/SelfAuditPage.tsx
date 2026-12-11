@@ -37,6 +37,8 @@ import { SelfAuditTable } from './components/SelfAuditTable';
 import { SelfAuditScoreModal } from './components/SelfAuditScoreModal';
 import { SelfAuditHistoryModal } from './components/SelfAuditHistoryModal';
 import ConfirmModal from '../../components/ConfirmModal';
+import StarSubmittedModal from './components/StarSubmittedModal';
+import DiscardRtpConfirmModal from './components/DiscardRtpConfirmModal';
 import { formatDate as formatLocalizedDate, formatDatetime } from '../../utils/dateUtils';
 import { apiErrorMessage, getApiCode, getApiErrorText, type ErrorText } from '../../utils/apiMessage';
 import LoadError from '../../components/LoadError';
@@ -95,7 +97,7 @@ export default function SelfAuditPage() {
       itemId: string;
       itemNumber: string;
       nextAnswer: 'YES' | 'NO' | 'N/A' | null;
-      isVerified?: boolean;
+      isVerified: boolean;
    } | null>(null);
 
    // Load Self-Audit Overview
@@ -166,7 +168,7 @@ export default function SelfAuditPage() {
 
          isDirtyRef.current = false;
          if (!silent) {
-            setSuccessMsg(t('star.common.save_draft', 'Save Draft') + ' successful!');
+            setSuccessMsg(t('star.common.draft_saved'));
             setTimeout(() => setSuccessMsg(''), 4000);
          }
       } catch (err: any) {
@@ -226,6 +228,9 @@ export default function SelfAuditPage() {
    };
 
    // Answer change handler (with smart RTP removal confirmation)
+   const answerLabel = (answer: 'YES' | 'NO' | 'N/A') =>
+      answer === 'YES' ? t('star.common.yes') : answer === 'NO' ? t('star.common.no') : t('common.not_applicable');
+
    const handleAnswer = (itemId: string, answer: 'YES' | 'NO' | 'N/A') => {
       if (isLocked) return;
       const current = localResponses[itemId] || { checklist_item_id: itemId };
@@ -246,6 +251,7 @@ export default function SelfAuditPage() {
                rtp.status === 'COMPLETED' ||
                rtp.status === 'VERIFIED');
 
+         const isVerified = rtp?.status === 'VERIFIED';
          if (hasWork) {
             let itemNumber = '';
             for (const el of data?.elements || []) {
@@ -259,7 +265,7 @@ export default function SelfAuditPage() {
                itemId,
                itemNumber: itemNumber || 'item',
                nextAnswer,
-               isVerified: rtp.status === 'VERIFIED',
+               isVerified,
             });
             return;
          }
@@ -382,6 +388,7 @@ export default function SelfAuditPage() {
          setIsSuccessModalOpen(true);
       } catch (err: any) {
          console.error('Submission failed:', err);
+         setIsConfirmSubmitOpen(false);
          showActionError(err, 'common.submit_failed', 'star.self_audit.submit_failed');
       } finally {
          setSubmitting(false);
@@ -551,7 +558,7 @@ export default function SelfAuditPage() {
          <div className="flex h-96 flex-col items-center justify-center gap-3">
             <Loader2 className="h-10 w-10 animate-spin text-primary" />
             <p className="text-sm font-medium text-secondary">
-               {t('common.loading_details', 'Loading 10-Element Self-Audit checklist...')}
+               {t('common.loading_details')}
             </p>
          </div>
       );
@@ -1067,48 +1074,18 @@ export default function SelfAuditPage() {
             )}
          />
 
-         {/* Remove / Change RTP Confirmation Modal */}
-         <ConfirmModal
-            open={Boolean(pendingRemoveRtpItem)}
-            variant="warning"
-            title={
-               pendingRemoveRtpItem?.isVerified
-                  ? t('star.rtp.confirm_change_verified_title', 'Change Answer to {{answer}}?', {
-                       answer: pendingRemoveRtpItem.nextAnswer || 'YES',
-                    })
-                  : t('star.rtp.confirm_discard_title', 'Discard Corrective Action Plan?')
+         {/* Discard / Keep RTP Confirmation Modal */}
+         <DiscardRtpConfirmModal
+            pending={
+               pendingRemoveRtpItem
+                  ? {
+                       code: pendingRemoveRtpItem.itemNumber,
+                       from: answerLabel('NO'),
+                       to: pendingRemoveRtpItem.nextAnswer ? answerLabel(pendingRemoveRtpItem.nextAnswer) : null,
+                       isVerified: pendingRemoveRtpItem.isVerified,
+                    }
+                  : null
             }
-            message={
-               pendingRemoveRtpItem ? (
-                  <span>
-                     {pendingRemoveRtpItem.isVerified
-                        ? t(
-                             'star.rtp.confirm_change_verified_desc',
-                             'Changing #{{code}} from “NO” to “{{answer}}” will mark this item as compliant for the current attempt. The previously verified Corrective Action Plan (RTP) will remain preserved in your Manage All RTP records. Do you want to proceed?',
-                             {
-                                code: pendingRemoveRtpItem.itemNumber,
-                                answer: pendingRemoveRtpItem.nextAnswer || 'YES',
-                             }
-                          )
-                        : t(
-                             'star.rtp.confirm_discard_desc',
-                             'Changing #{{code}} from “NO” to “{{answer}}” will discard the associated Corrective Action Plan (RTP). Do you want to proceed?',
-                             {
-                                code: pendingRemoveRtpItem.itemNumber,
-                                answer: pendingRemoveRtpItem.nextAnswer || 'YES',
-                             }
-                          )}
-                  </span>
-               ) : null
-            }
-            confirmLabel={
-               pendingRemoveRtpItem?.isVerified
-                  ? t('star.rtp.confirm_change_verified_btn', 'Yes, Change to {{answer}}', {
-                       answer: pendingRemoveRtpItem.nextAnswer || 'YES',
-                    })
-                  : t('star.rtp.confirm_discard_btn', 'Yes, Discard')
-            }
-            cancelLabel={t('common.cancel', 'Cancel')}
             onCancel={() => setPendingRemoveRtpItem(null)}
             onConfirm={() => {
                if (pendingRemoveRtpItem) {
@@ -1122,14 +1099,11 @@ export default function SelfAuditPage() {
          <ConfirmModal
             open={isConfirmSubmitOpen}
             variant="primary"
-            title={t('star.self_audit.confirm_submit_audit_title', 'Submit 10-Element Self-Audit?')}
+            title={t('star.self_audit.confirm_submit_audit_title')}
             message={
                <div className="space-y-2.5 text-secondary leading-relaxed">
                   <p>
-                     {t(
-                        'star.self_audit.confirm_submit_audit_question',
-                        "Are you sure you want to submit your laboratory's 10-Element Self-Audit evaluation?"
-                     )}
+                     {t('star.self_audit.confirm_submit_audit_question')}
                   </p>
                   {rtpStats.newCount > 0 && (
                      <div className="rounded-xl bg-light-orange/70 border border-orange/30 p-3 text-orange text-left text-xs space-y-1">
@@ -1137,10 +1111,9 @@ export default function SelfAuditPage() {
                            <ClipboardList size={14} className="text-orange" />
                            <span>
                               {rtpStats.newCount === 1
-                                 ? t('star.common.items_requiring_rtp_single', '1 Item Requiring RTP')
+                                 ? t('star.common.items_requiring_rtp_single')
                                  : t('star.common.items_requiring_rtp_plural', {
                                     count: rtpStats.newCount,
-                                    defaultValue: `${rtpStats.newCount} Items Requiring RTP`,
                                  })}
                            </span>
                         </div>
@@ -1150,88 +1123,56 @@ export default function SelfAuditPage() {
                                  ? t('star.rtp.confirm_submit_mixed_single', {
                                     count: rtpStats.newCount,
                                     existingCount: rtpStats.existingCount,
-                                    defaultValue: `Submitting will create 1 new Corrective Action Plan (RTP) record. ${rtpStats.existingCount} existing RTP records will be retained.`,
                                  })
                                  : t('star.rtp.confirm_submit_mixed_plural', {
                                     count: rtpStats.newCount,
                                     existingCount: rtpStats.existingCount,
-                                    defaultValue: `Submitting will create ${rtpStats.newCount} new Corrective Action Plan (RTP) records. ${rtpStats.existingCount} existing RTP records will be retained.`,
                                  }))
                               : (rtpStats.newCount === 1
-                                 ? t(
-                                    'star.rtp.confirm_submit_desc_single',
-                                    'Submitting will automatically create 1 Corrective Action Plan (RTP) record that must be addressed.'
-                                 )
+                                 ? t('star.rtp.confirm_submit_desc_single')
                                  : t('star.rtp.confirm_submit_desc_plural', {
                                     count: rtpStats.newCount,
-                                    defaultValue: `Submitting will automatically create ${rtpStats.newCount} Corrective Action Plan (RTP) records that must be addressed.`,
                                  }))}
                         </p>
                      </div>
                   )}
                </div>
             }
-            confirmLabel={t('star.self_audit.confirm_submit_audit_btn', 'Yes, Submit Self-Audit')}
-            cancelLabel={t('common.cancel', 'Cancel')}
+            confirmLabel={t('star.self_audit.confirm_submit_audit_btn')}
             loading={submitting}
             onCancel={() => setIsConfirmSubmitOpen(false)}
             onConfirm={handleSubmit}
          />
 
-         {/* Submission Success Celebration Modal */}
+         {/* Submission Success Modal */}
          {isSuccessModalOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-dropdown-fade-in">
-               <div className="w-full max-w-lg rounded-3xl bg-white p-8 shadow-2xl space-y-6 text-center">
-                  <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-light-green text-green">
-                     <FileCheck size={44} className="animate-bounce" />
-                  </div>
-
-                  <div className="space-y-2">
-                     <h2 className="text-2xl font-extrabold text-primary">
-                        {t('star.self_audit.audit_submitted_title', 'Self-Audit Submitted Successfully')}
-                     </h2>
-                     <p className="text-sm text-secondary leading-relaxed">
-                        {liveStats.no > 0
-                           ? t(
-                              'star.self_audit.audit_submitted_with_no_desc',
-                              "Your laboratory's self-evaluation has been submitted and recorded. To proceed to Audit Verification, please complete and submit the Corrective Action Plan (RTP)."
-                           )
-                           : t(
-                              'star.self_audit.audit_submitted_no_no_desc',
-                              "Your laboratory's self-evaluation has been submitted and recorded. Self-Audit is now complete and ready for Audit Verification."
-                           )}
-                     </p>
-                  </div>
-
-                  <div className="rounded-2xl border border-light-gray bg-field p-4 space-y-2 text-xs text-left">
-                     <div className="flex justify-between py-1 border-b border-light-gray">
-                        <span className="text-secondary">{t('common.laboratory', 'Laboratory')}:</span>
-                        <span className="font-bold text-primary">{data.lab.lab_name}</span>
-                     </div>
-                     <div className="flex justify-between py-1 border-b border-light-gray">
-                        <span className="text-secondary">{t('star.common.self_audit_rating', 'Self-Audit Rating')}:</span>
-                        <span className="font-bold text-primary flex items-center gap-1">
+            <StarSubmittedModal
+               icon={FileCheck}
+               title={t('star.self_audit.audit_submitted_title')}
+               message={
+                  liveStats.no > 0
+                     ? t('star.self_audit.audit_submitted_with_no_desc')
+                     : t('star.self_audit.audit_submitted_no_no_desc')
+               }
+               rows={[
+                  { label: t('common.laboratory'), value: data.lab.lab_name },
+                  {
+                     label: t('star.common.self_audit_rating'),
+                     value: (
+                        <>
                            <Star size={13} className="text-yellow fill-yellow shrink-0" />
                            <span>{Number(data.summary.total_contribution || 0).toFixed(2)}</span>
-                        </span>
-                     </div>
-                     <div className="flex justify-between py-1">
-                        <span className="text-secondary">{t('star.common.submitted_timestamp', 'Submitted Timestamp')}:</span>
-                        <span className="font-bold text-primary">
-                           {formatAuditTimestamp(data.audit?.submitted_at || new Date().toISOString())}
-                        </span>
-                     </div>
-                  </div>
-
-                  <button
-                     onClick={returnToStarHub}
-                     className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary hover:bg-selected px-6 py-3.5 text-sm font-bold text-white shadow-lg transition active:scale-95 cursor-pointer"
-                  >
-                     <span>{t('star.common.return_to_hub', 'Return to STAR Dashboard')}</span>
-                     <ArrowRight size={16} />
-                  </button>
-               </div>
-            </div>
+                        </>
+                     ),
+                  },
+                  {
+                     label: t('star.common.submitted_timestamp'),
+                     value: formatAuditTimestamp(data.audit?.submitted_at || new Date().toISOString()),
+                  },
+               ]}
+               actionLabel={t('star.common.return_to_hub')}
+               onAction={returnToStarHub}
+            />
          )}
 
          {/* Archived Attempt History Modal */}

@@ -522,7 +522,7 @@ export default function StarHub() {
       return (
          <div className="flex h-96 flex-col items-center justify-center gap-3">
             <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-            <p className="text-sm font-medium text-secondary">{t('common.loading_details') || 'Loading UM Lab STAR...'}</p>
+            <p className="text-sm font-medium text-secondary">{t('common.loading_details')}</p>
          </div>
       );
    }

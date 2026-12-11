@@ -15,19 +15,17 @@ export default function ModalFooter({ onCancel, submitLabel = 'common.save_chang
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
+            className="px-4 py-2 bg-secondary text-white hover:bg-gray-500 text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
          >
-            {t('common.cancel', 'Cancel')}
+            {t('common.cancel')}
          </button>
          <button
             type="submit"
             disabled={loading}
             className="px-4 py-2 bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 shadow-xs disabled:opacity-50"
          >
-            {loading ? t('common.saving', 'Saving...') : (() => {
-               const translated = t(submitLabel);
-               return translated === submitLabel ? (submitLabel) : translated;
-            })()}
+            {t(submitLabel)}
+            {loading && '...'}
          </button>
       </div>
    );

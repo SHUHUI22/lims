@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import {
    Building2,
    RotateCcw,
-   Loader2,
    AlertTriangle,
 } from 'lucide-react';
 
@@ -47,14 +46,8 @@ export const RequestReauditModal: React.FC<RequestReauditModalProps> = ({
    };
 
    return (
-      <div
-         className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs"
-         onClick={onClose}
-      >
-         <div
-            className="w-full max-w-lg bg-white rounded-2xl p-6 shadow-2xl relative flex flex-col items-center gap-4 animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]"
-            onClick={(e) => e.stopPropagation()}
-         >
+      <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
+         <div className="w-full max-w-lg bg-white rounded-2xl p-6 shadow-2xl relative flex flex-col items-center gap-4 animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]">
             {/* Top Warning Icon Badge */}
             <div className="h-16 w-16 bg-light-red text-red rounded-full flex items-center justify-center shrink-0 border border-red/20 shadow-xs">
                <RotateCcw size={32} />
@@ -63,7 +56,7 @@ export const RequestReauditModal: React.FC<RequestReauditModalProps> = ({
             {/* Modal Title */}
             <div className="text-center">
                <h3 className="text-xl font-bold text-primary">
-                  {t('star.reaudit.request_reaudit_btn', 'Request Re-Audit')}
+                  {t('star.reaudit.request_reaudit_title')}
                </h3>
             </div>
 
@@ -92,27 +85,21 @@ export const RequestReauditModal: React.FC<RequestReauditModalProps> = ({
                <div className="rounded-2xl border border-red/20 bg-light-red/40 p-3.5 flex items-start gap-2.5 text-xs leading-relaxed">
                   <AlertTriangle size={16} className="text-red shrink-0 mt-0.5" />
                   <p className="text-red font-medium leading-relaxed text-xs">
-                     {t(
-                        'star.reaudit.impact_desc',
-                        'This will archive the current audit record and restart the audit process from Stage 1: Safety Compliance.'
-                     )}
+                     {t('star.reaudit.impact_desc')}
                   </p>
                </div>
 
                {/* Reason Textarea (Styled as in Add Survey Question modal) */}
                <div className="flex flex-col gap-2">
                   <label className="text-sm font-semibold text-secondary flex items-center gap-1">
-                     <span>{t('star.reaudit.reason_label', 'Reason for Re-Audit')}</span>
+                     <span>{t('star.reaudit.reason_label')}</span>
                      <span className="text-red">*</span>
                   </label>
                   <textarea
                      rows={3}
                      value={reason}
                      onChange={(e) => setReason(e.target.value)}
-                     placeholder={t(
-                        'star.reaudit.reason_placeholder',
-                        'Specify the reason for requiring a re-audit...'
-                     )}
+                     placeholder={t('star.reaudit.reason_placeholder')}
                      required
                      className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
                      autoFocus
@@ -125,23 +112,17 @@ export const RequestReauditModal: React.FC<RequestReauditModalProps> = ({
                      type="button"
                      onClick={onClose}
                      disabled={isSubmitting}
-                     className="flex-1 py-2.5 border border-light-gray text-secondary hover:text-primary hover:bg-light-gray font-bold rounded-xl text-sm cursor-pointer transition active:scale-95 disabled:opacity-50"
+                     className="flex-1 py-2.5 bg-secondary text-white hover:bg-gray-500 font-bold rounded-xl text-sm cursor-pointer transition active:scale-95 disabled:opacity-50"
                   >
-                     {t('common.cancel', 'Cancel')}
+                     {t('common.cancel')}
                   </button>
                   <button
                      type="submit"
                      disabled={isSubmitting}
-                     className="flex-1 py-2.5 bg-red text-white hover:bg-red/90 font-bold rounded-xl shadow-md hover:shadow-lg transition active:scale-95 cursor-pointer text-sm disabled:opacity-50 flex items-center justify-center gap-1.5"
+                     className="flex-1 py-2.5 bg-red hover:bg-[#b02222] text-white font-bold rounded-xl shadow-md hover:shadow-lg transition active:scale-95 cursor-pointer text-sm disabled:opacity-50"
                   >
-                     {isSubmitting ? (
-                        <>
-                           <Loader2 size={16} className="animate-spin" />
-                           <span>{t('common.submitting', 'Submitting...')}</span>
-                        </>
-                     ) : (
-                        <span>{t('star.reaudit.request_reaudit_btn', 'Request Re-Audit')}</span>
-                     )}
+                     {t('star.reaudit.request_reaudit_btn')}
+                     {isSubmitting && '...'}
                   </button>
                </div>
             </form>

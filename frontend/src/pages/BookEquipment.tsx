@@ -19,15 +19,16 @@ import { formatDate, formatWeekday } from '../utils/dateUtils';
 import { Search, MapPin, Calendar, Clock, ChevronLeft, ChevronRight, FileText, CircleAlert, ChevronDown, User, Microscope, DollarSign, TestTubeDiagonal, Timer, FileUp, CreditCard, Receipt, CheckCircle2, Paperclip, ExternalLink, X, Plus } from 'lucide-react';
 import ImagePreviewModal from '../components/ImagePreviewModal';
 import { resolveAssetUrl } from '../services/auth.api';
-import StatusModal from '../components/StatusModal';
 import { getMockUmStaffList, type MockUmStaff } from '../services/mockUm';
 import { getProfile, type ProfileResponse } from '../services/profile.api';
-import { getApiErrorMessage, getApiErrorText, type ErrorText, getApiErrorTitle } from '../utils/apiMessage';
+import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
 import InlineError from '../components/InlineError';
 import HiddenRequiredInput from '../components/HiddenRequiredInput';
 import { STUDENT_AND_STAFF_ROLES } from '../config/navigation';
-import { DOCUMENT_ACCEPT } from '../utils/validationRules';
+import { DOCUMENT_ACCEPT } from '../utils/validationRules';
+import { useErrorPopup } from '../hooks/useErrorPopup';
+import { useSuccessPopup } from '../hooks/useSuccessPopup';
 
 const TIME_SLOTS = [
    '08:00', '08:30', '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
@@ -81,6 +82,8 @@ const getWeekStart = (date: Date) => {
 
 export default function BookEquipment() {
    const { t, i18n } = useTranslation();
+   const { showActionError, showErrorMessage, errorPopup } = useErrorPopup();
+   const { showSuccess, successPopup } = useSuccessPopup();
    const isBm = i18n.language === 'bm' || i18n.language?.startsWith('ms');
    const navigate = useNavigate();
    const location = useLocation();
@@ -143,12 +146,6 @@ export default function BookEquipment() {
       }
       return selectedEquipment.max_samples_per_day || 999;
    })();
-   const [statusModal, setStatusModal] = useState<{
-      open: boolean;
-      type: 'success' | 'error';
-      title: string;
-      message: string;
-   } | null>(null);
 
    const weekDays = Array.from({ length: 5 }, (_, i) => {
       const d = new Date(currentWeekStart);
@@ -570,8 +567,8 @@ export default function BookEquipment() {
       setCurrentWeekStart(getWeekStart(new Date()));
    };
 
-   const showSlotError = (message: string) => {
-      setStatusModal({ open: true, type: 'error', title: t('booking.book.booking_failed_title'), message });
+   const showSlotError = (messageKey: string, params?: Record<string, unknown>) => {
+      showErrorMessage('booking.book.booking_failed_title', messageKey, params);
    };
 
    // Samples still free in a processing slot on the given day
@@ -623,7 +620,7 @@ export default function BookEquipment() {
             prevNumSamplesRef.current = numSamples;
          } else {
             setNumSamples(prevNumSamplesRef.current);
-            showSlotError(t('booking.book.booking_cannot_be_accommodated'));
+            showSlotError('booking.book.booking_cannot_be_accommodated');
          }
       } else {
          prevNumSamplesRef.current = numSamples;
@@ -632,7 +629,7 @@ export default function BookEquipment() {
 
    const handleSlotClick = (day: Date, slotIdx: number) => {
       if (isOriginalBookingSlot(day, slotIdx) && getSlotStatus(day, slotIdx) !== 'AVAILABLE') {
-         showSlotError(t('booking.book.slot_no_longer_available'));
+         showSlotError('booking.book.slot_no_longer_available');
          return;
       }
 
@@ -650,14 +647,14 @@ export default function BookEquipment() {
          // and fit the slot's remaining sample capacity
          const slotEndIdx = TIME_SLOTS.indexOf(slot.end_time);
          if (endIdx > slotEndIdx || effectiveNumSamples > getRemainingSlotCapacity(day, slot)) {
-            showSlotError(t('booking.book.booking_cannot_be_accommodated'));
+            showSlotError('booking.book.booking_cannot_be_accommodated');
             return;
          }
 
          // Check if all cells in the range are available
          for (let i = startIdx; i < endIdx; i++) {
             if (getSlotStatus(day, i) !== 'AVAILABLE') {
-               showSlotError(t('booking.book.range_contains_unavailable_err'));
+               showSlotError('booking.book.range_contains_unavailable_err');
                return;
             }
          }
@@ -689,14 +686,14 @@ export default function BookEquipment() {
          const durationHours = (selectedSlot.endIndex - slotIdx) * 0.5;
 
          if (durationHours > maxHours) {
-            showSlotError(t('booking.book.max_hours_limit_err', { max: maxHours }));
+            showSlotError('booking.book.max_hours_limit_err', { max: maxHours });
             return;
          }
 
          // Check if there are any unavailable slots in between
          for (let i = slotIdx; i < selectedSlot.startIndex; i++) {
             if (getSlotStatus(day, i) !== 'AVAILABLE') {
-               showSlotError(t('booking.book.range_contains_unavailable_err'));
+               showSlotError('booking.book.range_contains_unavailable_err');
                return;
             }
          }
@@ -712,14 +709,14 @@ export default function BookEquipment() {
          const durationHours = (slotIdx + 1 - selectedSlot.startIndex) * 0.5;
 
          if (durationHours > maxHours) {
-            showSlotError(t('booking.book.max_hours_limit_err', { max: maxHours }));
+            showSlotError('booking.book.max_hours_limit_err', { max: maxHours });
             return;
          }
 
          // Check if there are any unavailable slots in between
          for (let i = selectedSlot.startIndex; i <= slotIdx; i++) {
             if (getSlotStatus(day, i) !== 'AVAILABLE') {
-               showSlotError(t('booking.book.range_contains_unavailable_err'));
+               showSlotError('booking.book.range_contains_unavailable_err');
                return;
             }
          }
@@ -829,30 +826,14 @@ export default function BookEquipment() {
       try {
          if (bookingToModify) {
             await modifyBooking(bookingToModify.booking_id, formData);
-            setStatusModal({
-               open: true,
-               type: 'success',
-               title: t('booking.book.modify_success_title'),
-               message: t('booking.book.modify_success'),
-            });
+            showSuccess('booking.book.modify_success_title', 'booking.book.modify_success', () => navigate('/my-bookings'));
          } else {
             await createBooking(formData);
-            setStatusModal({
-               open: true,
-               type: 'success',
-               title: t('booking.book.booking_success_title'),
-               message: t('booking.book.booking_success_message'),
-            });
+            showSuccess('booking.book.booking_success_title', 'booking.book.booking_success_message', () => navigate('/my-bookings'));
          }
       } catch (err: any) {
          // shown once, in the popup; the form's red box is for validation messages
-         const errMsg = getApiErrorMessage(t, err, 'booking.book.booking_failed_message');
-         setStatusModal({
-            open: true,
-            type: 'error',
-            title: getApiErrorTitle(t, err, t('booking.book.booking_failed_title')),
-            message: errMsg,
-         });
+         showActionError(err, 'booking.book.booking_failed_title', 'booking.book.booking_failed_message');
       } finally {
          setSubmitting(false);
       }
@@ -1010,19 +991,8 @@ export default function BookEquipment() {
                   </div>
                </div>
             )}
-            <StatusModal
-               open={!!statusModal?.open}
-               type={statusModal?.type || 'success'}
-               title={statusModal?.title || ''}
-               message={statusModal?.message || ''}
-               onClose={() => {
-                  const wasSuccess = statusModal?.type === 'success';
-                  setStatusModal(null);
-                  if (wasSuccess) {
-                     navigate('/my-bookings');
-                  }
-               }}
-            />
+            {errorPopup}
+            {successPopup}
          </div>
       );
    }
@@ -1494,19 +1464,8 @@ export default function BookEquipment() {
                </div>
             </div>
 
-            <StatusModal
-               open={!!statusModal?.open}
-               type={statusModal?.type || 'success'}
-               title={statusModal?.title || ''}
-               message={statusModal?.message || ''}
-               onClose={() => {
-                  const wasSuccess = statusModal?.type === 'success';
-                  setStatusModal(null);
-                  if (wasSuccess) {
-                     navigate('/my-bookings');
-                  }
-               }}
-            />
+            {errorPopup}
+            {successPopup}
 
             <ImagePreviewModal
                open={showImagePreview}
@@ -2107,26 +2066,15 @@ export default function BookEquipment() {
                         disabled={submitting}
                         className="flex-1 py-3 bg-primary text-white hover:bg-selected font-bold rounded-xl shadow-md hover:shadow-lg transition cursor-pointer text-sm disabled:opacity-50 active:scale-95"
                      >
-                        {submitting ? t('common.submitting') : t('booking.common.book_now')}
+                        {t('booking.common.book_now')}{submitting && '...'}
                      </button>
                   </div>
                </form>
             </div>
          </div>
 
-         <StatusModal
-            open={!!statusModal?.open}
-            type={statusModal?.type || 'success'}
-            title={statusModal?.title || ''}
-            message={statusModal?.message || ''}
-            onClose={() => {
-               const wasSuccess = statusModal?.type === 'success';
-               setStatusModal(null);
-               if (wasSuccess) {
-                  navigate('/my-bookings');
-               }
-            }}
-         />
+         {errorPopup}
+         {successPopup}
       </div>
    );
 }

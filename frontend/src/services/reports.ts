@@ -406,7 +406,7 @@ export interface StarSingleLabReportResponse {
          sc_code: string;
          sc_item: string;
          sc_item_en: string | null;
-         is_violate: boolean;
+         is_violate: boolean | null;
          evaluation: string;
          evidence_url: string | null;
          remark: string | null;

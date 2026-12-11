@@ -3,7 +3,6 @@ import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
    AlertTriangle,
-   ArrowRight,
    CheckCircle2,
    ChevronLeft,
    ClipboardList,
@@ -21,6 +20,8 @@ import {
    X,
 } from 'lucide-react';
 import ConfirmModal from '../../components/ConfirmModal';
+import StarSubmittedModal from './components/StarSubmittedModal';
+import DiscardRtpConfirmModal from './components/DiscardRtpConfirmModal';
 
 
 import {
@@ -123,6 +124,7 @@ export default function SafetyComplianceReview() {
       scId: string;
       scCode: string;
       targetState: boolean | null;
+      isVerified: boolean;
    } | null>(null);
 
    const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
@@ -186,7 +188,7 @@ export default function SafetyComplianceReview() {
 
             isDirtyRef.current = false;
             if (!silent) {
-               setSuccessMsg(t('star.common.save_draft') + ' successful!');
+               setSuccessMsg(t('star.common.draft_saved'));
                setTimeout(() => setSuccessMsg(''), 4000);
             }
          } catch (err: unknown) {
@@ -421,11 +423,13 @@ export default function SafetyComplianceReview() {
                rtp.status === 'COMPLETED' ||
                rtp.status === 'VERIFIED');
 
+         const isVerified = rtp?.status === 'VERIFIED';
          if (hasWork) {
             setPendingNoViolationItem({
                scId,
                scCode: item?.sc_code || 'SC',
                targetState,
+               isVerified,
             });
             return;
          }
@@ -574,7 +578,7 @@ export default function SafetyComplianceReview() {
          setShowSuccessModal(true);
       } catch (err: unknown) {
          console.error('Submission rejected:', err);
-         showActionError(err, 'common.submit_failed', 'star.sc.submit_rejected');
+         showActionError(err, 'common.submit_failed', 'star.sc.submit_failed');
       } finally {
          setSubmitting(false);
       }
@@ -585,7 +589,7 @@ export default function SafetyComplianceReview() {
          <div className="flex h-96 flex-col items-center justify-center gap-3">
             <Loader2 className="h-10 w-10 animate-spin text-primary" />
             <p className="text-sm font-medium text-secondary">
-               {t('common.loading_details') || 'Loading evaluation form...'}
+               {t('common.loading_details')}
             </p>
          </div>
       );
@@ -724,9 +728,14 @@ export default function SafetyComplianceReview() {
                   </div>
                )}
                {errorMsg && (
-                  <div className="mt-2.5 rounded-xl bg-light-red px-3 py-1.5 text-xs font-semibold text-red-max flex items-center gap-1.5">
-                     <AlertTriangle size={14} />
-                     <span>{errorMsg}</span>
+                  <div className="mt-2.5 rounded-xl bg-light-red px-3 py-1.5 text-xs font-semibold text-red-max flex items-center justify-between">
+                     <div className="flex items-center gap-1.5">
+                        <AlertTriangle size={14} />
+                        <span>{errorMsg}</span>
+                     </div>
+                     <button onClick={() => setErrorMsg('')} className="cursor-pointer text-red hover:text-red-max">
+                        <X size={14} />
+                     </button>
                   </div>
                )}
             </div>
@@ -832,9 +841,14 @@ export default function SafetyComplianceReview() {
                   </div>
                )}
                {errorMsg && (
-                  <div className="mt-2.5 rounded-xl bg-light-red px-3 py-1.5 text-xs font-semibold text-red-max flex items-center gap-1.5">
-                     <AlertTriangle size={14} />
-                     <span>{errorMsg}</span>
+                  <div className="mt-2.5 rounded-xl bg-light-red px-3 py-1.5 text-xs font-semibold text-red-max flex items-center justify-between">
+                     <div className="flex items-center gap-1.5">
+                        <AlertTriangle size={14} />
+                        <span>{errorMsg}</span>
+                     </div>
+                     <button onClick={() => setErrorMsg('')} className="cursor-pointer text-red hover:text-red-max">
+                        <X size={14} />
+                     </button>
                   </div>
                )}
             </div>
@@ -1163,92 +1177,40 @@ export default function SafetyComplianceReview() {
             </div>
          </div>
 
-         {/* Step 2 Passed / Post-Submitted Modal */}
-         {showSuccessModal && (() => {
-            const hasViolations = violationCount > 0;
-            return (
-               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-                  <div className="w-full max-w-lg rounded-3xl bg-white p-8 shadow-2xl space-y-6 text-center animate-dropdown-fade-in">
-                     <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-light-green text-green">
-                        <ShieldCheck size={48} className="animate-bounce" />
-                     </div>
+         {/* Submitted / Passed Modal */}
+         {showSuccessModal && (
+            <StarSubmittedModal
+               icon={ShieldCheck}
+               title={violationCount > 0 ? t('star.sc.submitted_success_title') : t('star.sc.passed_modal_title')}
+               message={violationCount > 0 ? t('star.sc.submitted_with_violations_desc') : t('star.sc.passed_modal_desc')}
+               rows={[
+                  { label: t('common.laboratory'), value: data.lab.lab_name },
+                  {
+                     label: t('star.common.submitted_timestamp'),
+                     value: formatAuditTimestamp(passedCycleInfo?.sc_passed_at || data.cycle?.sc_passed_at || new Date().toISOString()),
+                  },
+               ]}
+               actionLabel={violationCount > 0 ? t('star.common.return_to_hub') : t('star.sc.proceed_to_step_2')}
+               onAction={
+                  violationCount > 0
+                     ? returnToStarHub
+                     : () => navigate(`/star/self-audit/${labId}${yearParam ? `?year=${yearParam}` : ''}`)
+               }
+            />
+         )}
 
-                     <div className="space-y-2">
-                        <h2 className="text-2xl font-extrabold text-primary">
-                           {hasViolations
-                              ? t('star.sc.submitted_success_title', 'Safety Compliance Submitted Successfully')
-                              : t('star.sc.passed_modal_title', 'Safety Compliance Passed')}
-                        </h2>
-                        <p className="text-sm text-secondary leading-relaxed">
-                           {hasViolations
-                              ? t(
-                                 'star.sc.submitted_with_violations_desc',
-                                 'Your Safety Compliance check has been submitted. To proceed to Self-Audit , please complete and submit the Corrective Action Plan (RTP). Stage 02 (Self-Audit) will be unlocked once all RTPs have been verified.'
-                              )
-                              : t('star.sc.passed_modal_desc', 'Your laboratory has successfully passed the UM OSHE Safety Compliance with 0 violations.')}
-                        </p>
-                     </div>
-
-                     <div className="rounded-2xl border border-light-gray bg-field p-4 space-y-2 text-xs text-left">
-                        <div className="flex justify-between py-1 border-b border-light-gray">
-                           <span className="text-secondary">{t('common.laboratory')}:</span>
-                           <span className="font-bold text-primary">{data.lab.lab_name}</span>
-                        </div>
-                        <div className="flex justify-between py-1">
-                           <span className="text-secondary">{t('star.sc.passed_timestamp', 'Submitted At')}:</span>
-                           <span className="font-bold text-primary">
-                              {formatAuditTimestamp(passedCycleInfo?.sc_passed_at || data.cycle?.sc_passed_at || new Date().toISOString())}
-                           </span>
-                        </div>
-                     </div>
-
-                     <div className="flex flex-col gap-3">
-                        {hasViolations ? (
-                           <button
-                              onClick={returnToStarHub}
-                              className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary hover:bg-selected px-6 py-3.5 text-sm font-bold text-white shadow-lg transition active:scale-95 cursor-pointer"
-                           >
-                              <span>{t('star.common.return_to_hub', 'Return to STAR Dashboard')}</span>
-                              <ArrowRight size={16} />
-                           </button>
-                        ) : (
-                           <button
-                              onClick={() =>
-                                 navigate(
-                                    `/star/self-audit/${labId}${
-                                       yearParam ? `?year=${yearParam}` : ''
-                                    }`
-                                 )
-                              }
-                              className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary hover:bg-selected px-6 py-3.5 text-sm font-bold text-white shadow-lg transition active:scale-95 cursor-pointer"
-                           >
-                              <span>{t('star.sc.proceed_to_step_2', 'Proceed to Next Stage: Self-Audit')}</span>
-                              <ArrowRight size={16} />
-                           </button>
-                        )}
-                     </div>
-                  </div>
-               </div>
-            );
-         })()}
-
-         {/* Remove RTP Confirmation Modal (Option 2) */}
-         <ConfirmModal
-            open={Boolean(pendingNoViolationItem)}
-            title={t('star.rtp.confirm_remove_title', 'Remove Corrective Action Plan?')}
-            message={
-               pendingNoViolationItem ? (
-                  <span>
-                     {t(
-                        'star.rtp.confirm_remove_desc',
-                        'Marking #{{code}} as "No Violation" will discard and remove its associated Corrective Action Plan (RTP). Do you want to proceed?',
-                        { code: pendingNoViolationItem.scCode }
-                     )}
-                  </span>
-               ) : null
+         {/* Discard / Keep RTP Confirmation Modal */}
+         <DiscardRtpConfirmModal
+            pending={
+               pendingNoViolationItem
+                  ? {
+                       code: pendingNoViolationItem.scCode,
+                       from: t('star.sc.violation_observed'),
+                       to: pendingNoViolationItem.targetState === false ? t('star.common.no_violation') : null,
+                       isVerified: pendingNoViolationItem.isVerified,
+                    }
+                  : null
             }
-            confirmLabel={t('star.rtp.confirm_remove_btn', 'Yes, Remove Plan')}
-            cancelLabel={t('common.cancel', 'Cancel')}
             onCancel={() => setPendingNoViolationItem(null)}
             onConfirm={() => {
                if (pendingNoViolationItem) {
@@ -1262,14 +1224,11 @@ export default function SafetyComplianceReview() {
          <ConfirmModal
             open={showConfirmSubmitModal}
             variant="primary"
-            title={t('star.sc.confirm_submit_title', 'Submit Safety Compliance Evaluation?')}
+            title={t('star.sc.confirm_submit_title')}
             message={
                <div className="space-y-2.5 text-secondary leading-relaxed">
                   <p>
-                     {t(
-                        'star.sc.confirm_submit_desc',
-                        'Are you sure you want to submit the Safety Compliance check?'
-                     )}
+                     {t('star.sc.confirm_submit_desc')}
                   </p>
                   {newRtpCount > 0 && (
                      <div className="rounded-xl bg-light-orange/70 border border-orange/30 p-3 text-orange text-left text-xs space-y-1">
@@ -1277,10 +1236,9 @@ export default function SafetyComplianceReview() {
                            <ClipboardList size={14} className="text-orange shrink-0" />
                            <span>
                               {newRtpCount === 1
-                                 ? t('star.common.items_requiring_rtp_single', '1 Item Requiring RTP')
+                                 ? t('star.common.items_requiring_rtp_single')
                                  : t('star.common.items_requiring_rtp_plural', {
                                     count: newRtpCount,
-                                    defaultValue: `${newRtpCount} Items Requiring RTP`,
                                  })}
                            </span>
                         </div>
@@ -1290,34 +1248,27 @@ export default function SafetyComplianceReview() {
                                  ? t('star.rtp.confirm_submit_mixed_single', {
                                     count: newRtpCount,
                                     existingCount: existingRtpCount,
-                                    defaultValue: `Submitting will create 1 new Corrective Action Plan (RTP) record. ${existingRtpCount} existing RTP records will be retained.`,
                                  })
                                  : t('star.rtp.confirm_submit_mixed_plural', {
                                     count: newRtpCount,
                                     existingCount: existingRtpCount,
-                                    defaultValue: `Submitting will create ${newRtpCount} new Corrective Action Plan (RTP) records. ${existingRtpCount} existing RTP records will be retained.`,
                                  }))
                               : (newRtpCount === 1
-                                 ? t(
-                                    'star.rtp.confirm_submit_desc_single',
-                                    'Submitting will automatically create 1 Corrective Action Plan (RTP) record that must be addressed.'
-                                 )
+                                 ? t('star.rtp.confirm_submit_desc_single')
                                  : t('star.rtp.confirm_submit_desc_plural', {
                                     count: newRtpCount,
-                                    defaultValue: `Submitting will automatically create ${newRtpCount} Corrective Action Plan (RTP) records that must be addressed.`,
                                  }))}
                         </p>
                      </div>
                   )}
                </div>
             }
-            confirmLabel={t('star.sc.confirm_submit_btn', 'Yes, Submit Evaluation')}
-            cancelLabel={t('common.cancel', 'Cancel')}
+            confirmLabel={t('star.sc.confirm_submit_btn')}
             loading={submitting}
             onCancel={() => setShowConfirmSubmitModal(false)}
             onConfirm={async () => {
-               setShowConfirmSubmitModal(false);
                await handleSubmit();
+               setShowConfirmSubmitModal(false);
             }}
          />
 

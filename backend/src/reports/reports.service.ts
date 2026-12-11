@@ -2801,8 +2801,9 @@ return {
                sc_code: item.sc_code,
                sc_item: item.sc_item,
                sc_item_en: item.sc_item_en,
-               is_violate: resp ? resp.is_violate : false,
-               evaluation: resp ? (resp.is_violate ? 'Violation' : 'No Violation') : '-',
+               is_violate: resp?.is_violate ?? null,
+               evaluation:
+                  resp?.is_violate == null ? '-' : resp.is_violate ? 'Violation' : 'No Violation',
                evidence_url: resp?.evidence_url || null,
                remark: resp?.remark || null,
                rtp_status: resp?.rtp?.status || null,
@@ -2921,7 +2922,7 @@ return {
          // Stage Reach Statuses
          const isSafetyComplianceReached = Boolean(
             activeCycle?.sc_submitted_at ||
-            (activeCycle?.sc_responses && activeCycle.sc_responses.length > 0)
+            (activeCycle?.sc_responses || []).some((r) => r.is_violate !== null)
          );
          const isChecklistAuditReached = Boolean(
             selfAudit && (selfAudit.status === StarAuditStatus.SUBMITTED || selfAudit.responses.length > 0)

@@ -372,12 +372,11 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
          setIsDeleting(true);
          await deleteEquipmentBlockedSchedule(equipmentId, deleteTargetId);
          setHistory((prev) => prev.filter((item) => item.block_id !== deleteTargetId));
-         setDeleteTargetId(null);
       } catch (err) {
-         setDeleteTargetId(null);
-         showActionError(err, 'common.delete_failed', 'equipment.blocked_schedule.failed_remove_blocked_schedule');
+         showActionError(err, 'common.delete_failed', 'equipment.blocked_schedule.failed_delete_blocked_schedule');
       } finally {
          setIsDeleting(false);
+         setDeleteTargetId(null);
       }
    };
 
@@ -548,10 +547,8 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
          {/* Confirm Delete Modal */}
          <ConfirmModal
             open={deleteTargetId !== null}
-            title={t('common.confirm_delete') || 'Confirm Delete'}
+            variant="danger"
             message={t('equipment.blocked_schedule.delete_blocked_schedule_confirmation')}
-            confirmLabel={t('common.delete') || 'Delete'}
-            cancelLabel={t('common.cancel') || 'Cancel'}
             loading={isDeleting}
             onCancel={() => setDeleteTargetId(null)}
             onConfirm={handleDeleteConfirm}
@@ -829,9 +826,9 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                         type="button"
                         onClick={closeCalendarModal}
                         disabled={calBlockSubmitting}
-                        className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
+                        className="px-4 py-2 bg-secondary text-white hover:bg-gray-500 text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
                      >
-                        {t('common.cancel', 'Cancel')}
+                        {t('common.cancel')}
                      </button>
                      {isAdmin && (
                         <button
@@ -840,13 +837,8 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                            onClick={handleCalendarBlockSubmit}
                            className="px-4 py-2 bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                           {calBlockSubmitting
-                              ? editingRecord
-                                 ? t('common.updating', 'Updating...')
-                                 : t('equipment.blocked_schedule.blocking', 'Blocking...')
-                              : editingRecord
-                                 ? t('common.save_changes', 'Save Changes')
-                                 : t('equipment.blocked_schedule.block_slot', 'Block Schedule')}
+                           {editingRecord ? t('common.save_changes') : t('equipment.blocked_schedule.block_slot')}
+                           {calBlockSubmitting && '...'}
                         </button>
                      )}
                   </div>

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router-dom';
-import StatusModal from '../components/StatusModal';
 import ConfirmModal from '../components/ConfirmModal';
 import BookingDetailsModal from '../components/BookingDetailsModal';
 import {
@@ -19,13 +18,17 @@ import {
    ChevronDown,
    Inbox,
 } from 'lucide-react';
-import { getApiErrorMessage, getApiErrorText, type ErrorText, getApiErrorTitle } from '../utils/apiMessage';
+import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
+import { useErrorPopup } from '../hooks/useErrorPopup';
+import { useSuccessPopup } from '../hooks/useSuccessPopup';
 
 const PAGE_SIZE = 10;
 
 export default function MyBookings() {
    const { t } = useTranslation();
+   const { showActionError, errorPopup } = useErrorPopup();
+   const { showSuccess, successPopup } = useSuccessPopup();
    const navigate = useNavigate();
    const location = useLocation();
 
@@ -38,16 +41,8 @@ export default function MyBookings() {
    // Detail Modal State
    const [selectedBooking, setSelectedBooking] = useState<BookingRow | null>(null);
 
-   const [statusModal, setStatusModal] = useState<{
-      open: boolean;
-      type: 'success' | 'error';
-      title: string;
-      message: string;
-      onClose?: () => void;
-   } | null>(null);
 
    const [confirmModal, setConfirmModal] = useState<{
-      open: boolean;
       title: string;
       message: string;
       onConfirm: () => void;
@@ -115,37 +110,20 @@ export default function MyBookings() {
          : t('booking.my_bookings.confirm_cancel_pending');
 
       setConfirmModal({
-         open: true,
-         title: t('booking.my_bookings.cancel_booking'),
+         title: t('booking.my_bookings.cancel_booking_title'),
          message: confirmMsg,
          onConfirm: async () => {
-            setConfirmModal(null);
-            setSelectedBooking(null);
             setActionLoading(true);
             try {
                await cancelBooking(booking.booking_id);
-               setStatusModal({
-                  open: true,
-                  type: 'success',
-                  title: t('common.status_cancelled'),
-                  message: t('booking.my_bookings.cancel_success'),
-                  onClose: () => {
-                     loadHistory();
-                  }
-               });
+               showSuccess('booking.my_bookings.cancel_success_title', 'booking.my_bookings.cancel_success', () => void loadHistory());
             } catch (err: any) {
-               const errMsg = getApiErrorMessage(t, err, 'booking.my_bookings.cancellation_failed');
-               setStatusModal({
-                  open: true,
-                  type: 'error',
-                  title: getApiErrorTitle(t, err, t('booking.my_bookings.cancel_booking')),
-                  message: errMsg,
-                  onClose: () => {
-                     loadHistory();
-                  }
-               });
+               void loadHistory();
+               showActionError(err, 'common.cancel_failed', 'booking.my_bookings.cancellation_failed');
             } finally {
                setActionLoading(false);
+               setConfirmModal(null);
+               setSelectedBooking(null);
             }
          }
       });
@@ -547,22 +525,16 @@ export default function MyBookings() {
                 </button>
              )}
           </BookingDetailsModal>
-         <StatusModal
-            open={!!statusModal?.open}
-            type={statusModal?.type || 'success'}
-            title={statusModal?.title || ''}
-            message={statusModal?.message || ''}
-            onClose={() => {
-               const cb = statusModal?.onClose;
-               setStatusModal(null);
-               if (cb) cb();
-            }}
-         />
+         {errorPopup}
+         {successPopup}
          <ConfirmModal
-            open={!!confirmModal?.open}
-            title={confirmModal?.title || ''}
-            message={confirmModal?.message || ''}
-            onConfirm={confirmModal?.onConfirm || (() => {})}
+            open={confirmModal !== null}
+            title={confirmModal?.title}
+            message={confirmModal?.message}
+            confirmLabel={t('booking.my_bookings.cancel_booking')}
+            cancelLabel={t('booking.my_bookings.keep_booking')}
+            loading={actionLoading}
+            onConfirm={confirmModal?.onConfirm ?? (() => {})}
             onCancel={() => setConfirmModal(null)}
          />
       </div>

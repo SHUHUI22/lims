@@ -10,7 +10,10 @@ type ConfirmModalProps = {
    confirmLabel?: string;
    cancelLabel?: string;
    loading?: boolean;
+   /** 'danger' is for deletes: title and button default to "Confirm Delete" / "Delete". */
    variant?: 'primary' | 'danger' | 'warning';
+   /** 'wide' for a message with side-by-side details, e.g. a summary of figures. */
+   size?: 'default' | 'wide';
    onConfirm: () => void;
    onCancel: () => void;
 };
@@ -23,11 +26,16 @@ export default function ConfirmModal({
    cancelLabel,
    loading = false,
    variant = 'warning',
+   size = 'default',
    onConfirm,
    onCancel,
 }: ConfirmModalProps) {
    const { t } = useTranslation();
    if (!open) return null;
+
+   const isDelete = variant === 'danger';
+   const titleText = title || t(isDelete ? 'common.confirm_delete' : 'common.confirm');
+   const confirmText = confirmLabel || t(isDelete ? 'common.delete' : 'common.confirm');
 
    const iconColorClass =
       variant === 'danger'
@@ -43,27 +51,28 @@ export default function ConfirmModal({
 
    return createPortal(
       <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
-         <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-2xl relative text-center flex flex-col items-center gap-4 animate-in fade-in zoom-in-95 duration-200">
-            <div className={`h-16 w-16 ${iconColorClass} rounded-full flex items-center justify-center`}>
+         <div className={`w-full ${size === 'wide' ? 'max-w-xl' : 'max-w-md'} max-h-[90vh] bg-white rounded-2xl p-6 shadow-2xl relative text-center flex flex-col items-center gap-4 animate-in fade-in zoom-in-95 duration-200`}>
+            <div className={`h-16 w-16 shrink-0 ${iconColorClass} rounded-full flex items-center justify-center`}>
                <AlertCircle size={36} />
             </div>
 
             <h3 className="text-xl font-bold text-primary">
-               {title || t('common.confirm')}
+               {titleText}
             </h3>
 
+            {/* Scrolls when taller than the screen, so the buttons stay visible */}
             {message && (
-               <div className="text-sm text-secondary font-medium px-2">
+               <div className="w-full min-h-0 overflow-y-auto text-sm text-secondary font-medium px-2">
                   {message}
                </div>
             )}
 
-            <div className="flex gap-3 w-full mt-2">
+            <div className="flex gap-3 w-full mt-2 shrink-0">
                <button
                   type="button"
                   onClick={onCancel}
                   disabled={loading}
-                  className="flex-1 py-2.5 border border-light-gray text-secondary hover:text-primary hover:bg-light-gray font-bold rounded-xl text-sm cursor-pointer transition active:scale-95 disabled:opacity-50"
+                  className="flex-1 py-2.5 bg-secondary text-white hover:bg-gray-500 font-bold rounded-xl text-sm cursor-pointer transition active:scale-95 disabled:opacity-50"
                >
                   {cancelLabel || t('common.cancel')}
                </button>
@@ -73,7 +82,7 @@ export default function ConfirmModal({
                   disabled={loading}
                   className={`flex-1 py-2.5 ${confirmBtnClass} font-bold rounded-xl shadow-md hover:shadow-lg transition active:scale-95 cursor-pointer text-sm disabled:opacity-50`}
                >
-                  {loading ? `${confirmLabel || t('common.confirm')}...` : (confirmLabel || t('common.confirm'))}
+                  {loading ? `${confirmText}...` : confirmText}
                </button>
             </div>
          </div>

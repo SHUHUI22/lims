@@ -114,7 +114,7 @@ export interface StarScResponse {
    sc_response_id: string;
    audit_cycle_id: string;
    sc_item_id: string;
-   is_violate: boolean;
+   is_violate: boolean | null;
    evidence_url?: string | null;
    remark?: string | null;
    submitted_by?: string | null;

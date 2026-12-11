@@ -290,13 +290,11 @@ function ManageLabs() {
             setLabs(response.data.data);
             setTotal(response.data.total);
          }
-
-         setDeletingLab(null);
       } catch (err: any) {
-         setDeletingLab(null);
          showActionError(err, 'common.delete_failed', 'lab.unable_to_delete_laboratory');
       } finally {
          setIsDeleting(false);
+         setDeletingLab(null);
       }
    };
 
@@ -918,7 +916,7 @@ function ManageLabs() {
                            type="button"
                            onClick={closeCreateDialog}
                            disabled={isCreating}
-                           className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
+                           className="px-4 py-2 bg-secondary text-white hover:bg-gray-500 text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
                         >
                            {t('common.cancel')}
                         </button>
@@ -927,11 +925,8 @@ function ManageLabs() {
                            disabled={isCreating}
                            className="px-4 py-2 bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 shadow-xs disabled:opacity-50"
                         >
-                           {isCreating
-                              ? t('common.saving')
-                              : editingId
-                                 ? t('common.save_changes')
-                                 : t('lab.add_lab')}
+                           {editingId ? t('common.save_changes') : t('lab.add_lab')}
+                           {isCreating && '...'}
                         </button>
                      </div>
                   </form>
@@ -941,14 +936,8 @@ function ManageLabs() {
 
          <ConfirmModal
             open={!!deletingLab}
-            title={t('common.confirm_delete') || 'Confirm delete'}
-            message={
-               deletingLab
-                  ? `${t('lab.delete_lab_confirmation_message').replace('{{lab_name}}', deletingLab.lab_name)}`
-                  : ''
-            }
-            confirmLabel={t('common.delete') || 'Delete'}
-            cancelLabel={t('common.cancel')}
+            variant="danger"
+            message={deletingLab ? t('lab.delete_lab_confirmation_message', { lab_name: deletingLab.lab_name }) : ''}
             loading={isDeleting}
             onCancel={() => setDeletingLab(null)}
             onConfirm={confirmDelete}

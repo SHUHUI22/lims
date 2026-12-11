@@ -2,14 +2,13 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import EquipmentForm, { type EquipmentFormValues } from '../components/equipment/EquipmentForm';
-import StatusModal from '../components/StatusModal';
 import ConfirmModal from '../components/ConfirmModal';
 import {
    getEquipmentById,
    regenerateEquipmentQr,
    updateEquipment,
 } from '../services/equipment.management';
-import { getApiErrorMessage, getApiErrorText, getApiErrorTitle, type ErrorText } from '../utils/apiMessage';
+import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
 import { useErrorPopup } from '../hooks/useErrorPopup';
 
@@ -25,12 +24,6 @@ export default function EditEquipment() {
    const [reloadKey, setReloadKey] = useState(0);
    const [saving, setSaving] = useState(false);
    const { showActionError, errorPopup } = useErrorPopup();
-   const [statusModal, setStatusModal] = useState<{
-      open: boolean;
-      type: 'success' | 'error';
-      title: string;
-      message: string;
-   } | null>(null);
 
    useEffect(() => {
       let mounted = true;
@@ -140,7 +133,6 @@ export default function EditEquipment() {
    };
 
    const executeGenerateQr = async () => {
-      setShowConfirmQrModal(false);
       if (!equipmentId) {
          return;
       }
@@ -159,14 +151,10 @@ export default function EditEquipment() {
                : undefined
          );
       } catch (err: any) {
-         setStatusModal({
-            open: true,
-            type: 'error',
-            title: getApiErrorTitle(t, err, t('equipment.form.qr_generation_failed_title')),
-            message: getApiErrorMessage(t, err, 'equipment.form.qr_generation_failed'),
-         });
+         showActionError(err, 'equipment.form.qr_generation_failed_title', 'equipment.form.qr_generation_failed');
       } finally {
          setIsGeneratingQr(false);
+         setShowConfirmQrModal(false);
       }
    };
 
@@ -196,29 +184,18 @@ export default function EditEquipment() {
             />
          )}
 
-         {statusModal && (
-            <StatusModal
-               open={statusModal.open}
-               type={statusModal.type}
-               title={statusModal.title}
-               message={statusModal.message}
-               onClose={() => setStatusModal(null)}
-            />
-         )}
 
          {errorPopup}
 
-         {showConfirmQrModal && (
-            <ConfirmModal
-               open={showConfirmQrModal}
-               title={t('equipment.form.regenerate_qr_title') || 'Regenerate QR Code?'}
-               message={t('equipment.form.regenerate_qr_msg') || 'The current QR code will become invalid. Any previously printed QR code will no longer work.'}
-               confirmLabel={t('equipment.form.regenerate') || 'Regenerate'}
-               cancelLabel={t('common.cancel')}
-               onConfirm={executeGenerateQr}
-               onCancel={() => setShowConfirmQrModal(false)}
-            />
-         )}
+         <ConfirmModal
+            open={showConfirmQrModal}
+            title={t('equipment.form.regenerate_qr_title')}
+            message={t('equipment.form.regenerate_qr_msg')}
+            confirmLabel={t('equipment.form.regenerate')}
+            loading={isGeneratingQr}
+            onConfirm={executeGenerateQr}
+            onCancel={() => setShowConfirmQrModal(false)}
+         />
       </div>
    );
 }

@@ -32,14 +32,15 @@ import {
    type CreditTransactionItem,
 } from '../services/credit-application.api';
 import { formatDate, formatDatetime, formatTime } from '../utils/dateUtils';
-import StatusModal from '../components/StatusModal';
 import { getCredits, getBookingDetails, type BookingRow } from '../services/booking';
 import BookingDetailsModal from '../components/BookingDetailsModal';
 import { getMockUmStaffList, type MockUmStaff } from '../services/mockUm';
-import { getApiErrorMessage, getApiErrorText, isServerUnavailable, type ErrorText, getApiErrorTitle } from '../utils/apiMessage';
+import { getApiErrorMessage, getApiErrorText, isServerUnavailable, type ErrorText } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
 import InlineError from '../components/InlineError';
 import HiddenRequiredInput from '../components/HiddenRequiredInput';
+import { useErrorPopup } from '../hooks/useErrorPopup';
+import { useSuccessPopup } from '../hooks/useSuccessPopup';
 
 type TabType = 'eligibility' | 'history';
 type EligibilityFilter = 'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED';
@@ -47,6 +48,8 @@ type HistoryFilter = 'ALL' | 'TOP_UP' | 'DEDUCTION' | 'EXPIRED';
 
 export default function CreditOverview() {
    const { t } = useTranslation();
+   const { showActionError, errorPopup } = useErrorPopup();
+   const { showSuccess, successPopup } = useSuccessPopup();
    const currentUser = getUser();
    const navigate = useNavigate();
 
@@ -122,12 +125,6 @@ export default function CreditOverview() {
    const [profileReloadKey, setProfileReloadKey] = useState(0);
 
    // Status Modal State
-   const [statusModal, setStatusModal] = useState<{
-      open: boolean;
-      type: 'success' | 'error';
-      title: string;
-      message: string;
-   } | null>(null);
 
    const fetchCreditDetails = async () => {
       try {
@@ -460,21 +457,9 @@ export default function CreditOverview() {
          await fetchApplications();
 
          handleCloseApplyPage();
-         setStatusModal({
-            open: true,
-            type: 'success',
-            title: t('credit.overview.application_submitted', 'Application Submitted'),
-            message: t('credit.overview.credit_app_success', 'Your credit application submitted successfully for review!'),
-         });
+         showSuccess('credit.overview.application_submitted', 'credit.overview.credit_app_success');
       } catch (err: any) {
-         const errorMsg = getApiErrorMessage(t, err, 'credit.overview.credit_app_error');
-
-         setStatusModal({
-            open: true,
-            type: 'error',
-            title: getApiErrorTitle(t, err, t('common.error', 'Error')),
-            message: errorMsg,
-         });
+         showActionError(err, 'common.submit_failed', 'credit.overview.credit_app_error');
       } finally {
          setApplyingCredit(false);
       }
@@ -1007,15 +992,8 @@ export default function CreditOverview() {
       return (
          <div className="space-y-6 animate-in fade-in duration-200">
             {/* Status Modal Notification */}
-            {statusModal && (
-               <StatusModal
-                  open={statusModal.open}
-                  type={statusModal.type}
-                  title={statusModal.title}
-                  message={statusModal.message}
-                  onClose={() => setStatusModal(null)}
-               />
-            )}
+            {errorPopup}
+            {successPopup}
 
             {/* Page Header */}
             <div className="flex items-center gap-3">
@@ -1375,21 +1353,15 @@ export default function CreditOverview() {
                         disabled={applyingCredit}
                         className="flex-1 py-2.5 border border-light-gray text-secondary hover:text-primary hover:bg-slate-50 font-bold rounded-xl text-sm transition cursor-pointer"
                      >
-                        {t('common.cancel', 'Cancel')}
+                        {t('common.cancel')}
                      </button>
                      <button
                         type="submit"
                         disabled={applyingCredit}
                         className="flex-1 py-2.5 bg-primary text-white hover:bg-selected font-bold rounded-xl shadow-md hover:shadow-lg transition cursor-pointer text-sm disabled:opacity-50 flex items-center justify-center gap-1.5"
                      >
-                        {applyingCredit ? (
-                           <>
-                              <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                              <span>{t('common.submitting', 'Submitting...')}</span>
-                           </>
-                        ) : (
-                           t('credit.overview.submit_application', 'Submit Application')
-                        )}
+                        {t('credit.overview.submit_application')}
+                        {applyingCredit && '...'}
                      </button>
                   </div>
                </form>
@@ -1421,15 +1393,8 @@ export default function CreditOverview() {
    return (
       <div className="space-y-4 flex flex-col h-auto min-h-full lg:h-full lg:min-h-0 lg:overflow-hidden">
          {/* Status Modal Notification */}
-         {statusModal && (
-            <StatusModal
-               open={statusModal.open}
-               type={statusModal.type}
-               title={statusModal.title}
-               message={statusModal.message}
-               onClose={() => setStatusModal(null)}
-            />
-         )}
+         {errorPopup}
+         {successPopup}
 
          {/* Page Header */}
          <div className="shrink-0">

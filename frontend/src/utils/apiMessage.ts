@@ -71,15 +71,6 @@ export function isServerUnavailable(error: ErrorText | null | undefined): boolea
 
 const SERVER_UNAVAILABLE_CODES = ['network_error', 'internal_error'];
 
-/**
- * Title for an error popup: "Error" when the server could not be reached or failed,
- * so that case always looks the same; otherwise the action's own title (e.g. "Booking Failed").
- */
-export function getApiErrorTitle(t: TFunction, err: unknown, title: string): string {
-   const code = getApiCode(err);
-   return code && SERVER_UNAVAILABLE_CODES.includes(code) ? t('common.error') : title;
-}
-
 /** Translates a message given as text or as an ErrorText. */
 export function errorTextToString(t: TFunction, message: string | ErrorText): string {
    return typeof message === 'string' ? message : t(message.key, message.params);

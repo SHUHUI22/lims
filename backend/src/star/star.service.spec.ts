@@ -201,6 +201,65 @@ describe('StarService - Module 8: STAR Audit Module', () => {
     );
   });
 
+  describe('clearing a safety compliance answer', () => {
+    const clearDto = {
+      lab_id: labId,
+      cycle_year: 2026,
+      responses: [{ sc_item_id: 'sc-01', is_violate: null, remark: null, evidence_url: null }],
+    };
+
+    beforeEach(() => {
+      mockPrisma.labAuditCycle.findUnique.mockResolvedValue({
+        audit_cycle_id: 'cycle-01',
+        lab_id: labId,
+        cycle_year: 2026,
+        current_stage: AuditStage.SAFETY_COMPLIANCE,
+      });
+      mockPrisma.starSafetyComplianceResponse.findUnique.mockResolvedValue({
+        sc_response_id: 'sc-resp-01',
+        is_violate: true,
+        remark: null,
+        evidence_url: null,
+      });
+    });
+
+    it('keeps the record with an empty answer so a verified RTP is kept', async () => {
+      mockPrisma.starRtp.findUnique.mockResolvedValue({ rtp_id: 'rtp-01', status: StarRtpStatus.VERIFIED });
+
+      await service.saveDraft(mockLabAdmin, clearDto);
+
+      expect(mockPrisma.starSafetyComplianceResponse.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { sc_response_id: 'sc-resp-01' },
+          data: expect.objectContaining({ is_violate: null }),
+        }),
+      );
+      expect(mockPrisma.starSafetyComplianceResponse.delete).not.toHaveBeenCalled();
+      expect(mockPrisma.starRtp.delete).not.toHaveBeenCalled();
+    });
+
+    it('deletes the record, and with it the RTP, when the RTP is not verified', async () => {
+      mockPrisma.starRtp.findUnique.mockResolvedValue({ rtp_id: 'rtp-01', status: StarRtpStatus.OPEN });
+
+      await service.saveDraft(mockLabAdmin, clearDto);
+
+      expect(mockPrisma.starSafetyComplianceResponse.delete).toHaveBeenCalledWith({
+        where: { sc_response_id: 'sc-resp-01' },
+      });
+      expect(mockPrisma.starSafetyComplianceResponse.update).not.toHaveBeenCalled();
+    });
+
+    it('counts only answered records when checking that all items are answered', async () => {
+      mockPrisma.starRtp.findUnique.mockResolvedValue({ rtp_id: 'rtp-01', status: StarRtpStatus.VERIFIED });
+
+      await service.saveDraft(mockLabAdmin, clearDto);
+
+      expect(mockPrisma.starSafetyComplianceResponse.count).toHaveBeenCalledWith({
+        where: { audit_cycle_id: 'cycle-01', is_violate: { not: null } },
+      });
+    });
+  });
+
   // =========================================================================
   // UT-08-002: Prevent submission of safety compliance when required items are incomplete
   // =========================================================================

@@ -32,13 +32,13 @@ import { getAvailableLabs } from '../services/manage.labs';
 import { getActiveQuestions, submitSurvey, type SurveyQuestion } from '../services/surveys';
 import { resolveAssetUrl } from '../services/auth.api';
 import { parseEvidenceFile } from '../services/star';
-import StatusModal from '../components/StatusModal';
 import BookingDetailsModal from '../components/BookingDetailsModal';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
 import { formatDate, formatDatetime } from '../utils/dateUtils';
-import { getApiErrorMessage, getApiErrorText, type ErrorText, getApiErrorTitle } from '../utils/apiMessage';
+import { getApiErrorMessage, getApiErrorText, type ErrorText } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
 import { useErrorPopup } from '../hooks/useErrorPopup';
+import { useSuccessPopup } from '../hooks/useSuccessPopup';
 import HiddenRequiredInput from '../components/HiddenRequiredInput';
 
 const PAGE_SIZE = 10;
@@ -46,6 +46,7 @@ const PAGE_SIZE = 10;
 export default function Result() {
    const { t } = useTranslation();
    const { showActionError, errorPopup } = useErrorPopup();
+   const { showSuccess, successPopup } = useSuccessPopup();
    const [bookings, setBookings] = useState<any[]>([]);
    const [loading, setLoading] = useState(true);
    const [error, setError] = useState<ErrorText | null>(null);
@@ -99,12 +100,6 @@ export default function Result() {
 
    const [surveyBooking, setSurveyBooking] = useState<any | null>(null);
    const [detailBooking, setDetailBooking] = useState<any | null>(null);
-   const [statusModal, setStatusModal] = useState<{
-      open: boolean;
-      type: 'success' | 'error';
-      title: string;
-      message: string;
-   } | null>(null);
 
    const loadSurveyQuestions = async () => {
       setSurveyError('');
@@ -214,12 +209,7 @@ export default function Result() {
             setSearchParams({ bookingId: booking.booking_id, tab: 'result' });
          }
       } catch (err: any) {
-         setStatusModal({
-            open: true,
-            type: 'error',
-            title: getApiErrorTitle(t, err, t('results.result.access_blocked')),
-            message: getApiErrorMessage(t, err, 'results.result.unable_access_result'),
-         });
+         showActionError(err, 'common.request_failed', 'results.result.unable_access_result');
       }
    };
 
@@ -260,12 +250,7 @@ export default function Result() {
             ratings: surveyRatings,
          });
 
-         setStatusModal({
-            open: true,
-            type: 'success',
-            title: t('results.result.survey_completed_title'),
-            message: t('results.result.survey_completed_msg'),
-         });
+         showSuccess('results.result.survey_completed_title', 'results.result.survey_completed_msg');
 
          setSearchParams({}); // Return to list view and clear param
          void loadBookings();
@@ -973,7 +958,7 @@ export default function Result() {
                            disabled={surveySubmitting || surveyQuestionsLoading}
                            className="flex-1 py-2.5 bg-primary text-white hover:bg-selected font-bold rounded-xl shadow-md hover:shadow-lg transition cursor-pointer text-sm disabled:opacity-50 flex items-center justify-center gap-1.5"
                         >
-                           {surveySubmitting ? t('common.submitting') : t('results.result.submit_evaluation')}
+                           {t('results.result.submit_evaluation')}{surveySubmitting && '...'}
                         </button>
                      </div>
                   </form>
@@ -1283,15 +1268,7 @@ export default function Result() {
 
          {/* Status Message Modal */}
          {errorPopup}
-         {statusModal && (
-            <StatusModal
-               open={statusModal.open}
-               type={statusModal.type}
-               title={statusModal.title}
-               message={statusModal.message}
-               onClose={() => setStatusModal(null)}
-            />
-         )}
+         {successPopup}
       </div>
    );
 }

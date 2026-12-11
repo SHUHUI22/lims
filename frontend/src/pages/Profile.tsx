@@ -171,7 +171,7 @@ const Profile = () => {
                      <button
                         type="button"
                         onClick={handleCancel}
-                        className="rounded-xl bg-secondary px-5 py-3 text-sm font-bold text-white hover:bg-light-gray hover:text-secondary transition active:scale-95 cursor-pointer disabled:opacity-50"
+                        className="rounded-xl bg-secondary px-5 py-3 text-sm font-bold text-white hover:bg-gray-500 transition active:scale-95 cursor-pointer disabled:opacity-50"
                      >
                         {t('common.cancel')}
                      </button>
@@ -184,7 +184,7 @@ const Profile = () => {
                         disabled={saving}
                         className="rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white hover:bg-selected transition active:scale-95 shadow-xs cursor-pointer disabled:opacity-50"
                      >
-                        {saving ? t('common.saving') : t('common.save_changes')}
+                        {t('common.save_changes')}{saving && '...'}
                      </button>
                   )}
                </div>

@@ -1196,9 +1196,10 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
             if (creditSummary.remainingCredit < Number(booking.cost)) {
                throw new BadRequestException({
                   code: 'insufficient_credits_for_approval',
-                  message: `Applicant has insufficient remaining credit balance (Required: RM ${Number(booking.cost).toFixed(2)}, Available: RM ${creditSummary.remainingCredit.toFixed(2)}).`,
-                  required: Number(booking.cost),
-                  available: creditSummary.remainingCredit,
+                  params: {
+                     required: Number(booking.cost).toFixed(2),
+                     available: creditSummary.remainingCredit.toFixed(2),
+                  },
                });
             }
          }

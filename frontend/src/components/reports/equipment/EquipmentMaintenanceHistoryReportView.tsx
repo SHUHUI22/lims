@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import logo from '../../../assets/logo.png';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { Search, Inbox, Loader2 } from 'lucide-react';
+import { Search, Inbox } from 'lucide-react';
 import {
    ResponsiveContainer,
    BarChart,
@@ -628,8 +628,7 @@ export const EquipmentMaintenanceHistoryReportView: React.FC<EquipmentMaintenanc
                   className="inline-flex items-center rounded-xl bg-red hover:bg-red-max px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer disabled:opacity-50"
                   title={t('reports.common.export_pdf')}
                >
-                  {exportingPdf && <Loader2 size={13} className="animate-spin mr-1.5" />}
-                  <span>{exportingPdf ? t('reports.common.exporting_pdf') : t('reports.common.export_pdf')}</span>
+                  <span>{t('reports.common.export_pdf')}{exportingPdf && '...'}</span>
                </button>
             </div>
          </div>

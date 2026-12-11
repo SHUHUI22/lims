@@ -99,6 +99,10 @@ const DEFAULT_SC_ITEMS = [
    },
 ];
 
+/** SC answers that hold an answer; a cleared answer keeps its record only to hold a verified RTP. */
+const countAnsweredSc = (responses: { is_violate: boolean | null }[]) =>
+   responses.filter((r) => r.is_violate !== null).length;
+
 @Injectable()
 export class StarService {
    constructor(
@@ -409,7 +413,7 @@ export class StarService {
                            : activeCycle.current_stage,
                   },
                }).catch(() => {});
-            } else if (isScSubmitted && !hasUnverifiedScRtps && !activeCycle.is_sc_pass && (activeCycle?.sc_responses?.length || 0) >= 15) {
+            } else if (isScSubmitted && !hasUnverifiedScRtps && !activeCycle.is_sc_pass && countAnsweredSc(activeCycle?.sc_responses || []) >= 15) {
                void this.prisma.labAuditCycle.update({
                   where: { audit_cycle_id: activeCycle.audit_cycle_id },
                   data: {
@@ -673,7 +677,7 @@ export class StarService {
             completed_at: activeCycle?.completed_at || null,
             committee_decision: activeCycle?.committee_decision || null,
             sc_stats: {
-               total_answered: scResponses.length,
+               total_answered: countAnsweredSc(scResponses),
                violations_count: violationsCount,
                clean_pass: isScPass && violationsCount === 0,
                resolved_via_rtp: isScPass && violationsCount > 0,
@@ -986,7 +990,10 @@ export class StarService {
             };
          }
 
-         if (resp.is_violate) {
+         // A cleared answer keeps its record only to hold a verified plan
+         if (resp.is_violate === null) {
+            unansweredCount++;
+         } else if (resp.is_violate) {
             violationCount++;
          } else {
             compliantCount++;
@@ -1355,31 +1362,39 @@ export class StarService {
             existing.remark?.includes('Flagged as violation by RFaC')
          );
 
-         // If item is unanswered (is_violate === null), remove the response record
+         // If item is unanswered (is_violate === null), clear the answer
          if (item.is_violate === null || item.is_violate === undefined) {
             if (existing) {
                // Prevent lab users / PIC from overriding or removing an RFaC auditor flag
                if (isExistingRfacFlag && !isRfacOrAdmin) {
                   continue;
                }
-               // Delete associated RTP if exists and not yet VERIFIED by auditor/RFaC
-               const existingRtp = await this.prisma.starRtp.findUnique({
-                  where: { sc_response_id: existing.sc_response_id },
-               });
-               if (existingRtp && existingRtp.status !== StarRtpStatus.VERIFIED) {
-                  if (existingRtp.fix_evidence_url) {
-                     this.storageService.deleteFiles(existingRtp.fix_evidence_url);
-                  }
-                  await this.prisma.starRtp.delete({
-                     where: { rtp_id: existingRtp.rtp_id },
-                  });
-               }
                if (existing.evidence_url) {
                   this.storageService.deleteFiles(existing.evidence_url);
                }
-               await this.prisma.starSafetyComplianceResponse.delete({
+               const existingRtp = await this.prisma.starRtp.findUnique({
                   where: { sc_response_id: existing.sc_response_id },
                });
+               if (existingRtp?.status === StarRtpStatus.VERIFIED) {
+                  // Keep the record with an empty answer: deleting it would delete the verified RTP too
+                  await this.prisma.starSafetyComplianceResponse.update({
+                     where: { sc_response_id: existing.sc_response_id },
+                     data: {
+                        is_violate: null,
+                        evidence_url: null,
+                        remark: null,
+                        submitted_by: user.user_id,
+                     },
+                  });
+               } else {
+                  if (existingRtp?.fix_evidence_url) {
+                     this.storageService.deleteFiles(existingRtp.fix_evidence_url);
+                  }
+                  // Deleting the record also deletes its unverified RTP (cascade)
+                  await this.prisma.starSafetyComplianceResponse.delete({
+                     where: { sc_response_id: existing.sc_response_id },
+                  });
+               }
             }
             continue;
          }
@@ -1482,7 +1497,7 @@ export class StarService {
       });
 
       const totalResponsesCount = await this.prisma.starSafetyComplianceResponse.count({
-         where: { audit_cycle_id: cycle.audit_cycle_id },
+         where: { audit_cycle_id: cycle.audit_cycle_id, is_violate: { not: null } },
       });
       const totalMasterCount = await this.prisma.starSafetyComplianceItem.count();
 
@@ -1938,7 +1953,7 @@ export class StarService {
          });
 
          const scResponseCount = await this.prisma.starSafetyComplianceResponse.count({
-            where: { audit_cycle_id: rtp.audit_cycle_id },
+            where: { audit_cycle_id: rtp.audit_cycle_id, is_violate: { not: null } },
          });
 
          const totalMaster = await this.prisma.starSafetyComplianceItem.count();
@@ -1976,7 +1991,7 @@ export class StarService {
          });
 
          const scResponseCount = await this.prisma.starSafetyComplianceResponse.count({
-            where: { audit_cycle_id: rtp.audit_cycle_id },
+            where: { audit_cycle_id: rtp.audit_cycle_id, is_violate: { not: null } },
          });
 
          const totalMaster = await this.prisma.starSafetyComplianceItem.count();

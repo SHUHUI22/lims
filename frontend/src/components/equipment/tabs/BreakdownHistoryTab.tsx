@@ -123,12 +123,11 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
          setIsDeleting(true);
          await deleteEquipmentBreakdown(equipmentId, deleteTargetId);
          setHistory((prev) => prev.filter((item) => item.breakdown_id !== deleteTargetId));
-         setDeleteTargetId(null);
       } catch (err) {
-         setDeleteTargetId(null);
          showActionError(err, 'common.delete_failed', 'equipment.breakdown.failed_delete_breakdown_record');
       } finally {
          setIsDeleting(false);
+         setDeleteTargetId(null);
       }
    };
 
@@ -402,10 +401,8 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
          {/* Confirm Delete Modal */}
          <ConfirmModal
             open={deleteTargetId !== null}
-            title={t('common.confirm_delete') || 'Confirm Delete'}
+            variant="danger"
             message={t('equipment.breakdown.delete_breakdown_record_confirmation')}
-            confirmLabel={t('common.delete') || 'Delete'}
-            cancelLabel={t('common.cancel') || 'Cancel'}
             loading={isDeleting}
             onCancel={() => setDeleteTargetId(null)}
             onConfirm={handleDeleteConfirm}

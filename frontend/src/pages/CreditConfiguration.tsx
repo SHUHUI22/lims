@@ -11,6 +11,7 @@ import {
    Inbox,
    ChevronDown,
    Search,
+   Loader2,
 } from 'lucide-react';
 import {
    getCreditRules,
@@ -45,16 +46,17 @@ import {
    type FacultyWithDepartments,
 } from '../services/faculty';
 import ConfirmModal from '../components/ConfirmModal';
-import StatusModal from '../components/StatusModal';
 import { formatDate } from '../utils/dateUtils';
-import { getApiErrorMessage, getApiErrorText, type ErrorText, getApiErrorTitle } from '../utils/apiMessage';
+import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
 import InlineError from '../components/InlineError';
+import { useErrorPopup } from '../hooks/useErrorPopup';
 
 type ActiveTab = 'rules' | 'approvers' | 'periods';
 
 export default function CreditConfiguration() {
    const { t } = useTranslation();
+   const { showActionError, showErrorMessage, errorPopup } = useErrorPopup();
    const [activeTab, setActiveTab] = useState<ActiveTab>('rules');
 
 
@@ -127,20 +129,15 @@ export default function CreditConfiguration() {
    });
 
    // Global Alerts / Modals
-   const [statusModal, setStatusModal] = useState<{
-      open: boolean;
-      type: 'success' | 'error';
-      title: string;
-      message: string;
-      onClose?: () => void;
-   } | null>(null);
 
    const [confirmModal, setConfirmModal] = useState<{
-      open: boolean;
-      title: string;
+      title?: string;
       message: string;
+      variant?: 'danger' | 'primary';
+      confirmLabel?: string;
       onConfirm: () => void;
    } | null>(null);
+   const [confirmLoading, setConfirmLoading] = useState(false);
 
    // Fetch data
    const fetchRules = async () => {
@@ -300,32 +297,24 @@ export default function CreditConfiguration() {
          setIsRuleModalOpen(false);
          fetchRules();
       } catch (err: any) {
-         setStatusModal({
-            open: true,
-            type: 'error',
-            title: getApiErrorTitle(t, err, t('common.save_failed')),
-            message: getApiErrorMessage(t, err, 'credit.config.save_rule_failed'),
-         });
+         showActionError(err, 'common.save_failed', 'credit.config.save_rule_failed');
       }
    };
 
    const handleDeleteRule = (rule: CreditRule) => {
       setConfirmModal({
-         open: true,
-         title: t('common.confirm_delete'),
          message: t('credit.config.confirm_delete_rule'),
+         variant: 'danger',
          onConfirm: async () => {
-            setConfirmModal(null);
+            setConfirmLoading(true);
             try {
                await deleteCreditRule(rule.config_id);
                fetchRules();
             } catch (err: any) {
-               setStatusModal({
-                  open: true,
-                  type: 'error',
-                  title: getApiErrorTitle(t, err, t('common.delete_failed')),
-                  message: getApiErrorMessage(t, err, 'credit.config.delete_rule_failed'),
-               });
+               showActionError(err, 'common.delete_failed', 'credit.config.delete_rule_failed');
+            } finally {
+               setConfirmLoading(false);
+               setConfirmModal(null);
             }
          },
       });
@@ -377,32 +366,24 @@ export default function CreditConfiguration() {
          setIsPeriodModalOpen(false);
          fetchPeriods();
       } catch (err: any) {
-         setStatusModal({
-            open: true,
-            type: 'error',
-            title: getApiErrorTitle(t, err, t('common.save_failed')),
-            message: getApiErrorMessage(t, err, 'credit.config.save_period_failed'),
-         });
+         showActionError(err, 'common.save_failed', 'credit.config.save_period_failed');
       }
    };
 
    const handleDeletePeriod = (period: AcademicPeriod) => {
       setConfirmModal({
-         open: true,
-         title: t('common.confirm_delete'),
          message: t('credit.config.confirm_delete_period'),
+         variant: 'danger',
          onConfirm: async () => {
-            setConfirmModal(null);
+            setConfirmLoading(true);
             try {
                await deleteAcademicPeriod(period.period_id);
                fetchPeriods();
             } catch (err: any) {
-               setStatusModal({
-                  open: true,
-                  type: 'error',
-                  title: getApiErrorTitle(t, err, t('common.delete_failed')),
-                  message: getApiErrorMessage(t, err, 'credit.config.delete_period_failed'),
-               });
+               showActionError(err, 'common.delete_failed', 'credit.config.delete_period_failed');
+            } finally {
+               setConfirmLoading(false);
+               setConfirmModal(null);
             }
          },
       });
@@ -410,24 +391,23 @@ export default function CreditConfiguration() {
 
    const handleActivatePeriod = (period: AcademicPeriod) => {
       setConfirmModal({
-         open: true,
-         title: t('credit.config.activate'),
+         title: t('credit.config.activate_period_title'),
+         variant: 'primary',
+         confirmLabel: t('credit.config.activate'),
          message: t('credit.config.confirm_activate_period', {
             name: period.period_name,
             type: period.period_type === 'ACADEMIC_YEAR' ? t('common.academic_year') : t('credit.common.semester'),
          }),
          onConfirm: async () => {
-            setConfirmModal(null);
+            setConfirmLoading(true);
             try {
                await activateAcademicPeriod(period.period_id);
                fetchPeriods();
             } catch (err: any) {
-               setStatusModal({
-                  open: true,
-                  type: 'error',
-                  title: getApiErrorTitle(t, err, t('common.update_failed')),
-                  message: getApiErrorMessage(t, err, 'credit.config.activate_period_failed'),
-               });
+               showActionError(err, 'common.update_failed', 'credit.config.activate_period_failed');
+            } finally {
+               setConfirmLoading(false);
+               setConfirmModal(null);
             }
          },
       });
@@ -500,12 +480,7 @@ export default function CreditConfiguration() {
       } catch (err: any) {
          setHasSearched(true);
          setSearchResults([]);
-         setStatusModal({
-            open: true,
-            type: 'error',
-            title: getApiErrorTitle(t, err, t('common.request_failed')),
-            message: getApiErrorMessage(t, err, 'credit.config.search_staff_failed'),
-         });
+         showActionError(err, 'common.request_failed', 'credit.config.search_staff_failed');
       } finally {
          setIsSearchingStaff(false);
       }
@@ -524,26 +499,12 @@ export default function CreditConfiguration() {
 
       // 1. Condition: UG vs. PG Deputy Dean Mismatch
       if (selectedWorkflowCode === 'STUDENT_UG' && selectedPositionCode === 'DEPUTY_DEAN_PG') {
-         setStatusModal({
-            open: true,
-            type: 'error',
-            title: t('credit.config.approver_conflict_title', 'Approver Assignment Conflict'),
-            message: t('credit.config.deputy_dean_pg_mismatch',
-               'Deputy Dean (Postgraduate) cannot be assigned to the Undergraduate Student workflow.'
-            ),
-         });
+         showErrorMessage('credit.config.approver_conflict_title', 'credit.config.deputy_dean_pg_mismatch');
          return;
       }
 
       if (selectedWorkflowCode === 'STUDENT_PG' && selectedPositionCode === 'DEPUTY_DEAN_UG') {
-         setStatusModal({
-            open: true,
-            type: 'error',
-            title: t('credit.config.approver_conflict_title', 'Approver Assignment Conflict'),
-            message: t('credit.config.deputy_dean_ug_mismatch',
-               'Deputy Dean (Undergraduate) cannot be assigned to the Postgraduate Student workflow.'
-            ),
-         });
+         showErrorMessage('credit.config.approver_conflict_title', 'credit.config.deputy_dean_ug_mismatch');
          return;
       }
 
@@ -568,15 +529,7 @@ export default function CreditConfiguration() {
       });
 
       if (samePersonOtherStage) {
-         setStatusModal({
-            open: true,
-            type: 'error',
-            title: t('credit.config.approver_conflict_title', 'Approver Assignment Conflict'),
-            message: t('credit.config.same_person_multi_stage', {
-               name: selectedStaff.full_name,
-               defaultValue: `${selectedStaff.full_name} is already assigned to another stage for this faculty/department. The same person cannot be assigned to both stages.`,
-            }),
-         });
+         showErrorMessage('credit.config.approver_conflict_title', 'credit.config.same_person_multi_stage', { name: selectedStaff.full_name });
          return;
       }
 
@@ -602,29 +555,13 @@ export default function CreditConfiguration() {
 
          // Identical Assignment (Same Slot + Same Person)
          if (isSamePerson) {
-            setStatusModal({
-               open: true,
-               type: 'error',
-               title: t('credit.config.approver_conflict_title', 'Approver Assignment Conflict'),
-               message: t('credit.config.identical_approver_assigned', {
-                  name: selectedStaff.full_name,
-                  defaultValue: `${selectedStaff.full_name} is already assigned as the approver for this stage for this faculty/department.`,
-               }),
-            });
+            showErrorMessage('credit.config.approver_conflict_title', 'credit.config.identical_approver_assigned', { name: selectedStaff.full_name });
             return;
          }
 
          // Slot already occupied / Duplicate Faculty-wide Approver
          if (!editingApproverId || existingSlot.stage_approver_id !== editingApproverId) {
-            setStatusModal({
-               open: true,
-               type: 'error',
-               title: t('credit.config.approver_conflict_title', 'Approver Assignment Conflict'),
-               message: t('credit.config.slot_already_occupied', {
-                  name: existingSlot.approver_user.full_name,
-                  defaultValue: `An approver (${existingSlot.approver_user.full_name}) is already assigned to this stage for this faculty/department. Please edit the existing entry instead.`,
-               }),
-            });
+            showErrorMessage('credit.config.approver_conflict_title', 'credit.config.slot_already_occupied', { name: existingSlot.approver_user.full_name });
             return;
          }
       }
@@ -644,12 +581,7 @@ export default function CreditConfiguration() {
          fetchWorkflows();
          window.dispatchEvent(new Event('refresh-notifications'));
       } catch (err: any) {
-         setStatusModal({
-            open: true,
-            type: 'error',
-            title: getApiErrorTitle(t, err, t('common.save_failed')),
-            message: getApiErrorMessage(t, err, 'credit.config.save_approver_failed'),
-         });
+         showActionError(err, 'common.save_failed', 'credit.config.save_approver_failed');
       } finally {
          setIsSavingApprover(false);
       }
@@ -657,22 +589,19 @@ export default function CreditConfiguration() {
 
    const handleDeleteApprover = (row: { stage_id: string; stage_approver_id: string; faculty_name: string }) => {
       setConfirmModal({
-         open: true,
-         title: t('common.confirm_delete'),
          message: t('credit.config.confirm_delete_approver'),
+         variant: 'danger',
          onConfirm: async () => {
-            setConfirmModal(null);
+            setConfirmLoading(true);
             try {
                await deleteStageApprover(row.stage_id, undefined, row.stage_approver_id);
                fetchWorkflows();
                window.dispatchEvent(new Event('refresh-notifications'));
             } catch (err: any) {
-               setStatusModal({
-                  open: true,
-                  type: 'error',
-                  title: getApiErrorTitle(t, err, t('common.delete_failed')),
-                  message: getApiErrorMessage(t, err, 'credit.config.delete_approver_failed'),
-               });
+               showActionError(err, 'common.delete_failed', 'credit.config.delete_approver_failed');
+            } finally {
+               setConfirmLoading(false);
+               setConfirmModal(null);
             }
          },
       });
@@ -1396,9 +1325,9 @@ export default function CreditConfiguration() {
                         <button
                            type="button"
                            onClick={() => setIsRuleModalOpen(false)}
-                           className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95"
+                           className="px-4 py-2 bg-secondary text-white hover:bg-gray-500 text-sm font-bold rounded-lg cursor-pointer transition active:scale-95"
                         >
-                           {t('common.cancel', 'Cancel')}
+                           {t('common.cancel')}
                         </button>
                         <button
                            type="submit"
@@ -1523,9 +1452,9 @@ export default function CreditConfiguration() {
                         <button
                            type="button"
                            onClick={() => setIsPeriodModalOpen(false)}
-                           className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95"
+                           className="px-4 py-2 bg-secondary text-white hover:bg-gray-500 text-sm font-bold rounded-lg cursor-pointer transition active:scale-95"
                         >
-                           {t('common.cancel', 'Cancel')}
+                           {t('common.cancel')}
                         </button>
                         <button
                            type="submit"
@@ -1760,17 +1689,8 @@ export default function CreditConfiguration() {
                                  disabled={isSearchDisabled}
                                  className="flex items-center justify-center gap-2 bg-primary text-white hover:bg-selected px-6 py-3 rounded-xl font-bold text-sm shadow-sm transition active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
                               >
-                                 {isSearchingStaff ? (
-                                    <>
-                                       <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                                       <span>{t('credit.config.searching_staff')}</span>
-                                    </>
-                                 ) : (
-                                    <>
-                                       <Search size={16} />
-                                       <span>{t('credit.config.search_staff')}</span>
-                                    </>
-                                 )}
+                                 {isSearchingStaff ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
+                                 <span>{t('credit.config.search_staff')}</span>
                               </button>
                            </div>
                         </div>
@@ -1840,9 +1760,9 @@ export default function CreditConfiguration() {
                            setIsAssignModalOpen(false);
                            setEditingApproverId(null);
                         }}
-                        className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95"
+                        className="px-4 py-2 bg-secondary text-white hover:bg-gray-500 text-sm font-bold rounded-lg cursor-pointer transition active:scale-95"
                      >
-                        {t('common.cancel', 'Cancel')}
+                        {t('common.cancel')}
                      </button>
                      <button
                         type="button"
@@ -1850,14 +1770,8 @@ export default function CreditConfiguration() {
                         onClick={handleSaveApprover}
                         className="px-4 py-2 bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
                      >
-                        {isSavingApprover ? (
-                           <div className="flex items-center gap-2">
-                              <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                              <span>{t('credit.config.saving_approver')}</span>
-                           </div>
-                        ) : (
-                           <span>{editingApproverId ? t('common.save_changes', 'Save Changes') : t('credit.config.save_approver')}</span>
-                        )}
+                        {editingApproverId ? t('common.save_changes') : t('credit.config.save_approver')}
+                        {isSavingApprover && '...'}
                      </button>
                   </div>
                </div>
@@ -1865,24 +1779,17 @@ export default function CreditConfiguration() {
          )}
 
          {/* Status dialog */}
-         <StatusModal
-            open={!!statusModal?.open}
-            type={statusModal?.type || 'success'}
-            title={statusModal?.title || ''}
-            message={statusModal?.message || ''}
-            onClose={() => {
-               const cb = statusModal?.onClose;
-               setStatusModal(null);
-               if (cb) cb();
-            }}
-         />
 
          {/* Confirm Dialog */}
+         {errorPopup}
          <ConfirmModal
-            open={!!confirmModal?.open}
-            title={confirmModal?.title || ''}
-            message={confirmModal?.message || ''}
-            onConfirm={confirmModal?.onConfirm || (() => { })}
+            open={confirmModal !== null}
+            title={confirmModal?.title}
+            message={confirmModal?.message}
+            variant={confirmModal?.variant}
+            confirmLabel={confirmModal?.confirmLabel}
+            loading={confirmLoading}
+            onConfirm={confirmModal?.onConfirm ?? (() => {})}
             onCancel={() => setConfirmModal(null)}
          />
       </div>

@@ -157,13 +157,12 @@ export default function EquipmentManagement() {
       try {
          setDeleting(true);
          await deleteEquipment(deleteTarget.equipment_id);
-         setDeleteTarget(null);
          await loadEquipment();
       } catch (err: any) {
-         setDeleteTarget(null);
          showActionError(err, 'common.delete_failed', 'equipment.management.unable_to_delete_equipment');
       } finally {
          setDeleting(false);
+         setDeleteTarget(null);
       }
    };
 
@@ -387,7 +386,7 @@ export default function EquipmentManagement() {
 
          <ConfirmModal
             open={Boolean(deleteTarget)}
-            title={t('common.confirm_delete')}
+            variant="danger"
             message={
                deleteTarget ? (
                   <span>
@@ -397,14 +396,8 @@ export default function EquipmentManagement() {
                   </span>
                ) : null
             }
-            confirmLabel={t('common.delete')}
-            cancelLabel={t('common.cancel')}
             loading={deleting}
-            onCancel={() => {
-               if (!deleting) {
-                  setDeleteTarget(null);
-               }
-            }}
+            onCancel={() => setDeleteTarget(null)}
             onConfirm={() => {
                void confirmDelete();
             }}

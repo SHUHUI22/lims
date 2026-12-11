@@ -1284,11 +1284,8 @@ export default function EquipmentForm({
                         disabled={isSubmitting}
                         className="rounded-xl bg-primary px-8 py-2.5 font-semibold text-white transition hover:bg-selected active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary disabled:active:scale-100 cursor-pointer shadow-xs"
                      >
-                        {isSubmitting
-                           ? t('common.saving')
-                           : activeTab === 'basic' && !isAdditionalComplete
-                              ? t('common.next')
-                              : t('common.save_changes')}
+                        {activeTab === 'basic' && !isAdditionalComplete ? t('common.next') : t('common.save_changes')}
+                        {isSubmitting && '...'}
                      </button>
                   )}
                </div>

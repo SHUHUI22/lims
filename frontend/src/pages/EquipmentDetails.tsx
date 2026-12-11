@@ -94,13 +94,12 @@ export default function EquipmentDetails() {
       try {
          setDeleting(true);
          await deleteEquipment(equipmentId);
-         setShowDeleteModal(false);
          navigate('/equipment-management');
       } catch (err: any) {
-         setShowDeleteModal(false);
          showActionError(err, 'common.delete_failed', 'equipment.management.unable_to_delete_equipment');
       } finally {
          setDeleting(false);
+         setShowDeleteModal(false);
       }
    };
 
@@ -379,12 +378,10 @@ export default function EquipmentDetails() {
          {/* Confirm Delete Modal */}
          <ConfirmModal
             open={showDeleteModal}
-            title={t('common.confirm_delete')}
+            variant="danger"
             message={t('equipment.management.delete_equipment_confirmation_message', {
                equipment_name: equipment.equipment_name,
             })}
-            confirmLabel={t('common.delete')}
-            cancelLabel={t('common.cancel')}
             loading={deleting}
             onCancel={() => setShowDeleteModal(false)}
             onConfirm={handleDeleteConfirm}

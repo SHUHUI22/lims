@@ -909,7 +909,7 @@ export default function StarMonitoringDashboard() {
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center p-12 text-center min-h-[360px]">
                <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
                <p className="mt-4 text-sm text-secondary font-medium">
-                  {t('common.loading_details') || 'Loading laboratories...'}
+                  {t('common.loading_details')}
                </p>
             </div>
          ) : error ? (

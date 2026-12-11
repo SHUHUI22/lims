@@ -419,9 +419,9 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
                   type="button"
                   onClick={onClose}
                   disabled={submitting}
-                  className="px-4 py-2 bg-secondary text-white hover:bg-light-gray hover:text-secondary text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
+                  className="px-4 py-2 bg-secondary text-white hover:bg-gray-500 text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
                >
-                  {t('common.cancel', 'Cancel')}
+                  {t('common.cancel')}
                </button>
                <button
                   type="button"
@@ -433,18 +433,12 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
                         : 'bg-primary hover:bg-selected'
                   }`}
                >
-                  {submitting ? (
-                     <>
-                        <Loader2 size={16} className="animate-spin mr-2" />
-                        <span>{isUnassigning ? t('star.auditor.unassigning', 'Unassigning...') : t('star.auditor.assigning', 'Assigning...')}</span>
-                     </>
-                  ) : isUnassigning ? (
-                     <span>{t('star.auditor.unassign_auditor', 'Unassign Auditor')}</span>
-                  ) : currentAssignedAuditorId ? (
-                     <span>{t('star.auditor.update_auditor', 'Update Auditor')}</span>
-                  ) : (
-                     <span>{t('star.auditor.assign_auditor', 'Assign Auditor')}</span>
-                  )}
+                  {isUnassigning
+                     ? t('star.auditor.unassign_auditor')
+                     : currentAssignedAuditorId
+                        ? t('star.auditor.update_auditor')
+                        : t('star.auditor.assign_auditor')}
+                  {submitting && '...'}
                </button>
             </div>
          </div>
