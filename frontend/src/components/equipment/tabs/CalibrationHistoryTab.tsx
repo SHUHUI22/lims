@@ -10,8 +10,8 @@ import {
 import { formatDate, filterByDateRange } from '../../../utils/dateUtils';
 import { Plus, Trash2, Pencil, ExternalLink, FileUp, FileText } from 'lucide-react';
 import { resolveAssetUrl } from '../../../services/auth.api';
-import TabLoadingSpinner from './shared/TabLoadingSpinner';
-import TabError from './shared/TabError';
+import LoadingState from '../../LoadingState';
+import LoadError from '../../LoadError';
 import DateRangeFilter from './shared/DateRangeFilter';
 import ModalFooter from './shared/ModalFooter';
 import TablePagination from './shared/TablePagination';
@@ -154,8 +154,8 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
       }
    };
 
-   if (loading) return <TabLoadingSpinner />;
-   if (error) return <TabError message={error} onRetry={() => void fetchHistory()} />;
+   if (loading) return <LoadingState />;
+   if (error) return <LoadError message={error} onRetry={() => void fetchHistory()} />;
 
    return (
       <div className="space-y-4">

@@ -4,8 +4,8 @@ import { getEquipmentUsageLogs, type UsageLog } from '../../../services/equipmen
 import { formatDate, filterByDateRange } from '../../../utils/dateUtils';
 import { getBookingDetails, type BookingRow } from '../../../services/booking';
 import BookingDetailsModal from '../../BookingDetailsModal';
-import TabLoadingSpinner from './shared/TabLoadingSpinner';
-import TabError from './shared/TabError';
+import LoadingState from '../../LoadingState';
+import LoadError from '../../LoadError';
 import DateRangeFilter from './shared/DateRangeFilter';
 import TablePagination from './shared/TablePagination';
 import { getApiErrorMessage, getApiErrorText, type ErrorText } from '../../../utils/apiMessage';
@@ -123,8 +123,8 @@ export default function UsageLogsTab({ equipmentId }: UsageLogsTabProps) {
       [filteredLogs, page]
    );
 
-   if (loading) return <TabLoadingSpinner />;
-   if (error) return <TabError message={error} onRetry={() => setReloadKey((k) => k + 1)} />;
+   if (loading) return <LoadingState />;
+   if (error) return <LoadError message={error} onRetry={() => setReloadKey((k) => k + 1)} />;
 
    return (
       <div className="space-y-4">

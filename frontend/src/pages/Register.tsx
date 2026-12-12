@@ -27,6 +27,7 @@ const Register = () => {
 
    const [successMessage, setSuccessMessage] = useState('');
    const [errorMessage, setErrorMessage] = useState('');
+   const [submitting, setSubmitting] = useState(false);
 
    // ======================
    // Password Validation
@@ -76,6 +77,7 @@ const Register = () => {
       if (isFormInvalid) return;
 
       try {
+         setSubmitting(true);
          setErrorMessage('');
          setSuccessMessage('');
 
@@ -93,6 +95,8 @@ const Register = () => {
          setConfirmPassword('');
       } catch (err: any) {
          setErrorMessage(getApiKey(err, 'auth.register_failed'));
+      } finally {
+         setSubmitting(false);
       }
    };
 
@@ -204,13 +208,14 @@ const Register = () => {
                {/* Submit button */}
                <button
                   type="submit"
+                  disabled={submitting}
                   className="
                     w-full bg-primary text-white py-2 rounded-lg font-medium
                     hover:bg-selected transition-all duration-200
-                    active:scale-95 cursor-pointer
+                    active:scale-95 cursor-pointer disabled:opacity-50
                 "
                >
-                  {t('auth.register')}
+                  {t('auth.register')}{submitting && '...'}
                </button>
             </form>
 

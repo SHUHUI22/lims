@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import LoadingState from '../../../components/LoadingState';
 import { apiErrorMessage } from '../../../utils/apiMessage';
 import { useErrorPopup } from '../../../hooks/useErrorPopup';
 import {
@@ -8,7 +9,6 @@ import {
    CheckCircle2,
    AlertCircle,
    AlertTriangle,
-   Loader2,
    ShieldCheck,
    X,
 } from 'lucide-react';
@@ -53,7 +53,7 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
    const { t } = useTranslation();
    const { showActionError, errorPopup } = useErrorPopup();
 
-   const [loading, setLoading] = useState(false);
+   const [loading, setLoading] = useState(true);
    const [submitting, setSubmitting] = useState(false);
    const [errorMsg, setErrorMsg] = useState('');
    const [auditors, setAuditors] = useState<EligibleAuditor[]>([]);
@@ -281,12 +281,7 @@ export const AssignAuditorModal: React.FC<AssignAuditorModalProps> = ({
                   </label>
 
                   {loading ? (
-                     <div className="rounded-2xl border border-light-gray bg-field p-8 flex flex-col items-center justify-center gap-2 text-secondary">
-                        <Loader2 size={22} className="animate-spin text-teal" />
-                        <span className="text-xs font-medium">
-                           {t('star.auditor.loading_auditors', 'Loading eligible auditors...')}
-                        </span>
-                     </div>
+                     <LoadingState bare className="rounded-2xl border border-light-gray bg-field" />
                   ) : auditors.length === 0 ? (
                      <div className="rounded-2xl border border-yellow/30 bg-light-yellow/30 p-4 text-center">
                         <p className="text-xs font-bold text-primary">

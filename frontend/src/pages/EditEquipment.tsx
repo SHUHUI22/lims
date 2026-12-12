@@ -10,6 +10,7 @@ import {
 } from '../services/equipment.management';
 import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
+import LoadingState from '../components/LoadingState';
 import { useErrorPopup } from '../hooks/useErrorPopup';
 
 export default function EditEquipment() {
@@ -161,7 +162,7 @@ export default function EditEquipment() {
    return (
       <div className="flex h-full flex-col">
          {loading ? (
-            <div className="rounded-2xl bg-white p-8 shadow-sm">{t('equipment.common.loading_equipment')}</div>
+            <LoadingState />
          ) : loadError ? (
             <LoadError message={loadError} onRetry={() => setReloadKey((k) => k + 1)}>
                <button

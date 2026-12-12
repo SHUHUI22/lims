@@ -32,6 +32,7 @@ import {
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
 import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
+import LoadingState from '../components/LoadingState';
 import { useErrorPopup } from '../hooks/useErrorPopup';
 import { useSuccessPopup } from '../hooks/useSuccessPopup';
 
@@ -590,10 +591,7 @@ export default function CreditApplicationsManagement() {
    if (activeAppId) {
       if (loading) {
          return (
-            <div className="flex-1 flex flex-col items-center justify-center py-20">
-               <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-               <p className="mt-4 text-sm text-secondary font-medium">{t('credit.applications.loading_application_details')}</p>
-            </div>
+            <LoadingState />
          );
       }
 
@@ -1097,7 +1095,7 @@ export default function CreditApplicationsManagement() {
                                  type="button"
                                  onClick={handleBackToList}
                                  disabled={submittingReview}
-                                 className="flex-1 py-2.5 border border-light-gray text-secondary hover:text-primary hover:bg-slate-50 font-bold rounded-xl text-sm transition cursor-pointer"
+                                 className="flex-1 py-2.5 border border-light-gray text-secondary hover:text-primary hover:bg-slate-50 font-bold rounded-xl text-sm transition cursor-pointer disabled:opacity-50"
                               >
                                  {t('common.cancel')}
                               </button>
@@ -1334,10 +1332,7 @@ export default function CreditApplicationsManagement() {
 
          {/* Applications Table Card */}
          {loading ? (
-            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center py-16 min-h-[360px]">
-               <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-               <p className="mt-3 text-xs text-secondary font-medium">{t('credit.applications.loading_applications')}</p>
-            </div>
+            <LoadingState />
          ) : currentLoadError ? (
             <LoadError message={currentLoadError} onRetry={loadData} />
          ) : filteredApplications.length === 0 ? (

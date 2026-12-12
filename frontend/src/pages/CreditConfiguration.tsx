@@ -49,6 +49,7 @@ import ConfirmModal from '../components/ConfirmModal';
 import { formatDate } from '../utils/dateUtils';
 import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
+import LoadingState from '../components/LoadingState';
 import InlineError from '../components/InlineError';
 import { useErrorPopup } from '../hooks/useErrorPopup';
 
@@ -61,9 +62,9 @@ export default function CreditConfiguration() {
 
 
    // Loading & Errors
-   const [loadingRules, setLoadingRules] = useState(false);
-   const [loadingPeriods, setLoadingPeriods] = useState(false);
-   const [loadingWorkflows, setLoadingWorkflows] = useState(false);
+   const [loadingRules, setLoadingRules] = useState(true);
+   const [loadingPeriods, setLoadingPeriods] = useState(true);
+   const [loadingWorkflows, setLoadingWorkflows] = useState(true);
    const [errorRules, setErrorRules] = useState<ErrorText | null>(null);
    const [errorPeriods, setErrorPeriods] = useState<ErrorText | null>(null);
    const [errorWorkflows, setErrorWorkflows] = useState<ErrorText | null>(null);
@@ -781,9 +782,7 @@ export default function CreditConfiguration() {
 
                {/* Table / Loading / Error */}
                {loadingRules ? (
-                  <div className="flex h-64 items-center justify-center rounded-2xl bg-white shadow-sm border border-light-gray">
-                     <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
-                  </div>
+                  <LoadingState />
                ) : errorRules ? (
                   <LoadError message={errorRules} onRetry={fetchRules} />
                ) : rules.length === 0 ? (
@@ -974,9 +973,7 @@ export default function CreditConfiguration() {
 
                {/* Table / Loading / Error */}
                {loadingWorkflows ? (
-                  <div className="flex h-64 items-center justify-center rounded-2xl bg-white shadow-sm border border-light-gray">
-                     <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
-                  </div>
+                  <LoadingState />
                ) : errorWorkflows ? (
                   <LoadError message={errorWorkflows} onRetry={fetchWorkflows} />
                ) : approverRows.length === 0 ? (
@@ -1088,9 +1085,7 @@ export default function CreditConfiguration() {
 
                {/* Table / Loading / Error */}
                {loadingPeriods ? (
-                  <div className="flex h-64 items-center justify-center rounded-2xl bg-white shadow-sm border border-light-gray">
-                     <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
-                  </div>
+                  <LoadingState />
                ) : errorPeriods ? (
                   <LoadError message={errorPeriods} onRetry={fetchPeriods} />
                ) : periods.length === 0 ? (

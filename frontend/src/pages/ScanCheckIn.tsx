@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import LoadingState from '../components/LoadingState';
 import { getToken } from '../services/auth.storage';
 import { getCheckInStatus, checkInEquipment } from '../services/booking';
-import { QrCode, CheckCircle, XCircle, Loader2, ArrowRight, AlertCircle, LogIn } from 'lucide-react';
+import { QrCode, CheckCircle, XCircle, ArrowRight, AlertCircle, LogIn } from 'lucide-react';
 import AuthLayout from '../components/layouts/AuthLayout';
 import { getApiErrorMessage, getApiCode } from '../utils/apiMessage';
 
@@ -181,10 +182,7 @@ export default function ScanCheckIn() {
 
          <div className="p-8">
             {checkInState === 'LOADING' && (
-               <div className="flex flex-col items-center justify-center py-12">
-                  <Loader2 className="animate-spin text-primary mb-4" size={40} />
-                  <p className="text-sm font-semibold text-secondary">{t('common.loading_details')}</p>
-               </div>
+               <LoadingState bare />
             )}
 
             {checkInState === 'NOT_AUTHENTICATED' && (

@@ -45,6 +45,7 @@ import RtpModal from './components/RtpModal';
 import { formatDate as formatLocalizedDate, formatDatetime } from '../../utils/dateUtils';
 import { apiErrorMessage, getApiErrorText, type ErrorText } from '../../utils/apiMessage';
 import LoadError from '../../components/LoadError';
+import LoadingState from '../../components/LoadingState';
 import { useErrorPopup } from '../../hooks/useErrorPopup';
 import { DOCUMENT_ACCEPT } from '../../utils/validationRules';
 
@@ -586,12 +587,7 @@ export default function SafetyComplianceReview() {
 
    if (loading) {
       return (
-         <div className="flex h-96 flex-col items-center justify-center gap-3">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
-            <p className="text-sm font-medium text-secondary">
-               {t('common.loading_details')}
-            </p>
-         </div>
+         <LoadingState />
       );
    }
 

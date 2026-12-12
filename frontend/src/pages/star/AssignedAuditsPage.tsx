@@ -13,6 +13,7 @@ import TablePagination from '../../components/equipment/tabs/shared/TablePaginat
 import { formatDate as formatLocalizedDate } from '../../utils/dateUtils';
 import { getApiErrorText, type ErrorText } from '../../utils/apiMessage';
 import LoadError from '../../components/LoadError';
+import LoadingState from '../../components/LoadingState';
 
 export const AssignedAuditsPage: React.FC = () => {
    const { t } = useTranslation();
@@ -21,6 +22,7 @@ export const AssignedAuditsPage: React.FC = () => {
    const [audits, setAudits] = useState<AssignedAuditItem[]>([]);
    const [loading, setLoading] = useState(true);
    const [error, setError] = useState<ErrorText | null>(null);
+   const [reloadKey, setReloadKey] = useState(0);
 
    // Filter States (Matching RFAC Monitoring Dashboard)
    const [searchQuery, setSearchQuery] = useState('');
@@ -32,6 +34,7 @@ export const AssignedAuditsPage: React.FC = () => {
 
    useEffect(() => {
       let isMounted = true;
+      setLoading(true);
       getMyAssignedAudits()
          .then((res) => {
             if (!isMounted) return;
@@ -50,7 +53,7 @@ export const AssignedAuditsPage: React.FC = () => {
       return () => {
          isMounted = false;
       };
-   }, []);
+   }, [reloadKey]);
 
    const formatDate = (dateStr?: string | null) => {
       if (!dateStr) return '—';
@@ -200,14 +203,9 @@ export const AssignedAuditsPage: React.FC = () => {
 
          {/* Content Area (Matching RFAC Monitoring Dashboard) */}
          {loading ? (
-            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center p-12 text-center min-h-[360px]">
-               <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
-               <p className="mt-4 text-sm text-secondary font-medium">
-                  {t('star.auditor.loading_assigned_labs', 'Loading assigned laboratories...')}
-               </p>
-            </div>
+            <LoadingState />
          ) : error ? (
-            <LoadError message={error} onRetry={() => window.location.reload()} />
+            <LoadError message={error} onRetry={() => setReloadKey((k) => k + 1)} />
          ) : audits.length === 0 ? (
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                <Building2 size={48} className="mb-2 opacity-40 text-primary" />

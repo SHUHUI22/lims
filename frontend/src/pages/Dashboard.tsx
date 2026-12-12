@@ -51,6 +51,7 @@ import {
 } from 'lucide-react';
 import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
+import LoadingState from '../components/LoadingState';
 
 const WEEKDAYS_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -455,9 +456,7 @@ const Dashboard = () => {
             </div>
 
             {loading ? (
-               <div className="flex-1 flex items-center justify-center rounded-2xl bg-white shadow-sm border border-light-gray">
-                  <div className="h-10 w-10 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
-               </div>
+               <LoadingState className="flex-1" />
             ) : (
                <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-6">
                   {/* Left Column: Line Charts */}
@@ -916,9 +915,7 @@ const Dashboard = () => {
          </div>
 
          {loading ? (
-            <div className="flex h-96 items-center justify-center rounded-2xl bg-white shadow-sm border border-light-gray">
-               <div className="h-10 w-10 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
-            </div>
+            <LoadingState />
          ) : error ? (
             <LoadError message={error} onRetry={() => setReloadKey((k) => k + 1)} />
          ) : (
@@ -995,7 +992,7 @@ const Dashboard = () => {
                            </div>
                         ) : (
                            <div className="flex flex-col items-center justify-center text-center h-full gap-3 py-2">
-                              <Calendar size={36} className="text-secondary opacity-40 animate-pulse" />
+                              <Calendar size={36} className="text-secondary opacity-40" />
                               <div>
                                  <p className="text-sm font-bold text-secondary">
                                     {t('dashboard.no_upcoming_sessions')}

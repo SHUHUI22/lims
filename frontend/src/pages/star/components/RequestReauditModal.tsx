@@ -1,10 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-   Building2,
-   RotateCcw,
-   AlertTriangle,
-} from 'lucide-react';
+import { RotateCcw, AlertTriangle } from 'lucide-react';
+import { LabInfoCard } from './LabInfoCard';
 
 interface RequestReauditModalProps {
    isOpen: boolean;
@@ -62,24 +59,12 @@ export const RequestReauditModal: React.FC<RequestReauditModalProps> = ({
 
             {/* Form */}
             <form onSubmit={handleSubmit} className="flex flex-col w-full flex-1 min-h-0 space-y-4">
-               {/* Laboratory & Cycle Context Card (matching SubmitVerificationModal) */}
-               <div className="rounded-2xl border border-light-gray bg-field/70 p-3.5 w-full">
-                  <div className="flex items-start gap-3">
-                     <div className="h-9 w-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
-                        <Building2 size={17} />
-                     </div>
-                     <div className="min-w-0 flex-1 space-y-0.5">
-                        <p className="text-sm font-bold text-primary truncate">
-                           {labName}
-                        </p>
-                        {(facultyName || departmentName || location) && (
-                           <p className="text-xs text-secondary leading-relaxed">
-                              {[facultyName, departmentName, location].filter(Boolean).join(' · ')}
-                           </p>
-                        )}
-                     </div>
-                  </div>
-               </div>
+               <LabInfoCard
+                  labName={labName}
+                  facultyName={facultyName}
+                  departmentName={departmentName}
+                  location={location}
+               />
 
                {/* Impact Warning Notice */}
                <div className="rounded-2xl border border-red/20 bg-light-red/40 p-3.5 flex items-start gap-2.5 text-xs leading-relaxed">

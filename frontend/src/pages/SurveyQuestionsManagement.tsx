@@ -25,6 +25,7 @@ import {
 import SurveyPreviewModal from '../components/SurveyPreviewModal';
 import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
+import LoadingState from '../components/LoadingState';
 import { useErrorPopup } from '../hooks/useErrorPopup';
 
 export default function SurveyQuestionsManagement() {
@@ -247,9 +248,7 @@ export default function SurveyQuestionsManagement() {
          </div>
 
          {loading ? (
-            <div className="flex h-64 items-center justify-center rounded-2xl bg-white shadow-sm border border-light-gray">
-               <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
-            </div>
+            <LoadingState />
          ) : error ? (
             <LoadError message={error} onRetry={loadQuestions} />
          ) : (

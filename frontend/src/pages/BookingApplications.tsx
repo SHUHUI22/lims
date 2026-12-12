@@ -11,6 +11,7 @@ import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
 import { Eye, Search, Trash2, ChevronDown, Inbox, Clock, ClipboardList } from 'lucide-react';
 import LoadError from '../components/LoadError';
+import LoadingState from '../components/LoadingState';
 import { useErrorPopup } from '../hooks/useErrorPopup';
 import { useSuccessPopup } from '../hooks/useSuccessPopup';
 
@@ -417,9 +418,7 @@ export default function BookingApplications() {
 
             {/* Table Content */}
             {loading ? (
-               <div className="flex h-64 items-center justify-center rounded-2xl bg-white shadow-sm border border-light-gray">
-                  <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
-               </div>
+               <LoadingState />
             ) : error ? (
                <LoadError message={error} onRetry={loadApplications} />
             ) : filteredBookings.length === 0 ? (

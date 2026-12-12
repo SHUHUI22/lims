@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { getProfile, updateProfile, type ProfileResponse } from '../services/profile.api';
 import { getUser, setAuthUser, type AuthRole } from '../services/auth.storage';
 import { useTranslation } from 'react-i18next';
+import LoadingState from '../components/LoadingState';
 import { getApiKey } from '../utils/apiMessage';
 
 const Profile = () => {
@@ -76,7 +77,7 @@ const Profile = () => {
    };
 
    if (loading) {
-      return <div className="rounded-2xl bg-white p-8 shadow-sm">{t('profile.loading')}</div>;
+      return <LoadingState />;
    }
 
    return (

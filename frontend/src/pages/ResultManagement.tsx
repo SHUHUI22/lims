@@ -47,6 +47,7 @@ import TablePagination from '../components/equipment/tabs/shared/TablePagination
 import { formatDate, formatDatetime } from '../utils/dateUtils';
 import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
+import LoadingState from '../components/LoadingState';
 import { useErrorPopup } from '../hooks/useErrorPopup';
 import { useSuccessPopup } from '../hooks/useSuccessPopup';
 import { DOCUMENT_ACCEPT } from '../utils/validationRules';
@@ -686,7 +687,7 @@ export default function ResultManagement() {
                                        type="button"
                                        onClick={() => setSearchParams({})}
                                        disabled={uploadLoading}
-                                       className="flex-1 py-3 border border-light-gray text-secondary hover:text-primary hover:bg-slate-50 font-bold rounded-xl text-sm transition cursor-pointer"
+                                       className="flex-1 py-3 border border-light-gray text-secondary hover:text-primary hover:bg-slate-50 font-bold rounded-xl text-sm transition cursor-pointer disabled:opacity-50"
                                     >
                                        {t('common.cancel')}
                                     </button>
@@ -1173,9 +1174,7 @@ export default function ResultManagement() {
 
                {/* Content Results */}
                {loading ? (
-                  <div className="flex h-64 items-center justify-center rounded-2xl bg-white shadow-sm border border-light-gray">
-                     <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
-                  </div>
+                  <LoadingState />
                ) : error ? (
                   <LoadError message={error} onRetry={loadData} />
                ) : filteredBookings.length === 0 ? (

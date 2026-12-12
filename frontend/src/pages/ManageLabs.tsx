@@ -22,6 +22,7 @@ import TablePagination from '../components/equipment/tabs/shared/TablePagination
 import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
 import InlineError from '../components/InlineError';
 import LoadError from '../components/LoadError';
+import LoadingState from '../components/LoadingState';
 
 type LabAdminListItem = {
    user_id: string;
@@ -507,10 +508,7 @@ function ManageLabs() {
 
          {/* Content Results: Loading, Error, Empty or Table (Booking Applications Table Style) */}
          {loading ? (
-            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-12 text-center min-h-[360px]">
-               <div className="h-8 w-8 animate-spin rounded-full border-3 border-primary border-t-transparent mb-3" />
-               <p className="text-sm font-semibold text-secondary">{t('lab.loading_labs')}</p>
-            </div>
+            <LoadingState />
          ) : loadError ? (
             <LoadError message={loadError} onRetry={() => setReloadKey((k) => k + 1)} />
          ) : labs.length === 0 ? (
@@ -850,7 +848,7 @@ function ManageLabs() {
                                      <div className="absolute z-20 mt-1.5 w-full bg-white rounded-xl border border-light-gray shadow-xl max-h-64 overflow-y-auto divide-y divide-light-gray animate-in fade-in duration-100">
                                         {searchLoading ? (
                                            <div className="p-4 text-center text-xs text-secondary font-medium">
-                                              {t('common.searching', 'Searching...')}
+                                              {t('common.searching')}
                                            </div>
                                         ) : searchError ? (
                                            <InlineError

@@ -64,6 +64,7 @@ import RequestReauditModal from './components/RequestReauditModal';
 import { formatDate as formatLocalizedDate, formatDatetime } from '../../utils/dateUtils';
 import { getApiErrorText, type ErrorText } from '../../utils/apiMessage';
 import LoadError from '../../components/LoadError';
+import LoadingState from '../../components/LoadingState';
 import { useErrorPopup } from '../../hooks/useErrorPopup';
 import { DOCUMENT_ACCEPT } from '../../utils/validationRules';
 
@@ -136,7 +137,7 @@ export default function StarLabMonitoringPage() {
 
    // Self-Audit inspection state
    const [selfAuditData, setSelfAuditData] = useState<SelfAuditOverviewResponse | null>(null);
-   const [selfAuditLoading, setSelfAuditLoading] = useState(false);
+   const [selfAuditLoading, setSelfAuditLoading] = useState(true);
    const [selfAuditSelectedElement, setSelfAuditSelectedElement] = useState<string>('ALL');
    const [selfAuditResponseFilter, setSelfAuditResponseFilter] = useState<'ALL' | 'DISCREPANCIES' | 'NO' | 'YES' | 'N/A'>('ALL');
    const [selfAuditSearchQuery, setSelfAuditSearchQuery] = useState('');
@@ -144,7 +145,7 @@ export default function StarLabMonitoringPage() {
 
    // Verification-Audit inspection state
    const [verificationAuditData, setVerificationAuditData] = useState<VerificationAuditOverviewResponse | null>(null);
-   const [verificationAuditLoading, setVerificationAuditLoading] = useState(false);
+   const [verificationAuditLoading, setVerificationAuditLoading] = useState(true);
    const [selfAuditError, setSelfAuditError] = useState<ErrorText | null>(null);
    const [verificationAuditError, setVerificationAuditError] = useState<ErrorText | null>(null);
    const [tabReloadKey, setTabReloadKey] = useState(0);
@@ -1267,12 +1268,7 @@ export default function StarLabMonitoringPage() {
 
    if (loading) {
       return (
-         <div className="flex h-96 flex-col items-center justify-center gap-3">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
-            <p className="text-sm font-medium text-secondary">
-               {t('common.loading_details')}
-            </p>
-         </div>
+         <LoadingState />
       );
    }
 
@@ -2288,12 +2284,7 @@ export default function StarLabMonitoringPage() {
          {/* TAB 2: 02. SELF-AUDIT (FULL INSPECTION PREVIEW) */}
          {activeTab === 'SELF_AUDIT' &&
             (selfAuditLoading ? (
-               <div className="flex h-64 flex-col items-center justify-center gap-3 bg-white rounded-2xl border border-light-gray p-8">
-                  <div className="h-8 w-8 animate-spin rounded-full border-3 border-primary border-t-transparent" />
-                  <p className="text-xs font-medium text-secondary">
-                     {t('common.loading_details')}
-                  </p>
-               </div>
+               <LoadingState />
             ) : selfAuditError ? (
                <LoadError message={selfAuditError} onRetry={() => setTabReloadKey((k) => k + 1)} />
             ) : activeSnapshot && activeSnapshot.reaudit_stage === 'SAFETY_COMPLIANCE' ? (
@@ -3020,12 +3011,7 @@ export default function StarLabMonitoringPage() {
          {/* TAB 4: AUDIT VERIFICATION */}
          {activeTab === 'VERIFICATION_AUDIT' &&
             (verificationAuditLoading ? (
-               <div className="flex h-64 flex-col items-center justify-center gap-3 bg-white rounded-2xl border border-light-gray p-8">
-                  <div className="h-8 w-8 animate-spin rounded-full border-3 border-primary border-t-transparent" />
-                  <p className="text-xs font-medium text-secondary">
-                     {t('common.loading_details')}
-                  </p>
-               </div>
+               <LoadingState />
             ) : verificationAuditError || selfAuditError ? (
                <LoadError message={(verificationAuditError || selfAuditError)!} onRetry={() => setTabReloadKey((k) => k + 1)} />
             ) : (

@@ -26,6 +26,7 @@ const ResetPassword = () => {
 
    const [successMessage, setSuccessMessage] = useState('');
    const [errorMessage, setErrorMessage] = useState('');
+   const [submitting, setSubmitting] = useState(false);
 
    const { token: pathToken } = useParams();
    const [searchParams] = useSearchParams();
@@ -87,6 +88,7 @@ const ResetPassword = () => {
       if (isFormInvalid) return;
 
       try {
+         setSubmitting(true);
          setErrorMessage('');
          setSuccessMessage('');
 
@@ -107,6 +109,8 @@ const ResetPassword = () => {
          }, 3000);
       } catch (err: any) {
          setErrorMessage(getApiKey(err, 'auth.invalid_or_expired_token'));
+      } finally {
+         setSubmitting(false);
       }
    };
 
@@ -192,13 +196,14 @@ const ResetPassword = () => {
                {/* Submit button */}
                <button
                   type="submit"
+                  disabled={submitting}
                   className="
                      w-full bg-primary text-white py-2 rounded-lg font-medium
                      hover:bg-selected transition-all duration-200
-                     active:scale-95 cursor-pointer
+                     active:scale-95 cursor-pointer disabled:opacity-50
                   "
                >
-                  {t('auth.reset_password')}
+                  {t('auth.reset_password')}{submitting && '...'}
                </button>
             </form>
 

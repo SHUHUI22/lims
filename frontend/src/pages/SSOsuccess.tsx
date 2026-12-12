@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
+import AuthLayout from '../components/layouts/AuthLayout';
+import LoadingState from '../components/LoadingState';
 import { decodeJwtPayload, setAuthSession, setAuthUser } from '../services/auth.storage';
 import { getProfile } from '../services/profile.api';
 
 const SsoSuccess = () => {
-   const { t } = useTranslation();
    const [searchParams] = useSearchParams();
 
    const navigate = useNavigate();
@@ -15,7 +15,11 @@ const SsoSuccess = () => {
       const pendingCheckInParam = searchParams.get('pending_check_in_equipment_id');
       console.log('[SsoSuccess] token exists:', !!token, 'pendingCheckInParam:', pendingCheckInParam);
 
-      if (!token) return;
+      // no token means the SSO hand-off failed: show the normal login error instead of waiting forever
+      if (!token) {
+         navigate('/login?error=sso_login_failed', { replace: true });
+         return;
+      }
 
       const finishLogin = async () => {
          // store token first so subsequent API calls include Authorization header
@@ -53,7 +57,11 @@ const SsoSuccess = () => {
       finishLogin();
    }, [navigate, searchParams]);
 
-   return <div>{t('auth.logging_in')}</div>;
+   return (
+      <AuthLayout>
+         <LoadingState bare />
+      </AuthLayout>
+   );
 };
 
 export default SsoSuccess;

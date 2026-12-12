@@ -10,11 +10,13 @@ const ForgotPassword = () => {
    const [email, setEmail] = useState('');
    const [successMessage, setSuccessMessage] = useState('');
    const [errorMessage, setErrorMessage] = useState('');
+   const [submitting, setSubmitting] = useState(false);
 
    const handleSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
 
       try {
+         setSubmitting(true);
          setSuccessMessage('');
          setErrorMessage('');
 
@@ -26,6 +28,8 @@ const ForgotPassword = () => {
          setEmail('');
       } catch (err: any) {
          setErrorMessage(getApiKey(err, 'auth.send_reset_link_failed'));
+      } finally {
+         setSubmitting(false);
       }
    };
 
@@ -66,9 +70,10 @@ const ForgotPassword = () => {
 
                <button
                   type="submit"
-                  className="w-full bg-primary text-white py-2 rounded-lg font-medium hover:bg-selected transition"
+                  disabled={submitting}
+                  className="w-full bg-primary text-white py-2 rounded-lg font-medium hover:bg-selected transition cursor-pointer disabled:opacity-50"
                >
-                  {t('auth.send_reset_link')}
+                  {t('auth.send_reset_link')}{submitting && '...'}
                </button>
             </form>
 

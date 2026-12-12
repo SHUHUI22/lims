@@ -41,6 +41,7 @@ import StarMonitoringDashboard from './StarMonitoringDashboard';
 import { formatDate as formatLocalizedDate } from '../../utils/dateUtils';
 import { getApiErrorText, type ErrorText } from '../../utils/apiMessage';
 import LoadError from '../../components/LoadError';
+import LoadingState from '../../components/LoadingState';
 import StarHubBanner from './components/StarHubBanner';
 import { useErrorPopup } from '../../hooks/useErrorPopup';
 
@@ -520,10 +521,7 @@ export default function StarHub() {
 
    if (loading) {
       return (
-         <div className="flex h-96 flex-col items-center justify-center gap-3">
-            <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-            <p className="text-sm font-medium text-secondary">{t('common.loading_details')}</p>
-         </div>
+         <LoadingState />
       );
    }
 

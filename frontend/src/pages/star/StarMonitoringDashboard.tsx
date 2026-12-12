@@ -20,6 +20,7 @@ import {
 import TablePagination from '../../components/equipment/tabs/shared/TablePagination';
 import { getApiErrorText, type ErrorText } from '../../utils/apiMessage';
 import LoadError from '../../components/LoadError';
+import LoadingState from '../../components/LoadingState';
 
 export default function StarMonitoringDashboard() {
    const { t } = useTranslation();
@@ -906,12 +907,7 @@ export default function StarMonitoringDashboard() {
 
          {/* Monitoring Data Table */}
          {loading ? (
-            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center p-12 text-center min-h-[360px]">
-               <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
-               <p className="mt-4 text-sm text-secondary font-medium">
-                  {t('common.loading_details')}
-               </p>
-            </div>
+            <LoadingState />
          ) : error ? (
             <LoadError message={error} onRetry={fetchOverview} />
          ) : filteredLabs.length === 0 ? (

@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
+import LoadingState from '../components/LoadingState';
 import { useErrorPopup } from '../hooks/useErrorPopup';
 import { useSuccessPopup } from '../hooks/useSuccessPopup';
 
@@ -344,9 +345,7 @@ export default function MyBookings() {
 
             {/* Content Results */}
             {loading ? (
-               <div className="flex h-64 items-center justify-center rounded-2xl bg-white shadow-sm border border-light-gray">
-                  <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
-               </div>
+               <LoadingState />
             ) : error ? (
                <LoadError message={error} onRetry={loadHistory} />
             ) : bookings.length === 0 ? (
@@ -449,7 +448,7 @@ export default function MyBookings() {
                                              onClick={() => setSelectedBooking(b)}
                                              disabled={actionLoading}
                                              title={t('common.view_details')}
-                                             className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center"
+                                             className="rounded-lg bg-light-gray p-2 text-primary transition hover:bg-secondary active:scale-95 cursor-pointer flex items-center justify-center disabled:opacity-50"
                                           >
                                              <Eye size={18} />
                                           </button>

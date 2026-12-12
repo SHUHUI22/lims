@@ -37,6 +37,7 @@ import BookingDetailsModal from '../components/BookingDetailsModal';
 import { getMockUmStaffList, type MockUmStaff } from '../services/mockUm';
 import { getApiErrorMessage, getApiErrorText, isServerUnavailable, type ErrorText } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
+import LoadingState from '../components/LoadingState';
 import InlineError from '../components/InlineError';
 import HiddenRequiredInput from '../components/HiddenRequiredInput';
 import { useErrorPopup } from '../hooks/useErrorPopup';
@@ -113,8 +114,6 @@ export default function CreditOverview() {
    const [supervisorEmail, setSupervisorEmail] = useState('');
    const [selectedSupervisor, setSelectedSupervisor] = useState<MockUmStaff | null>(null);
    const [supervisorSearchQuery, setSupervisorSearchQuery] = useState('');
-   const [supervisorSearchResults, setSupervisorSearchResults] = useState<MockUmStaff[]>([]);
-   const [isSearchingSupervisor] = useState(false);
    const [isSupervisorDropdownOpen, setIsSupervisorDropdownOpen] = useState(false);
    const supervisorDropdownRef = useRef<HTMLDivElement>(null);
    const [requestedAmount, setRequestedAmount] = useState('');
@@ -297,25 +296,16 @@ export default function CreditOverview() {
       };
    }, [isApplyPage, staffReloadKey]);
 
-   // Supervisor search from UM directory effect
-   useEffect(() => {
-      if (!isApplyPage) return;
-      const filtered = sortAndFilterStaff(
+   // Supervisor dropdown: always the staff list filtered by the search text and the "my faculty only" toggle
+   const supervisorSearchResults = isApplyPage
+      ? sortAndFilterStaff(
          allStaffList,
          supervisorSearchQuery,
          filterOwnFacultyOnly,
          profile?.faculty ?? undefined,
          profile?.department ?? undefined
-      );
-      setSupervisorSearchResults(filtered);
-   }, [
-      supervisorSearchQuery,
-      filterOwnFacultyOnly,
-      allStaffList,
-      profile?.faculty,
-      profile?.department,
-      isApplyPage,
-   ]);
+      )
+      : [];
 
    // Close supervisor dropdown when clicking outside
    useEffect(() => {
@@ -336,7 +326,6 @@ export default function CreditOverview() {
       setSupervisorName(staff.full_name);
       setSupervisorEmail(staff.email);
       setSupervisorSearchQuery('');
-      setSupervisorSearchResults([]);
       setIsSupervisorDropdownOpen(false);
    };
 
@@ -345,7 +334,6 @@ export default function CreditOverview() {
       setSupervisorName('');
       setSupervisorEmail('');
       setSupervisorSearchQuery('');
-      setSupervisorSearchResults(allStaffList);
       setIsSupervisorDropdownOpen(false);
    };
 
@@ -404,7 +392,6 @@ export default function CreditOverview() {
       setSupervisorEmail('');
       setSelectedSupervisor(null);
       setSupervisorSearchQuery('');
-      setSupervisorSearchResults(allStaffList);
       setIsSupervisorDropdownOpen(false);
       setRequestedAmount('');
       setJustification('');
@@ -420,7 +407,6 @@ export default function CreditOverview() {
    const handleCloseApplyPage = () => {
       setSelectedSupervisor(null);
       setSupervisorSearchQuery('');
-      setSupervisorSearchResults([]);
       setIsSupervisorDropdownOpen(false);
       setSearchParams({});
       window.scrollTo(0, 0);
@@ -891,9 +877,7 @@ export default function CreditOverview() {
    if (isApplyPage) {
       if (loadingRules) {
          return (
-            <div className="flex h-64 items-center justify-center bg-white rounded-2xl border border-light-gray shadow-sm">
-               <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
-            </div>
+            <LoadingState />
          );
       }
 
@@ -1192,12 +1176,7 @@ export default function CreditOverview() {
                                        onChange={(e) => {
                                           setSupervisorSearchQuery(e.target.value);
                                        }}
-                                       onFocus={() => {
-                                          if (supervisorSearchResults.length === 0 && allStaffList.length > 0) {
-                                             setSupervisorSearchResults(allStaffList);
-                                          }
-                                          setIsSupervisorDropdownOpen(true);
-                                       }}
+                                       onFocus={() => setIsSupervisorDropdownOpen(true)}
                                        placeholder={t(
                                           'common.search_supervisor_placeholder',
                                           'Search supervisor by name or email (e.g. Ahmad or ahmad@um.edu.my)...'
@@ -1206,11 +1185,6 @@ export default function CreditOverview() {
                                     />
                                     {/* only shown while no supervisor is chosen, so its value is always empty */}
                                     <HiddenRequiredInput value="" required={isStudent} />
-                                    {isSearchingSupervisor && (
-                                       <div className="absolute right-3.5 top-1/2 -translate-y-1/2">
-                                          <div className="h-4 w-4 animate-spin rounded-full border-2 border-light-gray border-t-primary" />
-                                       </div>
-                                    )}
                                  </div>
 
                                  {/* Filter to own faculty toggle checkbox */}
@@ -1268,11 +1242,11 @@ export default function CreditOverview() {
                                                 </span>
                                              </button>
                                           ))
-                                       ) : !isSearchingSupervisor ? (
+                                       ) : (
                                           <div className="p-4 text-center text-xs text-secondary font-medium">
                                              {t('common.no_matching_people_found', 'No matching people found')}
                                           </div>
-                                       ) : null}
+                                       )}
                                     </div>
                                  )}
                               </div>
@@ -1351,7 +1325,7 @@ export default function CreditOverview() {
                         type="button"
                         onClick={handleCloseApplyPage}
                         disabled={applyingCredit}
-                        className="flex-1 py-2.5 border border-light-gray text-secondary hover:text-primary hover:bg-slate-50 font-bold rounded-xl text-sm transition cursor-pointer"
+                        className="flex-1 py-2.5 border border-light-gray text-secondary hover:text-primary hover:bg-slate-50 font-bold rounded-xl text-sm transition cursor-pointer disabled:opacity-50"
                      >
                         {t('common.cancel')}
                      </button>
@@ -2091,18 +2065,7 @@ export default function CreditOverview() {
                   </div>
 
                   {loadingRules ? (
-                     <div className="space-y-4 animate-pulse">
-                        <div className="space-y-1.5">
-                           <div className="h-3 w-32 bg-slate-200 rounded" />
-                           <div className="h-2 w-full bg-slate-200 rounded-full" />
-                        </div>
-                        <div className="space-y-2">
-                           <div className="h-6 w-full bg-slate-100 rounded" />
-                           <div className="h-6 w-full bg-slate-100 rounded" />
-                           <div className="h-6 w-full bg-slate-100 rounded" />
-                        </div>
-                        <div className="h-9 w-full bg-slate-200 rounded-xl" />
-                     </div>
+                     <LoadingState bare />
                   ) : rulesError ? (
                      <InlineError message={rulesError} onRetry={fetchRules} />
                   ) : (

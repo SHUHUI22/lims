@@ -13,6 +13,7 @@ import { getUser } from '../services/auth.storage';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
 import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
+import LoadingState from '../components/LoadingState';
 import { useErrorPopup } from '../hooks/useErrorPopup';
 
 export default function EquipmentManagement() {
@@ -268,10 +269,7 @@ export default function EquipmentManagement() {
 
          {/* Content Results: Loading, Error, Empty or Table (Manage Labs Table Style) */}
          {loading ? (
-            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-12 text-center min-h-[360px]">
-               <div className="h-8 w-8 animate-spin rounded-full border-3 border-primary border-t-transparent mb-3" />
-               <p className="text-sm font-semibold text-secondary">{t('equipment.common.loading_equipment')}</p>
-            </div>
+            <LoadingState />
          ) : loadError ? (
             <LoadError message={loadError} onRetry={loadEquipment} />
          ) : filteredEquipmentRows.length === 0 ? (

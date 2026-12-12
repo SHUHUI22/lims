@@ -46,6 +46,7 @@ import SurveyReportView from '../components/reports/survey/SurveyReportView';
 import StarReportView from '../components/reports/star/StarReportView';
 import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
+import LoadingState from '../components/LoadingState';
 
 // Helper: Format Date to YYYY-MM-DD
 const formatDateInput = (d: Date) => {
@@ -705,7 +706,7 @@ export default function ReportsPage() {
                            type="button"
                            onClick={handleResetFilters}
                            disabled={reportLoading}
-                           className="inline-flex items-center justify-center rounded-xl border border-light-gray bg-white hover:bg-field px-4 py-2.5 text-xs font-bold text-primary transition active:scale-95 cursor-pointer"
+                           className="inline-flex items-center justify-center rounded-xl border border-light-gray bg-white hover:bg-field px-4 py-2.5 text-xs font-bold text-primary transition active:scale-95 cursor-pointer disabled:opacity-50"
                            title={t('common.reset_all_filters')}
                         >
                            <span>{t('common.reset')}</span>
@@ -781,7 +782,7 @@ export default function ReportsPage() {
                               type="button"
                               onClick={handleResetFilters}
                               disabled={reportLoading}
-                              className="inline-flex items-center justify-center rounded-xl border border-light-gray bg-white hover:bg-field px-3.5 py-2.5 text-xs font-bold text-primary transition active:scale-95 cursor-pointer"
+                              className="inline-flex items-center justify-center rounded-xl border border-light-gray bg-white hover:bg-field px-3.5 py-2.5 text-xs font-bold text-primary transition active:scale-95 cursor-pointer disabled:opacity-50"
                               title={t('common.reset_all_filters')}
                            >
                               <span>{t('common.reset')}</span>
@@ -806,10 +807,7 @@ export default function ReportsPage() {
 
          {/* Section 2: Report Content & Infographics */}
          {filtersError ? null : reportLoading ? (
-            <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center p-12 text-center min-h-[360px]">
-               <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
-               <p className="mt-4 text-sm text-secondary font-medium">{t('reports.common.generating_analytics')}</p>
-            </div>
+            <LoadingState />
          ) : reportLoadError ? (
             <LoadError message={reportLoadError} onRetry={() => void handleViewReport()} />
          ) : !hasActiveReport ? (

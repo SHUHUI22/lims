@@ -13,6 +13,7 @@ const LoginExternal = () => {
    const [password, setPassword] = useState('');
    const [showPassword, setShowPassword] = useState(false);
    const [errorMessage, setErrorMessage] = useState('');
+   const [submitting, setSubmitting] = useState(false);
    const navigate = useNavigate();
 
    useEffect(() => {
@@ -31,6 +32,7 @@ const LoginExternal = () => {
       e.preventDefault();
 
       try {
+         setSubmitting(true);
          setErrorMessage('');
 
          const res = await loginExternalUser({
@@ -49,6 +51,8 @@ const LoginExternal = () => {
          }
       } catch (err: any) {
          setErrorMessage(getApiKey(err, 'auth.login_failed'));
+      } finally {
+         setSubmitting(false);
       }
    };
 
@@ -113,9 +117,10 @@ const LoginExternal = () => {
 
                <button
                   type="submit"
-                  className="w-full bg-primary text-white py-2 rounded-lg font-medium hover:bg-selected transition-all duration-200 active:scale-95 cursor-pointer"
+                  disabled={submitting}
+                  className="w-full bg-primary text-white py-2 rounded-lg font-medium hover:bg-selected transition-all duration-200 active:scale-95 cursor-pointer disabled:opacity-50"
                >
-                  {t('auth.login')}
+                  {t('auth.login')}{submitting && '...'}
                </button>
             </form>
 

@@ -19,8 +19,8 @@ import {
    ChevronLeft,
    ChevronRight,
 } from 'lucide-react';
-import TabLoadingSpinner from './shared/TabLoadingSpinner';
-import TabError from './shared/TabError';
+import LoadingState from '../../LoadingState';
+import LoadError from '../../LoadError';
 import InlineError from '../../InlineError';
 import TablePagination from './shared/TablePagination';
 import ConfirmModal from '../../ConfirmModal';
@@ -414,8 +414,8 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
       return `${start.toLocaleDateString(calendarLocale, { month: 'short', day: 'numeric' }).toUpperCase()} – ${end.toLocaleDateString(calendarLocale, { month: 'short', day: 'numeric' }).toUpperCase()}`;
    };
 
-   if (loading) return <TabLoadingSpinner />;
-   if (error) return <TabError message={error} onRetry={() => void fetchHistory()} />;
+   if (loading) return <LoadingState />;
+   if (error) return <LoadError message={error} onRetry={() => void fetchHistory()} />;
 
    return (
       <div className="space-y-4">

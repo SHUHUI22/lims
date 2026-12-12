@@ -41,6 +41,7 @@ import { getUser } from '../../services/auth.storage';
 import { formatDate as formatLocalizedDate } from '../../utils/dateUtils';
 import { getApiErrorText, type ErrorText } from '../../utils/apiMessage';
 import LoadError from '../../components/LoadError';
+import LoadingState from '../../components/LoadingState';
 import { useErrorPopup } from '../../hooks/useErrorPopup';
 import StarSubmittedModal from './components/StarSubmittedModal';
 
@@ -695,12 +696,7 @@ export default function VerificationAuditPage() {
 
    if (loading) {
       return (
-         <div className="flex h-96 w-full flex-col items-center justify-center gap-3">
-            <Loader2 className="animate-spin text-teal" size={36} />
-            <p className="text-xs font-semibold text-secondary">
-               {t('star.verification.loading_verification', 'Loading verification workspace...')}
-            </p>
-         </div>
+         <LoadingState />
       );
    }
 
@@ -1325,9 +1321,9 @@ export default function VerificationAuditPage() {
             onConfirm={handleSubmit}
             isSubmitting={submitting}
             labName={lab?.lab_name || ''}
-            facultyName={lab?.faculty_name || ''}
-            departmentName={lab?.department_name || ''}
-            location={lab?.location || ''}
+            facultyName={lab?.faculty_name}
+            departmentName={lab?.department_name}
+            location={lab?.location}
             selfAuditStar={self_audit?.star_rating !== undefined ? Number(self_audit.star_rating) : 0}
             proposedStar={liveVerificationScoreCalc.star_rating}
             discrepancyCount={stats.discrepancies}

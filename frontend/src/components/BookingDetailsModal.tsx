@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
    FileText,
-   Loader2,
    Check,
    X,
    Microscope,
@@ -30,6 +29,7 @@ import { getUser } from '../services/auth.storage';
 import { resolveAssetUrl } from '../services/auth.api';
 import ImagePreviewModal from './ImagePreviewModal';
 import LoadError from './LoadError';
+import LoadingState from './LoadingState';
 
 export type BookingDetailsModalProps = {
    booking: BookingRow | null;
@@ -180,10 +180,7 @@ export default function BookingDetailsModal({
             {/* Scroll Area */}
             <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 thin-scrollbar">
                {loading && (
-                  <div className="flex flex-col items-center justify-center py-16 space-y-4">
-                     <Loader2 className="animate-spin text-primary" size={32} />
-                     <span className="text-sm font-semibold text-secondary">{t('common.loading') || 'Loading details...'}</span>
-                  </div>
+                  <LoadingState bare />
                )}
 
                {error && <LoadError message={error} bare />}

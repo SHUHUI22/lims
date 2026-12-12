@@ -23,6 +23,7 @@ import { getMockUmStaffList, type MockUmStaff } from '../services/mockUm';
 import { getProfile, type ProfileResponse } from '../services/profile.api';
 import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
+import LoadingState from '../components/LoadingState';
 import InlineError from '../components/InlineError';
 import HiddenRequiredInput from '../components/HiddenRequiredInput';
 import { STUDENT_AND_STAFF_ROLES } from '../config/navigation';
@@ -841,9 +842,7 @@ export default function BookEquipment() {
 
    if (loading) {
       return (
-         <div className="flex h-64 items-center justify-center rounded-2xl bg-white shadow-sm border border-light-gray">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
-         </div>
+         <LoadingState />
       );
    }
 

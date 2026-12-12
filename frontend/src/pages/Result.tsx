@@ -37,6 +37,7 @@ import TablePagination from '../components/equipment/tabs/shared/TablePagination
 import { formatDate, formatDatetime } from '../utils/dateUtils';
 import { getApiErrorMessage, getApiErrorText, type ErrorText } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
+import LoadingState from '../components/LoadingState';
 import { useErrorPopup } from '../hooks/useErrorPopup';
 import { useSuccessPopup } from '../hooks/useSuccessPopup';
 import HiddenRequiredInput from '../components/HiddenRequiredInput';
@@ -504,9 +505,7 @@ export default function Result() {
                         </h3>
 
                         {detailsLoading ? (
-                           <div className="flex flex-1 items-center justify-center py-12">
-                              <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
-                           </div>
+                           <LoadingState bare className="flex-1" />
                         ) : detailsError ? (
                            <LoadError
                               message={detailsError}
@@ -865,9 +864,7 @@ export default function Result() {
 
                {/* Questions */}
                {surveyQuestionsLoading ? (
-                  <div className="flex h-32 items-center justify-center">
-                     <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
-                  </div>
+                  <LoadingState bare />
                ) : (
                   <form onSubmit={handleSurveySubmit} className="space-y-6">
                      <div className="space-y-6">
@@ -949,7 +946,7 @@ export default function Result() {
                            type="button"
                            onClick={() => setSearchParams({})}
                            disabled={surveySubmitting}
-                           className="flex-1 py-2.5 border border-light-gray text-secondary hover:text-primary hover:bg-slate-50 font-bold rounded-xl text-sm transition cursor-pointer"
+                           className="flex-1 py-2.5 border border-light-gray text-secondary hover:text-primary hover:bg-slate-50 font-bold rounded-xl text-sm transition cursor-pointer disabled:opacity-50"
                         >
                            {t('common.cancel')}
                         </button>
@@ -1096,9 +1093,7 @@ export default function Result() {
             </div>
 
             {loading ? (
-               <div className="flex h-64 items-center justify-center rounded-2xl bg-white shadow-sm border border-light-gray">
-                  <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
-               </div>
+               <LoadingState />
             ) : error ? (
                <LoadError message={error} onRetry={loadBookings} />
             ) : bookings.length === 0 ? (

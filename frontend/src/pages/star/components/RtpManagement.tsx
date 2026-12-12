@@ -19,6 +19,7 @@ import TablePagination from '../../../components/equipment/tabs/shared/TablePagi
 import { formatDate } from '../../../utils/dateUtils';
 import { getApiErrorText, type ErrorText } from '../../../utils/apiMessage';
 import LoadError from '../../../components/LoadError';
+import LoadingState from '../../../components/LoadingState';
 
 interface RtpManagementProps {
    labId: string;
@@ -316,9 +317,7 @@ export default function RtpManagement({
 
          {/* Content Results */}
          {loading ? (
-            <div className="flex h-64 items-center justify-center rounded-2xl bg-white shadow-sm border border-light-gray">
-               <div className="h-8 w-8 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
-            </div>
+            <LoadingState />
          ) : filteredRtps.length === 0 ? (
             <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                <Inbox size={48} className="mb-2 opacity-40 text-primary" />

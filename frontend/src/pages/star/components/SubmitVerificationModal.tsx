@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { Building2, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 import ConfirmModal from '../../../components/ConfirmModal';
+import { LabInfoCard } from './LabInfoCard';
 
 interface SubmitVerificationModalProps {
    isOpen: boolean;
    onClose: () => void;
-   onConfirm: () => Promise<void>;
+   onConfirm: () => void;
    isSubmitting: boolean;
    labName: string;
    facultyName?: string;
@@ -42,37 +43,26 @@ export function SubmitVerificationModal({
             <div className="space-y-4 text-left py-1">
                <p className="text-center">{t('star.verification.confirm_submit_verification_question')}</p>
 
-               <hr className="mt-4 mb-3 border-light-gray shrink-0" />
+               <hr className="border-light-gray" />
 
                {/* Laboratory Info Section */}
                <div className="flex flex-col gap-2">
-                  <label className="text-sm font-semibold text-secondary">
+                  <p className="text-sm font-semibold text-secondary">
                      {t('star.common.lab_being_verified')}
-                  </label>
-                  <div className="rounded-2xl border border-light-gray bg-field/70 p-3.5">
-                     <div className="flex items-start gap-3">
-                        <div className="h-9 w-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
-                           <Building2 size={17} />
-                        </div>
-                        <div className="min-w-0 flex-1 space-y-0.5">
-                           <p className="text-sm font-bold text-primary truncate">
-                              {labName}
-                           </p>
-                           {(facultyName || departmentName || location) && (
-                              <p className="text-xs text-secondary leading-relaxed">
-                                 {[facultyName, departmentName, location].filter(Boolean).join(' · ')}
-                              </p>
-                           )}
-                        </div>
-                     </div>
-                  </div>
+                  </p>
+                  <LabInfoCard
+                     labName={labName}
+                     facultyName={facultyName}
+                     departmentName={departmentName}
+                     location={location}
+                  />
                </div>
 
                {/* Informational Metrics Summary */}
                <div className="flex flex-col gap-2">
-                  <label className="text-sm font-semibold text-secondary">
+                  <p className="text-sm font-semibold text-secondary">
                      {t('star.verification.audit_summary')}
-                  </label>
+                  </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                      {/* Self-Audit Rating */}
@@ -121,7 +111,7 @@ export function SubmitVerificationModal({
          }
          confirmLabel={t('star.verification.confirm_submit_verification_btn')}
          loading={isSubmitting}
-         onConfirm={() => void onConfirm()}
+         onConfirm={onConfirm}
          onCancel={onClose}
       />
    );

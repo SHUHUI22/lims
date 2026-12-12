@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronLeft, Edit, Trash2, Download, MapPin, ImageIcon, QrCode, Info, Calendar, Clock, Wrench, Sliders, AlertTriangle } from 'lucide-react';
 import ConfirmModal from '../components/ConfirmModal';
 import LoadError from '../components/LoadError';
+import LoadingState from '../components/LoadingState';
 import { useErrorPopup } from '../hooks/useErrorPopup';
 import ImagePreviewModal from '../components/ImagePreviewModal';
 import { resolveAssetUrl } from '../services/auth.api';
@@ -144,9 +145,7 @@ export default function EquipmentDetails() {
 
    if (loading) {
       return (
-         <div className="flex h-full items-center justify-center">
-            <div className="h-10 w-10 animate-spin rounded-full border-4 border-light-gray border-t-primary" />
-         </div>
+         <LoadingState />
       );
    }
 
