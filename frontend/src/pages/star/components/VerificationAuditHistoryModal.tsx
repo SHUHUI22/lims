@@ -1,5 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import DetailModal from '../../../components/DetailModal';
+import { ArchivedAttemptTabs } from './ArchivedAttemptTabs';
 import {
    Calculator,
    ChevronDown,
@@ -23,6 +25,7 @@ import { VerificationAuditTable } from './VerificationAuditTable';
 import { SelfAuditScoreModal } from './SelfAuditScoreModal';
 import RtpModal from './RtpModal';
 import { formatDatetime } from '../../../utils/dateUtils';
+import { COMPACT_FILTER_INPUT_CLASS, COMPACT_FILTER_SELECT_CLASS } from '../../../utils/formStyles';
 
 interface VerificationAuditHistoryModalProps {
    isOpen: boolean;
@@ -485,289 +488,248 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
          : calculatedVerificationScores.scores;
 
    return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-dropdown-fade-in">
-         <div className="w-full max-w-7xl max-h-[90vh] flex flex-col rounded-3xl bg-white shadow-2xl overflow-hidden border border-light-gray">
-            {/* Modal Header Banner */}
-            <div className="px-6 py-4 border-b border-light-gray bg-field flex items-center justify-between shrink-0">
-               <div className="flex items-center gap-2.5">
-                  <div className="h-7 w-7 rounded-lg bg-primary text-white flex items-center justify-center shadow-xs">
-                     <FileClock size={15} />
-                  </div>
-                  <div>
-                     <h2 className="text-lg font-bold text-primary">
-                        {t('star.verification.archived_findings_modal_title', 'Archived Verification Findings')}
-                     </h2>
-                  </div>
+      <>
+         <DetailModal
+            open={isOpen}
+            icon={FileClock}
+            title={t('star.verification.archived_findings_modal_title', 'Archived Verification Findings')}
+            toolbar={
+               <ArchivedAttemptTabs
+                  snapshots={historySnapshots}
+                  selected={selectedAttempt}
+                  onSelect={setSelectedAttempt}
+               />
+            }
+            onClose={onClose}
+         >
+            {!isVerificationConducted ? (
+               <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
+                  <Lock size={48} className="mb-2 opacity-40 text-primary" />
+                  <p className="text-lg font-bold text-secondary">
+                     {t('star.verification.not_started_title', 'Audit Verification not started')}
+                  </p>
+                  <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
+                     {t('star.verification.not_started_desc', 'This attempt was archived before reaching the Audit Verification stage.')}
+                  </p>
                </div>
-            </div>
-
-            {/* Dedicated Archived Attempts Tab Bar (Pinned at top) */}
-            {historySnapshots.length > 0 && (
-               <div className="px-6 py-2.5 bg-primary/5 border-b border-light-gray/80 flex items-center gap-3 shrink-0 overflow-x-auto">
-                  <span className="text-xs font-bold text-secondary tracking-wider shrink-0">
-                     {t('star.common.select_attempt', 'Archived Attempts')}:
-                  </span>
-                  <div className="flex items-center gap-1.5 bg-field p-1 rounded-xl border border-light-gray/60 shrink-0">
-                     {historySnapshots.map((snap) => (
-                        <button
-                           key={snap.history_id || snap.attempt}
-                           type="button"
-                           onClick={() => setSelectedAttempt(snap.attempt)}
-                           className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                              selectedAttempt === snap.attempt
-                                 ? 'bg-primary text-white shadow-xs'
-                                 : 'text-secondary hover:text-primary hover:bg-white/80'
-                           }`}
-                        >
-                           {t('star.common.attempt', 'Attempt')} {snap.attempt}
-                        </button>
-                     ))}
-                  </div>
-               </div>
-            )}
-
-            {/* Modal Content Scrollable Area */}
-            <div className="p-6 overflow-y-auto space-y-4 flex-1">
-               {!isVerificationConducted ? (
-                  <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
-                     <Lock size={48} className="mb-2 opacity-40 text-primary" />
-                     <p className="text-lg font-bold text-secondary">
-                        {t('star.verification.not_started_title', 'Audit Verification not started')}
-                     </p>
-                     <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
-                        {t('star.verification.not_started_desc', 'This attempt was archived before reaching the Audit Verification stage.')}
-                     </p>
-                  </div>
-               ) : (
-                  <>
-                     {/* Executive Unified Header for Snapshot (Exact Match to RFaC Tab 4) */}
-                     <div className="rounded-2xl border border-light-gray bg-white shadow-xs overflow-hidden">
-                        <div className="px-4 py-3 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-                           {/* Zone 1: Status & Outcome */}
-                           <div className="flex items-center gap-2.5 min-w-[220px]">
-                              <div
-                                 className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 border ${
-                                    isVerified
-                                       ? 'bg-light-green text-green border-green/20'
-                                       : isVerificationIncomplete
-                                          ? 'bg-light-orange text-orange border-orange/20'
-                                          : 'bg-light-red text-red border-red/20'
-                                 }`}
-                              >
-                                 {isVerified ? <UserCheck size={18} /> : isVerificationIncomplete ? <Clock size={18} /> : <ShieldAlert size={18} />}
-                              </div>
-                              <div>
-                                 <div className="flex items-center gap-1.5">
-                                    <span className="text-xs font-bold text-primary">
-                                       {isVerified
-                                          ? t('star.common.audit_verified', 'Audit Verified')
-                                          : isVerificationIncomplete
-                                             ? t('star.verification.incomplete_title', 'Audit Verification Incomplete')
-                                             : t('star.common.audit_verification_failed', 'Audit Verification Failed')}
-                                    </span>
-                                 </div>
-                                 <p className="text-xs text-secondary mt-0.5">
-                                    {submittedDateStr
-                                       ? `${isVerificationIncomplete ? `${t('star.common.archived_on', 'Archived on')}: ` : ''}${formatDatetime(submittedDateStr)}`
-                                       : '—'}
-                                 </p>
-                              </div>
+            ) : (
+               <>
+                  {/* Executive Unified Header for Snapshot (Exact Match to RFaC Tab 4) */}
+                  <div className="rounded-2xl border border-light-gray bg-white shadow-xs overflow-hidden">
+                     <div className="px-4 py-3 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                        {/* Zone 1: Status & Outcome */}
+                        <div className="flex items-center gap-2.5 min-w-[220px]">
+                           <div
+                              className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 border ${
+                                 isVerified
+                                    ? 'bg-light-green text-green border-green/20'
+                                    : isVerificationIncomplete
+                                       ? 'bg-light-orange text-orange border-orange/20'
+                                       : 'bg-light-red text-red border-red/20'
+                              }`}
+                           >
+                              {isVerified ? <UserCheck size={18} /> : isVerificationIncomplete ? <Clock size={18} /> : <ShieldAlert size={18} />}
                            </div>
-
-                     {/* Zone 2: Compliance Metrics Counter Badges */}
-                     <div className="flex flex-nowrap items-center h-9 gap-2 px-3 bg-field rounded-xl border border-light-gray/60 shrink-0">
-                        {/* Total Items */}
-                        <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
-                           <span className="text-secondary font-medium">{t('star.common.total', 'Total')}:</span>
-                           <span className="font-bold text-primary">
-                              {isVerificationIncomplete
-                                 ? t('star.common.items_answered_count', { answered: snapAnswered, total: snapTotal })
-                                 : `${snapTotal} ${t('star.common.items', 'Items')}`}
-                           </span>
-                        </div>
-
-                        <div className="h-3.5 w-px bg-light-gray/80" />
-
-                        {/* Yes Compliant */}
-                        <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
-                           <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
-                           <span className="font-medium text-secondary">{t('star.common.yes', 'Yes')}:</span>
-                           <span>{snapYes}</span>
-                        </div>
-
-                        {/* No */}
-                        <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-red text-red text-xs font-bold leading-none border border-red/20 whitespace-nowrap">
-                           <span className="w-1.5 h-1.5 rounded-full bg-red shrink-0" />
-                           <span className="font-medium text-secondary">{t('star.common.no', 'No')}:</span>
-                           <span>{snapNo}</span>
-                        </div>
-
-                        {/* N/A */}
-                        <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-white text-secondary text-xs font-bold leading-none border border-light-gray whitespace-nowrap">
-                           <span className="w-1.5 h-1.5 rounded-full bg-secondary/60 shrink-0" />
-                           <span className="font-medium text-secondary">{t('common.not_applicable', 'N/A')}:</span>
-                           <span className="text-primary">{snapNa}</span>
-                        </div>
-
-                        {/* Revised if any */}
-                        {snapDiscrepancies > 0 && (
-                           <>
-                              <div
-                                 className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-orange text-orange text-xs font-bold leading-none border border-orange/20 whitespace-nowrap"
-                                 title={t('star.common.revised_tooltip', "Auditor's answer differs from the lab's self-audit answer")}
-                              >
-                                 <span className="w-1.5 h-1.5 rounded-full bg-orange shrink-0" />
-                                 <span className="font-medium text-secondary">{t('star.common.revised', 'Revised')}:</span>
-                                 <span>{snapDiscrepancies}</span>
+                           <div>
+                              <div className="flex items-center gap-1.5">
+                                 <span className="text-xs font-bold text-primary">
+                                    {isVerified
+                                       ? t('star.common.audit_verified', 'Audit Verified')
+                                       : isVerificationIncomplete
+                                          ? t('star.verification.incomplete_title', 'Audit Verification Incomplete')
+                                          : t('star.common.audit_verification_failed', 'Audit Verification Failed')}
+                                 </span>
                               </div>
+                              <p className="text-xs text-secondary mt-0.5">
+                                 {submittedDateStr
+                                    ? `${isVerificationIncomplete ? `${t('star.common.archived_on', 'Archived on')}: ` : ''}${formatDatetime(submittedDateStr)}`
+                                    : '—'}
+                              </p>
+                           </div>
+                        </div>
+
+                  {/* Zone 2: Compliance Metrics Counter Badges */}
+                  <div className="flex flex-nowrap items-center h-9 gap-2 px-3 bg-field rounded-xl border border-light-gray/60 shrink-0">
+                     {/* Total Items */}
+                     <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
+                        <span className="text-secondary font-medium">{t('star.common.total', 'Total')}:</span>
+                        <span className="font-bold text-primary">
+                           {isVerificationIncomplete
+                              ? t('star.common.items_answered_count', { answered: snapAnswered, total: snapTotal })
+                              : `${snapTotal} ${t('star.common.items', 'Items')}`}
+                        </span>
+                     </div>
+
+                     <div className="h-3.5 w-px bg-light-gray/80" />
+
+                     {/* Yes Compliant */}
+                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
+                        <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
+                        <span className="font-medium text-secondary">{t('star.common.yes', 'Yes')}:</span>
+                        <span>{snapYes}</span>
+                     </div>
+
+                     {/* No */}
+                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-red text-red text-xs font-bold leading-none border border-red/20 whitespace-nowrap">
+                        <span className="w-1.5 h-1.5 rounded-full bg-red shrink-0" />
+                        <span className="font-medium text-secondary">{t('star.common.no', 'No')}:</span>
+                        <span>{snapNo}</span>
+                     </div>
+
+                     {/* N/A */}
+                     <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-white text-secondary text-xs font-bold leading-none border border-light-gray whitespace-nowrap">
+                        <span className="w-1.5 h-1.5 rounded-full bg-secondary/60 shrink-0" />
+                        <span className="font-medium text-secondary">{t('common.not_applicable', 'N/A')}:</span>
+                        <span className="text-primary">{snapNa}</span>
+                     </div>
+
+                     {/* Revised if any */}
+                     {snapDiscrepancies > 0 && (
+                        <>
+                           <div
+                              className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-orange text-orange text-xs font-bold leading-none border border-orange/20 whitespace-nowrap"
+                              title={t('star.common.revised_tooltip', "Auditor's answer differs from the lab's self-audit answer")}
+                           >
+                              <span className="w-1.5 h-1.5 rounded-full bg-orange shrink-0" />
+                              <span className="font-medium text-secondary">{t('star.common.revised', 'Revised')}:</span>
+                              <span>{snapDiscrepancies}</span>
+                           </div>
+                        </>
+                     )}
+                  </div>
+
+                  {/* Zone 3: Auditor-Verified Rating & Rating Breakdown Button */}
+                  <div className="flex items-center gap-2 shrink-0">
+                     <div className="flex items-center gap-1.5 h-9 px-3 rounded-xl bg-gradient-to-r from-amber-50 to-yellow/10 border border-yellow/40 text-xs font-bold shrink-0">
+                        <span className="text-secondary font-medium text-[11px]">
+                           {t('star.common.auditor_verified_rating', 'Auditor-Verified Rating')}:
+                        </span>
+                        {isVerificationIncomplete ? (
+                           <span className="text-secondary font-extrabold text-xs">—</span>
+                        ) : (
+                           <>
+                              <Star size={13} className="text-yellow fill-yellow shrink-0" />
+                              <span className="text-amber-950 font-extrabold text-xs">
+                                 {starRating.toFixed(2)}
+                              </span>
                            </>
                         )}
                      </div>
 
-                     {/* Zone 3: Auditor-Verified Rating & Rating Breakdown Button */}
-                     <div className="flex items-center gap-2 shrink-0">
-                        <div className="flex items-center gap-1.5 h-9 px-3 rounded-xl bg-gradient-to-r from-amber-50 to-yellow/10 border border-yellow/40 text-xs font-bold shrink-0">
-                           <span className="text-secondary font-medium text-[11px]">
-                              {t('star.common.auditor_verified_rating', 'Auditor-Verified Rating')}:
-                           </span>
-                           {isVerificationIncomplete ? (
-                              <span className="text-secondary font-extrabold text-xs">—</span>
-                           ) : (
-                              <>
-                                 <Star size={13} className="text-yellow fill-yellow shrink-0" />
-                                 <span className="text-amber-950 font-extrabold text-xs">
-                                    {starRating.toFixed(2)}
-                                 </span>
-                              </>
-                           )}
-                        </div>
-
-                        {!isVerificationIncomplete && (
-                           <button
-                              type="button"
-                              onClick={() => setIsScoreModalOpen(true)}
-                              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-primary hover:bg-selected text-white text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
-                           >
-                              <Calculator size={13} />
-                              <span>{t('star.common.rating_breakdown', 'Rating Breakdown')}</span>
-                           </button>
-                        )}
-                     </div>
-                  </div>
-
-               </div>
-
-               {/* Filter Options Toolbar (Matching RFaC Tab 4) */}
-               <div className="bg-white p-4 rounded-2xl shadow-xs border border-light-gray flex flex-wrap items-center gap-3 w-full">
-                  {/* Search Input */}
-                  <div className="relative min-w-[240px] flex-[1.5] flex">
-                     <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-secondary pointer-events-none">
-                        <Search size={16} />
-                     </span>
-                     <input
-                        type="text"
-                        placeholder={t('star.monitoring.search_verification_findings_placeholder')}
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full rounded-xl border border-light-gray bg-white pl-9 pr-4 py-2 text-primary text-xs focus:border-primary focus:outline-none transition"
-                     />
-                     {searchQuery && (
+                     {!isVerificationIncomplete && (
                         <button
                            type="button"
-                           onClick={() => setSearchQuery('')}
-                           className="absolute inset-y-0 right-3 flex items-center text-secondary hover:text-primary cursor-pointer"
+                           onClick={() => setIsScoreModalOpen(true)}
+                           className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-primary hover:bg-selected text-white text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
                         >
-                           <X size={14} />
+                           <Calculator size={13} />
+                           <span>{t('star.common.rating_breakdown', 'Rating Breakdown')}</span>
                         </button>
                      )}
                   </div>
+               </div>
 
-                  {/* Element Filter */}
-                  <div className="relative flex-1 min-w-[200px] flex">
-                     <select
-                        value={selectedElement}
-                        onChange={(e) => setSelectedElement(e.target.value)}
-                        className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
-                     >
-                        <option value="ALL">{t('star.common.all_10_elements', 'All 10 Elements')}</option>
-                        {elements.map((el: any) => (
-                           <option key={el.element_id} value={el.element_code || el.element_id}>
-                              {el.element_code}: {el.element_name} ({Number(el.weightage) * 100}%)
-                           </option>
-                        ))}
-                     </select>
-                     <span className="absolute inset-y-0 right-3 flex items-center text-secondary pointer-events-none">
-                        <ChevronDown size={14} />
-                     </span>
-                  </div>
+            </div>
 
-                  {/* Response Filter */}
-                  <div className="relative flex-1 min-w-[140px] flex">
-                     <select
-                        value={responseFilter}
-                        onChange={(e) => setResponseFilter(e.target.value as any)}
-                        className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
-                     >
-                        <option value="ALL">{t('star.common.all_responses', 'All Responses')}</option>
-                        <option value="DISCREPANCIES">{t('star.common.revised', 'Revised')} ({snapDiscrepancies})</option>
-                        <option value="NO">{t('star.common.no', 'No')} ({snapNo})</option>
-                        <option value="YES">{t('star.common.yes', 'Yes')} ({snapYes})</option>
-                        <option value="N/A">{t('common.not_applicable', 'N/A')} ({snapNa})</option>
-                     </select>
-                     <span className="absolute inset-y-0 right-3 flex items-center text-secondary pointer-events-none">
-                        <ChevronDown size={14} />
-                     </span>
-                  </div>
-
-                  {/* Clear Filter */}
-                  {(selectedElement !== 'ALL' || responseFilter !== 'ALL' || searchQuery !== '') && (
+            {/* Filter Options Toolbar (Matching RFaC Tab 4) */}
+            <div className="bg-white p-4 rounded-2xl shadow-xs border border-light-gray flex flex-wrap items-center gap-3 w-full">
+               {/* Search Input */}
+               <div className="relative min-w-[240px] flex-[1.5] flex">
+                  <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-secondary pointer-events-none">
+                     <Search size={16} />
+                  </span>
+                  <input
+                     type="text"
+                     placeholder={t('star.monitoring.search_verification_findings_placeholder')}
+                     value={searchQuery}
+                     onChange={(e) => setSearchQuery(e.target.value)}
+                     className={COMPACT_FILTER_INPUT_CLASS}
+                  />
+                  {searchQuery && (
                      <button
                         type="button"
-                        onClick={() => {
-                           setSelectedElement('ALL');
-                           setResponseFilter('ALL');
-                           setSearchQuery('');
-                        }}
-                        className="bg-primary hover:bg-selected text-white px-3.5 py-2 rounded-xl font-bold text-xs shadow-xs transition active:scale-95 cursor-pointer shrink-0">
-                        {t('common.reset', 'Reset')}
+                        onClick={() => setSearchQuery('')}
+                        className="absolute inset-y-0 right-3 flex items-center text-secondary hover:text-primary cursor-pointer"
+                     >
+                        <X size={14} />
                      </button>
                   )}
                </div>
 
-               {/* Verification Table */}
-               {filteredItems.length === 0 ? (
-                  <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
-                     <Inbox size={48} className="mb-2 opacity-40 text-primary" />
-                     <p className="text-lg font-bold text-secondary">
-                        {t('star.common.no_checklist_items_match', 'No checklist items match the filter criteria.')}
-                     </p>
-                     <p className="text-sm font-medium text-secondary mt-1">
-                        {t('common.try_clearing_filters', 'Try clearing filters or changing your search term.')}
-                     </p>
-                  </div>
-               ) : (
-                  <VerificationAuditTable
-                     items={filteredItems}
-                     responses={verifRespMap}
-                     readOnly={true}
-                     onViewRtp={(rtp) => setSelectedRtp(rtp)}
-                  />
+               {/* Element Filter */}
+               <div className="relative flex-1 min-w-[200px] flex">
+                  <select
+                     value={selectedElement}
+                     onChange={(e) => setSelectedElement(e.target.value)}
+                     className={COMPACT_FILTER_SELECT_CLASS}
+                  >
+                     <option value="ALL">{t('star.common.all_10_elements', 'All 10 Elements')}</option>
+                     {elements.map((el: any) => (
+                        <option key={el.element_id} value={el.element_code || el.element_id}>
+                           {el.element_code}: {el.element_name} ({Number(el.weightage) * 100}%)
+                        </option>
+                     ))}
+                  </select>
+                  <span className="absolute inset-y-0 right-3 flex items-center text-secondary pointer-events-none">
+                     <ChevronDown size={14} />
+                  </span>
+               </div>
+
+               {/* Response Filter */}
+               <div className="relative flex-1 min-w-[140px] flex">
+                  <select
+                     value={responseFilter}
+                     onChange={(e) => setResponseFilter(e.target.value as any)}
+                     className={COMPACT_FILTER_SELECT_CLASS}
+                  >
+                     <option value="ALL">{t('star.common.all_responses', 'All Responses')}</option>
+                     <option value="DISCREPANCIES">{t('star.common.revised', 'Revised')} ({snapDiscrepancies})</option>
+                     <option value="NO">{t('star.common.no', 'No')} ({snapNo})</option>
+                     <option value="YES">{t('star.common.yes', 'Yes')} ({snapYes})</option>
+                     <option value="N/A">{t('common.not_applicable', 'N/A')} ({snapNa})</option>
+                  </select>
+                  <span className="absolute inset-y-0 right-3 flex items-center text-secondary pointer-events-none">
+                     <ChevronDown size={14} />
+                  </span>
+               </div>
+
+               {/* Clear Filter */}
+               {(selectedElement !== 'ALL' || responseFilter !== 'ALL' || searchQuery !== '') && (
+                  <button
+                     type="button"
+                     onClick={() => {
+                        setSelectedElement('ALL');
+                        setResponseFilter('ALL');
+                        setSearchQuery('');
+                     }}
+                     className="bg-primary hover:bg-selected text-white px-3.5 py-2 rounded-xl font-bold text-xs shadow-xs transition active:scale-95 cursor-pointer shrink-0">
+                     {t('common.reset', 'Reset')}
+                  </button>
                )}
-            </>
-         )}
             </div>
 
-            {/* Modal Footer */}
-            <div className="px-6 py-4 border-t border-light-gray bg-field flex items-center justify-end shrink-0">
-               <button
-                  type="button"
-                  onClick={onClose}
-                  className="rounded-xl bg-primary hover:bg-selected px-5 py-2 text-sm font-bold text-white transition cursor-pointer shadow-sm active:scale-95"
-               >
-                  <span>{t('common.close', 'Close')}</span>
-               </button>
-            </div>
-         </div>
+            {/* Verification Table */}
+            {filteredItems.length === 0 ? (
+               <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
+                  <Inbox size={48} className="mb-2 opacity-40 text-primary" />
+                  <p className="text-lg font-bold text-secondary">
+                     {t('star.common.no_checklist_items_match', 'No checklist items match the filter criteria.')}
+                  </p>
+                  <p className="text-sm font-medium text-secondary mt-1">
+                     {t('common.try_clearing_filters', 'Try clearing filters or changing your search term.')}
+                  </p>
+               </div>
+            ) : (
+               <VerificationAuditTable
+                  items={filteredItems}
+                  responses={verifRespMap}
+                  readOnly={true}
+                  onViewRtp={(rtp) => setSelectedRtp(rtp)}
+               />
+            )}
+         </>
+      )}
+         </DetailModal>
 
          {/* Score Modal for Auditor-Verified Rating */}
          {isScoreModalOpen && (
@@ -799,7 +761,7 @@ export const VerificationAuditHistoryModal: React.FC<VerificationAuditHistoryMod
                readOnly={true}
             />
          )}
-      </div>
+      </>
    );
 };
 

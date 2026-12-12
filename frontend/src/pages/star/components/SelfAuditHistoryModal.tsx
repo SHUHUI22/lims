@@ -1,5 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import DetailModal from '../../../components/DetailModal';
+import { ArchivedAttemptTabs } from './ArchivedAttemptTabs';
 import {
    Calculator,
    ChevronDown,
@@ -23,6 +25,7 @@ import { VerificationAuditTable } from './VerificationAuditTable';
 import { SelfAuditScoreModal } from './SelfAuditScoreModal';
 import RtpModal from './RtpModal';
 import { formatDatetime } from '../../../utils/dateUtils';
+import { COMPACT_FILTER_INPUT_CLASS, COMPACT_FILTER_SELECT_CLASS } from '../../../utils/formStyles';
 
 interface SelfAuditHistoryModalProps {
    isOpen: boolean;
@@ -611,273 +614,232 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
    if (!isOpen || !activeSnapshot) return null;
 
    return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-dropdown-fade-in">
-         <div className="w-full max-w-7xl max-h-[90vh] flex flex-col rounded-3xl bg-white shadow-2xl overflow-hidden border border-light-gray">
-            {/* Modal Header Banner */}
-            <div className="px-6 py-4 border-b border-light-gray bg-field flex items-center justify-between shrink-0">
-               <div className="flex items-center gap-2.5">
-                  <div className="h-7 w-7 rounded-lg bg-primary text-white flex items-center justify-center shadow-xs">
-                     <FileClock size={15} />
-                  </div>
-                  <div>
-                     <h2 className="text-lg font-bold text-primary">
-                        {t('star.self_audit.archived_attempt_modal_title', 'Archived Self-Audit Attempt')}
-                     </h2>
-                  </div>
+      <>
+         <DetailModal
+            open={isOpen}
+            icon={FileClock}
+            title={t('star.self_audit.archived_attempt_modal_title', 'Archived Self-Audit Attempt')}
+            toolbar={
+               <ArchivedAttemptTabs
+                  snapshots={historySnapshots}
+                  selected={selectedAttempt}
+                  onSelect={setSelectedAttempt}
+               />
+            }
+            onClose={onClose}
+         >
+            {activeSnapshot?.reaudit_stage === 'SAFETY_COMPLIANCE' ? (
+               <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
+                  <Lock size={48} className="mb-2 opacity-40 text-primary" />
+                  <p className="text-lg font-bold text-secondary">
+                     {t('star.self_audit.not_started_title', 'Self-Audit not started')}
+                  </p>
+                  <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
+                     {t('star.self_audit.not_started_desc', 'This attempt was archived before reaching the Self-Audit stage.')}
+                  </p>
                </div>
-            </div>
-
-            {/* Dedicated Archived Attempts Tab Bar */}
-            {historySnapshots.length > 0 && (
-               <div className="px-6 py-2.5 bg-primary/5 border-b border-light-gray/80 flex items-center gap-3 shrink-0 overflow-x-auto">
-                  <span className="text-xs font-bold text-secondary tracking-wider shrink-0">
-                     {t('star.common.select_attempt', 'Archived Attempts')}:
-                  </span>
-                  <div className="flex items-center gap-1.5 bg-field p-1 rounded-xl border border-light-gray/60 shrink-0">
-                     {historySnapshots.map((snap) => (
-                        <button
-                           key={snap.history_id || snap.attempt}
-                           type="button"
-                           onClick={() => setSelectedAttempt(snap.attempt)}
-                           className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                              selectedAttempt === snap.attempt
-                                 ? 'bg-primary text-white shadow-xs'
-                                 : 'text-secondary hover:text-primary hover:bg-white/80'
-                           }`}
-                        >
-                           {t('star.common.attempt', 'Attempt')} {snap.attempt}
-                        </button>
-                     ))}
-                  </div>
-               </div>
-            )}
-
-            {/* Modal Content Scrollable Area */}
-            <div className="p-6 overflow-y-auto space-y-4 flex-1">
-               {activeSnapshot?.reaudit_stage === 'SAFETY_COMPLIANCE' ? (
-                  <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
-                     <Lock size={48} className="mb-2 opacity-40 text-primary" />
-                     <p className="text-lg font-bold text-secondary">
-                        {t('star.self_audit.not_started_title', 'Self-Audit not started')}
-                     </p>
-                     <p className="text-sm font-medium text-secondary mt-1 max-w-2xl">
-                        {t('star.self_audit.not_started_desc', 'This attempt was archived before reaching the Self-Audit stage.')}
-                     </p>
-                  </div>
-               ) : (
-                  <>
-                     {/* Executive Metric Banner */}
-                     <div className="rounded-2xl border border-light-gray bg-white px-4 py-3 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-                        {/* Zone 1: Status & Submission Date */}
-                        <div className="flex items-center gap-2.5 min-w-[220px]">
-                           <div className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 border ${
-                              !isSnapshotSaSubmitted ? 'bg-light-orange text-orange border-orange/20' : 'bg-light-green text-green border-green/20'
-                           }`}>
-                              {!isSnapshotSaSubmitted ? <Clock size={18} className="stroke-[2.2]" /> : <FileCheck size={18} className="stroke-[2.2]" />}
-                           </div>
-                           <div>
-                              <div className="flex items-center gap-2">
-                                 <span className="text-xs font-bold text-primary">
-                                    {!isSnapshotSaSubmitted ? t('star.self_audit.incomplete_title', 'Self-Audit Incomplete') : t('star.self_audit.submitted_title', 'Self-Audit Submitted')}
-                                 </span>
-                              </div>
-                              <p className="text-xs text-secondary mt-0.5">
-                                 {submittedDateStr
-                                    ? `${!isSnapshotSaSubmitted ? `${t('star.common.archived_on', 'Archived on')}: ` : ''}${formatDatetime(submittedDateStr)}`
-                                    : '—'}
-                              </p>
-                           </div>
+            ) : (
+               <>
+                  {/* Executive Metric Banner */}
+                  <div className="rounded-2xl border border-light-gray bg-white px-4 py-3 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                     {/* Zone 1: Status & Submission Date */}
+                     <div className="flex items-center gap-2.5 min-w-[220px]">
+                        <div className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 border ${
+                           !isSnapshotSaSubmitted ? 'bg-light-orange text-orange border-orange/20' : 'bg-light-green text-green border-green/20'
+                        }`}>
+                           {!isSnapshotSaSubmitted ? <Clock size={18} className="stroke-[2.2]" /> : <FileCheck size={18} className="stroke-[2.2]" />}
                         </div>
-
-                        {/* Zone 2: Compliance Metrics Counter Badges */}
-                        <div className="flex flex-nowrap items-center h-9 gap-2 px-3 bg-field rounded-xl border border-light-gray/60 shrink-0">
-                           {/* Total Items */}
-                           <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
-                              <span className="text-secondary font-medium">{t('star.common.total', 'Total')}:</span>
-                              <span className="font-bold text-primary">
-                                 {!isSnapshotSaSubmitted
-                                    ? t('star.common.items_answered_count', { answered: labStats.answered, total: labStats.total })
-                                    : `${labStats.total} ${t('star.common.items', 'Items')}`}
+                        <div>
+                           <div className="flex items-center gap-2">
+                              <span className="text-xs font-bold text-primary">
+                                 {!isSnapshotSaSubmitted ? t('star.self_audit.incomplete_title', 'Self-Audit Incomplete') : t('star.self_audit.submitted_title', 'Self-Audit Submitted')}
                               </span>
                            </div>
-
-                           <div className="h-3.5 w-px bg-light-gray/80" />
-
-                           {/* Yes */}
-                           <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
-                              <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
-                              <span className="font-medium text-secondary">{t('star.common.yes', 'Yes')}:</span>
-                              <span>{labStats.yes}</span>
-                           </div>
-
-                           {/* No */}
-                           <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-red text-red text-xs font-bold leading-none border border-red/20 whitespace-nowrap">
-                              <span className="w-1.5 h-1.5 rounded-full bg-red shrink-0" />
-                              <span className="font-medium text-secondary">{t('star.common.no', 'No')}:</span>
-                              <span>{labStats.no}</span>
-                           </div>
-
-                           {/* N/A */}
-                           <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-white text-secondary text-xs font-bold leading-none border border-light-gray whitespace-nowrap">
-                              <span className="w-1.5 h-1.5 rounded-full bg-secondary/60 shrink-0" />
-                              <span className="font-medium text-secondary">{t('common.not_applicable', 'N/A')}:</span>
-                              <span className="text-primary">{labStats.na}</span>
-                           </div>
-                        </div>
-
-                        {/* Zone 3: Self-Audit Rating & Score Breakdown Button */}
-                        <div className="flex items-center gap-2 shrink-0">
-                           <div className="flex items-center gap-1.5 h-9 px-3 rounded-xl bg-gradient-to-r from-amber-50 to-yellow/10 border border-yellow/40 text-xs font-bold shrink-0">
-                              <span className="text-secondary font-medium text-[11px]">{t('star.common.self_audit_rating', 'Self-Audit Rating')}:</span>
-                              {!isSnapshotSaSubmitted ? (
-                                 <span className="text-secondary font-extrabold text-xs">—</span>
-                              ) : (
-                                 <>
-                                    <Star size={13} className="text-yellow fill-yellow shrink-0" />
-                                    <span className="text-amber-950 font-extrabold text-xs">
-                                       {calculatedSelfAuditScores.star_rating.toFixed(2)}
-                                    </span>
-                                 </>
-                              )}
-                           </div>
-
-                           {isSnapshotSaSubmitted && (
-                              <button
-                                 type="button"
-                                 onClick={() => setIsScoreModalOpen(true)}
-                                 className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-primary hover:bg-selected text-white text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
-                              >
-                                 <Calculator size={13} />
-                                 <span>{t('star.common.rating_breakdown', 'Rating Breakdown')}</span>
-                              </button>
-                           )}
+                           <p className="text-xs text-secondary mt-0.5">
+                              {submittedDateStr
+                                 ? `${!isSnapshotSaSubmitted ? `${t('star.common.archived_on', 'Archived on')}: ` : ''}${formatDatetime(submittedDateStr)}`
+                                 : '—'}
+                           </p>
                         </div>
                      </div>
 
-               {/* Filter Toolbar */}
-               <div className="bg-white p-3.5 rounded-2xl shadow-xs border border-light-gray flex flex-wrap items-center gap-3 w-full">
-                  {/* Search Input */}
-                  <div className="relative min-w-[200px] flex-[1.5] flex">
-                     <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-secondary pointer-events-none">
-                        <Search size={15} />
-                     </span>
-                     <input
-                        type="text"
-                        placeholder={t('star.common.search_checklist_placeholder', 'Search checklist items, clauses...')}
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full rounded-xl border border-light-gray bg-white pl-9 pr-4 py-1.5 text-primary text-xs focus:border-primary focus:outline-none transition"
-                     />
-                     {searchQuery && (
-                        <button
-                           type="button"
-                           onClick={() => setSearchQuery('')}
-                           className="absolute inset-y-0 right-3 flex items-center text-secondary hover:text-primary cursor-pointer"
-                        >
-                           <X size={14} />
-                        </button>
-                     )}
+                     {/* Zone 2: Compliance Metrics Counter Badges */}
+                     <div className="flex flex-nowrap items-center h-9 gap-2 px-3 bg-field rounded-xl border border-light-gray/60 shrink-0">
+                        {/* Total Items */}
+                        <div className="h-6 flex items-center gap-1.5 px-2 text-xs leading-none">
+                           <span className="text-secondary font-medium">{t('star.common.total', 'Total')}:</span>
+                           <span className="font-bold text-primary">
+                              {!isSnapshotSaSubmitted
+                                 ? t('star.common.items_answered_count', { answered: labStats.answered, total: labStats.total })
+                                 : `${labStats.total} ${t('star.common.items', 'Items')}`}
+                           </span>
+                        </div>
+
+                        <div className="h-3.5 w-px bg-light-gray/80" />
+
+                        {/* Yes */}
+                        <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-green text-green text-xs font-bold leading-none border border-green/20 whitespace-nowrap">
+                           <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
+                           <span className="font-medium text-secondary">{t('star.common.yes', 'Yes')}:</span>
+                           <span>{labStats.yes}</span>
+                        </div>
+
+                        {/* No */}
+                        <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-light-red text-red text-xs font-bold leading-none border border-red/20 whitespace-nowrap">
+                           <span className="w-1.5 h-1.5 rounded-full bg-red shrink-0" />
+                           <span className="font-medium text-secondary">{t('star.common.no', 'No')}:</span>
+                           <span>{labStats.no}</span>
+                        </div>
+
+                        {/* N/A */}
+                        <div className="h-6 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-white text-secondary text-xs font-bold leading-none border border-light-gray whitespace-nowrap">
+                           <span className="w-1.5 h-1.5 rounded-full bg-secondary/60 shrink-0" />
+                           <span className="font-medium text-secondary">{t('common.not_applicable', 'N/A')}:</span>
+                           <span className="text-primary">{labStats.na}</span>
+                        </div>
+                     </div>
+
+                     {/* Zone 3: Self-Audit Rating & Score Breakdown Button */}
+                     <div className="flex items-center gap-2 shrink-0">
+                        <div className="flex items-center gap-1.5 h-9 px-3 rounded-xl bg-gradient-to-r from-amber-50 to-yellow/10 border border-yellow/40 text-xs font-bold shrink-0">
+                           <span className="text-secondary font-medium text-[11px]">{t('star.common.self_audit_rating', 'Self-Audit Rating')}:</span>
+                           {!isSnapshotSaSubmitted ? (
+                              <span className="text-secondary font-extrabold text-xs">—</span>
+                           ) : (
+                              <>
+                                 <Star size={13} className="text-yellow fill-yellow shrink-0" />
+                                 <span className="text-amber-950 font-extrabold text-xs">
+                                    {calculatedSelfAuditScores.star_rating.toFixed(2)}
+                                 </span>
+                              </>
+                           )}
+                        </div>
+
+                        {isSnapshotSaSubmitted && (
+                           <button
+                              type="button"
+                              onClick={() => setIsScoreModalOpen(true)}
+                              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-primary hover:bg-selected text-white text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
+                           >
+                              <Calculator size={13} />
+                              <span>{t('star.common.rating_breakdown', 'Rating Breakdown')}</span>
+                           </button>
+                        )}
+                     </div>
                   </div>
 
-                  {/* Element Filter */}
-                  <div className="relative flex-1 min-w-[160px] flex">
-                     <select
-                        value={selectedElement}
-                        onChange={(e) => setSelectedElement(e.target.value)}
-                        className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-1.5 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
-                     >
-                        <option value="ALL">{t('star.common.all_10_elements', 'All 10 Elements')}</option>
-                        {elements.map((el: any) => (
-                           <option key={el.element_id} value={el.element_code || el.element_id}>
-                              {el.element_code}: {el.element_name} ({Number(el.weightage) * 100}%)
-                           </option>
-                        ))}
-                     </select>
-                     <span className="absolute inset-y-0 right-3 flex items-center text-secondary pointer-events-none">
-                        <ChevronDown size={14} />
-                     </span>
-                  </div>
-
-                  {/* Grouped Response Filter (<optgroup>) */}
-                  <div className="relative flex-1 min-w-[180px] flex">
-                     <select
-                        value={responseFilter}
-                        onChange={(e) => setResponseFilter(e.target.value as any)}
-                        className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-1.5 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
-                     >
-                        <option value="ALL">{t('star.common.all_responses', 'All Responses')}</option>
-                        <optgroup label={t('star.common.lab_self_audit', 'Lab Self-Audit')}>
-                           <option value="LAB_YES">{t('star.common.lab_yes_count', { count: labStats.yes })}</option>
-                           <option value="LAB_NO">{t('star.common.lab_no_count', { count: labStats.no })}</option>
-                           <option value="LAB_NA">{t('star.common.lab_na_count', { count: labStats.na })}</option>
-                        </optgroup>
-                        <optgroup label={t('star.common.auditor_assessment', 'Auditor Assessment')}>
-                           <option value="AUDITOR_REVISED">{t('star.common.auditor_revised_count', { count: auditorStats.discrepancies })}</option>
-                           <option value="AUDITOR_YES">{t('star.common.auditor_yes_count', { count: auditorStats.yes })}</option>
-                           <option value="AUDITOR_NO">{t('star.common.auditor_no_count', { count: auditorStats.no })}</option>
-                           <option value="AUDITOR_NA">{t('star.common.auditor_na_count', { count: auditorStats.na })}</option>
-                        </optgroup>
-                     </select>
-                     <span className="absolute inset-y-0 right-3 flex items-center text-secondary pointer-events-none">
-                        <ChevronDown size={14} />
-                     </span>
-                  </div>
-
-                  {/* Reset Filters */}
-                  {(selectedElement !== 'ALL' || responseFilter !== 'ALL' || searchQuery !== '') && (
+            {/* Filter Toolbar */}
+            <div className="bg-white p-3.5 rounded-2xl shadow-xs border border-light-gray flex flex-wrap items-center gap-3 w-full">
+               {/* Search Input */}
+               <div className="relative min-w-[200px] flex-[1.5] flex">
+                  <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-secondary pointer-events-none">
+                     <Search size={15} />
+                  </span>
+                  <input
+                     type="text"
+                     placeholder={t('star.common.search_checklist_placeholder', 'Search checklist items, clauses...')}
+                     value={searchQuery}
+                     onChange={(e) => setSearchQuery(e.target.value)}
+                     className={COMPACT_FILTER_INPUT_CLASS}
+                  />
+                  {searchQuery && (
                      <button
                         type="button"
-                        onClick={() => {
-                           setSelectedElement('ALL');
-                           setResponseFilter('ALL');
-                           setSearchQuery('');
-                        }}
-                        className="bg-primary hover:bg-selected text-white px-3.5 py-2 rounded-xl font-bold text-xs shadow-xs transition active:scale-95 cursor-pointer shrink-0">
-                        {t('common.reset', 'Reset')}
+                        onClick={() => setSearchQuery('')}
+                        className="absolute inset-y-0 right-3 flex items-center text-secondary hover:text-primary cursor-pointer"
+                     >
+                        <X size={14} />
                      </button>
                   )}
                </div>
 
-               {/* 158-Item Side-by-Side Table (Lab Self-Audit vs Auditor Assessment & Findings) */}
-               {filteredItems.length === 0 ? (
-                  <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
-                     <Inbox size={48} className="mb-2 opacity-40 text-primary" />
-                     <p className="text-lg font-bold text-secondary">
-                        {t('star.common.no_checklist_items_match', 'No checklist items match the filter criteria.')}
-                     </p>
-                     <p className="text-sm font-medium text-secondary mt-1">
-                        {t('common.try_clearing_filters', 'Try clearing filters or changing your search term.')}
-                     </p>
-                  </div>
-               ) : (
-                  <VerificationAuditTable
-                     items={filteredItems as VerificationAuditItem[]}
-                     responses={snapshotVerifMap}
-                     readOnly={true}
-                     onViewRtp={(rtp, itemNumber, itemText) =>
-                        setSelectedRtp({
-                           ...rtp,
-                           statement_code: itemNumber || rtp?.statement_code,
-                           statement_text: itemText || rtp?.statement_text,
-                        })
-                     }
-                  />
+               {/* Element Filter */}
+               <div className="relative flex-1 min-w-[160px] flex">
+                  <select
+                     value={selectedElement}
+                     onChange={(e) => setSelectedElement(e.target.value)}
+                     className={COMPACT_FILTER_SELECT_CLASS}
+                  >
+                     <option value="ALL">{t('star.common.all_10_elements', 'All 10 Elements')}</option>
+                     {elements.map((el: any) => (
+                        <option key={el.element_id} value={el.element_code || el.element_id}>
+                           {el.element_code}: {el.element_name} ({Number(el.weightage) * 100}%)
+                        </option>
+                     ))}
+                  </select>
+                  <span className="absolute inset-y-0 right-3 flex items-center text-secondary pointer-events-none">
+                     <ChevronDown size={14} />
+                  </span>
+               </div>
+
+               {/* Grouped Response Filter (<optgroup>) */}
+               <div className="relative flex-1 min-w-[180px] flex">
+                  <select
+                     value={responseFilter}
+                     onChange={(e) => setResponseFilter(e.target.value as any)}
+                     className={COMPACT_FILTER_SELECT_CLASS}
+                  >
+                     <option value="ALL">{t('star.common.all_responses', 'All Responses')}</option>
+                     <optgroup label={t('star.common.lab_self_audit', 'Lab Self-Audit')}>
+                        <option value="LAB_YES">{t('star.common.lab_yes_count', { count: labStats.yes })}</option>
+                        <option value="LAB_NO">{t('star.common.lab_no_count', { count: labStats.no })}</option>
+                        <option value="LAB_NA">{t('star.common.lab_na_count', { count: labStats.na })}</option>
+                     </optgroup>
+                     <optgroup label={t('star.common.auditor_assessment', 'Auditor Assessment')}>
+                        <option value="AUDITOR_REVISED">{t('star.common.auditor_revised_count', { count: auditorStats.discrepancies })}</option>
+                        <option value="AUDITOR_YES">{t('star.common.auditor_yes_count', { count: auditorStats.yes })}</option>
+                        <option value="AUDITOR_NO">{t('star.common.auditor_no_count', { count: auditorStats.no })}</option>
+                        <option value="AUDITOR_NA">{t('star.common.auditor_na_count', { count: auditorStats.na })}</option>
+                     </optgroup>
+                  </select>
+                  <span className="absolute inset-y-0 right-3 flex items-center text-secondary pointer-events-none">
+                     <ChevronDown size={14} />
+                  </span>
+               </div>
+
+               {/* Reset Filters */}
+               {(selectedElement !== 'ALL' || responseFilter !== 'ALL' || searchQuery !== '') && (
+                  <button
+                     type="button"
+                     onClick={() => {
+                        setSelectedElement('ALL');
+                        setResponseFilter('ALL');
+                        setSearchQuery('');
+                     }}
+                     className="bg-primary hover:bg-selected text-white px-3.5 py-2 rounded-xl font-bold text-xs shadow-xs transition active:scale-95 cursor-pointer shrink-0">
+                     {t('common.reset', 'Reset')}
+                  </button>
                )}
-            </>
-         )}
             </div>
 
-            {/* Modal Footer */}
-            <div className="p-4 border-t border-light-gray bg-field flex items-center justify-end shrink-0">
-               <button
-                  type="button"
-                  onClick={onClose}
-                  className="px-6 py-2 rounded-xl bg-primary text-white text-xs font-bold shadow-xs hover:bg-selected transition active:scale-95 cursor-pointer"
-               >
-                  {t('common.close', 'Close')}
-               </button>
-            </div>
-         </div>
+            {/* 158-Item Side-by-Side Table (Lab Self-Audit vs Auditor Assessment & Findings) */}
+            {filteredItems.length === 0 ? (
+               <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
+                  <Inbox size={48} className="mb-2 opacity-40 text-primary" />
+                  <p className="text-lg font-bold text-secondary">
+                     {t('star.common.no_checklist_items_match', 'No checklist items match the filter criteria.')}
+                  </p>
+                  <p className="text-sm font-medium text-secondary mt-1">
+                     {t('common.try_clearing_filters', 'Try clearing filters or changing your search term.')}
+                  </p>
+               </div>
+            ) : (
+               <VerificationAuditTable
+                  items={filteredItems as VerificationAuditItem[]}
+                  responses={snapshotVerifMap}
+                  readOnly={true}
+                  onViewRtp={(rtp, itemNumber, itemText) =>
+                     setSelectedRtp({
+                        ...rtp,
+                        statement_code: itemNumber || rtp?.statement_code,
+                        statement_text: itemText || rtp?.statement_text,
+                     })
+                  }
+               />
+            )}
+         </>
+      )}
+         </DetailModal>
 
          {/* Score Modal for Archived Attempt */}
          {isScoreModalOpen && (
@@ -909,7 +871,7 @@ export const SelfAuditHistoryModal: React.FC<SelfAuditHistoryModalProps> = ({
                readOnly={true}
             />
          )}
-      </div>
+      </>
    );
 };
 

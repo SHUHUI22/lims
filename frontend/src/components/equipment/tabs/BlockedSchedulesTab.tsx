@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FIELD_LABEL_CLASS, TEXTAREA_CLASS } from '../../../utils/formStyles';
 import {
    getEquipmentBlockedSchedules,
    createEquipmentBlockedSchedule,
@@ -24,6 +25,7 @@ import LoadError from '../../LoadError';
 import InlineError from '../../InlineError';
 import TablePagination from './shared/TablePagination';
 import ConfirmModal from '../../ConfirmModal';
+import { useModalDismiss } from '../../../hooks/useModalDismiss';
 import { getEquipmentAvailability } from '../../../services/booking';
 import { getApiErrorText, type ErrorText } from '../../../utils/apiMessage';
 import { useErrorPopup } from '../../../hooks/useErrorPopup';
@@ -320,6 +322,11 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
       setCalReason('');
       setCalBlockError(null);
    };
+   const { layerProps, markDirty } = useModalDismiss({
+      open: showCalendarModal,
+      busy: calBlockSubmitting,
+      onClose: closeCalendarModal,
+   });
 
    // Open for create
    const openCalendarForCreate = () => {
@@ -557,29 +564,24 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
          {/* Calendar Modal (Create & Edit) */}
          {showCalendarModal && (
             <div
-               className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-dropdown-fade-in"
-               onClick={closeCalendarModal}
+               {...layerProps}
+               className="fixed inset-0 z-[100] flex items-center justify-center bg-primary/40 p-4 backdrop-blur-xs"
             >
                <div
-                  className="w-full max-w-5xl max-h-[92vh] flex flex-col rounded-3xl bg-white shadow-2xl overflow-hidden border border-light-gray"
-                  onClick={(e) => e.stopPropagation()}
+                  role="dialog"
+                  aria-modal="true"
+                  onInput={markDirty}
+                  className="w-full max-w-5xl max-h-[92vh] flex flex-col rounded-2xl bg-white shadow-xl overflow-hidden border border-light-gray animate-modal-in"
                >
                   {/* Modal Header Banner */}
-                  <div className="p-4 sm:p-5 border-b border-light-gray bg-field flex items-center justify-between shrink-0">
-                     <div className="flex items-center gap-2.5">
-                        <div className="h-7 w-7 rounded-lg bg-primary text-white flex items-center justify-center shadow-xs">
-                           <Calendar size={15} />
-                        </div>
-                        <div>
-                           <h2 className="text-xl font-bold text-primary">
-                              {editingRecord ? t('equipment.blocked_schedule.edit_blocked_slot', 'Edit Blocked Schedule') : t('equipment.blocked_schedule.view_calendar_block', 'View Calendar & Block Schedule')}
-                           </h2>
-                        </div>
-                     </div>
+                  <div className="p-5 border-b border-light-gray bg-field shrink-0">
+                     <h2 className="text-xl font-bold text-primary">
+                        {editingRecord ? t('equipment.blocked_schedule.edit_blocked_slot', 'Edit Blocked Schedule') : t('equipment.blocked_schedule.view_calendar_block', 'View Calendar & Block Schedule')}
+                     </h2>
                   </div>
 
                   {/* Scroll Area / Content */}
-                  <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 thin-scrollbar flex flex-col min-h-0">
+                  <div className="flex-1 overflow-y-auto p-5 space-y-4 thin-scrollbar flex flex-col min-h-0">
                      {calAvailabilityError && (
                         <InlineError message={calAvailabilityError} onRetry={() => void loadCalendarAvailability()} className="shrink-0" />
                      )}
@@ -798,7 +800,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
 
                         {/* Reason */}
                         <div className="space-y-2">
-                           <label className="block text-xs font-semibold text-secondary">
+                           <label className={`${FIELD_LABEL_CLASS} block`}>
                               {t('equipment.blocked_schedule.reason_description', 'Reason / Description')}
                            </label>
                            <textarea
@@ -806,7 +808,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                               onChange={(e) => setCalReason(e.target.value)}
                               placeholder={t('common.reason_description_placeholder', 'e.g., Scheduled equipment maintenance or lab renovation')}
                               rows={2}
-                              className="w-full rounded-xl border border-light-gray bg-white px-3.5 py-2 outline-none text-primary text-xs resize-none focus:border-primary transition"
+                              className={TEXTAREA_CLASS}
                            />
                         </div>
 

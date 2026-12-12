@@ -1,5 +1,7 @@
-import { useEffect, useState, useMemo, useRef } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { DATE_INPUT_CLASS, FIELD_LABEL_CLASS, INPUT_CLASS } from '../../../utils/formStyles';
+import FormModal from '../../FormModal';
 import {
    getEquipmentCalibrationHistory,
    createEquipmentCalibration,
@@ -8,17 +10,18 @@ import {
    type CalibrationHistory,
 } from '../../../services/equipment.management';
 import { formatDate, filterByDateRange } from '../../../utils/dateUtils';
-import { Plus, Trash2, Pencil, ExternalLink, FileUp, FileText } from 'lucide-react';
+import { Plus, Trash2, Pencil, ExternalLink } from 'lucide-react';
 import { resolveAssetUrl } from '../../../services/auth.api';
 import LoadingState from '../../LoadingState';
 import LoadError from '../../LoadError';
-import DateRangeFilter from './shared/DateRangeFilter';
-import ModalFooter from './shared/ModalFooter';
+import DateRangeFilter from '../../DateRangeFilter';
 import TablePagination from './shared/TablePagination';
 import ConfirmModal from '../../ConfirmModal';
 import { getApiErrorText, type ErrorText } from '../../../utils/apiMessage';
 import { useErrorPopup } from '../../../hooks/useErrorPopup';
 import { DOCUMENT_ACCEPT } from '../../../utils/validationRules';
+import FileDropBox from '../../FileDropBox';
+import FileRow from '../../FileRow';
 
 export type CalibrationHistoryTabProps = {
    equipmentId: string;
@@ -38,6 +41,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
    const [page, setPage] = useState(1);
 
    const [showModal, setShowModal] = useState(false);
+   const [saving, setSaving] = useState(false);
    const [editingRecord, setEditingRecord] = useState<CalibrationHistory | null>(null);
 
    const [formDate, setFormDate] = useState('');
@@ -46,7 +50,6 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
    const [formNextCalibration, setFormNextCalibration] = useState('');
    const [formFileName, setFormFileName] = useState('');
    const [certificateFile, setCertificateFile] = useState<File | null>(null);
-   const fileInputRef = useRef<HTMLInputElement>(null);
 
    // Delete confirmation states
    const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
@@ -123,6 +126,7 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
 
    const handleFormSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
+      setSaving(true);
       try {
          const payload = {
             date: formDate,
@@ -151,6 +155,8 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
          setShowModal(false);
       } catch (err) {
          showActionError(err, 'common.save_failed', 'equipment.calibration.failed_save_calibration_record');
+      } finally {
+         setSaving(false);
       }
    };
 
@@ -290,182 +296,100 @@ export default function CalibrationHistoryTab({ equipmentId }: CalibrationHistor
          </div>
 
          {/* Add/Edit Modal */}
-         {showModal && (
-            <div
-               className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 backdrop-blur-xs p-4"
-               onClick={() => setShowModal(false)}
-            >
-               <div
-                  className="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden border border-light-gray flex flex-col relative animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]"
-                  onClick={(e) => e.stopPropagation()}
-               >
-                  {/* Modal Header */}
-                  <div className="p-5 border-b border-light-gray bg-field shrink-0">
-                     <h3 className="text-2xl font-semibold text-primary">
-                        {editingRecord ? t('equipment.calibration.edit_calibration_record', 'Edit Calibration Record') : t('equipment.calibration.add_calibration_record', 'Add Calibration Record')}
-                     </h3>
-                  </div>
-
-                  {/* Modal Body & Footer */}
-                  <form onSubmit={handleFormSubmit} className="flex flex-col flex-1 min-h-0">
-                     <div className="p-6 space-y-4 overflow-y-auto flex-1">
-                        <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">
-                              {t('equipment.calibration.date_calibrated')} <span className="text-red">*</span>
-                           </label>
-                           <input
-                              type="date"
-                              required
-                              value={formDate}
-                              onChange={(e) => setFormDate(e.target.value)}
-                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110"
-                           />
-                        </div>
-
-                        <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">
-                              {t('equipment.calibration.calibrated_by')} <span className="text-red">*</span>
-                           </label>
-                           <input
-                              type="text"
-                              required
-                              value={formCalibratedBy}
-                              onChange={(e) => setFormCalibratedBy(e.target.value)}
-                              placeholder="e.g. Standards Labs Inc."
-                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
-                           />
-                        </div>
-
-                        <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">
-                              {t('equipment.calibration.certificate_no')} <span className="text-red">*</span>
-                           </label>
-                           <input
-                              type="text"
-                              required
-                              value={formCertificateNo}
-                              onChange={(e) => setFormCertificateNo(e.target.value)}
-                              placeholder="e.g. CAL-2026-XXXX"
-                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
-                           />
-                        </div>
-
-                        <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">
-                              {t('equipment.calibration.next_calibration')} <span className="text-red">*</span>
-                           </label>
-                           <input
-                              type="date"
-                              required
-                              min={formDate}
-                              value={formNextCalibration}
-                              onChange={(e) => setFormNextCalibration(e.target.value)}
-                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110"
-                           />
-                        </div>
-
-                        <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">
-                              {t('equipment.calibration.upload_certificate_file')}
-                           </label>
-                           {certificateFile || (editingRecord?.file_url && formFileName) ? (
-                              <div className="flex items-center justify-between gap-3 rounded-xl border border-light-gray bg-field/60 hover:bg-white hover:border-primary/40 px-3 py-2 text-xs text-primary transition shadow-2xs">
-                                 <div className="flex items-center gap-2.5 min-w-0 flex-1 overflow-hidden">
-                                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white border border-light-gray text-primary">
-                                       <FileText size={16} />
-                                    </div>
-                                    <span
-                                       className="font-semibold truncate text-xs text-primary"
-                                       title={
-                                          certificateFile
-                                             ? certificateFile.name
-                                             : editingRecord?.file_url
-                                             ? editingRecord.file_url.split('/').pop() || formFileName
-                                             : formFileName
-                                       }
-                                    >
-                                       {certificateFile
-                                          ? certificateFile.name
-                                          : editingRecord?.file_url
-                                          ? editingRecord.file_url.split('/').pop() || formFileName
-                                          : formFileName}
-                                    </span>
-                                 </div>
-                                 <div className="flex items-center gap-1 shrink-0">
-                                    {editingRecord?.file_url && !certificateFile && (
-                                       <a
-                                          href={resolveAssetUrl(editingRecord.file_url)}
-                                          target="_blank"
-                                          rel="noreferrer"
-                                          className="text-secondary hover:text-selected transition p-1.5 rounded-lg hover:bg-light-gray/60 cursor-pointer flex items-center gap-1 text-xs font-semibold"
-                                          title={t('equipment.calibration.preview', 'Preview')}
-                                       >
-                                          <ExternalLink size={14} />
-                                       </a>
-                                    )}
-                                    <button
-                                       type="button"
-                                       onClick={() => fileInputRef.current?.click()}
-                                       className="text-secondary/70 hover:text-primary transition p-1.5 rounded-lg hover:bg-light-gray/60 cursor-pointer text-xs font-semibold"
-                                       title={t('common.change', 'Change')}
-                                    >
-                                       {t('common.change', 'Change')}
-                                    </button>
-                                    <button
-                                       type="button"
-                                       onClick={() => {
-                                          setCertificateFile(null);
-                                          setFormFileName('');
-                                          if (fileInputRef.current) fileInputRef.current.value = '';
-                                       }}
-                                       className="text-secondary/70 hover:text-red transition p-1.5 rounded-lg hover:bg-light-red/30 cursor-pointer"
-                                       title={t('common.remove', 'Remove')}
-                                    >
-                                       <Trash2 size={14} />
-                                    </button>
-                                 </div>
-                                 <input
-                                    ref={fileInputRef}
-                                    type="file"
-                                    accept={DOCUMENT_ACCEPT}
-                                    className="hidden"
-                                    onChange={(e) => {
-                                       const file = e.target.files?.[0] || null;
-                                       setCertificateFile(file);
-                                       setFormFileName(file?.name || '');
-                                    }}
-                                 />
-                              </div>
-                           ) : (
-                              <div className="border-2 border-dashed border-light-gray rounded-xl px-4 py-3.5 flex items-center justify-center gap-2 hover:border-primary transition relative bg-slate-50/50 cursor-pointer group">
-                                 <FileUp size={18} className="text-secondary group-hover:text-primary transition-colors shrink-0" />
-                                 <span className="text-xs font-semibold text-secondary group-hover:text-primary transition-colors truncate">
-                                    {t('common.select_or_drop_file', 'Select or drop file here')}
-                                 </span>
-                                 <input
-                                    ref={fileInputRef}
-                                    type="file"
-                                    accept={DOCUMENT_ACCEPT}
-                                    className="absolute inset-0 opacity-0 cursor-pointer"
-                                    onChange={(e) => {
-                                       const file = e.target.files?.[0] || null;
-                                       setCertificateFile(file);
-                                       setFormFileName(file?.name || '');
-                                    }}
-                                 />
-                              </div>
-                           )}
-                        </div>
-                     </div>
-
-                     <ModalFooter
-                        onCancel={() => setShowModal(false)}
-                        submitLabel={editingRecord ? 'common.save_changes' : 'common.save'}
-                     />
-                  </form>
-               </div>
+         <FormModal
+            open={showModal}
+            title={editingRecord ? t('equipment.calibration.edit_calibration_record', 'Edit Calibration Record') : t('equipment.calibration.add_calibration_record', 'Add Calibration Record')}
+            submitLabel={t(editingRecord ? 'common.save_changes' : 'common.save')}
+            loading={saving}
+            onSubmit={handleFormSubmit}
+            onClose={() => setShowModal(false)}
+         >
+            <div className="flex flex-col gap-2">
+               <label className={FIELD_LABEL_CLASS}>
+                  {t('equipment.calibration.date_calibrated')} <span className="text-red">*</span>
+               </label>
+               <input
+                  type="date"
+                  required
+                  value={formDate}
+                  onChange={(e) => setFormDate(e.target.value)}
+                  className={DATE_INPUT_CLASS}
+               />
             </div>
-         )}
+
+            <div className="flex flex-col gap-2">
+               <label className={FIELD_LABEL_CLASS}>
+                  {t('equipment.calibration.calibrated_by')} <span className="text-red">*</span>
+               </label>
+               <input
+                  type="text"
+                  required
+                  value={formCalibratedBy}
+                  onChange={(e) => setFormCalibratedBy(e.target.value)}
+                  placeholder="e.g. Standards Labs Inc."
+                  className={INPUT_CLASS}
+               />
+            </div>
+
+            <div className="flex flex-col gap-2">
+               <label className={FIELD_LABEL_CLASS}>
+                  {t('equipment.calibration.certificate_no')} <span className="text-red">*</span>
+               </label>
+               <input
+                  type="text"
+                  required
+                  value={formCertificateNo}
+                  onChange={(e) => setFormCertificateNo(e.target.value)}
+                  placeholder="e.g. CAL-2026-XXXX"
+                  className={INPUT_CLASS}
+               />
+            </div>
+
+            <div className="flex flex-col gap-2">
+               <label className={FIELD_LABEL_CLASS}>
+                  {t('equipment.calibration.next_calibration')} <span className="text-red">*</span>
+               </label>
+               <input
+                  type="date"
+                  required
+                  min={formDate}
+                  value={formNextCalibration}
+                  onChange={(e) => setFormNextCalibration(e.target.value)}
+                  className={DATE_INPUT_CLASS}
+               />
+            </div>
+
+            <div className="flex flex-col gap-2">
+               <label className={FIELD_LABEL_CLASS}>
+                  {t('equipment.calibration.upload_certificate_file')}
+               </label>
+               {certificateFile || (editingRecord?.file_url && formFileName) ? (
+                  <FileRow
+                     name={
+                        certificateFile
+                           ? certificateFile.name
+                           : editingRecord?.file_url
+                           ? editingRecord.file_url.split('/').pop() || formFileName
+                           : formFileName
+                     }
+                     file={certificateFile}
+                     href={editingRecord?.file_url ? resolveAssetUrl(editingRecord.file_url) : undefined}
+                     onRemove={() => {
+                        setCertificateFile(null);
+                        setFormFileName('');
+                     }}
+                  />
+               ) : (
+                  <FileDropBox
+                     accept={DOCUMENT_ACCEPT}
+                     onFiles={(files) => {
+                        setCertificateFile(files[0]);
+                        setFormFileName(files[0].name);
+                     }}
+                  />
+               )}
+            </div>
+         </FormModal>
          {/* Confirm Delete Modal */}
          <ConfirmModal
             open={deleteTargetId !== null}

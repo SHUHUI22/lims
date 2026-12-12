@@ -20,6 +20,7 @@ import { formatDate } from '../../../utils/dateUtils';
 import { getApiErrorText, type ErrorText } from '../../../utils/apiMessage';
 import LoadError from '../../../components/LoadError';
 import LoadingState from '../../../components/LoadingState';
+import { COMPACT_FILTER_INPUT_CLASS, COMPACT_FILTER_SELECT_CLASS } from '../../../utils/formStyles';
 
 interface RtpManagementProps {
    labId: string;
@@ -255,7 +256,7 @@ export default function RtpManagement({
                      setSearchQuery(e.target.value);
                      setPage(1);
                   }}
-                  className="w-full rounded-xl border border-light-gray bg-white pl-9 pr-3 py-2 text-primary text-xs focus:border-primary focus:outline-none transition"
+                  className={COMPACT_FILTER_INPUT_CLASS}
                />
             </div>
 
@@ -267,7 +268,7 @@ export default function RtpManagement({
                      setStatusFilter(e.target.value as any);
                      setPage(1);
                   }}
-                  className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
+                  className={COMPACT_FILTER_SELECT_CLASS}
                >
                   <option value="ALL">{t('common.all_statuses', 'All Statuses')}</option>
                   <option value="OPEN">{t('star.rtp.status_open', 'Open')}</option>
@@ -287,7 +288,7 @@ export default function RtpManagement({
                      setSourceFilter(e.target.value as any);
                      setPage(1);
                   }}
-                  className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
+                  className={COMPACT_FILTER_SELECT_CLASS}
                >
                   <option value="ALL">{t('star.rtp.source_all', 'All Sources')}</option>
                   <option value="SAFETY_COMPLIANCE">{t('star.stages.stage_1_name', 'Safety Compliance')}</option>

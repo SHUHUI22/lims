@@ -469,8 +469,6 @@
          "tag_number": "Tag Number"
       },
       "form": {
-         "change_image": "Change image",
-         "remove_image": "Remove image",
          "add_slot": "Add Slot",
          "basic_information": "Basic Information",
          "edit_equipment_title": "Edit Equipment",
@@ -553,7 +551,6 @@
          "failed_save_calibration_record": "Unable to save the calibration record. Please try again.",
          "next_calibration": "Next Calibration",
          "no_calibration_history": "No calibration history recorded.",
-         "preview": "Preview",
          "upload_certificate_file": "Upload Certificate File",
          "valid": "Valid",
          "load_failed": "Unable to load calibration history. Please try again."

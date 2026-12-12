@@ -11,6 +11,7 @@ import {
    Barcode,
    CircleDollarSign,
 } from 'lucide-react';
+import { FIELD_LABEL_CLASS } from '../../../utils/formStyles';
 
 export type OverviewTabProps = {
    equipment: {
@@ -183,7 +184,7 @@ export default function OverviewTab({ equipment }: OverviewTabProps) {
                               {detail.icon}
                            </div>
                            <div className="space-y-0.5">
-                              <span className="block text-xs text-secondary font-semibold whitespace-nowrap">
+                              <span className={`${FIELD_LABEL_CLASS} block whitespace-nowrap`}>
                                  {detail.label}
                               </span>
                               <span className="text-sm font-bold text-primary block">{detail.value}</span>
@@ -202,7 +203,7 @@ export default function OverviewTab({ equipment }: OverviewTabProps) {
                               {detail.icon}
                            </div>
                            <div className="space-y-0.5">
-                              <span className="block text-xs text-secondary font-semibold whitespace-nowrap">
+                              <span className={`${FIELD_LABEL_CLASS} block whitespace-nowrap`}>
                                  {detail.label}
                               </span>
                               <span className="text-sm font-bold text-primary block">{detail.value}</span>

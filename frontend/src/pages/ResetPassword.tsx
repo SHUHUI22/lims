@@ -161,7 +161,7 @@ const ResetPassword = () => {
                   </div>
 
                   {newPasswordError && (
-                     <p className="text-red-500 text-sm mt-1">{t(newPasswordError)}</p>
+                     <p className="text-red text-sm mt-1">{t(newPasswordError)}</p>
                   )}
                </div>
 
@@ -189,7 +189,7 @@ const ResetPassword = () => {
                   </div>
 
                   {confirmPasswordError && (
-                     <p className="text-red-500 text-sm mt-1">{t(confirmPasswordError)}</p>
+                     <p className="text-red text-sm mt-1">{t(confirmPasswordError)}</p>
                   )}
                </div>
 

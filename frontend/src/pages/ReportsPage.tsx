@@ -47,6 +47,8 @@ import StarReportView from '../components/reports/star/StarReportView';
 import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
 import LoadingState from '../components/LoadingState';
+import { FIELD_LABEL_CLASS } from '../utils/formStyles';
+import NoteBox from '../components/NoteBox';
 
 // Helper: Format Date to YYYY-MM-DD
 const formatDateInput = (d: Date) => {
@@ -538,7 +540,7 @@ export default function ReportsPage() {
                   <div className={`grid grid-cols-1 md:grid-cols-2 ${reportCategory === 'CREDIT_REVENUE' ? 'lg:grid-cols-2' : reportCategory === 'SURVEY' ? 'lg:grid-cols-3' : reportCategory === 'EQUIPMENT' ? 'lg:grid-cols-3 xl:grid-cols-5' : 'lg:grid-cols-4'} gap-4`}>
                      {/* 1. Report Category */}
                      <div>
-                        <label className="block text-xs font-semibold text-secondary mb-2">
+                        <label className={`${FIELD_LABEL_CLASS} block mb-2`}>
                            {t('reports.common.report_category')}
                         </label>
                         <div className="relative">
@@ -563,7 +565,7 @@ export default function ReportsPage() {
                      {/* 1b. Report Type (Equipment) */}
                      {reportCategory === 'EQUIPMENT' && (
                         <div>
-                           <label className="block text-xs font-semibold text-secondary mb-2">
+                           <label className={`${FIELD_LABEL_CLASS} block mb-2`}>
                               {t('reports.common.report_type')}
                            </label>
                            <div className="relative">
@@ -585,7 +587,7 @@ export default function ReportsPage() {
 
                      {/* 2. Faculty */}
                      <div>
-                        <label className="block text-xs font-semibold text-secondary mb-2">
+                        <label className={`${FIELD_LABEL_CLASS} block mb-2`}>
                            {t('common.faculty')}
                         </label>
                         <div className="relative">
@@ -611,7 +613,7 @@ export default function ReportsPage() {
                      {/* 3. Laboratory (Hidden for Credit & Revenue) */}
                      {reportCategory !== 'CREDIT_REVENUE' && (
                         <div>
-                           <label className="block text-xs font-semibold text-secondary mb-2">
+                           <label className={`${FIELD_LABEL_CLASS} block mb-2`}>
                               {t('common.laboratory')}
                            </label>
                            <div className="relative">
@@ -641,7 +643,7 @@ export default function ReportsPage() {
                         reportCategory !== 'STAR' &&
                         !(reportCategory === 'EQUIPMENT' && equipmentReportType === 'EQUIPMENT_OVERVIEW') && (
                         <div>
-                           <label className="block text-xs font-semibold text-secondary mb-2">
+                           <label className={`${FIELD_LABEL_CLASS} block mb-2`}>
                               {t('equipment.common.equipment')}
                            </label>
                            <div className="relative">
@@ -665,7 +667,7 @@ export default function ReportsPage() {
                      {/* 5. Audit Cycle Year (Only for STAR) */}
                      {reportCategory === 'STAR' && (
                         <div>
-                           <label className="block text-xs font-semibold text-secondary mb-2">
+                           <label className={`${FIELD_LABEL_CLASS} block mb-2`}>
                               {t('reports.common.audit_cycle_year')}
                            </label>
                            <div className="relative">
@@ -716,7 +718,7 @@ export default function ReportsPage() {
                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end pt-1">
                         {/* Period Filter */}
                         <div>
-                           <label className="block text-xs font-semibold text-secondary mb-2">
+                           <label className={`${FIELD_LABEL_CLASS} block mb-2`}>
                               {t('reports.common.period')}
                            </label>
                            <div className="relative">
@@ -736,7 +738,7 @@ export default function ReportsPage() {
 
                         {/* Date From */}
                         <div>
-                           <label className="block text-xs font-semibold text-secondary mb-2">
+                           <label className={`${FIELD_LABEL_CLASS} block mb-2`}>
                               {t('reports.common.date_from')}
                            </label>
                            <input
@@ -753,7 +755,7 @@ export default function ReportsPage() {
 
                         {/* Date To */}
                         <div>
-                           <label className="block text-xs font-semibold text-secondary mb-2">
+                           <label className={`${FIELD_LABEL_CLASS} block mb-2`}>
                               {t('reports.common.date_to')}
                            </label>
                            <input
@@ -794,12 +796,9 @@ export default function ReportsPage() {
 
                   {/* Outdated Notice if filters have changed */}
                   {isReportOutdated && (
-                     <div className="flex items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800 shadow-2xs print:hidden">
-                        <Info size={15} className="text-amber-600 shrink-0" />
-                        <p className="font-medium">
-                           {t('reports.common.filters_changed_notice')} <span className="font-bold">{t('reports.common.view_report')}</span> {t('reports.common.filters_changed_suffix')}
-                        </p>
-                     </div>
+                     <NoteBox icon={Info} className="print:hidden">
+                        {t('reports.common.filters_changed_notice')} <span className="font-bold">{t('reports.common.view_report')}</span> {t('reports.common.filters_changed_suffix')}
+                     </NoteBox>
                   )}
                </form>
             )}

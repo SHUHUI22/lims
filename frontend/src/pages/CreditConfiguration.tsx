@@ -1,5 +1,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { DATE_INPUT_CLASS, FIELD_LABEL_CLASS, FILTER_INPUT_CLASS, FILTER_SELECT_CLASS, INPUT_CLASS, SELECT_CLASS } from '../utils/formStyles';
+import FormModal from '../components/FormModal';
 import {
    Plus,
    Pencil,
@@ -98,6 +100,8 @@ export default function CreditConfiguration() {
    const [searchResults, setSearchResults] = useState<MockUmStaff[]>([]);
    const [selectedStaff, setSelectedStaff] = useState<MockUmStaff | null>(null);
    const [isSavingApprover, setIsSavingApprover] = useState(false);
+   const [savingRule, setSavingRule] = useState(false);
+   const [savingPeriod, setSavingPeriod] = useState(false);
 
    // Approver Filters State (RFAC STAR Dashboard style)
    const [approverSearchQuery, setApproverSearchQuery] = useState('');
@@ -280,6 +284,7 @@ export default function CreditConfiguration() {
          ? null
          : parseInt(ruleForm.max_lifetime_grants, 10);
 
+      setSavingRule(true);
       try {
          const payload = {
             user_category: ruleForm.user_category,
@@ -299,6 +304,8 @@ export default function CreditConfiguration() {
          fetchRules();
       } catch (err: any) {
          showActionError(err, 'common.save_failed', 'credit.config.save_rule_failed');
+      } finally {
+         setSavingRule(false);
       }
    };
 
@@ -349,6 +356,7 @@ export default function CreditConfiguration() {
    const handlePeriodSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
 
+      setSavingPeriod(true);
       try {
          const payload = {
             period_name: periodForm.period_name,
@@ -368,6 +376,8 @@ export default function CreditConfiguration() {
          fetchPeriods();
       } catch (err: any) {
          showActionError(err, 'common.save_failed', 'credit.config.save_period_failed');
+      } finally {
+         setSavingPeriod(false);
       }
    };
 
@@ -485,6 +495,11 @@ export default function CreditConfiguration() {
       } finally {
          setIsSearchingStaff(false);
       }
+   };
+
+   const closeApproverModal = () => {
+      setIsAssignModalOpen(false);
+      setEditingApproverId(null);
    };
 
    const handleSaveApprover = async () => {
@@ -884,7 +899,7 @@ export default function CreditConfiguration() {
                         placeholder={t('credit.config.search_approver_placeholder',
                            'Search by approver name, email, position, or faculty...'
                         )}
-                        className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
+                        className={FILTER_INPUT_CLASS}
                      />
                      <Search
                         size={16}
@@ -898,7 +913,7 @@ export default function CreditConfiguration() {
                         value={approverFilterFaculty}
                         onChange={(e) => setApproverFilterFaculty(e.target.value)}
                         aria-label={t('lab.filter_by_faculty')}
-                        className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                        className={FILTER_SELECT_CLASS}
                      >
                         <option value="ALL">{t('common.all_faculties', 'All Faculties')}</option>
                         {facultyFilterOptions.map((f) => (
@@ -918,7 +933,7 @@ export default function CreditConfiguration() {
                         value={approverFilterWorkflow}
                         onChange={(e) => setApproverFilterWorkflow(e.target.value)}
                         aria-label={t('credit.config.filter_by_workflow')}
-                        className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                        className={FILTER_SELECT_CLASS}
                      >
                         <option value="ALL">{t('credit.config.all_workflows', 'All Workflows')}</option>
                         {workflows.length > 0 ? (
@@ -946,7 +961,7 @@ export default function CreditConfiguration() {
                         value={approverFilterStage}
                         onChange={(e) => setApproverFilterStage(e.target.value)}
                         aria-label={t('common.filter_by_stage')}
-                        className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                        className={FILTER_SELECT_CLASS}
                      >
                         <option value="ALL">{t('common.all_stages', 'All Stages')}</option>
                         <option value="1">{t('credit.config.stage_label', { stage: 1 })}</option>
@@ -1180,598 +1195,509 @@ export default function CreditConfiguration() {
          )}
 
          {/* Rule Form Modal */}
-         {isRuleModalOpen && (
-            <div
-               className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 backdrop-blur-xs p-4"
-               onClick={() => setIsRuleModalOpen(false)}
-            >
-               <div
-                  className="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden border border-light-gray flex flex-col relative animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]"
-                  onClick={(e) => e.stopPropagation()}
-               >
-                  {/* Modal Header */}
-                  <div className="p-5 border-b border-light-gray bg-field shrink-0">
-                     <h3 className="text-2xl font-semibold text-primary">
-                        {editingRuleId ? t('credit.config.edit_credit_rule') : t('credit.config.add_credit_rule')}
-                     </h3>
-                  </div>
-
-                  {/* Modal Body & Footer */}
-                  <form onSubmit={handleRuleSubmit} className="flex flex-col flex-1 min-h-0">
-                     <div className="p-6 space-y-4 overflow-y-auto flex-1">
-                        {/* Category */}
-                        <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('common.user_category')} <span className="text-red">*</span></label>
-                           <div className="relative">
-                              <select
-                                 value={ruleForm.user_category}
-                                 disabled={editingRuleId !== null}
-                                 onChange={(e) => setRuleForm({ ...ruleForm, user_category: e.target.value })}
-                                 className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer disabled:bg-field disabled:cursor-not-allowed"
-                              >
-                                 <option value="UG_STUDENT">{t('roles.ug_student') || 'Undergraduate Student'}</option>
-                                 <option value="PG_COURSEWORK_STUDENT">{t('roles.pg_coursework_student') || 'PG Coursework Student'}</option>
-                                 <option value="PG_RESEARCH_STUDENT">{t('roles.pg_research_student') || 'PG Research Student'}</option>
-                                 <option value="STAFF">{t('roles.staff') || 'Staff'}</option>
-                              </select>
-                              <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
-                                 <ChevronDown size={16} />
-                              </span>
-                           </div>
-                        </div>
-
-                        {/* Credit Limit */}
-                        <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('credit.common.max_credit_limit')} (RM) <span className="text-red">*</span></label>
-                           <input
-                              type="number"
-                              step="0.01"
-                              min="0.01"
-                              placeholder="500.00"
-                              required
-                              value={ruleForm.max_credit_limit}
-                              onChange={(e) => setRuleForm({ ...ruleForm, max_credit_limit: e.target.value })}
-                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
-                           />
-                        </div>
-
-                        {/* Renewal Period */}
-                        <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('credit.common.renewal_period')} <span className="text-red">*</span></label>
-                           <div className="relative">
-                              <select
-                                 value={ruleForm.validity_type}
-                                 onChange={(e) => {
-                                    const val = e.target.value as CreditValidityType;
-                                    setRuleForm({
-                                       ...ruleForm,
-                                       validity_type: val,
-                                       isLifetimeGrantsUnlimited: val === 'STUDY_PERIOD' ? true : ruleForm.isLifetimeGrantsUnlimited,
-                                       max_lifetime_grants: val === 'STUDY_PERIOD' ? '' : ruleForm.max_lifetime_grants,
-                                    });
-                                 }}
-                                 className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
-                              >
-                                 <option value="SEMESTER">{t('credit.common.semester', 'Semester')}</option>
-                                 <option value="ACADEMIC_YEAR">{t('common.academic_year', 'Academic Year')}</option>
-                                 <option value="STUDY_PERIOD">{t('credit.common.study_period', 'Study Period')}</option>
-                              </select>
-                              <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
-                                 <ChevronDown size={16} />
-                              </span>
-                           </div>
-                        </div>
-
-                        {/* Applications per Period */}
-                        <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('credit.config.applications_per_period')} <span className="text-red">*</span></label>
-                           <input
-                              type="number"
-                              step="1"
-                              min="0"
-                              placeholder="10"
-                              required
-                              value={ruleForm.max_application}
-                              onChange={(e) => setRuleForm({ ...ruleForm, max_application: e.target.value })}
-                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
-                           />
-                        </div>
-
-                        {/* Total Application Limit */}
-                        <div className="flex flex-col gap-2">
-                           <div className="flex justify-between items-center">
-                              <label className="text-sm font-semibold text-secondary">
-                                 {t('credit.config.total_application_limit')} {!ruleForm.isLifetimeGrantsUnlimited && ruleForm.validity_type !== 'STUDY_PERIOD' && <span className="text-red">*</span>}
-                              </label>
-                              {ruleForm.validity_type !== 'STUDY_PERIOD' && (
-                                 <label className="flex items-center gap-2 text-xs font-semibold text-secondary cursor-pointer select-none">
-                                    <input
-                                       type="checkbox"
-                                       checked={ruleForm.isLifetimeGrantsUnlimited}
-                                       onChange={(e) =>
-                                          setRuleForm({
-                                             ...ruleForm,
-                                             isLifetimeGrantsUnlimited: e.target.checked,
-                                             max_lifetime_grants: e.target.checked ? '' : ruleForm.max_lifetime_grants,
-                                          })
-                                       }
-                                       className="rounded border-light-gray text-primary focus:ring-primary"
-                                    />
-                                    {t('credit.common.no_overall_limit')}
-                                 </label>
-                              )}
-                           </div>
-                           <input
-                              type="number"
-                              step="1"
-                              min="0"
-                              placeholder={ruleForm.validity_type === 'STUDY_PERIOD' ? t('common.not_applicable') : '50'}
-                              disabled={ruleForm.isLifetimeGrantsUnlimited || ruleForm.validity_type === 'STUDY_PERIOD'}
-                              required
-                              value={ruleForm.validity_type === 'STUDY_PERIOD' ? '' : ruleForm.max_lifetime_grants}
-                              onChange={(e) => setRuleForm({ ...ruleForm, max_lifetime_grants: e.target.value })}
-                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium disabled:bg-field disabled:cursor-not-allowed"
-                           />
-                        </div>
-                     </div>
-
-                     {/* Modal Actions Footer */}
-                     <div className="flex justify-end items-center gap-3 p-5 border-t border-light-gray shrink-0 bg-field">
-                        <button
-                           type="button"
-                           onClick={() => setIsRuleModalOpen(false)}
-                           className="px-4 py-2 bg-secondary text-white hover:bg-gray-500 text-sm font-bold rounded-lg cursor-pointer transition active:scale-95"
-                        >
-                           {t('common.cancel')}
-                        </button>
-                        <button
-                           type="submit"
-                           className="px-4 py-2 bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 shadow-xs"
-                        >
-                           {editingRuleId ? t('common.save_changes') : t('credit.config.add_credit_rule')}
-                        </button>
-                     </div>
-                  </form>
+         <FormModal
+            open={isRuleModalOpen}
+            title={editingRuleId ? t('credit.config.edit_credit_rule') : t('credit.config.add_credit_rule')}
+            submitLabel={editingRuleId ? t('common.save_changes') : t('credit.config.add_credit_rule')}
+            loading={savingRule}
+            onSubmit={handleRuleSubmit}
+            onClose={() => setIsRuleModalOpen(false)}
+         >
+            {/* Category */}
+            <div className="flex flex-col gap-2">
+               <label className={FIELD_LABEL_CLASS}>{t('common.user_category')} <span className="text-red">*</span></label>
+               <div className="relative">
+                  <select
+                     value={ruleForm.user_category}
+                     disabled={editingRuleId !== null}
+                     onChange={(e) => setRuleForm({ ...ruleForm, user_category: e.target.value })}
+                     className={SELECT_CLASS}
+                  >
+                     <option value="UG_STUDENT">{t('roles.ug_student') || 'Undergraduate Student'}</option>
+                     <option value="PG_COURSEWORK_STUDENT">{t('roles.pg_coursework_student') || 'PG Coursework Student'}</option>
+                     <option value="PG_RESEARCH_STUDENT">{t('roles.pg_research_student') || 'PG Research Student'}</option>
+                     <option value="STAFF">{t('roles.staff') || 'Staff'}</option>
+                  </select>
+                  <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                     <ChevronDown size={16} />
+                  </span>
                </div>
             </div>
-         )}
+
+            {/* Credit Limit */}
+            <div className="flex flex-col gap-2">
+               <label className={FIELD_LABEL_CLASS}>{t('credit.common.max_credit_limit')} (RM) <span className="text-red">*</span></label>
+               <input
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  placeholder="500.00"
+                  required
+                  value={ruleForm.max_credit_limit}
+                  onChange={(e) => setRuleForm({ ...ruleForm, max_credit_limit: e.target.value })}
+                  className={INPUT_CLASS}
+               />
+            </div>
+
+            {/* Renewal Period */}
+            <div className="flex flex-col gap-2">
+               <label className={FIELD_LABEL_CLASS}>{t('credit.common.renewal_period')} <span className="text-red">*</span></label>
+               <div className="relative">
+                  <select
+                     value={ruleForm.validity_type}
+                     onChange={(e) => {
+                        const val = e.target.value as CreditValidityType;
+                        setRuleForm({
+                           ...ruleForm,
+                           validity_type: val,
+                           isLifetimeGrantsUnlimited: val === 'STUDY_PERIOD' ? true : ruleForm.isLifetimeGrantsUnlimited,
+                           max_lifetime_grants: val === 'STUDY_PERIOD' ? '' : ruleForm.max_lifetime_grants,
+                        });
+                     }}
+                     className={SELECT_CLASS}
+                  >
+                     <option value="SEMESTER">{t('credit.common.semester', 'Semester')}</option>
+                     <option value="ACADEMIC_YEAR">{t('common.academic_year', 'Academic Year')}</option>
+                     <option value="STUDY_PERIOD">{t('credit.common.study_period', 'Study Period')}</option>
+                  </select>
+                  <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                     <ChevronDown size={16} />
+                  </span>
+               </div>
+            </div>
+
+            {/* Applications per Period */}
+            <div className="flex flex-col gap-2">
+               <label className={FIELD_LABEL_CLASS}>{t('credit.config.applications_per_period')} <span className="text-red">*</span></label>
+               <input
+                  type="number"
+                  step="1"
+                  min="0"
+                  placeholder="10"
+                  required
+                  value={ruleForm.max_application}
+                  onChange={(e) => setRuleForm({ ...ruleForm, max_application: e.target.value })}
+                  className={INPUT_CLASS}
+               />
+            </div>
+
+            {/* Total Application Limit */}
+            <div className="flex flex-col gap-2">
+               <div className="flex justify-between items-center">
+                  <label className={FIELD_LABEL_CLASS}>
+                     {t('credit.config.total_application_limit')} {!ruleForm.isLifetimeGrantsUnlimited && ruleForm.validity_type !== 'STUDY_PERIOD' && <span className="text-red">*</span>}
+                  </label>
+                  {ruleForm.validity_type !== 'STUDY_PERIOD' && (
+                     <label className="flex items-center gap-2 text-xs font-semibold text-secondary cursor-pointer select-none">
+                        <input
+                           type="checkbox"
+                           checked={ruleForm.isLifetimeGrantsUnlimited}
+                           onChange={(e) =>
+                              setRuleForm({
+                                 ...ruleForm,
+                                 isLifetimeGrantsUnlimited: e.target.checked,
+                                 max_lifetime_grants: e.target.checked ? '' : ruleForm.max_lifetime_grants,
+                              })
+                           }
+                           className="rounded border-light-gray text-primary focus:ring-primary"
+                        />
+                        {t('credit.common.no_overall_limit')}
+                     </label>
+                  )}
+               </div>
+               <input
+                  type="number"
+                  step="1"
+                  min="0"
+                  placeholder={ruleForm.validity_type === 'STUDY_PERIOD' ? t('common.not_applicable') : '50'}
+                  disabled={ruleForm.isLifetimeGrantsUnlimited || ruleForm.validity_type === 'STUDY_PERIOD'}
+                  required
+                  value={ruleForm.validity_type === 'STUDY_PERIOD' ? '' : ruleForm.max_lifetime_grants}
+                  onChange={(e) => setRuleForm({ ...ruleForm, max_lifetime_grants: e.target.value })}
+                  className={INPUT_CLASS}
+               />
+            </div>
+         </FormModal>
 
          {/* Period Form Modal */}
-         {isPeriodModalOpen && (
-            <div
-               className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 backdrop-blur-xs p-4"
-               onClick={() => setIsPeriodModalOpen(false)}
-            >
-               <div
-                  className="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden border border-light-gray flex flex-col relative animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]"
-                  onClick={(e) => e.stopPropagation()}
-               >
-                  {/* Modal Header */}
-                  <div className="p-5 border-b border-light-gray bg-field shrink-0">
-                     <h3 className="text-2xl font-semibold text-primary">
-                        {editingPeriodId ? t('credit.config.edit_academic_period') : t('credit.config.add_academic_period')}
-                     </h3>
-                  </div>
+         <FormModal
+            open={isPeriodModalOpen}
+            title={editingPeriodId ? t('credit.config.edit_academic_period') : t('credit.config.add_academic_period')}
+            submitLabel={editingPeriodId ? t('common.save_changes') : t('credit.config.add_academic_period')}
+            loading={savingPeriod}
+            onSubmit={handlePeriodSubmit}
+            onClose={() => setIsPeriodModalOpen(false)}
+         >
+            {/* Period Name */}
+            <div className="flex flex-col gap-2">
+               <label className={FIELD_LABEL_CLASS}>{t('credit.config.period_name')} <span className="text-red">*</span></label>
+               <input
+                  type="text"
+                  placeholder="e.g. Semester 1 2026/2027"
+                  required
+                  value={periodForm.period_name}
+                  onChange={(e) => setPeriodForm({ ...periodForm, period_name: e.target.value })}
+                  className={INPUT_CLASS}
+               />
+            </div>
 
-                  {/* Modal Body & Footer */}
-                  <form onSubmit={handlePeriodSubmit} className="flex flex-col flex-1 min-h-0">
-                     <div className="p-6 space-y-4 overflow-y-auto flex-1">
-                        {/* Period Name */}
-                        <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('credit.config.period_name')} <span className="text-red">*</span></label>
-                           <input
-                              type="text"
-                              placeholder="e.g. Semester 1 2026/2027"
-                              required
-                              value={periodForm.period_name}
-                              onChange={(e) => setPeriodForm({ ...periodForm, period_name: e.target.value })}
-                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
-                           />
-                        </div>
-
-                        {/* Period Type */}
-                        <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('credit.config.period_type')} <span className="text-red">*</span></label>
-                           <div className="relative">
-                              <select
-                                 value={periodForm.period_type}
-                                 onChange={(e) =>
-                                    setPeriodForm({
-                                       ...periodForm,
-                                       period_type: e.target.value as 'SEMESTER' | 'ACADEMIC_YEAR',
-                                    })
-                                 }
-                                 className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
-                              >
-                                 <option value="SEMESTER">{t('credit.common.semester')}</option>
-                                 <option value="ACADEMIC_YEAR">{t('common.academic_year')}</option>
-                              </select>
-                              <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
-                                 <ChevronDown size={16} />
-                              </span>
-                           </div>
-                        </div>
-
-                        {/* Start Date */}
-                        <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('credit.config.start_date')} <span className="text-red">*</span></label>
-                           <input
-                              type="date"
-                              required
-                              value={periodForm.start_date}
-                              onChange={(e) => setPeriodForm({ ...periodForm, start_date: e.target.value })}
-                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
-                           />
-                        </div>
-
-                        {/* End Date */}
-                        <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('credit.config.end_date')} <span className="text-red">*</span></label>
-                           <input
-                              type="date"
-                              required
-                              min={periodForm.start_date}
-                              value={periodForm.end_date}
-                              onChange={(e) => setPeriodForm({ ...periodForm, end_date: e.target.value })}
-                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
-                           />
-                        </div>
-
-                        {/* Status */}
-                        <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('common.status')} <span className="text-red">*</span></label>
-                           <div className="relative">
-                              <select
-                                 value={periodForm.status}
-                                 onChange={(e) =>
-                                    setPeriodForm({
-                                       ...periodForm,
-                                       status: e.target.value as 'UPCOMING' | 'ACTIVE' | 'PASSED',
-                                    })
-                                 }
-                                 className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
-                              >
-                                 <option value="UPCOMING">{t('credit.config.period_upcoming')}</option>
-                                 <option value="ACTIVE">{t('common.active')}</option>
-                                 <option value="PASSED">{t('credit.config.period_passed')}</option>
-                              </select>
-                              <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
-                                 <ChevronDown size={16} />
-                              </span>
-                           </div>
-                        </div>
-                     </div>
-
-                     {/* Modal Actions Footer */}
-                     <div className="flex justify-end items-center gap-3 p-5 border-t border-light-gray shrink-0 bg-field">
-                        <button
-                           type="button"
-                           onClick={() => setIsPeriodModalOpen(false)}
-                           className="px-4 py-2 bg-secondary text-white hover:bg-gray-500 text-sm font-bold rounded-lg cursor-pointer transition active:scale-95"
-                        >
-                           {t('common.cancel')}
-                        </button>
-                        <button
-                           type="submit"
-                           className="px-4 py-2 bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 shadow-xs"
-                        >
-                           {editingPeriodId ? t('common.save_changes') : t('credit.config.add_academic_period')}
-                        </button>
-                     </div>
-                  </form>
+            {/* Period Type */}
+            <div className="flex flex-col gap-2">
+               <label className={FIELD_LABEL_CLASS}>{t('credit.config.period_type')} <span className="text-red">*</span></label>
+               <div className="relative">
+                  <select
+                     value={periodForm.period_type}
+                     onChange={(e) =>
+                        setPeriodForm({
+                           ...periodForm,
+                           period_type: e.target.value as 'SEMESTER' | 'ACADEMIC_YEAR',
+                        })
+                     }
+                     className={SELECT_CLASS}
+                  >
+                     <option value="SEMESTER">{t('credit.common.semester')}</option>
+                     <option value="ACADEMIC_YEAR">{t('common.academic_year')}</option>
+                  </select>
+                  <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                     <ChevronDown size={16} />
+                  </span>
                </div>
             </div>
-         )}
+
+            {/* Start Date */}
+            <div className="flex flex-col gap-2">
+               <label className={FIELD_LABEL_CLASS}>{t('credit.config.start_date')} <span className="text-red">*</span></label>
+               <input
+                  type="date"
+                  required
+                  value={periodForm.start_date}
+                  onChange={(e) => setPeriodForm({ ...periodForm, start_date: e.target.value })}
+                  className={DATE_INPUT_CLASS}
+               />
+            </div>
+
+            {/* End Date */}
+            <div className="flex flex-col gap-2">
+               <label className={FIELD_LABEL_CLASS}>{t('credit.config.end_date')} <span className="text-red">*</span></label>
+               <input
+                  type="date"
+                  required
+                  min={periodForm.start_date}
+                  value={periodForm.end_date}
+                  onChange={(e) => setPeriodForm({ ...periodForm, end_date: e.target.value })}
+                  className={DATE_INPUT_CLASS}
+               />
+            </div>
+
+            {/* Status */}
+            <div className="flex flex-col gap-2">
+               <label className={FIELD_LABEL_CLASS}>{t('common.status')} <span className="text-red">*</span></label>
+               <div className="relative">
+                  <select
+                     value={periodForm.status}
+                     onChange={(e) =>
+                        setPeriodForm({
+                           ...periodForm,
+                           status: e.target.value as 'UPCOMING' | 'ACTIVE' | 'PASSED',
+                        })
+                     }
+                     className={SELECT_CLASS}
+                  >
+                     <option value="UPCOMING">{t('credit.config.period_upcoming')}</option>
+                     <option value="ACTIVE">{t('common.active')}</option>
+                     <option value="PASSED">{t('credit.config.period_passed')}</option>
+                  </select>
+                  <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                     <ChevronDown size={16} />
+                  </span>
+               </div>
+            </div>
+         </FormModal>
 
          {/* Assign Approver Modal */}
-         {isAssignModalOpen && (
+         <FormModal
+            open={isAssignModalOpen}
+            title={editingApproverId ? t('credit.config.edit_approver', 'Edit Approver') : t('credit.config.assign_approver')}
+            size="2xl"
+            submitLabel={editingApproverId ? t('common.save_changes') : t('credit.config.save_approver')}
+            loading={isSavingApprover}
+            submitDisabled={!selectedStaff || !selectedStageId}
+            onSubmit={handleSaveApprover}
+            onClose={closeApproverModal}
+         >
+            {/* Workflow Info Notice */}
+            {selectedWorkflowCode.startsWith('STUDENT') && (
+               <div className="p-3 bg-primary/10 border border-primary/20 rounded-xl text-xs text-primary leading-relaxed font-medium">
+                  <span className="font-bold block mb-0.5">
+                     {selectedWorkflowCode === 'STUDENT_UG'
+                        ? t('credit.config.workflow_student_ug_title')
+                        : selectedWorkflowCode === 'STUDENT_PG'
+                        ? t('credit.config.workflow_student_pg_title')
+                        : t('credit.config.workflow_student_title')}
+                  </span>
+                  <span>{t('credit.config.workflow_student_desc')}</span>
+               </div>
+            )}
+            {selectedWorkflowCode === 'STAFF' && (
+               <div className="p-3 bg-primary/10 border border-primary/20 rounded-xl text-xs text-primary leading-relaxed font-medium">
+                  <span className="font-bold block mb-0.5">{t('credit.config.workflow_staff_title')}</span>
+                  <span>{t('credit.config.workflow_staff_desc')}</span>
+               </div>
+            )}
+
             <div
-               className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 backdrop-blur-xs p-4"
-               onClick={() => setIsAssignModalOpen(false)}
+               className="space-y-4"
+               onKeyDown={(e) => {
+                  if (e.key === 'Enter' && e.target instanceof HTMLInputElement) {
+                     e.preventDefault();
+                     void handleSearchStaff();
+                  }
+               }}
             >
-               <div
-                  className="bg-white rounded-2xl w-full max-w-2xl shadow-xl overflow-hidden border border-light-gray flex flex-col relative animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]"
-                  onClick={(e) => e.stopPropagation()}
-               >
-                  {/* Modal Header */}
-                  <div className="p-5 border-b border-light-gray bg-field shrink-0">
-                     <h3 className="text-2xl font-semibold text-primary">
-                        {editingApproverId ? t('credit.config.edit_approver', 'Edit Approver') : t('credit.config.assign_approver')}
-                     </h3>
+               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {/* Select Workflow */}
+                  <div className="flex flex-col gap-2">
+                     <label className={FIELD_LABEL_CLASS}>{t('credit.config.workflow')} <span className="text-red">*</span></label>
+                     <div className="relative">
+                        <select
+                           required
+                           value={selectedWorkflowCode}
+                           onChange={(e) => {
+                              const code = e.target.value;
+                              setSelectedWorkflowCode(code);
+                              const wf = workflows.find((w) => w.workflow_code === code);
+                              if (code.startsWith('STUDENT')) {
+                                 const stage2 = wf?.stages.find((s) => s.stage_order === 2);
+                                 setSelectedStageId(stage2?.stage_id || '');
+                              } else if (code === 'STAFF') {
+                                 const stage1 = wf?.stages.find((s) => s.stage_order === 1);
+                                 setSelectedStageId(stage1?.stage_id || '');
+                              } else {
+                                 setSelectedStageId('');
+                              }
+                              setSelectedPositionCode('');
+                              setSelectedDepartmentName('');
+                              setHasSearched(false);
+                              setSearchResults([]);
+                              setSelectedStaff(null);
+                           }}
+                           className={SELECT_CLASS}
+                        >
+                           <option value="">{t('credit.config.select_workflow')}</option>
+                           {workflows.map((wf) => (
+                              <option key={wf.workflow_id} value={wf.workflow_code}>
+                                 {getWorkflowLabel(wf.workflow_code)}
+                              </option>
+                           ))}
+                        </select>
+                        <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                           <ChevronDown size={16} />
+                        </span>
+                     </div>
                   </div>
 
-                  {/* Modal Body */}
-                  <div className="p-6 space-y-4 overflow-y-auto flex-1">
-                     {/* Workflow Info Notice */}
-                     {selectedWorkflowCode.startsWith('STUDENT') && (
-                        <div className="p-3 bg-primary/10 border border-primary/20 rounded-xl text-xs text-primary leading-relaxed font-medium">
-                           <span className="font-bold block mb-0.5">
-                              {selectedWorkflowCode === 'STUDENT_UG'
-                                 ? t('credit.config.workflow_student_ug_title')
-                                 : selectedWorkflowCode === 'STUDENT_PG'
-                                 ? t('credit.config.workflow_student_pg_title')
-                                 : t('credit.config.workflow_student_title')}
-                           </span>
-                           <span>{t('credit.config.workflow_student_desc')}</span>
-                        </div>
-                     )}
-                     {selectedWorkflowCode === 'STAFF' && (
-                        <div className="p-3 bg-primary/10 border border-primary/20 rounded-xl text-xs text-primary leading-relaxed font-medium">
-                           <span className="font-bold block mb-0.5">{t('credit.config.workflow_staff_title')}</span>
-                           <span>{t('credit.config.workflow_staff_desc')}</span>
-                        </div>
-                     )}
+                  {/* Select Stage */}
+                  <div className="flex flex-col gap-2">
+                     <label className={FIELD_LABEL_CLASS}>{t('common.stage')} <span className="text-red">*</span></label>
+                     <div className="relative">
+                        <select
+                           required
+                           value={selectedStageId}
+                           onChange={(e) => {
+                              setSelectedStageId(e.target.value);
+                              setSelectedPositionCode('');
+                              setSelectedDepartmentName('');
+                              setHasSearched(false);
+                              setSearchResults([]);
+                              setSelectedStaff(null);
+                           }}
+                           className={SELECT_CLASS}
+                        >
+                           <option value="">{t('credit.config.select_stage')}</option>
+                           {currentWorkflowStages.map((stage) => (
+                              <option key={stage.stage_id} value={stage.stage_id}>
+                                 {t('credit.config.stage_label', { stage: stage.stage_order })}
+                              </option>
+                           ))}
+                        </select>
+                        <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                           <ChevronDown size={16} />
+                        </span>
+                     </div>
+                  </div>
+               </div>
 
-                     <form onSubmit={handleSearchStaff} className="space-y-4">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                           {/* Select Workflow */}
-                           <div className="flex flex-col gap-2">
-                              <label className="text-sm font-semibold text-secondary">{t('credit.config.workflow')} <span className="text-red">*</span></label>
-                              <div className="relative">
-                                 <select
-                                    required
-                                    value={selectedWorkflowCode}
-                                    onChange={(e) => {
-                                       const code = e.target.value;
-                                       setSelectedWorkflowCode(code);
-                                       const wf = workflows.find((w) => w.workflow_code === code);
-                                       if (code.startsWith('STUDENT')) {
-                                          const stage2 = wf?.stages.find((s) => s.stage_order === 2);
-                                          setSelectedStageId(stage2?.stage_id || '');
-                                       } else if (code === 'STAFF') {
-                                          const stage1 = wf?.stages.find((s) => s.stage_order === 1);
-                                          setSelectedStageId(stage1?.stage_id || '');
-                                       } else {
-                                          setSelectedStageId('');
-                                       }
-                                       setSelectedPositionCode('');
-                                       setSelectedDepartmentName('');
-                                       setHasSearched(false);
-                                       setSearchResults([]);
-                                       setSelectedStaff(null);
-                                    }}
-                                    className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
-                                 >
-                                    <option value="">{t('credit.config.select_workflow')}</option>
-                                    {workflows.map((wf) => (
-                                       <option key={wf.workflow_id} value={wf.workflow_code}>
-                                          {getWorkflowLabel(wf.workflow_code)}
-                                       </option>
-                                    ))}
-                                 </select>
-                                 <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
-                                    <ChevronDown size={16} />
-                                 </span>
-                              </div>
-                           </div>
+               {(facultiesError || positionsError) && (
+                  <InlineError
+                     message={(facultiesError || positionsError)!}
+                     onRetry={() => {
+                        if (facultiesError) void fetchDbFaculties();
+                        if (positionsError) void fetchPositions();
+                     }}
+                  />
+               )}
 
-                           {/* Select Stage */}
-                           <div className="flex flex-col gap-2">
-                              <label className="text-sm font-semibold text-secondary">{t('common.stage')} <span className="text-red">*</span></label>
-                              <div className="relative">
-                                 <select
-                                    required
-                                    value={selectedStageId}
-                                    onChange={(e) => {
-                                       setSelectedStageId(e.target.value);
-                                       setSelectedPositionCode('');
-                                       setSelectedDepartmentName('');
-                                       setHasSearched(false);
-                                       setSearchResults([]);
-                                       setSelectedStaff(null);
-                                    }}
-                                    className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
-                                 >
-                                    <option value="">{t('credit.config.select_stage')}</option>
-                                    {currentWorkflowStages.map((stage) => (
-                                       <option key={stage.stage_id} value={stage.stage_id}>
-                                          {t('credit.config.stage_label', { stage: stage.stage_order })}
-                                       </option>
-                                    ))}
-                                 </select>
-                                 <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
-                                    <ChevronDown size={16} />
-                                 </span>
-                              </div>
-                           </div>
-                        </div>
+               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {/* Select Faculty */}
+                  <div className="flex flex-col gap-2">
+                     <label className={FIELD_LABEL_CLASS}>{t('common.faculty')} <span className="text-red">*</span></label>
+                     <div className="relative">
+                        <select
+                           required
+                           value={selectedFacultyName}
+                           onChange={(e) => {
+                              setSelectedFacultyName(e.target.value);
+                              setSelectedDepartmentName('');
+                              setHasSearched(false);
+                              setSearchResults([]);
+                              setSelectedStaff(null);
+                           }}
+                           className={SELECT_CLASS}
+                        >
+                           <option value="">{t('common.select_faculty')}</option>
+                           {dbFaculties.map((faculty) => (
+                              <option key={faculty.faculty_id} value={faculty.faculty_name}>
+                                 {faculty.faculty_name}
+                              </option>
+                           ))}
+                        </select>
+                        <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                           <ChevronDown size={16} />
+                        </span>
+                     </div>
+                  </div>
 
-                        {(facultiesError || positionsError) && (
-                           <InlineError
-                              message={(facultiesError || positionsError)!}
-                              onRetry={() => {
-                                 if (facultiesError) void fetchDbFaculties();
-                                 if (positionsError) void fetchPositions();
+                  {/* Select Position */}
+                  <div className="flex flex-col gap-2">
+                     <label className={FIELD_LABEL_CLASS}>{t('credit.common.position')} <span className="text-red">*</span></label>
+                     <div className="relative">
+                        <select
+                           required
+                           value={selectedPositionCode}
+                           onChange={(e) => {
+                              setSelectedPositionCode(e.target.value);
+                              setSelectedDepartmentName('');
+                              setHasSearched(false);
+                              setSearchResults([]);
+                              setSelectedStaff(null);
+                           }}
+                           className={SELECT_CLASS}
+                        >
+                           <option value="">{t('credit.config.select_position')}</option>
+                           {positions.map((pos) => (
+                              <option key={pos.code} value={pos.code}>
+                                 {pos.title}
+                              </option>
+                           ))}
+                        </select>
+                        <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                           <ChevronDown size={16} />
+                        </span>
+                     </div>
+                  </div>
+               </div>
+
+               {/* If HOD is selected, show Department dropdown + Search button on the right */}
+               <div className={`flex flex-col sm:flex-row gap-4 items-end ${selectedPositionCode === 'HOD' ? 'justify-between' : 'justify-end'}`}>
+                  {selectedPositionCode === 'HOD' && (
+                     <div className="flex flex-col gap-2 flex-1 w-full">
+                        <label className={FIELD_LABEL_CLASS}>{t('common.department')} <span className="text-red">*</span></label>
+                        <div className="relative">
+                           <select
+                              required
+                              value={selectedDepartmentName}
+                              onChange={(e) => {
+                                 setSelectedDepartmentName(e.target.value);
+                                 setHasSearched(false);
+                                 setSearchResults([]);
+                                 setSelectedStaff(null);
                               }}
-                           />
-                        )}
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                           {/* Select Faculty */}
-                           <div className="flex flex-col gap-2">
-                              <label className="text-sm font-semibold text-secondary">{t('common.faculty')} <span className="text-red">*</span></label>
-                              <div className="relative">
-                                 <select
-                                    required
-                                    value={selectedFacultyName}
-                                    onChange={(e) => {
-                                       setSelectedFacultyName(e.target.value);
-                                       setSelectedDepartmentName('');
-                                       setHasSearched(false);
-                                       setSearchResults([]);
-                                       setSelectedStaff(null);
-                                    }}
-                                    className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
-                                 >
-                                    <option value="">{t('common.select_faculty')}</option>
-                                    {dbFaculties.map((faculty) => (
-                                       <option key={faculty.faculty_id} value={faculty.faculty_name}>
-                                          {faculty.faculty_name}
-                                       </option>
-                                    ))}
-                                 </select>
-                                 <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
-                                    <ChevronDown size={16} />
-                                 </span>
-                              </div>
-                           </div>
-
-                           {/* Select Position */}
-                           <div className="flex flex-col gap-2">
-                              <label className="text-sm font-semibold text-secondary">{t('credit.common.position')} <span className="text-red">*</span></label>
-                              <div className="relative">
-                                 <select
-                                    required
-                                    value={selectedPositionCode}
-                                    onChange={(e) => {
-                                       setSelectedPositionCode(e.target.value);
-                                       setSelectedDepartmentName('');
-                                       setHasSearched(false);
-                                       setSearchResults([]);
-                                       setSelectedStaff(null);
-                                    }}
-                                    className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
-                                 >
-                                    <option value="">{t('credit.config.select_position')}</option>
-                                    {positions.map((pos) => (
-                                       <option key={pos.code} value={pos.code}>
-                                          {pos.title}
-                                       </option>
-                                    ))}
-                                 </select>
-                                 <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
-                                    <ChevronDown size={16} />
-                                 </span>
-                              </div>
-                           </div>
+                              className={SELECT_CLASS}
+                           >
+                              <option value="">{t('common.select_department')}</option>
+                              {availableDepartments.map((dept) => (
+                                 <option key={dept.department_id} value={dept.department_name}>
+                                    {dept.department_name}
+                                 </option>
+                              ))}
+                           </select>
+                           <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                              <ChevronDown size={16} />
+                           </span>
                         </div>
+                     </div>
+                  )}
 
-                        {/* If HOD is selected, show Department dropdown + Search button on the right */}
-                        <div className={`flex flex-col sm:flex-row gap-4 items-end ${selectedPositionCode === 'HOD' ? 'justify-between' : 'justify-end'}`}>
-                           {selectedPositionCode === 'HOD' && (
-                              <div className="flex flex-col gap-2 flex-1 w-full">
-                                 <label className="text-sm font-semibold text-secondary">{t('common.department')} <span className="text-red">*</span></label>
-                                 <div className="relative">
-                                    <select
-                                       required
-                                       value={selectedDepartmentName}
-                                       onChange={(e) => {
-                                          setSelectedDepartmentName(e.target.value);
-                                          setHasSearched(false);
-                                          setSearchResults([]);
-                                          setSelectedStaff(null);
-                                       }}
-                                       className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
-                                    >
-                                       <option value="">{t('common.select_department')}</option>
-                                       {availableDepartments.map((dept) => (
-                                          <option key={dept.department_id} value={dept.department_name}>
-                                             {dept.department_name}
-                                          </option>
-                                       ))}
-                                    </select>
-                                    <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
-                                       <ChevronDown size={16} />
-                                    </span>
-                                 </div>
-                              </div>
-                           )}
-
-                           {/* Search button aligned to right */}
-                           <div className="w-full sm:w-auto flex justify-end">
-                              <button
-                                 type="submit"
-                                 disabled={isSearchDisabled}
-                                 className="flex items-center justify-center gap-2 bg-primary text-white hover:bg-selected px-6 py-3 rounded-xl font-bold text-sm shadow-sm transition active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
-                              >
-                                 {isSearchingStaff ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
-                                 <span>{t('credit.config.search_staff')}</span>
-                              </button>
-                           </div>
-                        </div>
-                     </form>
-
-                     {/* Matching People (Search Results) */}
-                     {hasSearched && (
-                        <div className="space-y-3 pt-3 border-t border-light-gray animate-in fade-in duration-200">
-                           <h4 className="text-sm font-bold text-primary">{t('credit.config.matching_people')}</h4>
-
-                           {searchResults.length === 0 ? (
-                              <div className="p-4 rounded-xl bg-field border border-light-gray text-center text-secondary text-sm">
-                                 <p className="font-semibold text-secondary">{t('credit.config.no_matching_staff_found')}</p>
-                              </div>
-                           ) : (
-                              <div className="space-y-2.5 max-h-48 overflow-y-auto pr-1">
-                                 {searchResults.map((staff) => {
-                                    const isSelected = selectedStaff?.email === staff.email;
-                                    return (
-                                       <div
-                                          key={staff.email}
-                                          onClick={() => setSelectedStaff(isSelected ? null : staff)}
-                                          className={`p-3.5 rounded-xl border transition flex items-center justify-between gap-4 cursor-pointer ${isSelected
-                                             ? 'border-teal bg-light-teal/60 shadow-xs'
-                                             : 'border-light-gray bg-white hover:border-secondary/40'
-                                             }`}
-                                       >
-                                          <div className="min-w-0 flex-1">
-                                             <div className="flex items-center gap-2 flex-wrap">
-                                                <span className={`font-bold text-sm ${isSelected ? 'text-teal' : 'text-primary'}`}>{staff.full_name}</span>
-                                             </div>
-                                             <div className="text-xs text-secondary mt-0.5 flex items-center gap-3">
-                                                <span>{staff.email}</span>
-                                                {staff.department_name && (
-                                                   <span className="truncate">&bull; {staff.department_name}</span>
-                                                )}
-                                             </div>
-                                          </div>
-
-                                          <button
-                                             type="button"
-                                             onClick={(e) => {
-                                                e.stopPropagation();
-                                                setSelectedStaff(isSelected ? null : staff);
-                                             }}
-                                             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition active:scale-95 cursor-pointer shrink-0 ${isSelected
-                                                ? 'bg-teal text-white shadow-xs'
-                                                : 'bg-primary text-white hover:bg-selected shadow-xs'
-                                                }`}
-                                          >
-                                             {isSelected ? t('credit.config.selected_staff') : t('common.select')}
-                                          </button>
-                                       </div>
-                                    );
-                                 })}
-                              </div>
-                           )}
-                        </div>
-                     )}
-                  </div>
-
-                  {/* Modal Actions Footer */}
-                  <div className="flex justify-end items-center gap-3 p-5 border-t border-light-gray shrink-0 bg-field">
+                  {/* Search button aligned to right */}
+                  <div className="w-full sm:w-auto flex justify-end">
                      <button
                         type="button"
-                        onClick={() => {
-                           setIsAssignModalOpen(false);
-                           setEditingApproverId(null);
-                        }}
-                        className="px-4 py-2 bg-secondary text-white hover:bg-gray-500 text-sm font-bold rounded-lg cursor-pointer transition active:scale-95"
+                        onClick={() => void handleSearchStaff()}
+                        disabled={isSearchDisabled}
+                        className="flex items-center justify-center gap-2 bg-primary text-white hover:bg-selected px-6 py-3 rounded-xl font-bold text-sm shadow-sm transition active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
                      >
-                        {t('common.cancel')}
-                     </button>
-                     <button
-                        type="button"
-                        disabled={!selectedStaff || !selectedStageId || isSavingApprover}
-                        onClick={handleSaveApprover}
-                        className="px-4 py-2 bg-primary text-white hover:bg-selected text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
-                     >
-                        {editingApproverId ? t('common.save_changes') : t('credit.config.save_approver')}
-                        {isSavingApprover && '...'}
+                        {isSearchingStaff ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
+                        <span>{t('credit.config.search_staff')}</span>
                      </button>
                   </div>
                </div>
             </div>
-         )}
+
+            {/* Matching People (Search Results) */}
+            {hasSearched && (
+               <div className="space-y-3 pt-3 border-t border-light-gray">
+                  <h4 className="text-sm font-bold text-primary">{t('credit.config.matching_people')}</h4>
+
+                  {searchResults.length === 0 ? (
+                     <div className="p-4 rounded-xl bg-field border border-light-gray text-center text-secondary text-sm">
+                        <p className="font-semibold text-secondary">{t('credit.config.no_matching_staff_found')}</p>
+                     </div>
+                  ) : (
+                     <div className="space-y-2.5 max-h-48 overflow-y-auto pr-1">
+                        {searchResults.map((staff) => {
+                           const isSelected = selectedStaff?.email === staff.email;
+                           return (
+                              <div
+                                 key={staff.email}
+                                 onClick={() => setSelectedStaff(isSelected ? null : staff)}
+                                 className={`p-3.5 rounded-xl border transition flex items-center justify-between gap-4 cursor-pointer ${isSelected
+                                    ? 'border-teal bg-light-teal/60 shadow-xs'
+                                    : 'border-light-gray bg-white hover:border-secondary/40'
+                                    }`}
+                              >
+                                 <div className="min-w-0 flex-1">
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                       <span className={`font-bold text-sm ${isSelected ? 'text-teal' : 'text-primary'}`}>{staff.full_name}</span>
+                                    </div>
+                                    <div className="text-xs text-secondary mt-0.5 flex items-center gap-3">
+                                       <span>{staff.email}</span>
+                                       {staff.department_name && (
+                                          <span className="truncate">&bull; {staff.department_name}</span>
+                                       )}
+                                    </div>
+                                 </div>
+
+                                 <button
+                                    type="button"
+                                    onClick={(e) => {
+                                       e.stopPropagation();
+                                       setSelectedStaff(isSelected ? null : staff);
+                                    }}
+                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition active:scale-95 cursor-pointer shrink-0 ${isSelected
+                                       ? 'bg-teal text-white shadow-xs'
+                                       : 'bg-primary text-white hover:bg-selected shadow-xs'
+                                       }`}
+                                 >
+                                    {isSelected ? t('credit.config.selected_staff') : t('common.select')}
+                                 </button>
+                              </div>
+                           );
+                        })}
+                     </div>
+                  )}
+               </div>
+            )}
+         </FormModal>
 
          {/* Status dialog */}
 

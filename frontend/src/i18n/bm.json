@@ -469,8 +469,6 @@
          "tag_number": "Nombor Tag"
       },
       "form": {
-         "change_image": "Tukar gambar",
-         "remove_image": "Alih keluar gambar",
          "add_slot": "Tambah Slot",
          "basic_information": "Maklumat Asas",
          "edit_equipment_title": "Kemas Kini Peralatan",
@@ -553,7 +551,6 @@
          "failed_save_calibration_record": "Tidak dapat menyimpan rekod penentukuran. Sila cuba lagi.",
          "next_calibration": "Penentukuran Seterusnya",
          "no_calibration_history": "Tiada rekod sejarah penentukuran.",
-         "preview": "Pratonton",
          "upload_certificate_file": "Muat Naik Fail Sijil",
          "valid": "Sah",
          "load_failed": "Tidak dapat memuatkan sejarah penentukuran. Sila cuba lagi."

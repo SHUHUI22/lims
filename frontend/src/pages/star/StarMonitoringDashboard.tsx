@@ -21,6 +21,7 @@ import TablePagination from '../../components/equipment/tabs/shared/TablePaginat
 import { getApiErrorText, type ErrorText } from '../../utils/apiMessage';
 import LoadError from '../../components/LoadError';
 import LoadingState from '../../components/LoadingState';
+import { FILTER_INPUT_CLASS, FILTER_SELECT_CLASS } from '../../utils/formStyles';
 
 export default function StarMonitoringDashboard() {
    const { t } = useTranslation();
@@ -820,7 +821,7 @@ export default function StarMonitoringDashboard() {
                      'star.monitoring.search_placeholder',
                      'Search by laboratory name, faculty, department...'
                   )}
-                  className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
+                  className={FILTER_INPUT_CLASS}
                />
                <Search
                   size={16}
@@ -834,7 +835,7 @@ export default function StarMonitoringDashboard() {
                   value={selectedFaculty}
                   onChange={(e) => setSelectedFaculty(e.target.value)}
                   aria-label={t('lab.filter_by_faculty', 'Filter by faculty')}
-                  className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                  className={FILTER_SELECT_CLASS}
                >
                   <option value="ALL">{t('common.all_faculties', 'All Faculties')}</option>
                   {faculties.map((f) => (
@@ -854,7 +855,7 @@ export default function StarMonitoringDashboard() {
                   value={selectedStage}
                   onChange={(e) => setSelectedStage(e.target.value as any)}
                   aria-label={t('common.filter_by_stage', 'Filter by stage')}
-                  className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                  className={FILTER_SELECT_CLASS}
                >
                   <option value="ALL">{t('common.all_stages', 'All Stages')}</option>
                   <option value="NOT_STARTED">{t('common.not_started', 'Not Started')}</option>
@@ -876,7 +877,7 @@ export default function StarMonitoringDashboard() {
                   value={selectedStarFilter}
                   onChange={(e) => setSelectedStarFilter(e.target.value as any)}
                   aria-label={t('star.monitoring.filter_by_star_rating', 'Filter by star rating')}
-                  className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                  className={FILTER_SELECT_CLASS}
                >
                   <option value="ALL">{t('star.monitoring.filter_all_star_ratings', 'All Star Ratings')}</option>
                   <option value="6">6.00 ★</option>

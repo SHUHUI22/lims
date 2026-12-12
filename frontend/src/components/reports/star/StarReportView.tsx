@@ -46,6 +46,7 @@ import type {
    StarSingleLabReportResponse,
 } from '../../../services/reports';
 import { reportLabel, scItemText, starDecisionLabel, starElementName, starStatusLabel } from '../common/reportLabels';
+import { FIELD_LABEL_CLASS } from '../../../utils/formStyles';
 
 interface StarReportViewProps {
    data: StarReportResponse;
@@ -2421,7 +2422,7 @@ export default function StarReportView({
                            <>
                               {/* Card 1: Audit Not Initiated */}
                               <div className="rounded-xl border border-light-gray bg-slate-50 p-3.5">
-                                 <p className="text-xs font-semibold text-secondary">{t('reports.star.audit_not_initiated')}</p>
+                                 <p className={FIELD_LABEL_CLASS}>{t('reports.star.audit_not_initiated')}</p>
                                  <p className="text-xs font-bold text-primary mt-1.5 leading-snug">
                                     {t('reports.star.no_audit_started', { year: singleLabData.lab_profile.cycle_year })}
                                  </p>
@@ -2429,7 +2430,7 @@ export default function StarReportView({
 
                               {/* Card 2: Previous Awarded Rating */}
                               <div className="rounded-xl border border-light-gray bg-slate-50 p-3.5">
-                                 <p className="text-xs font-semibold text-secondary">{t('reports.star.previous_awarded_rating')}</p>
+                                 <p className={FIELD_LABEL_CLASS}>{t('reports.star.previous_awarded_rating')}</p>
                                  <div className="mt-1.5 flex items-center gap-1.5 leading-none">
                                     <span className="text-base font-bold text-primary leading-none">
                                        {Number(singleLabData.lab_profile.previous_accreditation.awarded_rating).toFixed(2)}
@@ -2440,7 +2441,7 @@ export default function StarReportView({
 
                               {/* Card 3: Previous Validity Period */}
                               <div className="rounded-xl border border-light-gray bg-slate-50 p-3.5">
-                                 <p className="text-xs font-semibold text-secondary">{t('reports.star.previous_validity_period')}</p>
+                                 <p className={FIELD_LABEL_CLASS}>{t('reports.star.previous_validity_period')}</p>
                                  <p className="text-xs font-bold text-primary mt-1.5 leading-snug">
                                     {singleLabData.lab_profile.previous_accreditation.valid_from && singleLabData.lab_profile.previous_accreditation.valid_until
                                        ? `${formatDateFullMonth(singleLabData.lab_profile.previous_accreditation.valid_from)} ${t('star.common.to_connector')} ${formatDateFullMonth(singleLabData.lab_profile.previous_accreditation.valid_until)}`
@@ -2452,7 +2453,7 @@ export default function StarReportView({
                            <>
                               {/* Card 1: Proposed Star Rating */}
                               <div className="rounded-xl border border-light-gray bg-slate-50 p-3.5">
-                                 <p className="text-xs font-semibold text-secondary">{t('star.common.proposed_star_rating')}</p>
+                                 <p className={FIELD_LABEL_CLASS}>{t('star.common.proposed_star_rating')}</p>
                                  <div className="mt-1.5">
                                     {singleLabData.lab_profile.proposed_star_rating && singleLabData.lab_profile.proposed_star_rating !== '-' ? (
                                        <div className="flex items-center gap-1.5 leading-none">
@@ -2469,7 +2470,7 @@ export default function StarReportView({
 
                               {/* Card 2: Final Awarded Rating */}
                               <div className="rounded-xl border border-light-gray bg-slate-50 p-3.5">
-                                 <p className="text-xs font-semibold text-secondary">{t('star.common.final_awarded_rating')}</p>
+                                 <p className={FIELD_LABEL_CLASS}>{t('star.common.final_awarded_rating')}</p>
                                  <div className="mt-1.5">
                                     {singleLabData.lab_profile.final_awarded_rating && singleLabData.lab_profile.final_awarded_rating !== '-' ? (
                                        <div className="flex items-center gap-1.5 leading-none">
@@ -2486,7 +2487,7 @@ export default function StarReportView({
 
                               {/* Card 3: Validity Period */}
                               <div className="rounded-xl border border-light-gray bg-slate-50 p-3.5">
-                                 <p className="text-xs font-semibold text-secondary">{t('star.common.validity_period')}</p>
+                                 <p className={FIELD_LABEL_CLASS}>{t('star.common.validity_period')}</p>
                                  <p className="text-xs font-bold text-primary mt-1.5 leading-snug">
                                     {singleLabData.lab_profile.valid_from && singleLabData.lab_profile.valid_until
                                        ? `${formatDateFullMonth(singleLabData.lab_profile.valid_from)} ${t('star.common.to_connector')} ${formatDateFullMonth(singleLabData.lab_profile.valid_until)}`

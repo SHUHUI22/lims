@@ -14,6 +14,7 @@ import { formatDate as formatLocalizedDate } from '../../utils/dateUtils';
 import { getApiErrorText, type ErrorText } from '../../utils/apiMessage';
 import LoadError from '../../components/LoadError';
 import LoadingState from '../../components/LoadingState';
+import { FILTER_INPUT_CLASS, FILTER_SELECT_CLASS } from '../../utils/formStyles';
 
 export const AssignedAuditsPage: React.FC = () => {
    const { t } = useTranslation();
@@ -159,7 +160,7 @@ export const AssignedAuditsPage: React.FC = () => {
                      'star.auditor.search_assigned_audits_placeholder',
                      'Search by laboratory name, faculty, department, location...'
                   )}
-                  className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
+                  className={FILTER_INPUT_CLASS}
                />
                <Search
                   size={16}
@@ -176,7 +177,7 @@ export const AssignedAuditsPage: React.FC = () => {
                      setPage(1);
                   }}
                   aria-label={t('common.filter_by_status')}
-                  className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                  className={FILTER_SELECT_CLASS}
                >
                   <option value="ALL">{t('common.all_statuses', 'All Statuses')}</option>
                   <option value="PENDING">{t('common.status_pending', 'Pending')}</option>

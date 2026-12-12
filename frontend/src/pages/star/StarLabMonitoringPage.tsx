@@ -18,7 +18,6 @@ import {
    FileCheck,
    FileClock,
    FileSpreadsheet,
-   FileUp,
    Inbox,
    Loader2,
    Lock,
@@ -31,7 +30,6 @@ import {
    Star,
    UserCheck,
    ArrowRight,
-   X,
 } from 'lucide-react';
 import {
    getSafetyComplianceOverview,
@@ -67,6 +65,9 @@ import LoadError from '../../components/LoadError';
 import LoadingState from '../../components/LoadingState';
 import { useErrorPopup } from '../../hooks/useErrorPopup';
 import { DOCUMENT_ACCEPT } from '../../utils/validationRules';
+import { COMPACT_FILTER_INPUT_CLASS, COMPACT_FILTER_SELECT_CLASS, FIELD_LABEL_CLASS, INPUT_CLASS } from '../../utils/formStyles';
+import FileDropBox from '../../components/FileDropBox';
+import FileRow from '../../components/FileRow';
 
 type ActiveTab = 'SAFETY_COMPLIANCE' | 'SELF_AUDIT' | 'VERIFICATION_AUDIT' | 'COMMITTEE_DECISION' | 'RTP';
 
@@ -308,11 +309,6 @@ export default function StarLabMonitoringPage() {
       data?.cycle?.completed_at ||
       (data?.cycle?.cycle_year && data.cycle.cycle_year < currentYear)
    );
-
-   const openCommitteeMinutesFile = (file: File) => {
-      const url = URL.createObjectURL(file);
-      window.open(url, '_blank');
-   };
 
    const committeeMinutesUrlError = committeeMinutesMode === 'URL' && committeeMinutes.trim() !== '' && (() => {
       try {
@@ -1599,7 +1595,7 @@ export default function StarLabMonitoringPage() {
 
                         {/* Clean Collapsible Past History Line Items */}
                         {showRoadmapReauditHistory && pastReaudits.length > 0 && (
-                           <div className="mt-2.5 pt-2 border-t border-light-gray/60 space-y-1.5 text-[11.5px] animate-in fade-in duration-150">
+                           <div className="mt-2.5 pt-2 border-t border-light-gray/60 space-y-1.5 text-[11.5px]">
                               {pastReaudits.map((snap) => (
                                  <div
                                     key={snap.history_id || snap.attempt}
@@ -2536,7 +2532,7 @@ export default function StarLabMonitoringPage() {
                            )}
                            value={selfAuditSearchQuery}
                            onChange={(e) => setSelfAuditSearchQuery(e.target.value)}
-                           className="w-full rounded-xl border border-light-gray bg-white pl-9 pr-4 py-2 text-primary text-xs focus:border-primary focus:outline-none transition"
+                           className={COMPACT_FILTER_INPUT_CLASS}
                         />
                      </div>
 
@@ -2545,7 +2541,7 @@ export default function StarLabMonitoringPage() {
                         <select
                            value={selfAuditSelectedElement}
                            onChange={(e) => setSelfAuditSelectedElement(e.target.value)}
-                           className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
+                           className={COMPACT_FILTER_SELECT_CLASS}
                         >
                            <option value="ALL">{t('star.common.all_10_elements', 'All 10 Elements')}</option>
                            {(selfAuditData?.elements || []).map((el) => (
@@ -2565,7 +2561,7 @@ export default function StarLabMonitoringPage() {
                         <select
                            value={selfAuditResponseFilter}
                            onChange={(e) => setSelfAuditResponseFilter(e.target.value as any)}
-                           className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
+                           className={COMPACT_FILTER_SELECT_CLASS}
                         >
                            <option value="ALL">{t('star.common.all_responses', 'All Responses')}</option>
                            <option value="NO">
@@ -3279,7 +3275,7 @@ export default function StarLabMonitoringPage() {
                                     )}
                                     value={selfAuditSearchQuery}
                                     onChange={(e) => setSelfAuditSearchQuery(e.target.value)}
-                                    className="w-full rounded-xl border border-light-gray bg-white pl-9 pr-4 py-2 text-primary text-xs focus:border-primary focus:outline-none transition"
+                                    className={COMPACT_FILTER_INPUT_CLASS}
                                  />
                               </div>
 
@@ -3288,7 +3284,7 @@ export default function StarLabMonitoringPage() {
                                  <select
                                     value={selfAuditSelectedElement}
                                     onChange={(e) => setSelfAuditSelectedElement(e.target.value)}
-                                    className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
+                                    className={COMPACT_FILTER_SELECT_CLASS}
                                  >
                                     <option value="ALL">{t('star.common.all_10_elements', 'All 10 Elements')}</option>
                                     {(selfAuditData?.elements || []).map((el) => (
@@ -3310,7 +3306,7 @@ export default function StarLabMonitoringPage() {
                                     onChange={(e) =>
                                        setSelfAuditResponseFilter(e.target.value as any)
                                     }
-                                    className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
+                                    className={COMPACT_FILTER_SELECT_CLASS}
                                  >
                                     <option value="ALL">{t('star.common.all_responses', 'All Responses')}</option>
                                     <option value="DISCREPANCIES">
@@ -3746,7 +3742,7 @@ export default function StarLabMonitoringPage() {
                                           )}
                                           value={selfAuditSearchQuery}
                                           onChange={(e) => setSelfAuditSearchQuery(e.target.value)}
-                                          className="w-full rounded-xl border border-light-gray bg-white pl-9 pr-4 py-2 text-primary text-xs focus:border-primary focus:outline-none transition"
+                                          className={COMPACT_FILTER_INPUT_CLASS}
                                        />
                                     </div>
 
@@ -3757,7 +3753,7 @@ export default function StarLabMonitoringPage() {
                                           onChange={(e) =>
                                              setSelfAuditSelectedElement(e.target.value)
                                           }
-                                          className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
+                                          className={COMPACT_FILTER_SELECT_CLASS}
                                        >
                                           <option value="ALL">{t('star.common.all_10_elements', 'All 10 Elements')}</option>
                                           {(
@@ -3783,7 +3779,7 @@ export default function StarLabMonitoringPage() {
                                           onChange={(e) =>
                                              setSelfAuditResponseFilter(e.target.value as any)
                                           }
-                                          className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
+                                          className={COMPACT_FILTER_SELECT_CLASS}
                                        >
                                           <option value="ALL">{t('star.common.all_responses', 'All Responses')}</option>
                                           <option value="DISCREPANCIES">
@@ -3923,7 +3919,7 @@ export default function StarLabMonitoringPage() {
 
                   <div className="mt-5 flex flex-col gap-4 rounded-xl border border-primary/15 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
                      <div>
-                        <p className="text-xs font-semibold text-secondary">
+                        <p className={FIELD_LABEL_CLASS}>
                            {t('star.common.final_awarded_rating', 'Final Awarded Rating')}
                         </p>
                         <p className="mt-0.5 text-3xl font-extrabold leading-tight text-primary">
@@ -3932,7 +3928,7 @@ export default function StarLabMonitoringPage() {
                         </p>
                      </div>
                      <div className="rounded-lg border border-light-gray bg-white px-4 py-3 sm:min-w-[290px]">
-                        <p className="text-xs font-semibold text-secondary">
+                        <p className={FIELD_LABEL_CLASS}>
                            {t('star.common.validity_period', 'Award Validity')}
                         </p>
                         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
@@ -3959,7 +3955,7 @@ export default function StarLabMonitoringPage() {
                         </h3>
                         <div className="mt-3 space-y-2.5">
                            <div className="space-y-1">
-                              <span className="block text-xs font-semibold text-secondary">
+                              <span className={`${FIELD_LABEL_CLASS} block`}>
                                  {t('star.common.decision', 'Decision')}
                               </span>
                               <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border border-green/20 bg-light-green text-green whitespace-nowrap w-fit">
@@ -3969,7 +3965,7 @@ export default function StarLabMonitoringPage() {
                               </span>
                            </div>
                            <div className="space-y-1">
-                              <span className="text-xs font-semibold text-secondary">
+                              <span className={FIELD_LABEL_CLASS}>
                                  {t('star.common.proposed_star_rating', 'Proposed Star Rating')}
                               </span>
                               <span className="block text-sm font-bold text-primary">
@@ -3978,7 +3974,7 @@ export default function StarLabMonitoringPage() {
                            </div>
                            {data.cycle.committee_decision.decision === 'CHANGE_STAR_RATING' && (
                               <div className="space-y-1 border-t border-light-gray pt-2.5">
-                                 <span className="text-xs font-semibold text-secondary">
+                                 <span className={FIELD_LABEL_CLASS}>
                                     {t('star.common.final_awarded_rating', 'Final Awarded Rating')}
                                  </span>
                                  <span className="block text-sm font-bold text-primary">
@@ -3997,7 +3993,7 @@ export default function StarLabMonitoringPage() {
                         </h3>
                         <div className="mt-3 space-y-2.5">
                            <div className="space-y-1">
-                              <span className="text-xs font-semibold text-secondary">
+                              <span className={FIELD_LABEL_CLASS}>
                                  {t('star.common.meeting_date', 'Meeting Date')}
                               </span>
                               <span className="block text-sm font-bold text-primary">
@@ -4007,7 +4003,7 @@ export default function StarLabMonitoringPage() {
                               </span>
                            </div>
                            <div className="space-y-1">
-                              <span className="text-xs font-semibold text-secondary block">
+                              <span className={`${FIELD_LABEL_CLASS} block`}>
                                  {t('star.common.meeting_minutes_notes', 'Meeting Minutes')}
                               </span>
                               {(() => {
@@ -4048,7 +4044,7 @@ export default function StarLabMonitoringPage() {
                            </div>
                            {data.cycle.committee_decision.remarks && (
                               <div className="pt-1">
-                                 <p className="text-xs font-semibold text-secondary">
+                                 <p className={FIELD_LABEL_CLASS}>
                                     {t('star.common.remark_label', 'Remark')}
                                  </p>
                                  <p className="mt-1 whitespace-pre-wrap text-sm font-medium leading-relaxed text-primary">
@@ -4058,7 +4054,7 @@ export default function StarLabMonitoringPage() {
                            )}
                            {!data.cycle.committee_decision.remarks && (
                               <div className="pt-1">
-                                 <p className="text-xs font-semibold text-secondary">
+                                 <p className={FIELD_LABEL_CLASS}>
                                     {t('star.common.remark_label', 'Remark')}
                                  </p>
                                  <p className="mt-1 text-xs font-medium text-secondary/40">
@@ -4076,7 +4072,7 @@ export default function StarLabMonitoringPage() {
                         </h3>
                         <div className="mt-3 grid gap-4 sm:grid-cols-2">
                            <div className="space-y-1">
-                              <span className="text-xs font-semibold text-secondary">
+                              <span className={FIELD_LABEL_CLASS}>
                                  {t('star.common.recorded_by', 'Recorded By')}
                               </span>
                               <span className="block text-sm font-bold text-primary">
@@ -4089,7 +4085,7 @@ export default function StarLabMonitoringPage() {
                               </span>
                            </div>
                            <div className="space-y-1">
-                              <span className="text-xs font-semibold text-secondary">
+                              <span className={FIELD_LABEL_CLASS}>
                                  {t('star.common.recorded_at', 'Recorded At')}
                               </span>
                               <span className="block text-sm font-bold text-primary">
@@ -4160,7 +4156,7 @@ export default function StarLabMonitoringPage() {
                   </div>
 
                   <div className="rounded-xl border border-primary/15 bg-slate-50 p-4">
-                     <p className="text-xs font-semibold text-secondary">
+                     <p className={FIELD_LABEL_CLASS}>
                         {t('star.common.proposed_star_rating', 'Proposed Star Rating')}
                      </p>
                      <p className="mt-0.5 text-3xl font-extrabold leading-tight text-primary">
@@ -4175,7 +4171,7 @@ export default function StarLabMonitoringPage() {
                   </div>
 
                   <div className="mt-5 space-y-2">
-                     <label className="text-xs text-secondary font-semibold flex items-center gap-1">
+                     <label className={`${FIELD_LABEL_CLASS} flex items-center gap-1`}>
                         <span>
                            {t('star.common.decision', 'Decision')} <span className="text-red">*</span>
                         </span>
@@ -4239,7 +4235,7 @@ export default function StarLabMonitoringPage() {
                      <div className="flex items-center justify-between">
                         <label
                            htmlFor="committee-awarded-star"
-                           className="text-xs text-secondary font-semibold flex items-center gap-1"
+                           className={`${FIELD_LABEL_CLASS} flex items-center gap-1`}
                         >
                            <span>
                               {t('star.common.final_awarded_rating', 'Final Awarded Rating')}{' '}
@@ -4267,7 +4263,7 @@ export default function StarLabMonitoringPage() {
                            }
                            onChange={(event) => setCommitteeAwardedStar(event.target.value)}
                            placeholder={t('star.committee.rating_example', 'e.g. 4.50')}
-                           className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:outline-none transition font-medium focus:border-primary"
+                           className={INPUT_CLASS}
                         />
                         <span className="text-xl text-yellow">★</span>
                      </div>
@@ -4276,7 +4272,7 @@ export default function StarLabMonitoringPage() {
                   <div className="mt-5 space-y-2">
                      <label
                         htmlFor="committee-meeting-date"
-                        className="text-xs text-secondary font-semibold flex items-center gap-1"
+                        className={`${FIELD_LABEL_CLASS} flex items-center gap-1`}
                      >
                         <span>
                            {t('star.committee.meeting_date', 'Committee Meeting Date')}{' '}
@@ -4289,12 +4285,12 @@ export default function StarLabMonitoringPage() {
                         required
                         value={committeeMeetingDate}
                         onChange={(event) => setCommitteeMeetingDate(event.target.value)}
-                        className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:outline-none transition font-medium focus:border-primary"
+                        className={INPUT_CLASS}
                      />
                   </div>
 
                   <div className="mt-5 space-y-3">
-                     <label className="text-xs text-secondary font-semibold flex items-center gap-1">
+                     <label className={`${FIELD_LABEL_CLASS} flex items-center gap-1`}>
                         <span>{t('star.common.meeting_minutes_notes', 'Meeting Minutes')}</span>
                      </label>
                      <div className="flex w-full rounded-xl border border-light-gray bg-white p-1.5">
@@ -4316,59 +4312,17 @@ export default function StarLabMonitoringPage() {
                      {committeeMinutesMode === 'FILE' ? (
                         <div>
                            {committeeMinutesFile ? (
-                              <div className="flex items-center justify-between gap-2 rounded-xl border border-primary/20 bg-field/60 px-3 py-2.5 text-xs text-primary transition shadow-2xs hover:border-primary/40 hover:bg-white">
-                                 <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
-                                    <Paperclip size={13} className="shrink-0 text-primary" />
-                                    <button
-                                       type="button"
-                                       onClick={() =>
-                                          openCommitteeMinutesFile(committeeMinutesFile)
-                                       }
-                                       className="block min-w-0 flex-1 cursor-pointer truncate text-left text-xs font-medium text-primary hover:text-selected hover:underline"
-                                       title={committeeMinutesFile.name}
-                                    >
-                                       {committeeMinutesFile.name}
-                                    </button>
-                                 </div>
-                                 <div className="flex shrink-0 items-center gap-1">
-                                    <button
-                                       type="button"
-                                       onClick={() =>
-                                          openCommitteeMinutesFile(committeeMinutesFile)
-                                       }
-                                       className="cursor-pointer rounded p-1 text-secondary/70 transition hover:bg-light-gray/60 hover:text-primary"
-                                       title={t('common.open_file_new_tab', 'Open file in new tab')}
-                                    >
-                                       <ExternalLink size={13} />
-                                    </button>
-                                    <button
-                                       type="button"
-                                       onClick={() => setCommitteeMinutesFile(null)}
-                                       className="ml-1 cursor-pointer rounded p-1 text-secondary/70 transition hover:bg-light-red/30 hover:text-red"
-                                       title={t('common.remove_file', 'Remove file')}
-                                    >
-                                       <X size={13} />
-                                    </button>
-                                 </div>
-                              </div>
+                              <FileRow
+                                 name={committeeMinutesFile.name}
+                                 file={committeeMinutesFile}
+                                 showOpenButton={false}
+                                 onRemove={() => setCommitteeMinutesFile(null)}
+                              />
                            ) : (
-                              <div className="relative flex cursor-pointer items-center justify-center gap-2.5 rounded-xl border-2 border-dashed border-light-gray bg-slate-50/50 px-4 py-5 transition hover:border-primary group">
-                                 <FileUp
-                                    size={20}
-                                    className="shrink-0 text-secondary transition-colors group-hover:text-primary"
-                                 />
-                                 <span className="truncate text-sm font-semibold text-secondary transition-colors group-hover:text-primary">
-                                    {t('common.select_or_drop_file', 'Select or drop file here')}
-                                 </span>
-                                 <input
-                                    type="file"
-                                    accept={DOCUMENT_ACCEPT}
-                                    className="absolute inset-0 cursor-pointer opacity-0"
-                                    onChange={(event) =>
-                                       setCommitteeMinutesFile(event.target.files?.[0] || null)
-                                    }
-                                 />
-                              </div>
+                              <FileDropBox
+                                 accept={DOCUMENT_ACCEPT}
+                                 onFiles={(files) => setCommitteeMinutesFile(files[0])}
+                              />
                            )}
                         </div>
                      ) : (
@@ -4396,7 +4350,7 @@ export default function StarLabMonitoringPage() {
                   <div className="mt-5 space-y-2">
                      <label
                         htmlFor="committee-remarks"
-                        className="text-xs text-secondary font-semibold flex items-center gap-1"
+                        className={`${FIELD_LABEL_CLASS} flex items-center gap-1`}
                      >
                         <span>{t('star.common.remark_label', 'Remark')}</span>
                      </label>
@@ -4409,7 +4363,7 @@ export default function StarLabMonitoringPage() {
                            'star.committee.remarks_placeholder',
                            'Enter any additional remarks...'
                         )}
-                        className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:outline-none transition font-medium focus:border-primary"
+                        className={INPUT_CLASS}
                      />
                   </div>
                   <div className="mt-5 flex justify-end">
@@ -4682,8 +4636,6 @@ export default function StarLabMonitoringPage() {
                facultyName={data.lab.faculty_name}
                departmentName={data.lab.department_name}
                location={data.lab.location}
-               currentAttempt={data.cycle.current_attempt || 1}
-               currentStage={data.cycle.current_stage}
             />
          )}
       </div>

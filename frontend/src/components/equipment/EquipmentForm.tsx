@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ChevronLeft, QrCode, Trash2, Info, FileText, FileUp, X } from 'lucide-react';
+import { ChevronLeft, QrCode, Trash2, Info, FileText } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { getAvailableLabs } from '../../services/manage.labs';
 import { resolveAssetUrl } from '../../services/auth.api';
 import ImagePreviewModal from '../ImagePreviewModal';
 import HiddenRequiredInput from '../HiddenRequiredInput';
 import { IMAGE_ACCEPT } from '../../utils/validationRules';
+import { DATE_INPUT_CLASS, FIELD_LABEL_CLASS, INPUT_CLASS } from '../../utils/formStyles';
+import FileDropBox from '../FileDropBox';
+import FileRow from '../FileRow';
 
 export type EquipmentFormValues = {
    equipment_name: string;
@@ -101,7 +104,7 @@ function DropdownField({
             type="button"
             onClick={onToggle}
             disabled={disabled}
-            className={`${controlClassName} flex items-center justify-between text-left cursor-pointer disabled:cursor-not-allowed`}
+            className={`${INPUT_CLASS} flex items-center justify-between text-left cursor-pointer`}
          >
             <span>{displayValue || placeholder}</span>
             <svg className="ml-2 h-4 w-4 text-secondary" viewBox="0 0 20 20" fill="currentColor">
@@ -165,9 +168,6 @@ const statusOptions: EquipmentFormValues['status'][] = [
    'IN_BREAKDOWN',
 ];
 
-const controlClassName =
-   'w-full rounded-lg border border-light-gray bg-white px-4 py-2.5 text-sm text-primary focus:border-primary focus:outline-none transition font-medium placeholder:text-secondary/60 disabled:bg-field disabled:cursor-not-allowed';
-
 export default function EquipmentForm({
    mode,
    initialValues,
@@ -219,7 +219,6 @@ export default function EquipmentForm({
    const [qrPreview, setQrPreview] = useState('');
    const [showImagePreview, setShowImagePreview] = useState(false);
    const [showQrPreview, setShowQrPreview] = useState(false);
-   const imageInputRef = useRef<HTMLInputElement | null>(null);
    const [labs, setLabs] = useState<SelectableLabOption[]>([]);
    const [labsLoading, setLabsLoading] = useState(false);
    const [labAdmins, setLabAdmins] = useState<LabAdminOption[]>([]);
@@ -607,7 +606,7 @@ export default function EquipmentForm({
                      <div className="rounded-2xl border border-light-gray bg-white p-6 shadow-sm">
                            <div className="grid gap-6 md:grid-cols-2">
                               <label className="block md:col-span-2">
-                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                 <span className={`${FIELD_LABEL_CLASS} mb-2 block`}>
                                     {t('equipment.common.equipment_name')} <span className="text-red">*</span>
                                  </span>
                                  <input
@@ -618,12 +617,12 @@ export default function EquipmentForm({
                                     required
                                     disabled={isReadOnly}
                                     placeholder="e.g. Nanodrop"
-                                    className={controlClassName}
+                                    className={INPUT_CLASS}
                                  />
                               </label>
 
                               <label className="block">
-                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                 <span className={`${FIELD_LABEL_CLASS} mb-2 block`}>
                                     {t('equipment.fields.tag_number')} <span className="text-red">*</span>
                                  </span>
                                  <input
@@ -635,12 +634,12 @@ export default function EquipmentForm({
                                     required
                                     disabled={isReadOnly}
                                     placeholder="e.g. UM-LAB-001"
-                                    className={controlClassName}
+                                    className={INPUT_CLASS}
                                  />
                               </label>
 
                               <label className="block">
-                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                 <span className={`${FIELD_LABEL_CLASS} mb-2 block`}>
                                     {t('equipment.common.category')} <span className="text-red">*</span>
                                  </span>
                                  <input
@@ -652,12 +651,12 @@ export default function EquipmentForm({
                                     required
                                     disabled={isReadOnly}
                                     placeholder="e.g. Imaging"
-                                    className={controlClassName}
+                                    className={INPUT_CLASS}
                                  />
                               </label>
 
                               <label className="block">
-                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                 <span className={`${FIELD_LABEL_CLASS} mb-2 block`}>
                                     {t('common.status')} <span className="text-red">*</span>
                                  </span>
                                  <DropdownField
@@ -678,7 +677,7 @@ export default function EquipmentForm({
                               </label>
 
                               <label className="block md:col-span-2">
-                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                 <span className={`${FIELD_LABEL_CLASS} mb-2 block`}>
                                     {t('common.lab')} <span className="text-red">*</span>
                                  </span>
                                  {labsLoading ? (
@@ -718,7 +717,7 @@ export default function EquipmentForm({
                               </label>
 
                               <label className="block md:col-span-2">
-                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                 <span className={`${FIELD_LABEL_CLASS} mb-2 block`}>
                                     {t('equipment.fields.responsible_staff')} <span className="text-red">*</span>
                                  </span>
                                  {formValues.lab_location ? (
@@ -784,8 +783,9 @@ export default function EquipmentForm({
                               </h3>
 
                               {imagePreview ? (
-                                 <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/20 bg-field/60 hover:bg-white hover:border-primary/40 px-3 py-2.5 text-xs text-primary transition shadow-2xs">
-                                    <div className="flex items-center gap-2.5 min-w-0 flex-1 overflow-hidden">
+                                 <FileRow
+                                    name={formValues.image_file?.name || t('equipment.common.image')}
+                                    leading={
                                        <button
                                           type="button"
                                           onClick={() => setShowImagePreview(true)}
@@ -798,63 +798,16 @@ export default function EquipmentForm({
                                              className="h-full w-full object-cover"
                                           />
                                        </button>
-                                       <button
-                                          type="button"
-                                          onClick={() => setShowImagePreview(true)}
-                                          className="font-medium truncate hover:underline hover:text-selected text-xs text-left block min-w-0 flex-1 cursor-pointer text-primary"
-                                          title={formValues.image_file?.name || t('equipment.common.image')}
-                                       >
-                                          {formValues.image_file?.name || t('equipment.common.image')}
-                                       </button>
-                                    </div>
-                                    {!isReadOnly && (
-                                       <div className="flex items-center gap-1 shrink-0">
-                                          <button
-                                             type="button"
-                                             onClick={() => imageInputRef.current?.click()}
-                                             className="text-secondary/70 hover:text-primary transition p-1.5 rounded-lg hover:bg-light-gray/60 cursor-pointer text-xs font-semibold"
-                                             title={t('equipment.form.change_image')}
-                                          >
-                                             {t('common.change', 'Change')}
-                                          </button>
-                                          <button
-                                             type="button"
-                                             onClick={() => handleImageChange(null)}
-                                             className="text-secondary/70 hover:text-red transition p-1.5 rounded-lg hover:bg-light-red/30 cursor-pointer"
-                                             title={t('equipment.form.remove_image')}
-                                          >
-                                             <X size={14} />
-                                          </button>
-                                       </div>
-                                    )}
-                                    <input
-                                       ref={imageInputRef}
-                                       type="file"
-                                       accept={IMAGE_ACCEPT}
-                                       className="hidden"
-                                       onChange={(event) =>
-                                          handleImageChange(event.target.files?.[0] ?? null)
-                                       }
-                                       disabled={isReadOnly}
-                                    />
-                                 </div>
+                                    }
+                                    onOpen={() => setShowImagePreview(true)}
+                                    onRemove={isReadOnly ? undefined : () => handleImageChange(null)}
+                                 />
                               ) : (
-                                 <div className="border-2 border-dashed border-light-gray rounded-xl px-4 py-5 flex items-center justify-center gap-2.5 hover:border-primary transition relative bg-slate-50/50 cursor-pointer group">
-                                    <FileUp size={20} className="text-secondary group-hover:text-primary transition-colors shrink-0" />
-                                    <span className="text-sm font-semibold text-secondary group-hover:text-primary transition-colors truncate">
-                                       {t('common.select_or_drop_file', 'Select or drop file here')}
-                                    </span>
-                                    <input
-                                       ref={imageInputRef}
-                                       type="file"
-                                       accept={IMAGE_ACCEPT}
-                                       disabled={isReadOnly}
-                                       className="absolute inset-0 opacity-0 cursor-pointer disabled:cursor-not-allowed"
-                                       onChange={(event) =>
-                                          handleImageChange(event.target.files?.[0] ?? null)
-                                       }
-                                    />
-                                 </div>
+                                 <FileDropBox
+                                    accept={IMAGE_ACCEPT}
+                                    disabled={isReadOnly}
+                                    onFiles={(files) => handleImageChange(files[0])}
+                                 />
                               )}
                            </section>
 
@@ -928,7 +881,7 @@ export default function EquipmentForm({
                   >
                      <div className="grid gap-4 md:grid-cols-2">
                         <label className="block">
-                           <span className="mb-2 block text-xs font-semibold text-secondary">
+                           <span className={`${FIELD_LABEL_CLASS} mb-2 block`}>
                               {t('equipment.fields.purchase_date')}
                            </span>
                            <input
@@ -937,12 +890,12 @@ export default function EquipmentForm({
                               onChange={(event) => updateField('purchase_date', event.target.value)}
                               disabled={isReadOnly}
                               name="purchase_date"
-                              className={controlClassName}
+                              className={DATE_INPUT_CLASS}
                            />
                         </label>
 
                         <label className="block">
-                           <span className="mb-2 block text-xs font-semibold text-secondary">
+                           <span className={`${FIELD_LABEL_CLASS} mb-2 block`}>
                               {t('equipment.fields.purchase_value_rm')}
                            </span>
                            <input
@@ -956,12 +909,12 @@ export default function EquipmentForm({
                               min="0"
                               step="0.01"
                               placeholder="e.g. 3500.00"
-                              className={controlClassName}
+                              className={INPUT_CLASS}
                            />
                         </label>
 
                         <label className="block">
-                           <span className="mb-2 block text-xs font-semibold text-secondary">
+                           <span className={`${FIELD_LABEL_CLASS} mb-2 block`}>
                               {t('equipment.fields.serial_number')}
                            </span>
                            <input
@@ -970,12 +923,12 @@ export default function EquipmentForm({
                               disabled={isReadOnly}
                               name="serial_number"
                               placeholder="e.g. 0011223344"
-                              className={controlClassName}
+                              className={INPUT_CLASS}
                            />
                         </label>
 
                         <label className="block md:col-span-2">
-                           <span className="mb-2 block text-xs font-semibold text-secondary">
+                           <span className={`${FIELD_LABEL_CLASS} mb-2 block`}>
                               {t('equipment.common.charging_type')} <span className="text-red">*</span>
                            </span>
                            <DropdownField
@@ -1012,7 +965,7 @@ export default function EquipmentForm({
                         {formValues.charging_type === 'SAMPLE' ? (
                            <>
                               <label className="block">
-                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                 <span className={`${FIELD_LABEL_CLASS} mb-2 block`}>
                                     {t('equipment.common.max_samples_per_day')} <span className="text-red">*</span>
                                  </span>
                                  <input
@@ -1027,12 +980,12 @@ export default function EquipmentForm({
                                     step="1"
                                     required
                                     placeholder="e.g. 10"
-                                    className={controlClassName}
+                                    className={INPUT_CLASS}
                                  />
                               </label>
 
                               <label className="block">
-                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                 <span className={`${FIELD_LABEL_CLASS} mb-2 block`}>
                                     {t('equipment.common.avg_duration_per_sample')} <span className="text-red">*</span>
                                  </span>
                                  <input
@@ -1047,12 +1000,12 @@ export default function EquipmentForm({
                                     step="0.01"
                                     required
                                     placeholder="e.g. 1.0"
-                                    className={controlClassName}
+                                    className={INPUT_CLASS}
                                  />
                               </label>
 
                               <label className="block">
-                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                 <span className={`${FIELD_LABEL_CLASS} mb-2 block`}>
                                     {t('equipment.fields.rate_sample_internal')} <span className="text-red">*</span>
                                  </span>
                                  <input
@@ -1067,12 +1020,12 @@ export default function EquipmentForm({
                                     step="0.01"
                                     required
                                     placeholder="e.g. 20.00"
-                                    className={controlClassName}
+                                    className={INPUT_CLASS}
                                  />
                               </label>
 
                               <label className="block">
-                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                 <span className={`${FIELD_LABEL_CLASS} mb-2 block`}>
                                     {t('equipment.fields.rate_sample_external')} <span className="text-red">*</span>
                                  </span>
                                  <input
@@ -1087,13 +1040,13 @@ export default function EquipmentForm({
                                     step="0.01"
                                     required
                                     placeholder="e.g. 35.00"
-                                    className={controlClassName}
+                                    className={INPUT_CLASS}
                                  />
                               </label>
 
                               <div className="md:col-span-2 space-y-3 mt-2">
                                  <div className="flex justify-between items-center">
-                                    <span className="block text-xs font-semibold text-secondary">
+                                    <span className={`${FIELD_LABEL_CLASS} block`}>
                                        {t('equipment.fields.processing_slots')} <span className="text-red">*</span>
                                     </span>
                                     {!isReadOnly && (
@@ -1136,7 +1089,7 @@ export default function EquipmentForm({
                                                          onChange={(e) => handleUpdateSlot(index, 'start_time', e.target.value)}
                                                          disabled={isReadOnly}
                                                          required
-                                                         className="rounded-lg border border-light-gray bg-white px-2 py-1 outline-none text-sm text-primary w-full max-w-[120px]"
+                                                         className="rounded-lg border border-light-gray bg-white px-2 py-1 outline-none focus:border-primary transition text-sm text-primary w-full max-w-[120px]"
                                                       />
                                                    </td>
                                                    <td className="px-4 py-2">
@@ -1146,7 +1099,7 @@ export default function EquipmentForm({
                                                          onChange={(e) => handleUpdateSlot(index, 'end_time', e.target.value)}
                                                          disabled={isReadOnly}
                                                          required
-                                                         className="rounded-lg border border-light-gray bg-white px-2 py-1 outline-none text-sm text-primary w-full max-w-[120px]"
+                                                         className="rounded-lg border border-light-gray bg-white px-2 py-1 outline-none focus:border-primary transition text-sm text-primary w-full max-w-[120px]"
                                                       />
                                                    </td>
                                                    <td className="px-4 py-2">
@@ -1158,7 +1111,7 @@ export default function EquipmentForm({
                                                          disabled={isReadOnly}
                                                          required
                                                          placeholder="e.g. 10"
-                                                         className="rounded-lg border border-light-gray bg-white px-2 py-1 outline-none text-sm text-primary w-full max-w-[100px]"
+                                                         className="rounded-lg border border-light-gray bg-white px-2 py-1 outline-none focus:border-primary transition text-sm text-primary w-full max-w-[100px]"
                                                       />
                                                    </td>
                                                    {!isReadOnly && (
@@ -1189,7 +1142,7 @@ export default function EquipmentForm({
                         ) : (
                            <>
                               <label className="block">
-                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                 <span className={`${FIELD_LABEL_CLASS} mb-2 block`}>
                                     {t('equipment.fields.max_hours_slot_hours')} <span className="text-red">*</span>
                                  </span>
                                  <input
@@ -1204,12 +1157,12 @@ export default function EquipmentForm({
                                     step="1"
                                     required
                                     placeholder="e.g. 5"
-                                    className={controlClassName}
+                                    className={INPUT_CLASS}
                                  />
                               </label>
 
                               <label className="block">
-                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                 <span className={`${FIELD_LABEL_CLASS} mb-2 block`}>
                                     {t('equipment.fields.rate_hour_internal')} <span className="text-red">*</span>
                                  </span>
                                  <input
@@ -1224,12 +1177,12 @@ export default function EquipmentForm({
                                     step="0.01"
                                     required
                                     placeholder="e.g. 50.00"
-                                    className={controlClassName}
+                                    className={INPUT_CLASS}
                                  />
                               </label>
 
                               <label className="block">
-                                 <span className="mb-2 block text-xs font-semibold text-secondary">
+                                 <span className={`${FIELD_LABEL_CLASS} mb-2 block`}>
                                     {t('equipment.fields.rate_hour_external')} <span className="text-red">*</span>
                                  </span>
                                  <input
@@ -1244,7 +1197,7 @@ export default function EquipmentForm({
                                     step="0.01"
                                     required
                                     placeholder="e.g. 80.00"
-                                    className={controlClassName}
+                                    className={INPUT_CLASS}
                                  />
                               </label>
                            </>
@@ -1252,7 +1205,7 @@ export default function EquipmentForm({
                      </div>
 
                      <label className="block">
-                        <span className="mb-2 block text-xs font-semibold text-secondary">
+                        <span className={`${FIELD_LABEL_CLASS} mb-2 block`}>
                            {t('equipment.common.item_description')}
                         </span>
                         <textarea
@@ -1262,7 +1215,7 @@ export default function EquipmentForm({
                            rows={8}
                            name="item_description"
                            placeholder={t('equipment.form.item_description_placeholder')}
-                           className={controlClassName}
+                           className={INPUT_CLASS}
                         />
                      </label>
                   </div>

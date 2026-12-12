@@ -46,12 +46,12 @@ export default function ConfirmModal({
 
    const confirmBtnClass =
       variant === 'danger'
-         ? 'bg-red hover:bg-[#b02222] text-white'
+         ? 'bg-red hover:bg-red-max text-white'
          : 'bg-primary text-white hover:bg-selected';
 
    return createPortal(
-      <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
-         <div className={`w-full ${size === 'wide' ? 'max-w-xl' : 'max-w-md'} max-h-[90vh] bg-white rounded-2xl p-6 shadow-2xl relative text-center flex flex-col items-center gap-4 animate-in fade-in zoom-in-95 duration-200`}>
+      <div data-modal-layer className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
+         <div className={`w-full ${size === 'wide' ? 'max-w-xl' : 'max-w-md'} max-h-[90vh] bg-white rounded-2xl p-6 shadow-2xl relative text-center flex flex-col items-center gap-4 animate-modal-in`}>
             <div className={`h-16 w-16 shrink-0 ${iconColorClass} rounded-full flex items-center justify-center`}>
                <AlertCircle size={36} />
             </div>

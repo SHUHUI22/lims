@@ -15,6 +15,7 @@ import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
 import LoadingState from '../components/LoadingState';
 import { useErrorPopup } from '../hooks/useErrorPopup';
+import { FILTER_INPUT_CLASS, FILTER_SELECT_CLASS } from '../utils/formStyles';
 
 export default function EquipmentManagement() {
    const { t } = useTranslation();
@@ -188,7 +189,7 @@ export default function EquipmentManagement() {
                         setPage(1);
                      }}
                      placeholder={t('equipment.management.search_equipment_placeholder', 'Search by equipment name, category, lab, or PIC...')}
-                     className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
+                     className={FILTER_INPUT_CLASS}
                   />
                   <Search
                      size={16}
@@ -206,7 +207,7 @@ export default function EquipmentManagement() {
                            setPage(1);
                         }}
                         aria-label={t('lab.filter_by_lab', 'Filter by lab')}
-                        className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer max-w-[220px] truncate"
+                        className={`${FILTER_SELECT_CLASS} max-w-[220px] truncate`}
                      >
                         <option value="ALL">{t('lab.all_labs', 'All Labs')}</option>
                         {labs.map((lab) => (
@@ -230,7 +231,7 @@ export default function EquipmentManagement() {
                         setPage(1);
                      }}
                      aria-label={t('common.filter_by_status')}
-                     className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                     className={FILTER_SELECT_CLASS}
                   >
                      <option value="ALL">{t('common.all_statuses', 'All Statuses')}</option>
                      <option value="ACTIVE">{t('common.active', 'Active')}</option>

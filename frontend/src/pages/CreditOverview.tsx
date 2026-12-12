@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, Fragment } from 'react';
+import { useEffect, useState, Fragment } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -42,6 +42,10 @@ import InlineError from '../components/InlineError';
 import HiddenRequiredInput from '../components/HiddenRequiredInput';
 import { useErrorPopup } from '../hooks/useErrorPopup';
 import { useSuccessPopup } from '../hooks/useSuccessPopup';
+import { FIELD_LABEL_CLASS, FILTER_INPUT_CLASS, FILTER_SELECT_CLASS, INPUT_CLASS, READONLY_INPUT_CLASS, TEXTAREA_CLASS } from '../utils/formStyles';
+import DateRangeFilter from '../components/DateRangeFilter';
+import PersonSearch from '../components/PersonSearch';
+import NoteBox from '../components/NoteBox';
 
 type TabType = 'eligibility' | 'history';
 type EligibilityFilter = 'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED';
@@ -115,7 +119,6 @@ export default function CreditOverview() {
    const [selectedSupervisor, setSelectedSupervisor] = useState<MockUmStaff | null>(null);
    const [supervisorSearchQuery, setSupervisorSearchQuery] = useState('');
    const [isSupervisorDropdownOpen, setIsSupervisorDropdownOpen] = useState(false);
-   const supervisorDropdownRef = useRef<HTMLDivElement>(null);
    const [requestedAmount, setRequestedAmount] = useState('');
    const [justification, setJustification] = useState('');
    const [declarationConfirmed, setDeclarationConfirmed] = useState(false);
@@ -307,19 +310,6 @@ export default function CreditOverview() {
       )
       : [];
 
-   // Close supervisor dropdown when clicking outside
-   useEffect(() => {
-      const handleClickOutside = (event: MouseEvent) => {
-         if (
-            supervisorDropdownRef.current &&
-            !supervisorDropdownRef.current.contains(event.target as Node)
-         ) {
-            setIsSupervisorDropdownOpen(false);
-         }
-      };
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
-   }, []);
 
    const handleSelectSupervisor = (staff: MockUmStaff) => {
       setSelectedSupervisor(staff);
@@ -924,7 +914,7 @@ export default function CreditOverview() {
 
       if (remainingApps <= 0) {
          return (
-            <div className="space-y-6 animate-in fade-in duration-200">
+            <div className="space-y-6">
                <div className="flex items-center gap-3">
                   <button
                      type="button"
@@ -948,7 +938,7 @@ export default function CreditOverview() {
 
       if (hasRemainingBalance) {
          return (
-            <div className="space-y-6 animate-in fade-in duration-200">
+            <div className="space-y-6">
                <div className="flex items-center gap-3">
                   <button
                      type="button"
@@ -960,21 +950,18 @@ export default function CreditOverview() {
                   </button>
                   <h1 className="text-3xl font-bold text-primary">{t('credit.overview.credit_application_form', 'Credit Application Form')}</h1>
                </div>
-               <div className="p-4 bg-amber-50 border border-amber-200/60 rounded-2xl text-sm text-amber-800 font-semibold flex items-center gap-2">
-                  <AlertCircle size={18} className="text-amber-600 shrink-0" />
-                  <span>
-                     {t('credit.overview.remaining_balance_blocked_banner',
-                        'You have an active balance of RM {{balance}}. New credit applications are only permitted once your remaining balance is exhausted.',
-                        { balance: remainingBalance.toFixed(2) }
-                     )}
-                  </span>
-               </div>
+               <NoteBox icon={AlertCircle} size="lg">
+                  {t('credit.overview.remaining_balance_blocked_banner',
+                     'You have an active balance of RM {{balance}}. New credit applications are only permitted once your remaining balance is exhausted.',
+                     { balance: remainingBalance.toFixed(2) }
+                  )}
+               </NoteBox>
             </div>
          );
       }
 
       return (
-         <div className="space-y-6 animate-in fade-in duration-200">
+         <div className="space-y-6">
             {/* Status Modal Notification */}
             {errorPopup}
             {successPopup}
@@ -1006,7 +993,7 @@ export default function CreditOverview() {
                         <UserCheck size={20} />
                      </div>
                      <div className="min-w-0">
-                        <span className="text-xs font-semibold text-secondary block">{t('common.user_category', 'User Category')}</span>
+                        <span className={`${FIELD_LABEL_CLASS} block`}>{t('common.user_category', 'User Category')}</span>
                         <span className="text-sm font-bold text-primary truncate block">{userCategoryLabel}</span>
                      </div>
                   </div>
@@ -1017,7 +1004,7 @@ export default function CreditOverview() {
                         <Coins size={20} />
                      </div>
                      <div className="min-w-0">
-                        <span className="text-xs font-semibold text-secondary block">{t('credit.overview.max_credit_per_application', 'Max Credit / Application')}</span>
+                        <span className={`${FIELD_LABEL_CLASS} block`}>{t('credit.overview.max_credit_per_application', 'Max Credit / Application')}</span>
                         <span className="text-sm font-bold text-primary block">RM {parseFloat(String(userRule.max_credit_limit)).toFixed(2)}</span>
                      </div>
                   </div>
@@ -1028,7 +1015,7 @@ export default function CreditOverview() {
                         <CalendarClock size={20} />
                      </div>
                      <div className="min-w-0">
-                        <span className="text-xs font-semibold text-secondary block">{t('credit.common.renewal_period', 'Renewal Period')}</span>
+                        <span className={`${FIELD_LABEL_CLASS} block`}>{t('credit.common.renewal_period', 'Renewal Period')}</span>
                         <span className="text-sm font-bold text-primary block">{getValidityLabel(userRule.validity_type)}</span>
                      </div>
                   </div>
@@ -1046,61 +1033,61 @@ export default function CreditOverview() {
                      )}
                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('common.full_name', 'Full Name')}</label>
+                           <label className={FIELD_LABEL_CLASS}>{t('common.full_name', 'Full Name')}</label>
                            <input
                               type="text"
                               disabled
                               value={profile?.full_name || '-'}
-                              className="w-full rounded-xl border border-light-gray bg-field px-4 py-3 text-primary text-sm focus:outline-none font-medium cursor-not-allowed"
+                              className={READONLY_INPUT_CLASS}
                            />
                         </div>
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('common.faculty', 'Faculty')}</label>
+                           <label className={FIELD_LABEL_CLASS}>{t('common.faculty', 'Faculty')}</label>
                            <input
                               type="text"
                               disabled
                               value={profile?.faculty || '-'}
-                              className="w-full rounded-xl border border-light-gray bg-field px-4 py-3 text-primary text-sm focus:outline-none font-medium cursor-not-allowed"
+                              className={READONLY_INPUT_CLASS}
                            />
                         </div>
                         {!isStudent && (
                            <div className="flex flex-col gap-2">
-                              <label className="text-sm font-semibold text-secondary">{t('credit.common.position', 'Position')}</label>
+                              <label className={FIELD_LABEL_CLASS}>{t('credit.common.position', 'Position')}</label>
                               <input
                                  type="text"
                                  disabled
                                  value={profile?.position || 'Staff'}
-                                 className="w-full rounded-xl border border-light-gray bg-field px-4 py-3 text-primary text-sm focus:outline-none font-medium cursor-not-allowed"
+                                 className={READONLY_INPUT_CLASS}
                               />
                            </div>
                         )}
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">
+                           <label className={FIELD_LABEL_CLASS}>
                               {isStudent ? t('credit.common.matric_number', 'Matric Number') : t('credit.common.staff_id', 'Staff ID')}
                            </label>
                            <input
                               type="text"
                               disabled
                               value={profile?.matric_or_staff_id || '-'}
-                              className="w-full rounded-xl border border-light-gray bg-field px-4 py-3 text-primary text-sm focus:outline-none font-medium cursor-not-allowed"
+                              className={READONLY_INPUT_CLASS}
                            />
                         </div>
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('common.contact_number', 'Contact Number')}</label>
+                           <label className={FIELD_LABEL_CLASS}>{t('common.contact_number', 'Contact Number')}</label>
                            <input
                               type="text"
                               disabled
                               value={profile?.contact_number || '-'}
-                              className="w-full rounded-xl border border-light-gray bg-field px-4 py-3 text-primary text-sm focus:outline-none font-medium cursor-not-allowed"
+                              className={READONLY_INPUT_CLASS}
                            />
                         </div>
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('credit.common.official_email', 'Official UM Email')}</label>
+                           <label className={FIELD_LABEL_CLASS}>{t('credit.common.official_email', 'Official UM Email')}</label>
                            <input
                               type="text"
                               disabled
                               value={profile?.email || '-'}
-                              className="w-full rounded-xl border border-light-gray bg-field px-4 py-3 text-primary text-sm focus:outline-none font-medium cursor-not-allowed"
+                              className={READONLY_INPUT_CLASS}
                            />
                         </div>
                      </div>
@@ -1113,7 +1100,7 @@ export default function CreditOverview() {
                      </h4>
                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="flex flex-col gap-2 sm:col-span-2">
-                           <label className="text-sm font-semibold text-secondary flex items-center gap-1">
+                           <label className={`${FIELD_LABEL_CLASS} flex items-center gap-1`}>
                               <span>{t('common.research_project_title', 'Research / Project Title')}</span>
                               <span className="text-red">*</span>
                            </label>
@@ -1124,19 +1111,19 @@ export default function CreditOverview() {
                               value={projectTitle}
                               onChange={(e) => setProjectTitle(e.target.value)}
                               placeholder={t('credit.overview.research_title_placeholder', 'e.g. Synthesis of Nanomaterials for Energy Storage')}
-                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
+                              className={INPUT_CLASS}
                            />
                         </div>
                         {/* Supervisor Search / Selection */}
                         <div className="flex flex-col gap-2 sm:col-span-2">
-                           <label className="text-sm font-semibold text-secondary flex items-center gap-1">
+                           <label className={`${FIELD_LABEL_CLASS} flex items-center gap-1`}>
                               <span>{t('credit.overview.supervisor_selection_label', 'Academic Supervisor / Principal Investigator (PI)')}</span>
                               {isStudent && <span className="text-red">*</span>}
                            </label>
 
                            {selectedSupervisor ? (
                               /* Confirmed Supervisor Card */
-                              <div className="p-4 rounded-xl border border-light-green bg-light-green/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in duration-150">
+                              <div className="p-4 rounded-xl border border-light-green bg-light-green/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                                  <div className="flex items-center gap-3 min-w-0">
                                     <div className="h-10 w-10 rounded-full bg-light-green text-green flex items-center justify-center shrink-0 border border-green/20">
                                        <CheckCircle2 size={20} className="text-green" />
@@ -1164,92 +1151,51 @@ export default function CreditOverview() {
                               </div>
                            ) : (
                               /* Search Input & Dropdown */
-                              <div ref={supervisorDropdownRef} className="relative">
-                                 <div className="relative">
-                                    <Search
-                                       size={18}
-                                       className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none"
-                                    />
-                                    <input
-                                       type="text"
-                                       value={supervisorSearchQuery}
-                                       onChange={(e) => {
-                                          setSupervisorSearchQuery(e.target.value);
-                                       }}
-                                       onFocus={() => setIsSupervisorDropdownOpen(true)}
-                                       placeholder={t(
-                                          'common.search_supervisor_placeholder',
-                                          'Search supervisor by name or email (e.g. Ahmad or ahmad@um.edu.my)...'
-                                       )}
-                                       className="w-full rounded-xl border border-light-gray bg-white pl-10 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
-                                    />
-                                    {/* only shown while no supervisor is chosen, so its value is always empty */}
-                                    <HiddenRequiredInput value="" required={isStudent} />
-                                 </div>
-
-                                 {/* Filter to own faculty toggle checkbox */}
-                                 <div className="flex items-center justify-between text-xs mt-1.5 px-0.5">
-                                    <label className="flex items-center gap-2 cursor-pointer select-none text-secondary hover:text-primary transition-colors">
-                                       <input
-                                          type="checkbox"
-                                          checked={filterOwnFacultyOnly}
-                                          onChange={(e) => setFilterOwnFacultyOnly(e.target.checked)}
-                                          className="h-3.5 w-3.5 rounded border-light-gray text-primary focus:ring-primary cursor-pointer"
-                                       />
-                                       <span className="font-medium">
-                                          {t('credit.overview.filter_my_faculty', 'Filter to my faculty only')}
-                                          {profile?.faculty ? ` (${profile.faculty})` : ''}
-                                       </span>
-                                    </label>
-                                 </div>
-
-                                 {staffError && (
-                                    <InlineError
-                                       message={staffError}
-                                       onRetry={() => {
-                                          setStaffError(null);
-                                          setStaffReloadKey((k) => k + 1);
-                                       }}
-                                       className="mt-2"
-                                    />
+                              <PersonSearch
+                                 query={supervisorSearchQuery}
+                                 onQueryChange={setSupervisorSearchQuery}
+                                 open={isSupervisorDropdownOpen}
+                                 onOpenChange={setIsSupervisorDropdownOpen}
+                                 options={supervisorSearchResults.map((staff, idx) => ({
+                                    key: `${staff.email}-${idx}`,
+                                    name: staff.full_name,
+                                    details: staff.department_name
+                                       ? `${staff.faculty_name} • ${staff.department_name}`
+                                       : staff.faculty_name,
+                                    email: staff.email,
+                                    data: staff,
+                                 }))}
+                                 onSelect={handleSelectSupervisor}
+                                 placeholder={t(
+                                    'common.search_supervisor_placeholder',
+                                    'Search supervisor by name or email (e.g. Ahmad or ahmad@um.edu.my)...'
                                  )}
-
-                                 {/* Dropdown Results */}
-                                 {isSupervisorDropdownOpen && !staffError && (
-                                    <div className="absolute z-20 mt-1.5 w-full bg-white rounded-xl border border-light-gray shadow-xl max-h-64 overflow-y-auto divide-y divide-light-gray">
-                                       {supervisorSearchResults.length > 0 ? (
-                                          supervisorSearchResults.map((staff, idx) => (
-                                             <button
-                                                key={`${staff.email}-${idx}`}
-                                                type="button"
-                                                onClick={() => handleSelectSupervisor(staff)}
-                                                className="w-full text-left p-3 hover:bg-slate-50 transition flex items-center justify-between gap-3 group cursor-pointer"
-                                             >
-                                                <div className="min-w-0 flex-1">
-                                                   <div className="text-sm font-bold text-primary group-hover:text-selected transition-colors">
-                                                      {staff.full_name}
-                                                   </div>
-                                                   <div className="text-xs text-secondary mt-0.5">
-                                                      {staff.faculty_name}
-                                                      {staff.department_name ? ` • ${staff.department_name}` : ''}
-                                                   </div>
-                                                   <div className="text-xs font-mono text-primary/70 mt-0.5">
-                                                      {staff.email}
-                                                   </div>
-                                                </div>
-                                                <span className="text-xs font-semibold text-primary group-hover:text-selected opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                                                   {t('common.select', 'Select')} &rarr;
-                                                </span>
-                                             </button>
-                                          ))
-                                       ) : (
-                                          <div className="p-4 text-center text-xs text-secondary font-medium">
-                                             {t('common.no_matching_people_found', 'No matching people found')}
-                                          </div>
-                                       )}
+                                 emptyText={t('common.no_matching_people_found', 'No matching people found')}
+                                 error={staffError}
+                                 onRetry={() => {
+                                    setStaffError(null);
+                                    setStaffReloadKey((k) => k + 1);
+                                 }}
+                                 belowInput={
+                                    <div className="flex items-center justify-between text-xs mt-1.5 px-0.5">
+                                       <label className="flex items-center gap-2 cursor-pointer select-none text-secondary hover:text-primary transition-colors">
+                                          <input
+                                             type="checkbox"
+                                             checked={filterOwnFacultyOnly}
+                                             onChange={(e) => setFilterOwnFacultyOnly(e.target.checked)}
+                                             className="h-3.5 w-3.5 rounded border-light-gray text-primary focus:ring-primary cursor-pointer"
+                                          />
+                                          <span className="font-medium">
+                                             {t('credit.overview.filter_my_faculty', 'Filter to my faculty only')}
+                                             {profile?.faculty ? ` (${profile.faculty})` : ''}
+                                          </span>
+                                       </label>
                                     </div>
-                                 )}
-                              </div>
+                                 }
+                              >
+                                 {/* only shown while no supervisor is chosen, so its value is always empty */}
+                                 <HiddenRequiredInput value="" required={isStudent} />
+                              </PersonSearch>
                            )}
                         </div>
                      </div>
@@ -1263,7 +1209,7 @@ export default function CreditOverview() {
                      <div className="space-y-4">
                         <div className="flex flex-col gap-2">
                            <div className="flex justify-between items-center">
-                              <label className="text-sm font-semibold text-secondary flex items-center gap-1">
+                              <label className={`${FIELD_LABEL_CLASS} flex items-center gap-1`}>
                                  <span>{t('credit.common.requested_amount_rm', 'Requested Amount (RM)')}</span>
                                  <span className="text-red">*</span>
                               </label>
@@ -1280,11 +1226,11 @@ export default function CreditOverview() {
                               value={requestedAmount}
                               onChange={(e) => setRequestedAmount(e.target.value)}
                               placeholder={t('credit.overview.amount_placeholder', 'e.g. 500.00')}
-                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
+                              className={INPUT_CLASS}
                            />
                         </div>
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary flex items-center gap-1">
+                           <label className={`${FIELD_LABEL_CLASS} flex items-center gap-1`}>
                               <span>{t('credit.common.justification', 'Justification of Application')}</span>
                               <span className="text-red">*</span>
                            </label>
@@ -1294,7 +1240,7 @@ export default function CreditOverview() {
                               value={justification}
                               onChange={(e) => setJustification(e.target.value)}
                               placeholder={t('credit.overview.justification_placeholder', 'Please provide the details and purpose of this credit application...')}
-                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
+                              className={TEXTAREA_CLASS}
                            />
                         </div>
                      </div>
@@ -1525,7 +1471,7 @@ export default function CreditOverview() {
 
                {/* Tab 1 Content: Credit Applications */}
                {activeTab === 'eligibility' && (
-                  <div className="space-y-4 animate-in fade-in duration-200 flex-1 flex flex-col min-h-0">
+                  <div className="space-y-4 flex-1 flex flex-col min-h-0">
                      {/* Filter Bar */}
                      <div className="bg-white p-4 rounded-2xl border border-light-gray shadow-xs flex flex-wrap items-center gap-3 shrink-0">
                         {/* Search Input */}
@@ -1537,7 +1483,7 @@ export default function CreditOverview() {
                               placeholder={t('credit.common.search_applications_placeholder',
                                  'Search by application ID, title, supervisor...'
                               )}
-                              className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
+                              className={FILTER_INPUT_CLASS}
                            />
                            <Search
                               size={16}
@@ -1551,7 +1497,7 @@ export default function CreditOverview() {
                               value={eligibilityFilter}
                               onChange={(e) => setEligibilityFilter(e.target.value as EligibilityFilter)}
                               aria-label={t('common.filter_by_status', 'Filter by status')}
-                              className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                              className={FILTER_SELECT_CLASS}
                            >
                               <option value="ALL">{t('common.all_statuses', 'All Statuses')}</option>
                               <option value="PENDING">{t('common.status_pending', 'Pending')}</option>
@@ -1564,33 +1510,16 @@ export default function CreditOverview() {
                         </div>
 
                         {/* Date Range Filter */}
-                        <div className="flex items-center justify-center gap-2 rounded-xl border border-light-gray bg-white px-3 py-2 text-xs text-secondary shadow-2xs font-semibold shrink-0">
-                           <input
-                              type="date"
-                              value={appStartDate}
-                              onChange={(e) => setAppStartDate(e.target.value)}
-                              className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer"
-                           />
-                           <span className="text-secondary font-bold">-</span>
-                           <input
-                              type="date"
-                              value={appEndDate}
-                              onChange={(e) => setAppEndDate(e.target.value)}
-                              className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer"
-                           />
-                           {(appStartDate || appEndDate) && (
-                              <button
-                                 type="button"
-                                 onClick={() => {
-                                    setAppStartDate('');
-                                    setAppEndDate('');
-                                 }}
-                                 className="ml-1 font-bold text-red hover:text-red-max cursor-pointer text-xs shrink-0"
-                              >
-                                 {t('common.clear', 'Clear')}
-                              </button>
-                           )}
-                        </div>
+                        <DateRangeFilter
+                           fromDate={appStartDate}
+                           toDate={appEndDate}
+                           onFromChange={(value) => setAppStartDate(value)}
+                           onToChange={(value) => setAppEndDate(value)}
+                           onClear={() => {
+                              setAppStartDate('');
+                              setAppEndDate('');
+                           }}
+                        />
 
                         {/* Reset Filters Button */}
                         {hasActiveAppFilters && (
@@ -1840,7 +1769,7 @@ export default function CreditOverview() {
 
                {/* Tab 2 Content: Credit Transactions */}
                {activeTab === 'history' && (
-                  <div className="space-y-4 animate-in fade-in duration-200 flex-1 flex flex-col min-h-0">
+                  <div className="space-y-4 flex-1 flex flex-col min-h-0">
                      {/* Filter Bar */}
                      <div className="bg-white p-4 rounded-2xl border border-light-gray shadow-xs flex flex-wrap items-center gap-3 shrink-0">
                         {/* Search Input */}
@@ -1852,7 +1781,7 @@ export default function CreditOverview() {
                               placeholder={t('credit.overview.search_transactions_placeholder',
                                  'Search by description...'
                               )}
-                              className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
+                              className={FILTER_INPUT_CLASS}
                            />
                            <Search
                               size={16}
@@ -1866,7 +1795,7 @@ export default function CreditOverview() {
                               value={historyFilter}
                               onChange={(e) => setHistoryFilter(e.target.value as HistoryFilter)}
                               aria-label={t('credit.overview.filter_by_type', 'Filter by type')}
-                              className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                              className={FILTER_SELECT_CLASS}
                            >
                               <option value="ALL">{t('credit.overview.all_types', 'All Types')}</option>
                               <option value="TOP_UP">{t('credit.overview.top_up', 'Top Up')}</option>
@@ -1879,33 +1808,16 @@ export default function CreditOverview() {
                         </div>
 
                         {/* Date Range Filter */}
-                        <div className="flex items-center justify-center gap-2 rounded-xl border border-light-gray bg-white px-3 py-2 text-xs text-secondary shadow-2xs font-semibold shrink-0">
-                           <input
-                              type="date"
-                              value={startDate}
-                              onChange={(e) => setStartDate(e.target.value)}
-                              className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer"
-                           />
-                           <span className="text-secondary font-bold">-</span>
-                           <input
-                              type="date"
-                              value={endDate}
-                              onChange={(e) => setEndDate(e.target.value)}
-                              className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer"
-                           />
-                           {(startDate || endDate) && (
-                              <button
-                                 type="button"
-                                 onClick={() => {
-                                    setStartDate('');
-                                    setEndDate('');
-                                 }}
-                                 className="ml-1 font-bold text-red hover:text-red-max cursor-pointer text-xs shrink-0"
-                              >
-                                 {t('common.clear', 'Clear')}
-                              </button>
-                           )}
-                        </div>
+                        <DateRangeFilter
+                           fromDate={startDate}
+                           toDate={endDate}
+                           onFromChange={(value) => setStartDate(value)}
+                           onToChange={(value) => setEndDate(value)}
+                           onClear={() => {
+                              setStartDate('');
+                              setEndDate('');
+                           }}
+                        />
 
                         {/* Reset Filters Button */}
                         {hasActiveTxFilters && (
@@ -2147,15 +2059,12 @@ export default function CreditOverview() {
                               </span>
                            </div>
                         ) : (hasRemainingBalance && remainingApps > 0) ? (
-                           <div className="p-3 bg-amber-50 border border-amber-200/60 rounded-xl text-xs text-amber-800 leading-relaxed font-medium flex gap-2">
-                              <AlertCircle size={14} className="shrink-0 text-amber-600 mt-0.5" />
-                              <span>
-                                 {t('credit.overview.remaining_balance_blocked_banner',
-                                    'You have an active balance of RM {{balance}}. New credit applications are only permitted once your remaining balance is exhausted.',
-                                    { balance: remainingBalance.toFixed(2) }
-                                 )}
-                              </span>
-                           </div>
+                           <NoteBox icon={AlertCircle}>
+                              {t('credit.overview.remaining_balance_blocked_banner',
+                                 'You have an active balance of RM {{balance}}. New credit applications are only permitted once your remaining balance is exhausted.',
+                                 { balance: remainingBalance.toFixed(2) }
+                              )}
+                           </NoteBox>
                         ) : (
                            <div className="p-3.5 bg-slate-50 border border-slate-100 rounded-xl text-xs text-secondary leading-relaxed font-medium">
                               {t('credit.overview.credit_eligibility_note',

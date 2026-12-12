@@ -96,11 +96,11 @@ export default function DevPersonaSwitcher() {
          {/* Expanded Clean Switcher Modal */}
          {isOpen && (
             <div
-               className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150"
+               className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
                onClick={() => setIsOpen(false)}
             >
                <div
-                  className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 flex flex-col max-h-[82vh] overflow-hidden animate-in zoom-in-95 duration-150"
+                  className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 flex flex-col max-h-[82vh] overflow-hidden"
                   onClick={(e) => e.stopPropagation()}
                >
                   {/* Clean Header with Search */}

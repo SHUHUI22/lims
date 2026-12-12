@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Star } from 'lucide-react';
 import ConfirmModal from '../../../components/ConfirmModal';
 import { LabInfoCard } from './LabInfoCard';
+import { FIELD_LABEL_CLASS } from '../../../utils/formStyles';
 
 interface SubmitVerificationModalProps {
    isOpen: boolean;
@@ -47,7 +48,7 @@ export function SubmitVerificationModal({
 
                {/* Laboratory Info Section */}
                <div className="flex flex-col gap-2">
-                  <p className="text-sm font-semibold text-secondary">
+                  <p className={FIELD_LABEL_CLASS}>
                      {t('star.common.lab_being_verified')}
                   </p>
                   <LabInfoCard
@@ -60,7 +61,7 @@ export function SubmitVerificationModal({
 
                {/* Informational Metrics Summary */}
                <div className="flex flex-col gap-2">
-                  <p className="text-sm font-semibold text-secondary">
+                  <p className={FIELD_LABEL_CLASS}>
                      {t('star.verification.audit_summary')}
                   </p>
 

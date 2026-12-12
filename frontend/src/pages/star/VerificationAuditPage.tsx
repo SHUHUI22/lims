@@ -44,6 +44,7 @@ import LoadError from '../../components/LoadError';
 import LoadingState from '../../components/LoadingState';
 import { useErrorPopup } from '../../hooks/useErrorPopup';
 import StarSubmittedModal from './components/StarSubmittedModal';
+import { COMPACT_FILTER_INPUT_CLASS, COMPACT_FILTER_SELECT_CLASS } from '../../utils/formStyles';
 
 const formatAuditTimestamp = (dateStr?: string | null) => {
    if (!dateStr) return '';
@@ -1167,7 +1168,7 @@ export default function VerificationAuditPage() {
                                  : t('star.verification.submit_tip', 'Submit audit verification findings')
                         }
                         className={`inline-flex items-center gap-2 rounded-xl px-5 py-2 text-xs font-bold text-white shadow-md transition active:scale-95 cursor-pointer disabled:cursor-not-allowed ${!isReadOnly && stats.isComplete
-                              ? 'bg-green hover:bg-[#256629] shadow-green/25'
+                              ? 'bg-green hover:bg-green-max shadow-green/25'
                               : 'bg-secondary/40 opacity-70 cursor-not-allowed shadow-none'
                            }`}
                      >
@@ -1205,7 +1206,7 @@ export default function VerificationAuditPage() {
                   placeholder={t('star.common.search_checklist_placeholder')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full rounded-xl border border-light-gray bg-white pl-9 pr-4 py-2 text-primary text-xs focus:border-primary focus:outline-none transition"
+                  className={COMPACT_FILTER_INPUT_CLASS}
                />
             </div>
 
@@ -1214,7 +1215,7 @@ export default function VerificationAuditPage() {
                <select
                   value={selectedElement}
                   onChange={(e) => setSelectedElement(e.target.value)}
-                  className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
+                  className={COMPACT_FILTER_SELECT_CLASS}
                >
                   <option value="ALL">{t('star.common.all_10_elements', 'All 10 Elements')}</option>
                   {elements.map((el) => (
@@ -1237,7 +1238,7 @@ export default function VerificationAuditPage() {
                         e.target.value as 'ALL' | 'UNREVIEWED' | 'DISCREPANCIES' | 'YES' | 'NO' | 'N/A'
                      )
                   }
-                  className="w-full rounded-xl border border-light-gray bg-white pl-3 pr-8 py-2 text-primary text-xs focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
+                  className={COMPACT_FILTER_SELECT_CLASS}
                >
                   <option value="ALL">{t('star.common.all_responses', 'All Responses')}</option>
                   {(!isSubmitted || stats.unanswered > 0) && (

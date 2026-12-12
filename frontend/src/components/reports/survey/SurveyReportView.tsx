@@ -477,7 +477,7 @@ export const SurveyReportView: React.FC<SurveyReportViewProps> = ({
          return <span className="text-secondary/50 font-normal">—</span>;
       }
       let badgeStyle = 'bg-slate-100 text-slate-700 border-slate-200';
-      if (rating === 5) badgeStyle = 'bg-[#003366]/10 text-[#003366] border-[#003366]/20 font-bold';
+      if (rating === 5) badgeStyle = 'bg-primary/10 text-primary border-primary/20 font-bold';
       else if (rating === 4) badgeStyle = 'bg-light-teal text-teal border-teal/20 font-bold';
       else if (rating === 3) badgeStyle = 'bg-amber-50 text-[#d97706] border-amber-200 font-bold';
       else if (rating === 2) badgeStyle = 'bg-light-orange text-orange border-orange/20 font-bold';

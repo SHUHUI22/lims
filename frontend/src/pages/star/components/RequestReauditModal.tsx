@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RotateCcw, AlertTriangle } from 'lucide-react';
+import { FIELD_LABEL_CLASS, TEXTAREA_CLASS } from '../../../utils/formStyles';
+import { AlertTriangle } from 'lucide-react';
+import FormModal from '../../../components/FormModal';
 import { LabInfoCard } from './LabInfoCard';
 
 interface RequestReauditModalProps {
@@ -12,11 +14,10 @@ interface RequestReauditModalProps {
    facultyName?: string;
    departmentName?: string;
    location?: string;
-   currentAttempt?: number;
-   currentStage?: string;
 }
 
-export const RequestReauditModal: React.FC<RequestReauditModalProps> = ({
+/** Asks for the reason before sending the lab back for a re-audit. */
+export function RequestReauditModal({
    isOpen,
    onClose,
    onConfirm,
@@ -25,95 +26,53 @@ export const RequestReauditModal: React.FC<RequestReauditModalProps> = ({
    facultyName,
    departmentName,
    location,
-}) => {
+}: RequestReauditModalProps) {
    const { t } = useTranslation();
    const [reason, setReason] = useState('');
 
    useEffect(() => {
-      if (isOpen) {
-         setReason('');
-      }
+      if (isOpen) setReason('');
    }, [isOpen]);
 
-   if (!isOpen) return null;
-
-   const handleSubmit = async (e: React.FormEvent) => {
-      e.preventDefault();
-      await onConfirm(reason);
-   };
-
    return (
-      <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
-         <div className="w-full max-w-lg bg-white rounded-2xl p-6 shadow-2xl relative flex flex-col items-center gap-4 animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]">
-            {/* Top Warning Icon Badge */}
-            <div className="h-16 w-16 bg-light-red text-red rounded-full flex items-center justify-center shrink-0 border border-red/20 shadow-xs">
-               <RotateCcw size={32} />
-            </div>
+      <FormModal
+         open={isOpen}
+         title={t('star.reaudit.request_reaudit_title')}
+         variant="danger"
+         submitLabel={t('star.reaudit.request_reaudit_btn')}
+         loading={isSubmitting}
+         onSubmit={() => void onConfirm(reason)}
+         onClose={onClose}
+      >
+         <LabInfoCard
+            labName={labName}
+            facultyName={facultyName}
+            departmentName={departmentName}
+            location={location}
+         />
 
-            {/* Modal Title */}
-            <div className="text-center">
-               <h3 className="text-xl font-bold text-primary">
-                  {t('star.reaudit.request_reaudit_title')}
-               </h3>
-            </div>
-
-            {/* Form */}
-            <form onSubmit={handleSubmit} className="flex flex-col w-full flex-1 min-h-0 space-y-4">
-               <LabInfoCard
-                  labName={labName}
-                  facultyName={facultyName}
-                  departmentName={departmentName}
-                  location={location}
-               />
-
-               {/* Impact Warning Notice */}
-               <div className="rounded-2xl border border-red/20 bg-light-red/40 p-3.5 flex items-start gap-2.5 text-xs leading-relaxed">
-                  <AlertTriangle size={16} className="text-red shrink-0 mt-0.5" />
-                  <p className="text-red font-medium leading-relaxed text-xs">
-                     {t('star.reaudit.impact_desc')}
-                  </p>
-               </div>
-
-               {/* Reason Textarea (Styled as in Add Survey Question modal) */}
-               <div className="flex flex-col gap-2">
-                  <label className="text-sm font-semibold text-secondary flex items-center gap-1">
-                     <span>{t('star.reaudit.reason_label')}</span>
-                     <span className="text-red">*</span>
-                  </label>
-                  <textarea
-                     rows={3}
-                     value={reason}
-                     onChange={(e) => setReason(e.target.value)}
-                     placeholder={t('star.reaudit.reason_placeholder')}
-                     required
-                     className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
-                     autoFocus
-                  />
-               </div>
-
-               {/* Modal Actions Footer */}
-               <div className="flex gap-3 w-full pt-2 shrink-0">
-                  <button
-                     type="button"
-                     onClick={onClose}
-                     disabled={isSubmitting}
-                     className="flex-1 py-2.5 bg-secondary text-white hover:bg-gray-500 font-bold rounded-xl text-sm cursor-pointer transition active:scale-95 disabled:opacity-50"
-                  >
-                     {t('common.cancel')}
-                  </button>
-                  <button
-                     type="submit"
-                     disabled={isSubmitting}
-                     className="flex-1 py-2.5 bg-red hover:bg-[#b02222] text-white font-bold rounded-xl shadow-md hover:shadow-lg transition active:scale-95 cursor-pointer text-sm disabled:opacity-50"
-                  >
-                     {t('star.reaudit.request_reaudit_btn')}
-                     {isSubmitting && '...'}
-                  </button>
-               </div>
-            </form>
+         {/* Impact Warning Notice */}
+         <div className="rounded-2xl border border-red/20 bg-light-red/40 p-3.5 flex items-start gap-2.5">
+            <AlertTriangle size={16} className="text-red shrink-0 mt-0.5" />
+            <p className="text-red font-medium leading-relaxed text-xs">{t('star.reaudit.impact_desc')}</p>
          </div>
-      </div>
+
+         <div className="flex flex-col gap-2">
+            <label className={FIELD_LABEL_CLASS}>
+               {t('star.reaudit.reason_label')} <span className="text-red">*</span>
+            </label>
+            <textarea
+               rows={3}
+               value={reason}
+               onChange={(e) => setReason(e.target.value)}
+               placeholder={t('star.reaudit.reason_placeholder')}
+               required
+               autoFocus
+               className={TEXTAREA_CLASS}
+            />
+         </div>
+      </FormModal>
    );
-};
+}
 
 export default RequestReauditModal;

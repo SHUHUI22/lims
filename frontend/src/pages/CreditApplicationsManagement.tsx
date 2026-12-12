@@ -19,7 +19,6 @@ import {
    CalendarClock,
    Hash,
    MessageSquare,
-   X,
 } from 'lucide-react';
 import { getUser } from '../services/auth.storage';
 import {
@@ -35,6 +34,8 @@ import LoadError from '../components/LoadError';
 import LoadingState from '../components/LoadingState';
 import { useErrorPopup } from '../hooks/useErrorPopup';
 import { useSuccessPopup } from '../hooks/useSuccessPopup';
+import { FIELD_LABEL_CLASS, FILTER_INPUT_CLASS, FILTER_SELECT_CLASS, INPUT_CLASS, READONLY_INPUT_CLASS, TEXTAREA_CLASS } from '../utils/formStyles';
+import DateRangeFilter from '../components/DateRangeFilter';
 
 const PAGE_SIZE = 10;
 
@@ -670,7 +671,7 @@ export default function CreditApplicationsManagement() {
                         <Hash size={20} />
                      </div>
                      <div className="min-w-0 flex-1">
-                        <span className="text-xs font-semibold text-secondary block">{t('credit.common.credit_application_id', 'Credit Application ID')}</span>
+                        <span className={`${FIELD_LABEL_CLASS} block`}>{t('credit.common.credit_application_id', 'Credit Application ID')}</span>
                         <code className="text-sm font-mono text-primary font-bold select-all block pt-0.5 break-all">
                            {currentActiveApp.credit_application_id || currentActiveApp.id}
                         </code>
@@ -683,7 +684,7 @@ export default function CreditApplicationsManagement() {
                         <UserCheck size={20} />
                      </div>
                      <div className="min-w-0">
-                        <span className="text-xs font-semibold text-secondary block">{t('common.user_category', 'User Category')}</span>
+                        <span className={`${FIELD_LABEL_CLASS} block`}>{t('common.user_category', 'User Category')}</span>
                         <span className="text-sm font-bold text-primary truncate block">
                            {formatUserCategory(
                               (currentActiveApp as any).credit_rule?.user_category ||
@@ -700,7 +701,7 @@ export default function CreditApplicationsManagement() {
                         <Calendar size={20} />
                      </div>
                      <div className="min-w-0">
-                        <span className="text-xs font-semibold text-secondary block">{t('credit.common.submitted_date', 'Submitted Date')}</span>
+                        <span className={`${FIELD_LABEL_CLASS} block`}>{t('credit.common.submitted_date', 'Submitted Date')}</span>
                         <span className="text-sm font-bold text-primary truncate block">
                            {formatSubmittedDate(currentActiveApp.submitted_at || currentActiveApp.dateTime)}
                         </span>
@@ -713,7 +714,7 @@ export default function CreditApplicationsManagement() {
                         <CalendarClock size={20} />
                      </div>
                      <div className="min-w-0">
-                        <span className="text-xs font-semibold text-secondary block">{t('credit.applications.academic_period', 'Academic Period')}</span>
+                        <span className={`${FIELD_LABEL_CLASS} block`}>{t('credit.applications.academic_period', 'Academic Period')}</span>
                         <span className="text-sm font-bold text-primary truncate block">
                            {currentActiveApp.academic_period?.period_name || t('credit.applications.not_specified', 'Standard')}
                         </span>
@@ -730,16 +731,16 @@ export default function CreditApplicationsManagement() {
                      </h4>
                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('common.full_name', 'Full Name')}</label>
+                           <label className={FIELD_LABEL_CLASS}>{t('common.full_name', 'Full Name')}</label>
                            <input
                               type="text"
                               disabled
                               value={currentActiveApp.user?.full_name || '-'}
-                              className="w-full rounded-xl border border-light-gray bg-field px-4 py-3 text-primary text-sm focus:outline-none font-medium cursor-not-allowed"
+                              className={READONLY_INPUT_CLASS}
                            />
                         </div>
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('common.faculty', 'Faculty')}</label>
+                           <label className={FIELD_LABEL_CLASS}>{t('common.faculty', 'Faculty')}</label>
                            <input
                               type="text"
                               disabled
@@ -749,22 +750,22 @@ export default function CreditApplicationsManagement() {
                                  (currentActiveApp.user?.internal_user?.department as any)?.faculty_name ||
                                  '-'
                               }
-                              className="w-full rounded-xl border border-light-gray bg-field px-4 py-3 text-primary text-sm focus:outline-none font-medium cursor-not-allowed"
+                              className={READONLY_INPUT_CLASS}
                            />
                         </div>
                         {!currentActiveApp.user?.role?.role_name?.includes('STUDENT') && (
                            <div className="flex flex-col gap-2">
-                              <label className="text-sm font-semibold text-secondary">{t('credit.common.position', 'Position')}</label>
+                              <label className={FIELD_LABEL_CLASS}>{t('credit.common.position', 'Position')}</label>
                               <input
                                  type="text"
                                  disabled
                                  value={currentActiveApp.user?.internal_user?.position || 'Staff'}
-                                 className="w-full rounded-xl border border-light-gray bg-field px-4 py-3 text-primary text-sm focus:outline-none font-medium cursor-not-allowed"
+                                 className={READONLY_INPUT_CLASS}
                               />
                            </div>
                         )}
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">
+                           <label className={FIELD_LABEL_CLASS}>
                               {currentActiveApp.user?.role?.role_name?.includes('STUDENT')
                                  ? t('credit.common.matric_number', 'Matric Number')
                                  : t('credit.common.staff_id', 'Staff ID')}
@@ -773,25 +774,25 @@ export default function CreditApplicationsManagement() {
                               type="text"
                               disabled
                               value={currentActiveApp.user?.internal_user?.matric_or_staff_id || '-'}
-                              className="w-full rounded-xl border border-light-gray bg-field px-4 py-3 text-primary text-sm focus:outline-none font-medium cursor-not-allowed"
+                              className={READONLY_INPUT_CLASS}
                            />
                         </div>
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('common.contact_number', 'Contact Number')}</label>
+                           <label className={FIELD_LABEL_CLASS}>{t('common.contact_number', 'Contact Number')}</label>
                            <input
                               type="text"
                               disabled
                               value={currentActiveApp.user?.contact_number || '-'}
-                              className="w-full rounded-xl border border-light-gray bg-field px-4 py-3 text-primary text-sm focus:outline-none font-medium cursor-not-allowed"
+                              className={READONLY_INPUT_CLASS}
                            />
                         </div>
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('credit.common.official_email', 'Official UM Email')}</label>
+                           <label className={FIELD_LABEL_CLASS}>{t('credit.common.official_email', 'Official UM Email')}</label>
                            <input
                               type="text"
                               disabled
                               value={currentActiveApp.user?.email || '-'}
-                              className="w-full rounded-xl border border-light-gray bg-field px-4 py-3 text-primary text-sm focus:outline-none font-medium cursor-not-allowed"
+                              className={READONLY_INPUT_CLASS}
                            />
                         </div>
                      </div>
@@ -804,36 +805,36 @@ export default function CreditApplicationsManagement() {
                      </h4>
                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="flex flex-col gap-2 sm:col-span-2">
-                           <label className="text-sm font-semibold text-secondary">
+                           <label className={FIELD_LABEL_CLASS}>
                               {t('common.research_project_title', 'Research / Project Title')}
                            </label>
                            <input
                               type="text"
                               disabled
                               value={currentActiveApp.projectTitle || '-'}
-                              className="w-full rounded-xl border border-light-gray bg-field px-4 py-3 text-primary text-sm focus:outline-none font-medium cursor-not-allowed"
+                              className={READONLY_INPUT_CLASS}
                            />
                         </div>
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">
+                           <label className={FIELD_LABEL_CLASS}>
                               {t('common.supervisor_pi', 'Supervisor / Principal Investigator (PI) Full Name')}
                            </label>
                            <input
                               type="text"
                               disabled
                               value={currentActiveApp.supervisorName || currentActiveApp.supervisor || '-'}
-                              className="w-full rounded-xl border border-light-gray bg-field px-4 py-3 text-primary text-sm focus:outline-none font-medium cursor-not-allowed"
+                              className={READONLY_INPUT_CLASS}
                            />
                         </div>
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">
+                           <label className={FIELD_LABEL_CLASS}>
                               {t('credit.applications.supervisor_email_req', 'Supervisor / Principal Investigator (PI) Email')}
                            </label>
                            <input
                               type="text"
                               disabled
                               value={currentActiveApp.supervisorEmail || '-'}
-                              className="w-full rounded-xl border border-light-gray bg-field px-4 py-3 text-primary text-sm focus:outline-none font-medium cursor-not-allowed"
+                              className={READONLY_INPUT_CLASS}
                            />
                         </div>
                      </div>
@@ -847,7 +848,7 @@ export default function CreditApplicationsManagement() {
                      <div className="space-y-4">
                         <div className={`grid gap-4 ${currentActiveApp.status === 'APPROVED' && currentActiveApp.approvedAmount !== undefined && currentActiveApp.approvedAmount !== null ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'}`}>
                            <div className="flex flex-col gap-2">
-                              <label className="text-sm font-semibold text-secondary">
+                              <label className={FIELD_LABEL_CLASS}>
                                  {t('credit.common.requested_amount_rm', 'Requested Amount (RM)')}
                               </label>
                               <input
@@ -872,10 +873,10 @@ export default function CreditApplicationsManagement() {
                            )}
                         </div>
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">
+                           <label className={FIELD_LABEL_CLASS}>
                               {t('credit.common.justification', 'Justification of Application')}
                            </label>
-                           <div className="w-full rounded-xl border border-light-gray bg-field px-4 py-3 text-primary text-sm focus:outline-none font-medium cursor-not-allowed whitespace-pre-wrap leading-relaxed min-h-[90px]">
+                           <div className={`${READONLY_INPUT_CLASS} whitespace-pre-wrap leading-relaxed min-h-[90px]`}>
                               {currentActiveApp.justification || '-'}
                            </div>
                         </div>
@@ -1022,7 +1023,7 @@ export default function CreditApplicationsManagement() {
                            return (
                               <div className="flex flex-col gap-2">
                                  <div className="flex justify-between items-center">
-                                    <label className="text-sm font-semibold text-secondary flex items-center gap-1">
+                                    <label className={`${FIELD_LABEL_CLASS} flex items-center gap-1`}>
                                        <span>{t('credit.common.approved_amount_rm', 'Approved Amount (RM)')}</span>
                                        <span className="text-red">*</span>
                                     </label>
@@ -1039,7 +1040,7 @@ export default function CreditApplicationsManagement() {
                                     onChange={(e) => setApprovedAmountInput(e.target.value)}
                                     placeholder="e.g. 500.00"
                                     required
-                                    className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
+                                    className={INPUT_CLASS}
                                  />
                                  {isRuleLowered && (
                                     <span className="text-xs text-amber-800 font-semibold flex items-center gap-1.5 mt-0.5">
@@ -1061,7 +1062,7 @@ export default function CreditApplicationsManagement() {
 
                         {/* Remarks */}
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary flex items-center gap-1">
+                           <label className={`${FIELD_LABEL_CLASS} flex items-center gap-1`}>
                               <span>
                                  {decision === 'REJECTED'
                                     ? t('credit.applications.rejection_reason_remarks', 'Rejection Remarks (Mandatory)')
@@ -1079,7 +1080,7 @@ export default function CreditApplicationsManagement() {
                                     ? t('credit.applications.rejection_reason_placeholder', 'Specify the reason for rejection...')
                                     : t('credit.applications.approval_remarks_placeholder', 'Add any instructions or remarks...')
                               }
-                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
+                              className={TEXTAREA_CLASS}
                            />
                         </div>
 
@@ -1211,25 +1212,12 @@ export default function CreditApplicationsManagement() {
                      setPage(1);
                   }}
                   placeholder={t('credit.common.search_applications_placeholder', 'Search by application ID, applicant name, applicant email...')}
-                  className="w-full pl-10 pr-9 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
+                  className={FILTER_INPUT_CLASS}
                />
                <Search
                   size={16}
                   className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none"
                />
-               {searchQuery && (
-                  <button
-                     type="button"
-                     onClick={() => {
-                        setSearchQuery('');
-                        setPage(1);
-                     }}
-                     className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-primary p-0.5 rounded-full hover:bg-slate-100 transition cursor-pointer"
-                     title={t('common.clear', 'Clear')}
-                  >
-                     <X size={14} />
-                  </button>
-               )}
             </div>
 
             {/* My Decision Dropdown (only on My Decisions tab) */}
@@ -1242,7 +1230,7 @@ export default function CreditApplicationsManagement() {
                         setPage(1);
                      }}
                      aria-label={t('credit.applications.filter_by_my_decision')}
-                     className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer hover:border-slate-300 transition"
+                     className={`${FILTER_SELECT_CLASS} hover:border-slate-300 transition`}
                   >
                      <option value="ALL">{t('credit.applications.my_decision_all', 'My Decision: All')}</option>
                      <option value="APPROVED">{t('credit.applications.my_decision_approved', 'My Decision: Approved')}</option>
@@ -1264,7 +1252,7 @@ export default function CreditApplicationsManagement() {
                         setPage(1);
                      }}
                      aria-label={t('credit.applications.filter_by_overall_status')}
-                     className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer hover:border-slate-300 transition"
+                     className={`${FILTER_SELECT_CLASS} hover:border-slate-300 transition`}
                   >
                      <option value="ALL">{t('credit.applications.current_status_all', 'Overall Application Status: All')}</option>
                      <option value="PENDING">{t('credit.applications.current_status_pending', 'Overall Application Status: Pending')}</option>
@@ -1278,44 +1266,23 @@ export default function CreditApplicationsManagement() {
             )}
 
             {/* Date Range Filter */}
-            <div className="flex items-center justify-center gap-2 rounded-xl border border-light-gray bg-white px-3 py-2 text-xs text-secondary shadow-2xs font-semibold shrink-0">
-               <Calendar size={14} className="text-secondary shrink-0" />
-               <input
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => {
-                     setStartDate(e.target.value);
-                     setPage(1);
-                  }}
-                  aria-label={t('common.start_date')}
-                  className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer"
-               />
-               <span className="text-secondary font-bold">-</span>
-               <input
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => {
-                     setEndDate(e.target.value);
-                     setPage(1);
-                  }}
-                  aria-label={t('common.end_date')}
-                  className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer"
-               />
-               {(startDate || endDate) && (
-                  <button
-                     type="button"
-                     onClick={() => {
-                        setStartDate('');
-                        setEndDate('');
-                        setPage(1);
-                     }}
-                     className="ml-1 p-0.5 text-secondary hover:text-red rounded-full hover:bg-light-red transition cursor-pointer shrink-0"
-                     title={t('common.clear', 'Clear')}
-                  >
-                     <X size={13} />
-                  </button>
-               )}
-            </div>
+            <DateRangeFilter
+               fromDate={startDate}
+               toDate={endDate}
+               onFromChange={(value) => {
+                  setStartDate(value);
+                  setPage(1);
+               }}
+               onToChange={(value) => {
+                  setEndDate(value);
+                  setPage(1);
+               }}
+               onClear={() => {
+                  setStartDate('');
+                  setEndDate('');
+                  setPage(1);
+               }}
+            />
 
             {/* Reset Filters Button */}
             {hasActiveFilters && (

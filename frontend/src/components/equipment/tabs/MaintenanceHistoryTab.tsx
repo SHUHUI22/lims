@@ -1,5 +1,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { DATE_INPUT_CLASS, FIELD_LABEL_CLASS, INPUT_CLASS, SELECT_CLASS, TEXTAREA_CLASS } from '../../../utils/formStyles';
+import FormModal from '../../FormModal';
 import {
    getEquipmentMaintenanceHistory,
    createEquipmentMaintenance,
@@ -11,8 +13,7 @@ import { formatDate, filterByDateRange } from '../../../utils/dateUtils';
 import { Plus, Trash2, Pencil, ChevronDown } from 'lucide-react';
 import LoadingState from '../../LoadingState';
 import LoadError from '../../LoadError';
-import DateRangeFilter from './shared/DateRangeFilter';
-import ModalFooter from './shared/ModalFooter';
+import DateRangeFilter from '../../DateRangeFilter';
 import TablePagination from './shared/TablePagination';
 import ConfirmModal from '../../ConfirmModal';
 import { getApiErrorText, type ErrorText } from '../../../utils/apiMessage';
@@ -36,6 +37,7 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
    const [page, setPage] = useState(1);
 
    const [showModal, setShowModal] = useState(false);
+   const [saving, setSaving] = useState(false);
    const [editingRecord, setEditingRecord] = useState<MaintenanceHistory | null>(null);
 
    const [formDate, setFormDate] = useState('');
@@ -115,6 +117,7 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
 
    const handleFormSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
+      setSaving(true);
       try {
          const payload = {
             date: formDate,
@@ -142,6 +145,8 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
          setShowModal(false);
       } catch (err) {
          showActionError(err, 'common.save_failed', 'equipment.maintenance.failed_save_maintenance_record');
+      } finally {
+         setSaving(false);
       }
    };
 
@@ -269,113 +274,93 @@ export default function MaintenanceHistoryTab({ equipmentId }: MaintenanceHistor
          </div>
 
          {/* Add/Edit Modal */}
-         {showModal && (
-            <div
-               className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 backdrop-blur-xs p-4"
-               onClick={() => setShowModal(false)}
-            >
-               <div
-                  className="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden border border-light-gray flex flex-col relative animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]"
-                  onClick={(e) => e.stopPropagation()}
-               >
-                  {/* Modal Header */}
-                  <div className="p-5 border-b border-light-gray bg-field shrink-0">
-                     <h3 className="text-2xl font-semibold text-primary">
-                        {editingRecord ? t('equipment.maintenance.edit_maintenance_record', 'Edit Maintenance Record') : t('equipment.maintenance.add_maintenance_record', 'Add Maintenance Record')}
-                     </h3>
-                  </div>
+         <FormModal
+            open={showModal}
+            title={editingRecord ? t('equipment.maintenance.edit_maintenance_record', 'Edit Maintenance Record') : t('equipment.maintenance.add_maintenance_record', 'Add Maintenance Record')}
+            submitLabel={t(editingRecord ? 'common.save_changes' : 'common.save')}
+            loading={saving}
+            onSubmit={handleFormSubmit}
+            onClose={() => setShowModal(false)}
+         >
+            <div className="flex flex-col gap-2">
+               <label className={FIELD_LABEL_CLASS}>
+                  {t('common.date')} <span className="text-red">*</span>
+               </label>
+               <input
+                  type="date"
+                  required
+                  value={formDate}
+                  onChange={(e) => setFormDate(e.target.value)}
+                  className={DATE_INPUT_CLASS}
+               />
+            </div>
 
-                  {/* Modal Body & Footer */}
-                  <form onSubmit={handleFormSubmit} className="flex flex-col flex-1 min-h-0">
-                     <div className="p-6 space-y-4 overflow-y-auto flex-1">
-                        <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">
-                              {t('common.date')} <span className="text-red">*</span>
-                           </label>
-                           <input
-                              type="date"
-                              required
-                              value={formDate}
-                              onChange={(e) => setFormDate(e.target.value)}
-                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110"
-                           />
-                        </div>
-
-                        <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">
-                              {t('equipment.maintenance.maintenance_type')} <span className="text-red">*</span>
-                           </label>
-                           <div className="relative">
-                              <select
-                                 value={formType}
-                                 onChange={(e) => setFormType(e.target.value as any)}
-                                 className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
-                              >
-                                 <option value="PREVENTIVE">{t('equipment.maintenance.preventive', 'Preventive')}</option>
-                                 <option value="CORRECTIVE">{t('equipment.maintenance.corrective', 'Corrective')}</option>
-                              </select>
-                              <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
-                                 <ChevronDown size={16} />
-                              </span>
-                           </div>
-                        </div>
-
-                        <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">
-                              {t('equipment.maintenance.performed_by')} <span className="text-red">*</span>
-                           </label>
-                           <input
-                              type="text"
-                              required
-                              value={formPerformedBy}
-                              onChange={(e) => setFormPerformedBy(e.target.value)}
-                              placeholder={t('equipment.maintenance.performed_by_placeholder')}
-                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
-                           />
-                        </div>
-
-                        <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">
-                              {t('common.status')} <span className="text-red">*</span>
-                           </label>
-                           <div className="relative">
-                              <select
-                                 value={formStatus}
-                                 onChange={(e) => setFormStatus(e.target.value as any)}
-                                 className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
-                              >
-                                 <option value="COMPLETED">{t('common.status_completed', 'Completed')}</option>
-                                 <option value="SCHEDULED">{t('equipment.maintenance.scheduled', 'Scheduled')}</option>
-                              </select>
-                              <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
-                                 <ChevronDown size={16} />
-                              </span>
-                           </div>
-                        </div>
-
-                        <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">
-                              {t('common.description')} <span className="text-red">*</span>
-                           </label>
-                           <textarea
-                              required
-                              rows={3}
-                              value={formDescription}
-                              onChange={(e) => setFormDescription(e.target.value)}
-                              placeholder={t('equipment.maintenance.maintenance_description_placeholder')}
-                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
-                           />
-                        </div>
-                     </div>
-
-                     <ModalFooter
-                        onCancel={() => setShowModal(false)}
-                        submitLabel={editingRecord ? 'common.save_changes' : 'common.save'}
-                     />
-                  </form>
+            <div className="flex flex-col gap-2">
+               <label className={FIELD_LABEL_CLASS}>
+                  {t('equipment.maintenance.maintenance_type')} <span className="text-red">*</span>
+               </label>
+               <div className="relative">
+                  <select
+                     value={formType}
+                     onChange={(e) => setFormType(e.target.value as any)}
+                     className={SELECT_CLASS}
+                  >
+                     <option value="PREVENTIVE">{t('equipment.maintenance.preventive', 'Preventive')}</option>
+                     <option value="CORRECTIVE">{t('equipment.maintenance.corrective', 'Corrective')}</option>
+                  </select>
+                  <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                     <ChevronDown size={16} />
+                  </span>
                </div>
             </div>
-         )}
+
+            <div className="flex flex-col gap-2">
+               <label className={FIELD_LABEL_CLASS}>
+                  {t('equipment.maintenance.performed_by')} <span className="text-red">*</span>
+               </label>
+               <input
+                  type="text"
+                  required
+                  value={formPerformedBy}
+                  onChange={(e) => setFormPerformedBy(e.target.value)}
+                  placeholder={t('equipment.maintenance.performed_by_placeholder')}
+                  className={INPUT_CLASS}
+               />
+            </div>
+
+            <div className="flex flex-col gap-2">
+               <label className={FIELD_LABEL_CLASS}>
+                  {t('common.status')} <span className="text-red">*</span>
+               </label>
+               <div className="relative">
+                  <select
+                     value={formStatus}
+                     onChange={(e) => setFormStatus(e.target.value as any)}
+                     className={SELECT_CLASS}
+                  >
+                     <option value="COMPLETED">{t('common.status_completed', 'Completed')}</option>
+                     <option value="SCHEDULED">{t('equipment.maintenance.scheduled', 'Scheduled')}</option>
+                  </select>
+                  <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                     <ChevronDown size={16} />
+                  </span>
+               </div>
+            </div>
+
+            <div className="flex flex-col gap-2">
+               <label className={FIELD_LABEL_CLASS}>
+                  {t('common.description')} <span className="text-red">*</span>
+               </label>
+               <textarea
+                  required
+                  rows={3}
+                  value={formDescription}
+                  onChange={(e) => setFormDescription(e.target.value)}
+                  placeholder={t('equipment.maintenance.maintenance_description_placeholder')}
+                  className={TEXTAREA_CLASS}
+               />
+            </div>
+         </FormModal>
          {/* Confirm Delete Modal */}
          <ConfirmModal
             open={deleteTargetId !== null}

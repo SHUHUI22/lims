@@ -23,6 +23,8 @@ import LoadError from '../components/LoadError';
 import LoadingState from '../components/LoadingState';
 import { useErrorPopup } from '../hooks/useErrorPopup';
 import { useSuccessPopup } from '../hooks/useSuccessPopup';
+import { FILTER_INPUT_CLASS, FILTER_SELECT_CLASS } from '../utils/formStyles';
+import DateRangeFilter from '../components/DateRangeFilter';
 
 const PAGE_SIZE = 10;
 
@@ -236,7 +238,7 @@ export default function MyBookings() {
                         setPage(1);
                      }}
                      placeholder={t('booking.common.search_booking_placeholder')}
-                     className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
+                     className={FILTER_INPUT_CLASS}
                   />
                   <Search
                      size={16}
@@ -253,7 +255,7 @@ export default function MyBookings() {
                         setPage(1);
                      }}
                      aria-label={t('booking.common.filter_by_booking_status')}
-                     className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                     className={FILTER_SELECT_CLASS}
                   >
                      <option value="ALL">{t('common.all_statuses', 'All Statuses')}</option>
                      <option value="PENDING">{t('common.status_pending', 'Pending')}</option>
@@ -278,7 +280,7 @@ export default function MyBookings() {
                         setPage(1);
                      }}
                      aria-label={t('lab.filter_by_lab')}
-                     className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                     className={FILTER_SELECT_CLASS}
                   >
                      <option value="ALL">{t('lab.all_labs', 'All Labs')}</option>
                      {labs.map((lab) => (
@@ -293,42 +295,23 @@ export default function MyBookings() {
                </div>
 
                {/* Date Range Filter */}
-               <div className="relative flex items-center gap-2 rounded-xl border border-light-gray bg-white px-3 py-2 text-xs font-semibold text-secondary shadow-2xs">
-                  <input
-                     type="date"
-                     value={startDate}
-                     onChange={(e) => {
-                        setStartDate(e.target.value);
-                        setPage(1);
-                     }}
-                     aria-label={t('common.start_date')}
-                     className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110 text-xs font-semibold"
-                  />
-                  <span className="text-secondary font-bold">-</span>
-                  <input
-                     type="date"
-                     value={endDate}
-                     onChange={(e) => {
-                        setEndDate(e.target.value);
-                        setPage(1);
-                     }}
-                     aria-label={t('common.end_date')}
-                     className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110 text-xs font-semibold"
-                  />
-                  {(startDate || endDate) && (
-                     <button
-                        type="button"
-                        onClick={() => {
-                           setStartDate('');
-                           setEndDate('');
-                           setPage(1);
-                        }}
-                        className="ml-1 font-bold text-red hover:text-red-max cursor-pointer text-xs shrink-0"
-                     >
-                        {t('common.clear')}
-                     </button>
-                  )}
-               </div>
+               <DateRangeFilter
+                  fromDate={startDate}
+                  toDate={endDate}
+                  onFromChange={(value) => {
+                     setStartDate(value);
+                     setPage(1);
+                  }}
+                  onToChange={(value) => {
+                     setEndDate(value);
+                     setPage(1);
+                  }}
+                  onClear={() => {
+                     setStartDate('');
+                     setEndDate('');
+                     setPage(1);
+                  }}
+               />
 
                {/* Reset Filters Button */}
                {hasActiveFilters && (
@@ -518,7 +501,7 @@ export default function MyBookings() {
                 <button
                    type="button"
                    onClick={handleModalCancel}
-                   className="px-4 py-2 bg-red-max text-white hover:bg-red text-sm font-bold rounded-lg cursor-pointer flex items-center gap-1.5 active:scale-95 transition"
+                   className="px-4 py-2 bg-red text-white hover:bg-red-max text-sm font-bold rounded-lg cursor-pointer flex items-center gap-1.5 active:scale-95 transition"
                 >
                    {t('booking.my_bookings.cancel_booking')}
                 </button>

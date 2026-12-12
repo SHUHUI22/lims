@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import DetailModal from '../../components/DetailModal';
 import {
    ArrowLeft,
    ArrowRight,
@@ -44,6 +45,8 @@ import LoadError from '../../components/LoadError';
 import LoadingState from '../../components/LoadingState';
 import StarHubBanner from './components/StarHubBanner';
 import { useErrorPopup } from '../../hooks/useErrorPopup';
+import { FIELD_LABEL_CLASS } from '../../utils/formStyles';
+import NoteBox from '../../components/NoteBox';
 
 const CURRENT_TIMESTAMP = Date.now();
 
@@ -106,6 +109,7 @@ export default function StarHub() {
    const [auditHistorySnapshots, setAuditHistorySnapshots] = useState<StarAuditHistoryItem[]>([]);
    const [showReauditHistory, setShowReauditHistory] = useState(false);
    const [isCommitteeDecisionOpen, setIsCommitteeDecisionOpen] = useState(false);
+   const closeCommitteeDecision = () => setIsCommitteeDecisionOpen(false);
 
    const currentYear = new Date().getFullYear();
    const [isInitiating, setIsInitiating] = useState(false);
@@ -933,7 +937,7 @@ export default function StarHub() {
 
                   {/* Clean Collapsible Past History Line Items */}
                   {showReauditHistory && pastReaudits.length > 0 && (
-                     <div className="mt-2.5 pt-2 border-t border-light-gray/60 space-y-1.5 text-[11.5px] animate-in fade-in duration-150">
+                     <div className="mt-2.5 pt-2 border-t border-light-gray/60 space-y-1.5 text-[11.5px]">
                         {pastReaudits.map((snap) => (
                            <div
                               key={snap.history_id || snap.attempt}
@@ -1225,7 +1229,7 @@ export default function StarHub() {
                                        className={`w-full flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold leading-none text-white transition active:scale-95 cursor-pointer ${isReAuditRevision && !isScSubmitted
                                           ? 'bg-primary hover:bg-selected shadow-xs'
                                           : isPassed || isScSubmitted
-                                             ? 'bg-green hover:bg-[#256629]'
+                                             ? 'bg-green hover:bg-green-max'
                                              : 'bg-primary hover:bg-selected shadow-xs'
                                           }`}
                                     >
@@ -1242,15 +1246,12 @@ export default function StarHub() {
                               </div>
                            ) : isStage2 && isScRtpPending ? (
                               <div className="space-y-2">
-                                 <div className="flex items-start gap-2 text-[11px] font-medium text-amber-900 bg-light-yellow border border-yellow/40 p-2.5 rounded-xl leading-relaxed">
-                                    <ShieldAlert size={14} className="shrink-0 text-yellow mt-0.5" />
-                                    <span>
-                                       {t(
-                                          'star.stages.stage_2_footer_rtp_pending',
-                                          'To proceed to Self-Audit, all required Corrective Action Plans (RTPs) must be submitted and verified.'
-                                       )}
-                                    </span>
-                                 </div>
+                                 <NoteBox icon={ShieldAlert}>
+                                    {t(
+                                       'star.stages.stage_2_footer_rtp_pending',
+                                       'To proceed to Self-Audit, all required Corrective Action Plans (RTPs) must be submitted and verified.'
+                                    )}
+                                 </NoteBox>
                                  <button
                                     type="button"
                                     onClick={() =>
@@ -1275,7 +1276,7 @@ export default function StarHub() {
                                        );
                                     }}
                                     className={`w-full flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold leading-none text-white transition active:scale-95 cursor-pointer ${isSelfAuditSubmitted
-                                       ? 'bg-green hover:bg-[#256629]'
+                                       ? 'bg-green hover:bg-green-max'
                                        : 'bg-primary hover:bg-selected shadow-xs'
                                        }`}
                                  >
@@ -1294,7 +1295,7 @@ export default function StarHub() {
                                  <button
                                     type="button"
                                     onClick={() => setIsCommitteeDecisionOpen(true)}
-                                    className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-green hover:bg-[#256629] px-4 py-2.5 text-xs font-bold leading-none text-white transition active:scale-95 cursor-pointer shadow-xs"
+                                    className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-green hover:bg-green-max px-4 py-2.5 text-xs font-bold leading-none text-white transition active:scale-95 cursor-pointer shadow-xs"
                                  >
                                     <span>{t('star.hub.view_committee_decision', 'View Committee Decision')}</span>
                                     <ChevronRight size={15} />
@@ -1316,7 +1317,7 @@ export default function StarHub() {
                                                 }`
                                              )
                                           }
-                                          className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-green hover:bg-[#256629] px-4 py-2.5 text-xs font-bold leading-none text-white transition active:scale-95 cursor-pointer shadow-xs"
+                                          className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-green hover:bg-green-max px-4 py-2.5 text-xs font-bold leading-none text-white transition active:scale-95 cursor-pointer shadow-xs"
                                        >
                                           <span>{t('star.common.view_verification_findings', 'View Verification Findings')}</span>
                                           <ChevronRight size={15} />
@@ -1324,15 +1325,12 @@ export default function StarHub() {
                                     </div>
                                  ) : hasOpenOrUnverifiedRtps ? (
                                     <div className="space-y-2">
-                                       <div className="flex items-start gap-2 text-[11px] font-medium text-amber-900 bg-light-yellow border border-yellow/40 p-2.5 rounded-xl leading-relaxed">
-                                          <ShieldAlert size={14} className="shrink-0 text-yellow mt-0.5" />
-                                          <span>
-                                             {t(
-                                                'star.stages.stage_3_footer_rtp_pending',
-                                                'To proceed to Audit Verification, all required Corrective Action Plans (RTPs) must be submitted and verified.'
-                                             )}
-                                          </span>
-                                       </div>
+                                       <NoteBox icon={ShieldAlert}>
+                                          {t(
+                                             'star.stages.stage_3_footer_rtp_pending',
+                                             'To proceed to Audit Verification, all required Corrective Action Plans (RTPs) must be submitted and verified.'
+                                          )}
+                                       </NoteBox>
                                        <button
                                           type="button"
                                           onClick={() =>
@@ -1387,178 +1385,153 @@ export default function StarHub() {
             }
 
             return (
-               <div
-                  className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
-                  onClick={() => setIsCommitteeDecisionOpen(false)}
+               <DetailModal
+                  open={isCommitteeDecisionOpen}
+                  icon={CheckCircle2}
+                  title={t('star.stages.stage_4_name')}
+                  size="3xl"
+                  onClose={closeCommitteeDecision}
+                  titleExtra={
+                     isDecisionExpired ? (
+                        <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border border-red/20 bg-light-red text-red whitespace-nowrap">
+                           {t('common.status_expired')}
+                        </span>
+                     ) : (
+                        <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border border-green/20 bg-light-green text-green whitespace-nowrap">
+                           {t('common.active')}
+                        </span>
+                     )
+                  }
                >
-                  <div
-                     className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-light-gray bg-white shadow-2xl"
-                     role="dialog"
-                     aria-modal="true"
-                     onClick={(event) => event.stopPropagation()}
-                  >
-                     <div className="flex shrink-0 items-center gap-3 border-b border-light-gray bg-field p-4 sm:p-5">
-                        <div className="flex items-center gap-3">
-                           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-white shadow-xs">
-                              <CheckCircle2 size={15} />
+                  <div className="flex flex-col gap-4 rounded-xl border border-primary/15 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+                     <div>
+                        <p className={FIELD_LABEL_CLASS}>{t('star.common.final_awarded_rating')}</p>
+                        <p className="mt-0.5 text-3xl font-extrabold leading-tight text-primary">
+                           {Number(decisionToShow.awarded_star).toFixed(2)}{' '}
+                           <span className="text-3xl text-yellow">★</span>
+                        </p>
+                     </div>
+                     <div className="rounded-lg border border-light-gray bg-white px-4 py-3 sm:min-w-[290px]">
+                        <p className={FIELD_LABEL_CLASS}>{t('star.common.award_validity')}</p>
+                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                           <span className="font-bold text-primary">
+                              {formatCommitteeDate(decisionToShow.valid_from)}
+                           </span>
+                           <span className="text-secondary">{t('star.common.to_connector')}</span>
+                           <span className="font-bold text-primary">
+                              {formatCommitteeDate(decisionToShow.valid_until)}
+                           </span>
+                        </div>
+                     </div>
+                  </div>
+
+                  <div className="grid items-stretch gap-4 md:grid-cols-2">
+                     <div className="rounded-xl border border-light-gray bg-slate-50 p-4">
+                        <h3 className="flex items-center gap-2 border-b border-light-gray pb-2.5 text-base font-bold text-primary">
+                           <ClipboardCheck size={17} className="text-primary" />
+                           {t('star.committee.decision_summary')}
+                        </h3>
+                        <div className="mt-3 space-y-3">
+                           <div className="space-y-1">
+                              <span className={`${FIELD_LABEL_CLASS} block`}>{t('star.common.decision')}</span>
+                              <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border border-green/20 bg-light-green text-green whitespace-nowrap w-fit">
+                                 {decisionToShow.decision === 'AWARD_AS_PROPOSED'
+                                    ? 'Award As Proposed'
+                                    : 'Change Star Rating'}
+                              </span>
                            </div>
-                           <div className="flex items-center gap-2.5">
-                              <h2 className="text-xl font-bold text-primary">{t('star.stages.stage_4_name')}</h2>
-                              {isDecisionExpired ? (
-                                 <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border border-red/20 bg-light-red text-red whitespace-nowrap">
-                                    {t('common.status_expired')}
+                           <div className="space-y-1">
+                              <span className={`${FIELD_LABEL_CLASS} block`}>{t('star.common.proposed_star_rating')}</span>
+                              <span className="block text-sm font-bold text-primary">
+                                 {decisionToShow.proposed_star ? `${Number(decisionToShow.proposed_star).toFixed(2)} ★` : '—'}
+                              </span>
+                           </div>
+                           {decisionToShow.decision === 'CHANGE_STAR_RATING' && (
+                              <div className="space-y-1 border-t border-light-gray pt-3">
+                                 <span className={`${FIELD_LABEL_CLASS} block`}>{t('star.common.final_awarded_rating')}</span>
+                                 <span className="block text-sm font-bold text-primary">
+                                    {Number(decisionToShow.awarded_star).toFixed(2)} ★
+                                 </span>
+                              </div>
+                           )}
+                        </div>
+                     </div>
+
+                     <div className="rounded-xl border border-light-gray bg-slate-50 p-4">
+                        <h3 className="flex items-center gap-2 border-b border-light-gray pb-2.5 text-base font-bold text-primary">
+                           <CalendarDays size={17} className="text-primary" />
+                           {t('star.committee.meeting_details')}
+                        </h3>
+                        <div className="mt-3 space-y-3">
+                           <div className="space-y-1">
+                              <span className={`${FIELD_LABEL_CLASS} block`}>{t('star.common.meeting_date')}</span>
+                              <span className="block text-sm font-bold text-primary">
+                                 {formatCommitteeDate(decisionToShow.meeting_date)}
+                              </span>
+                           </div>
+                           <div className="space-y-1">
+                              <span className={`${FIELD_LABEL_CLASS} block`}>{t('star.common.meeting_minutes')}</span>
+                              {(() => {
+                                 const minutes = parseEvidenceFile(decisionToShow.meeting_minutes);
+                                 if (!minutes?.url) {
+                                    return <span className="block text-xs font-medium text-secondary/40">—</span>;
+                                 }
+                                 return (
+                                    <a
+                                       href={resolveAssetUrl(minutes.url)}
+                                       target="_blank"
+                                       rel="noreferrer"
+                                       className="inline-flex max-w-full items-center gap-1 text-sm font-bold text-primary underline hover:text-selected"
+                                       title={minutes.name}
+                                    >
+                                       <Paperclip size={13} className="shrink-0" />
+                                       <span className="truncate">{minutes.name}</span>
+                                    </a>
+                                 );
+                              })()}
+                           </div>
+                           <div className="space-y-1">
+                              <span className={`${FIELD_LABEL_CLASS} block`}>{t('common.remark')}</span>
+                              {decisionToShow.remarks?.trim() ? (
+                                 <span className="block whitespace-pre-wrap text-sm font-medium leading-relaxed text-primary">
+                                    {decisionToShow.remarks.trim()}
                                  </span>
                               ) : (
-                                 <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border border-green/20 bg-light-green text-green whitespace-nowrap">
-                                    {t('common.active')}
+                                 <span className="block text-xs font-medium text-secondary/40">
+                                    —
                                  </span>
                               )}
                            </div>
                         </div>
                      </div>
 
-                     <div className="thin-scrollbar flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
-                        <div className="flex flex-col gap-4 rounded-xl border border-primary/15 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
-                           <div>
-                              <p className="text-xs font-semibold text-secondary">{t('star.common.final_awarded_rating')}</p>
-                              <p className="mt-0.5 text-3xl font-extrabold leading-tight text-primary">
-                                 {Number(decisionToShow.awarded_star).toFixed(2)}{' '}
-                                 <span className="text-3xl text-yellow">★</span>
-                              </p>
-                           </div>
-                           <div className="rounded-lg border border-light-gray bg-white px-4 py-3 sm:min-w-[290px]">
-                              <p className="text-xs font-semibold text-secondary">{t('star.common.award_validity')}</p>
-                              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                                 <span className="font-bold text-primary">
-                                    {formatCommitteeDate(decisionToShow.valid_from)}
-                                 </span>
-                                 <span className="text-secondary">{t('star.common.to_connector')}</span>
-                                 <span className="font-bold text-primary">
-                                    {formatCommitteeDate(decisionToShow.valid_until)}
-                                 </span>
-                              </div>
-                           </div>
-                        </div>
-
-                        <div className="grid items-stretch gap-4 md:grid-cols-2">
-                           <div className="rounded-xl border border-light-gray bg-slate-50 p-4">
-                              <h3 className="flex items-center gap-2 border-b border-light-gray pb-2.5 text-base font-bold text-primary">
-                                 <ClipboardCheck size={17} className="text-primary" />
-                                 {t('star.committee.decision_summary')}
-                              </h3>
-                              <div className="mt-3 space-y-3">
-                                 <div className="space-y-1">
-                                    <span className="block text-xs font-semibold text-secondary">{t('star.common.decision')}</span>
-                                    <span className="inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border border-green/20 bg-light-green text-green whitespace-nowrap w-fit">
-                                       {decisionToShow.decision === 'AWARD_AS_PROPOSED'
-                                          ? 'Award As Proposed'
-                                          : 'Change Star Rating'}
+                     <div className="rounded-xl border border-light-gray bg-slate-50 p-4 md:col-span-2">
+                        <h3 className="flex items-center gap-2 border-b border-light-gray pb-2.5 text-base font-bold text-primary">
+                           <Clock size={17} className="text-primary" />
+                           {t('star.committee.audit_trail')}
+                        </h3>
+                        <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                           <div className="space-y-1">
+                              <span className={`${FIELD_LABEL_CLASS} block`}>{t('star.common.recorded_by')}</span>
+                              <span className="block text-sm font-bold text-primary">
+                                 {decisionToShow.recorder?.full_name || t('common.not_provided')}{' '}
+                                 {decisionToShow.recorder?.email && (
+                                    <span className="text-xs font-normal text-secondary">
+                                       ({decisionToShow.recorder.email})
                                     </span>
-                                 </div>
-                                 <div className="space-y-1">
-                                    <span className="block text-xs font-semibold text-secondary">{t('star.common.proposed_star_rating')}</span>
-                                    <span className="block text-sm font-bold text-primary">
-                                       {decisionToShow.proposed_star ? `${Number(decisionToShow.proposed_star).toFixed(2)} ★` : '—'}
-                                    </span>
-                                 </div>
-                                 {decisionToShow.decision === 'CHANGE_STAR_RATING' && (
-                                    <div className="space-y-1 border-t border-light-gray pt-3">
-                                       <span className="block text-xs font-semibold text-secondary">{t('star.common.final_awarded_rating')}</span>
-                                       <span className="block text-sm font-bold text-primary">
-                                          {Number(decisionToShow.awarded_star).toFixed(2)} ★
-                                       </span>
-                                    </div>
                                  )}
-                              </div>
+                              </span>
                            </div>
-
-                           <div className="rounded-xl border border-light-gray bg-slate-50 p-4">
-                              <h3 className="flex items-center gap-2 border-b border-light-gray pb-2.5 text-base font-bold text-primary">
-                                 <CalendarDays size={17} className="text-primary" />
-                                 {t('star.committee.meeting_details')}
-                              </h3>
-                              <div className="mt-3 space-y-3">
-                                 <div className="space-y-1">
-                                    <span className="block text-xs font-semibold text-secondary">{t('star.common.meeting_date')}</span>
-                                    <span className="block text-sm font-bold text-primary">
-                                       {formatCommitteeDate(decisionToShow.meeting_date)}
-                                    </span>
-                                 </div>
-                                 <div className="space-y-1">
-                                    <span className="block text-xs font-semibold text-secondary">{t('star.common.meeting_minutes')}</span>
-                                    {(() => {
-                                       const minutes = parseEvidenceFile(decisionToShow.meeting_minutes);
-                                       if (!minutes?.url) {
-                                          return <span className="block text-xs font-medium text-secondary/40">—</span>;
-                                       }
-                                       return (
-                                          <a
-                                             href={resolveAssetUrl(minutes.url)}
-                                             target="_blank"
-                                             rel="noreferrer"
-                                             className="inline-flex max-w-full items-center gap-1 text-sm font-bold text-primary underline hover:text-selected"
-                                             title={minutes.name}
-                                          >
-                                             <Paperclip size={13} className="shrink-0" />
-                                             <span className="truncate">{minutes.name}</span>
-                                          </a>
-                                       );
-                                    })()}
-                                 </div>
-                                 <div className="space-y-1">
-                                    <span className="block text-xs font-semibold text-secondary">{t('common.remark')}</span>
-                                    {decisionToShow.remarks?.trim() ? (
-                                       <span className="block whitespace-pre-wrap text-sm font-medium leading-relaxed text-primary">
-                                          {decisionToShow.remarks.trim()}
-                                       </span>
-                                    ) : (
-                                       <span className="block text-xs font-medium text-secondary/40">
-                                          —
-                                       </span>
-                                    )}
-                                 </div>
-                              </div>
-                           </div>
-
-                           <div className="rounded-xl border border-light-gray bg-slate-50 p-4 md:col-span-2">
-                              <h3 className="flex items-center gap-2 border-b border-light-gray pb-2.5 text-base font-bold text-primary">
-                                 <Clock size={17} className="text-primary" />
-                                 {t('star.committee.audit_trail')}
-                              </h3>
-                              <div className="mt-3 grid gap-4 sm:grid-cols-2">
-                                 <div className="space-y-1">
-                                    <span className="block text-xs font-semibold text-secondary">{t('star.common.recorded_by')}</span>
-                                    <span className="block text-sm font-bold text-primary">
-                                       {decisionToShow.recorder?.full_name || t('common.not_provided')}{' '}
-                                       {decisionToShow.recorder?.email && (
-                                          <span className="text-xs font-normal text-secondary">
-                                             ({decisionToShow.recorder.email})
-                                          </span>
-                                       )}
-                                    </span>
-                                 </div>
-                                 <div className="space-y-1">
-                                    <span className="block text-xs font-semibold text-secondary">{t('star.common.recorded_at')}</span>
-                                    <span className="block text-sm font-bold text-primary">
-                                       {formatCommitteeTimestamp(decisionToShow.recorded_at)}
-                                    </span>
-                                 </div>
-                              </div>
+                           <div className="space-y-1">
+                              <span className={`${FIELD_LABEL_CLASS} block`}>{t('star.common.recorded_at')}</span>
+                              <span className="block text-sm font-bold text-primary">
+                                 {formatCommitteeTimestamp(decisionToShow.recorded_at)}
+                              </span>
                            </div>
                         </div>
-                     </div>
-
-                     <div className="flex shrink-0 flex-wrap items-center justify-end gap-2.5 border-t border-light-gray bg-field p-4 sm:p-5">
-                        <button
-                           type="button"
-                           onClick={() => setIsCommitteeDecisionOpen(false)}
-                           className="cursor-pointer rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white shadow-xs transition hover:bg-selected active:scale-95"
-                        >
-                           {t('common.close')}
-                        </button>
                      </div>
                   </div>
-               </div>
+               </DetailModal>
             );
          })()}
       </div>

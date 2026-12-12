@@ -16,7 +16,7 @@ import {
 } from '../services/booking';
 import { getAvailableLabs } from '../services/manage.labs';
 import { formatDate, formatWeekday } from '../utils/dateUtils';
-import { Search, MapPin, Calendar, Clock, ChevronLeft, ChevronRight, FileText, CircleAlert, ChevronDown, User, Microscope, DollarSign, TestTubeDiagonal, Timer, FileUp, CreditCard, Receipt, CheckCircle2, Paperclip, ExternalLink, X, Plus } from 'lucide-react';
+import { Search, MapPin, Calendar, Clock, ChevronLeft, ChevronRight, FileText, CircleAlert, ChevronDown, User, Microscope, DollarSign, TestTubeDiagonal, Timer, CreditCard, Receipt, CheckCircle2, Plus } from 'lucide-react';
 import ImagePreviewModal from '../components/ImagePreviewModal';
 import { resolveAssetUrl } from '../services/auth.api';
 import { getMockUmStaffList, type MockUmStaff } from '../services/mockUm';
@@ -27,9 +27,13 @@ import LoadingState from '../components/LoadingState';
 import InlineError from '../components/InlineError';
 import HiddenRequiredInput from '../components/HiddenRequiredInput';
 import { STUDENT_AND_STAFF_ROLES } from '../config/navigation';
-import { DOCUMENT_ACCEPT } from '../utils/validationRules';
+import { DOCUMENT_ACCEPT } from '../utils/validationRules';
 import { useErrorPopup } from '../hooks/useErrorPopup';
 import { useSuccessPopup } from '../hooks/useSuccessPopup';
+import { FIELD_LABEL_CLASS, FILTER_INPUT_CLASS, FILTER_SELECT_CLASS, INPUT_CLASS } from '../utils/formStyles';
+import PersonSearch from '../components/PersonSearch';
+import FileDropBox from '../components/FileDropBox';
+import FileRow from '../components/FileRow';
 
 const TIME_SLOTS = [
    '08:00', '08:30', '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
@@ -116,7 +120,6 @@ export default function BookEquipment() {
    const [selectedSupervisor, setSelectedSupervisor] = useState<MockUmStaff | null>(null);
    const [supervisorSearchQuery, setSupervisorSearchQuery] = useState('');
    const [isSupervisorDropdownOpen, setIsSupervisorDropdownOpen] = useState(false);
-   const supervisorDropdownRef = useRef<HTMLDivElement>(null);
    const [profile, setProfile] = useState<ProfileResponse | null>(null);
    const [bookingMethod, setBookingMethod] = useState<'CREDIT' | 'PAYMENT_PROOF'>('CREDIT');
    const [repeatBookingPrefersPaymentProof, setRepeatBookingPrefersPaymentProof] = useState(false);
@@ -124,10 +127,6 @@ export default function BookEquipment() {
    const [paymentProof, setPaymentProof] = useState<File | null>(null);
    const [supportingDocs, setSupportingDocs] = useState<File[]>([]);
 
-   const handleOpenInNewTab = (file: File) => {
-      const url = URL.createObjectURL(file);
-      window.open(url, '_blank');
-   };
    const [submitting, setSubmitting] = useState(false);
    const [numSamples, setNumSamples] = useState<number | ''>(1);
    const effectiveNumSamples = numSamples === '' ? 1 : numSamples;
@@ -327,19 +326,6 @@ export default function BookEquipment() {
       });
    };
 
-   // Close supervisor dropdown when clicking outside
-   useEffect(() => {
-      const handleClickOutside = (event: MouseEvent) => {
-         if (
-            supervisorDropdownRef.current &&
-            !supervisorDropdownRef.current.contains(event.target as Node)
-         ) {
-            setIsSupervisorDropdownOpen(false);
-         }
-      };
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
-   }, []);
 
    // Sync supervisor state when editing an existing booking
    useEffect(() => {
@@ -867,7 +853,7 @@ export default function BookEquipment() {
                      placeholder={t('booking.book.search_equipment')}
                      value={searchQuery}
                      onChange={(e) => setSearchQuery(e.target.value)}
-                     className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
+                     className={FILTER_INPUT_CLASS}
                   />
                   <Search
                      size={16}
@@ -881,7 +867,7 @@ export default function BookEquipment() {
                      value={selectedLabId}
                      onChange={(e) => setSelectedLabId(e.target.value)}
                      aria-label={t('lab.filter_by_lab')}
-                     className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                     className={FILTER_SELECT_CLASS}
                   >
                      <option value="">{t('lab.all_labs', 'All Labs')}</option>
                      {labs.map((lab) => (
@@ -966,7 +952,7 @@ export default function BookEquipment() {
                                  </div>
                                  <div className="flex items-center justify-between pt-2.5">
                                     <div>
-                                       <div className="text-xs text-secondary font-semibold">{t('booking.book.rate')}</div>
+                                       <div className={FIELD_LABEL_CLASS}>{t('booking.book.rate')}</div>
                                        <div className="font-bold text-primary">RM {Number(rate || 0).toFixed(2)} <span className="text-xs text-secondary font-medium">/ {isEquipSample ? (t('booking.common.sample') || 'Sample') : (t('booking.book.hour') || 'Hour')}</span></div>
                                     </div>
                                     <button
@@ -1066,13 +1052,13 @@ export default function BookEquipment() {
                            {/* Rate & Max Samples Card */}
                            <div className="grid grid-cols-2 gap-3">
                               <div className="bg-field p-2.5 rounded-lg text-center">
-                                 <div className="text-xs text-secondary font-semibold">{t('booking.book.rate')}</div>
+                                 <div className={FIELD_LABEL_CLASS}>{t('booking.book.rate')}</div>
                                  <div className="font-bold text-primary text-sm mt-0.5">
                                     RM {Number(rate || 0).toFixed(2)} / {t('booking.common.sample') || 'Sample'}
                                  </div>
                               </div>
                               <div className="bg-field p-2.5 rounded-lg text-center">
-                                 <div className="text-xs text-secondary font-semibold">{t('equipment.common.max_samples_per_day')}</div>
+                                 <div className={FIELD_LABEL_CLASS}>{t('equipment.common.max_samples_per_day')}</div>
                                  <div className="font-bold text-primary text-sm mt-0.5">
                                     {selectedEquipment.max_samples_per_day ? `${selectedEquipment.max_samples_per_day}` : t('booking.book.no_limit')}
                                  </div>
@@ -1082,7 +1068,7 @@ export default function BookEquipment() {
                            {/* Stepper & Avg Duration Card */}
                            <div className="grid grid-cols-2 gap-3">
                               <div className="bg-field p-2.5 rounded-lg text-center flex flex-col justify-between">
-                                 <label className="block text-xs font-semibold text-secondary">
+                                 <label className={`${FIELD_LABEL_CLASS} block`}>
                                     {t('booking.common.num_samples')}
                                  </label>
                                  <div className="flex items-center gap-1.5 justify-center w-full mt-1.5">
@@ -1108,7 +1094,7 @@ export default function BookEquipment() {
                                  </div>
                               </div>
                               <div className="bg-field p-2.5 rounded-lg text-center flex flex-col justify-between">
-                                 <div className="text-xs text-secondary font-semibold">{t('equipment.common.avg_duration_per_sample')}</div>
+                                 <div className={FIELD_LABEL_CLASS}>{t('equipment.common.avg_duration_per_sample')}</div>
                                  <div className="font-bold text-primary text-sm mt-1.5 h-7 flex items-center justify-center">
                                     {selectedEquipment.avg_duration_per_sample ? `${selectedEquipment.avg_duration_per_sample}h` : '-'}
                                  </div>
@@ -1121,7 +1107,7 @@ export default function BookEquipment() {
                            const targetDate = selectedSlot?.date || new Date();
                            return (
                               <div className="mb-4">
-                                 <div className="text-xs text-secondary font-semibold mb-1.5">
+                                 <div className={`${FIELD_LABEL_CLASS} mb-1.5`}>
                                     {t('booking.book.available_processing_slots')}
                                  </div>
                                  <div className="overflow-x-auto rounded-xl border border-light-gray bg-white max-h-28 overflow-y-auto thin-scrollbar">
@@ -1215,13 +1201,13 @@ export default function BookEquipment() {
                         {/* Rate & Max Hours Card */}
                         <div className="grid grid-cols-2 gap-3 py-2">
                            <div className="bg-field p-2.5 rounded-lg text-center">
-                              <div className="text-xs text-secondary font-semibold">{t('booking.book.rate')}</div>
+                              <div className={FIELD_LABEL_CLASS}>{t('booking.book.rate')}</div>
                               <div className="font-bold text-primary text-sm mt-0.5">
                                  RM {Number(rate || 0).toFixed(2)} / {t('booking.book.hour') || 'Hour'}
                               </div>
                            </div>
                            <div className="bg-field p-2.5 rounded-lg text-center">
-                              <div className="text-xs text-secondary font-semibold">{t('equipment.common.max_hours_slot')}</div>
+                              <div className={FIELD_LABEL_CLASS}>{t('equipment.common.max_hours_slot')}</div>
                               <div className="font-bold text-primary text-sm mt-0.5">
                                  {selectedEquipment.max_hours_slot ? `${selectedEquipment.max_hours_slot}h` : t('booking.book.no_limit')}
                               </div>
@@ -1240,7 +1226,7 @@ export default function BookEquipment() {
 
                   {selectedEquipment.pic_name && (
                      <div className="mt-4 bg-field p-2.5 rounded-lg text-center">
-                        <div className="text-xs text-secondary font-semibold">
+                        <div className={FIELD_LABEL_CLASS}>
                            {t('booking.book.responsible_pic', 'Responsible PIC')}
                         </div>
                         <div className="font-bold text-primary text-xs mt-1 flex items-center justify-center gap-1.5 flex-wrap">
@@ -1516,7 +1502,7 @@ export default function BookEquipment() {
                            <Microscope className="h-5 w-5 text-secondary" />
                         </div>
                         <div className="space-y-0.5">
-                           <span className="block text-xs text-secondary font-semibold">{t('equipment.common.equipment')}</span>
+                           <span className={`${FIELD_LABEL_CLASS} block`}>{t('equipment.common.equipment')}</span>
                            <span className="text-sm font-bold text-primary block">{selectedEquipment.equipment_name}</span>
                         </div>
                      </div>
@@ -1527,7 +1513,7 @@ export default function BookEquipment() {
                            <MapPin className="h-5 w-5 text-secondary" />
                         </div>
                         <div className="space-y-0.5">
-                           <span className="block text-xs text-secondary font-semibold">{t('booking.common.lab_and_location', 'Lab & Location')}</span>
+                           <span className={`${FIELD_LABEL_CLASS} block`}>{t('booking.common.lab_and_location', 'Lab & Location')}</span>
                            <span className="text-sm font-bold text-primary block">
                               {selectedEquipment.lab_name || 'N/A'}
                               {selectedEquipment.lab_location ? ` @ ${selectedEquipment.lab_location}` : ''}
@@ -1541,7 +1527,7 @@ export default function BookEquipment() {
                            <Calendar className="h-5 w-5 text-secondary" />
                         </div>
                         <div className="space-y-0.5">
-                           <span className="block text-xs text-secondary font-semibold">{t('booking.common.session_date', 'Session Date')}</span>
+                           <span className={`${FIELD_LABEL_CLASS} block`}>{t('booking.common.session_date', 'Session Date')}</span>
                            <span className="text-sm font-bold text-primary block">{formatDate(selectedSlot!.date.toISOString())}</span>
                         </div>
                      </div>
@@ -1552,7 +1538,7 @@ export default function BookEquipment() {
                            <Clock className="h-5 w-5 text-secondary" />
                         </div>
                         <div className="space-y-0.5">
-                           <span className="block text-xs text-secondary font-semibold">{t('booking.common.session_time', 'Session Time')}</span>
+                           <span className={`${FIELD_LABEL_CLASS} block`}>{t('booking.common.session_time', 'Session Time')}</span>
                            <span className="text-sm font-bold text-primary block">{getSelectedTimeRangeStr()}</span>
                         </div>
                      </div>
@@ -1563,7 +1549,7 @@ export default function BookEquipment() {
                            <DollarSign className="h-5 w-5 text-secondary" />
                         </div>
                         <div className="space-y-0.5">
-                           <span className="block text-xs text-secondary font-semibold">{t('booking.book.rate')}</span>
+                           <span className={`${FIELD_LABEL_CLASS} block`}>{t('booking.book.rate')}</span>
                            <span className="text-sm font-bold text-primary block">
                               RM {getRate().toFixed(2)} / {isSampleType ? (t('booking.common.sample') || 'Sample') : (t('booking.book.hour') || 'Hour')}
                            </span>
@@ -1577,7 +1563,7 @@ export default function BookEquipment() {
                               <TestTubeDiagonal className="h-5 w-5 text-secondary" />
                            </div>
                            <div className="space-y-0.5">
-                              <span className="block text-xs text-secondary font-semibold">{t('booking.common.num_samples', 'Number of Samples')}</span>
+                              <span className={`${FIELD_LABEL_CLASS} block`}>{t('booking.common.num_samples', 'Number of Samples')}</span>
                               <span className="text-sm font-bold text-primary block">{effectiveNumSamples}</span>
                            </div>
                         </div>
@@ -1587,7 +1573,7 @@ export default function BookEquipment() {
                               <Timer className="h-5 w-5 text-secondary" />
                            </div>
                            <div className="space-y-0.5">
-                              <span className="block text-xs text-secondary font-semibold">{t('booking.common.duration', 'Duration')}</span>
+                              <span className={`${FIELD_LABEL_CLASS} block`}>{t('booking.common.duration', 'Duration')}</span>
                               <span className="text-sm font-bold text-primary block">
                                  {getSelectedHours()} {getSelectedHours() === 1 ? (t('booking.book.hour') || 'Hour') : (t('common.hours') || 'Hours')}
                               </span>
@@ -1599,7 +1585,7 @@ export default function BookEquipment() {
 
                <div className="border-t border-light-gray pt-4 mt-6 shrink-0">
                   <div>
-                     <div className="text-xs text-secondary font-semibold">{t('booking.book.total_amount')}</div>
+                     <div className={FIELD_LABEL_CLASS}>{t('booking.book.total_amount')}</div>
                      <div className="text-2xl font-bold text-primary mt-0.5">RM {totalCost.toFixed(2)}</div>
                   </div>
                </div>
@@ -1612,7 +1598,7 @@ export default function BookEquipment() {
 
                      {/* Research Title */}
                      <div className="space-y-2">
-                        <label className="block text-xs text-secondary font-semibold">
+                        <label className={`${FIELD_LABEL_CLASS} block`}>
                            {t('common.research_project_title')} <span className="text-red">*</span>
                         </label>
                         <input
@@ -1622,20 +1608,20 @@ export default function BookEquipment() {
                            value={projectTitle}
                            onChange={(e) => setProjectTitle(e.target.value)}
                            placeholder={t('credit.overview.research_title_placeholder')}
-                           className="w-full rounded-lg border border-light-gray bg-white px-4 py-2.5 text-sm text-primary focus:border-primary focus:outline-none transition font-medium"
+                           className={INPUT_CLASS}
                         />
                      </div>
 
                      {/* Supervisor (if internal) */}
                      {isInternal && (
                         <div className="space-y-2">
-                           <label className="block text-xs text-secondary font-semibold">
+                           <label className={`${FIELD_LABEL_CLASS} block`}>
                               {t('common.supervisor_pi', 'Supervisor / Principal Investigator (PI)')} <span className="text-red">*</span>
                            </label>
 
                            {selectedSupervisor ? (
                               /* Confirmed Supervisor Card */
-                              <div className="p-4 rounded-xl border border-light-green bg-light-green/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in duration-150">
+                              <div className="p-4 rounded-xl border border-light-green bg-light-green/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                                  <div className="flex items-center gap-3 min-w-0">
                                     <div className="h-10 w-10 rounded-full bg-light-green text-green flex items-center justify-center shrink-0 border border-green/20">
                                        <CheckCircle2 size={20} className="text-green" />
@@ -1663,135 +1649,60 @@ export default function BookEquipment() {
                               </div>
                            ) : (
                               /* Search Input & Dropdown */
-                              <div ref={supervisorDropdownRef} className="relative">
-                                 <div className="relative">
-                                    <Search
-                                       size={16}
-                                       className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none"
-                                    />
-                                    <input
-                                       type="text"
-                                       value={supervisorSearchQuery}
-                                       onChange={(e) => {
-                                          setSupervisorSearchQuery(e.target.value);
-                                       }}
-                                       onFocus={() => {
-                                          setIsSupervisorDropdownOpen(true);
-                                       }}
-                                       placeholder={t(
-                                          'common.search_supervisor_placeholder',
-                                          'Search supervisor by name or email (e.g. Ahmad or ahmad@um.edu.my)...'
-                                       )}
-                                       className="w-full rounded-lg border border-light-gray bg-white pl-9 pr-4 py-2.5 text-primary text-sm focus:border-primary focus:outline-none transition font-medium placeholder:text-secondary/60"
-                                    />
-                                    <HiddenRequiredInput value={supervisor} />
-                                 </div>
-
-                                 {staffError && (
-                                    <InlineError
-                                       message={staffError}
-                                       onRetry={() => {
-                                          setStaffError(null);
-                                          setStaffReloadKey((k) => k + 1);
-                                       }}
-                                       className="mt-2"
-                                    />
+                              <PersonSearch
+                                 query={supervisorSearchQuery}
+                                 onQueryChange={setSupervisorSearchQuery}
+                                 open={isSupervisorDropdownOpen}
+                                 onOpenChange={setIsSupervisorDropdownOpen}
+                                 options={sortAndFilterStaff(
+                                    allStaffList,
+                                    supervisorSearchQuery,
+                                    profile?.faculty ?? undefined,
+                                    profile?.department ?? undefined
+                                 )
+                                    .slice(0, 50)
+                                    .map((staff, idx) => ({
+                                       key: `${staff.email}-${idx}`,
+                                       name: staff.full_name,
+                                       details: staff.department_name
+                                          ? `${staff.faculty_name} • ${staff.department_name}`
+                                          : staff.faculty_name,
+                                       email: staff.email,
+                                       data: staff,
+                                    }))}
+                                 onSelect={handleSelectSupervisor}
+                                 placeholder={t(
+                                    'common.search_supervisor_placeholder',
+                                    'Search supervisor by name or email (e.g. Ahmad or ahmad@um.edu.my)...'
                                  )}
-
-                                 {/* Dropdown Results */}
-                                 {isSupervisorDropdownOpen && !staffError && (
-                                    <div className="absolute z-20 mt-1.5 w-full bg-white rounded-xl border border-light-gray shadow-xl max-h-56 overflow-y-auto divide-y divide-light-gray">
-                                       {sortAndFilterStaff(
-                                          allStaffList,
-                                          supervisorSearchQuery,
-                                          profile?.faculty ?? undefined,
-                                          profile?.department ?? undefined
-                                       )
-                                          .slice(0, 50)
-                                          .map((staff, idx) => (
-                                             <button
-                                                key={`${staff.email}-${idx}`}
-                                                type="button"
-                                                onClick={() => handleSelectSupervisor(staff)}
-                                                className="w-full text-left p-2.5 hover:bg-slate-50 transition flex items-center justify-between gap-3 group cursor-pointer"
-                                             >
-                                                <div className="min-w-0 flex-1">
-                                                   <div className="text-sm font-bold text-primary group-hover:text-selected transition-colors">
-                                                      {staff.full_name}
-                                                   </div>
-                                                   <div className="text-xs text-secondary">
-                                                      {staff.faculty_name}
-                                                      {staff.department_name ? ` • ${staff.department_name}` : ''}
-                                                   </div>
-                                                   <div className="text-xs font-mono text-primary/70">
-                                                      {staff.email}
-                                                   </div>
-                                                </div>
-                                                <span className="text-xs font-semibold text-primary group-hover:text-selected opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                                                   {t('common.select', 'Select')} &rarr;
-                                                </span>
-                                             </button>
-                                          ))}
-                                       {sortAndFilterStaff(
-                                          allStaffList,
-                                          supervisorSearchQuery,
-                                          profile?.faculty ?? undefined,
-                                          profile?.department ?? undefined
-                                       ).length === 0 && (
-                                             <div className="p-4 text-center text-xs text-secondary font-medium">
-                                                {t('common.no_matching_people_found', 'No matching people found')}
-                                             </div>
-                                          )}
-                                    </div>
-                                 )}
-                              </div>
+                                 emptyText={t('common.no_matching_people_found', 'No matching people found')}
+                                 error={staffError}
+                                 onRetry={() => {
+                                    setStaffError(null);
+                                    setStaffReloadKey((k) => k + 1);
+                                 }}
+                              >
+                                 <HiddenRequiredInput value={supervisor} />
+                              </PersonSearch>
                            )}
                         </div>
                      )}
 
                      {/* Supporting Document */}
                      <div className="space-y-2">
-                        <label className="block text-xs text-secondary font-semibold">
+                        <label className={`${FIELD_LABEL_CLASS} block`}>
                            {t('booking.book.supporting_document_opt')}
                         </label>
                         {supportingDocs.length > 0 ? (
                            <div className="space-y-2">
                               <div className="space-y-1.5">
                                  {supportingDocs.map((doc, idx) => (
-                                    <div
+                                    <FileRow
                                        key={`${doc.name}-${idx}`}
-                                       className="flex items-center justify-between gap-2 rounded-xl border border-primary/20 bg-field/60 hover:bg-white hover:border-primary/40 px-3 py-2 text-xs text-primary transition shadow-2xs"
-                                    >
-                                       <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
-                                          <Paperclip size={13} className="shrink-0 text-primary" />
-                                          <button
-                                             type="button"
-                                             onClick={() => handleOpenInNewTab(doc)}
-                                             className="font-medium truncate hover:underline hover:text-selected text-xs text-left block min-w-0 flex-1 cursor-pointer text-primary"
-                                             title={doc.name}
-                                          >
-                                             {doc.name}
-                                          </button>
-                                       </div>
-                                       <div className="flex items-center gap-1 shrink-0">
-                                          <button
-                                             type="button"
-                                             onClick={() => handleOpenInNewTab(doc)}
-                                             className="text-secondary/70 hover:text-primary transition p-1 rounded hover:bg-light-gray/60 cursor-pointer"
-                                             title={t('common.open_file_new_tab', 'Open file in new tab')}
-                                          >
-                                             <ExternalLink size={13} />
-                                          </button>
-                                          <button
-                                             type="button"
-                                             onClick={() => setSupportingDocs((prev) => prev.filter((_, i) => i !== idx))}
-                                             className="text-secondary/70 hover:text-red transition p-1 rounded hover:bg-light-red/30 cursor-pointer ml-1"
-                                             title={t('common.remove_file', 'Remove file')}
-                                          >
-                                             <X size={13} />
-                                          </button>
-                                       </div>
-                                    </div>
+                                       name={doc.name}
+                                       file={doc}
+                                       onRemove={() => setSupportingDocs((prev) => prev.filter((_, i) => i !== idx))}
+                                    />
                                  ))}
                               </div>
 
@@ -1818,31 +1729,19 @@ export default function BookEquipment() {
                               )}
                            </div>
                         ) : (
-                           <div className="border-2 border-dashed border-light-gray rounded-xl px-4 py-5 flex items-center justify-center gap-2.5 hover:border-primary transition relative bg-slate-50/50 cursor-pointer group">
-                              <FileUp size={20} className="text-secondary group-hover:text-primary transition-colors shrink-0" />
-                              <span className="text-sm font-semibold text-secondary group-hover:text-primary transition-colors truncate">
-                                 {t('common.select_or_drop_file', 'Select or drop file here')}
-                              </span>
-                              <input
-                                 type="file"
-                                 accept={DOCUMENT_ACCEPT}
-                                 multiple
-                                 className="absolute inset-0 opacity-0 cursor-pointer"
-                                 onChange={(e) => {
-                                    if (e.target.files && e.target.files.length > 0) {
-                                       const newFiles = Array.from(e.target.files);
-                                       setSupportingDocs((prev) => [...prev, ...newFiles].slice(0, 5));
-                                       e.target.value = '';
-                                    }
-                                 }}
-                              />
-                           </div>
+                           <FileDropBox
+                              accept={DOCUMENT_ACCEPT}
+                              multiple
+                              onFiles={(files) =>
+                                 setSupportingDocs((prev) => [...prev, ...files].slice(0, 5))
+                              }
+                           />
                         )}
                      </div>
 
                      {/* Payment Method */}
                      <div className="space-y-2">
-                        <label className="block text-xs text-secondary font-semibold">
+                        <label className={`${FIELD_LABEL_CLASS} block`}>
                            {t('booking.common.payment_method')} <span className="text-red">*</span>
                         </label>
 
@@ -1914,7 +1813,7 @@ export default function BookEquipment() {
                         {/* Contextual Credit Balance Card */}
                         {bookingMethod === 'CREDIT' && isInternal && credits && (
                            <div
-                              className={`p-3 rounded-xl border mt-3.5 space-y-2 animate-in fade-in duration-150 ${isCreditSufficient
+                              className={`p-3 rounded-xl border mt-3.5 space-y-2 ${isCreditSufficient
                                  ? 'bg-light-green/15 border-light-green/50'
                                  : 'bg-light-red/15 border-light-red/40'
                                  }`}
@@ -1976,59 +1875,21 @@ export default function BookEquipment() {
 
                      {bookingMethod === 'PAYMENT_PROOF' && (
                         <div className="space-y-2">
-                           <label className="block text-xs text-secondary font-semibold">
+                           <label className={`${FIELD_LABEL_CLASS} block`}>
                               {t('booking.common.payment_proof')} <span className="text-red">*</span>
                            </label>
                            {paymentProof ? (
-                              <div className="flex items-center justify-between gap-2 rounded-xl border border-primary/20 bg-field/60 hover:bg-white hover:border-primary/40 px-3 py-2.5 text-xs text-primary transition shadow-2xs">
-                                 <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
-                                    <Paperclip size={13} className="shrink-0 text-primary" />
-                                    <button
-                                       type="button"
-                                       onClick={() => handleOpenInNewTab(paymentProof)}
-                                       className="font-medium truncate hover:underline hover:text-selected text-xs text-left block min-w-0 flex-1 cursor-pointer text-primary"
-                                       title={paymentProof.name}
-                                    >
-                                       {paymentProof.name}
-                                    </button>
-                                 </div>
-                                 <div className="flex items-center gap-1 shrink-0">
-                                    <button
-                                       type="button"
-                                       onClick={() => handleOpenInNewTab(paymentProof)}
-                                       className="text-secondary/70 hover:text-primary transition p-1 rounded hover:bg-light-gray/60 cursor-pointer"
-                                       title={t('common.open_file_new_tab', 'Open file in new tab')}
-                                    >
-                                       <ExternalLink size={13} />
-                                    </button>
-                                    <button
-                                       type="button"
-                                       onClick={() => setPaymentProof(null)}
-                                       className="text-secondary/70 hover:text-red transition p-1 rounded hover:bg-light-red/30 cursor-pointer ml-1"
-                                       title={t('common.remove_file', 'Remove file')}
-                                    >
-                                       <X size={13} />
-                                    </button>
-                                 </div>
-                              </div>
+                              <FileRow
+                                 name={paymentProof.name}
+                                 file={paymentProof}
+                                 onRemove={() => setPaymentProof(null)}
+                              />
                            ) : (
-                              <div className="border-2 border-dashed border-light-gray rounded-xl px-4 py-5 flex items-center justify-center gap-2.5 hover:border-primary transition relative bg-slate-50/50 cursor-pointer group">
-                                 <FileUp size={20} className="text-secondary group-hover:text-primary transition-colors shrink-0" />
-                                 <span className="text-sm font-semibold text-secondary group-hover:text-primary transition-colors truncate">
-                                    {t('common.select_or_drop_file', 'Select or drop file here')}
-                                 </span>
-                                 <input
-                                    type="file"
-                                    accept={DOCUMENT_ACCEPT}
-                                    required
-                                    className="absolute inset-0 opacity-0 cursor-pointer"
-                                    onChange={(e) => {
-                                       if (e.target.files && e.target.files.length > 0) {
-                                          setPaymentProof(e.target.files[0]);
-                                       }
-                                    }}
-                                 />
-                              </div>
+                              <FileDropBox
+                                 accept={DOCUMENT_ACCEPT}
+                                 required
+                                 onFiles={(files) => setPaymentProof(files[0])}
+                              />
                            )}
                         </div>
                      )}

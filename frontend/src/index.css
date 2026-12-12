@@ -24,6 +24,7 @@ html, body {
    --color-red: #f44336;
    --color-red-max: #b71c1c;
    --color-green: #2e7d32;
+   --color-green-max: #256629;
    --color-light-green: #c8e6c9;
    --color-light-orange: #fff3e0;
    --color-orange: #f57c00;
@@ -203,6 +204,11 @@ html, body {
 
 .animate-dropdown-fade-in {
    transform-origin: top right;
+   animation: dropdownFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Popup panel opening: same fade and slight rise as dropdowns, grown from the centre */
+.animate-modal-in {
    animation: dropdownFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 

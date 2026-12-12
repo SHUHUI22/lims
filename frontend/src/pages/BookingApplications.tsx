@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { FIELD_LABEL_CLASS, FILTER_INPUT_CLASS, FILTER_SELECT_CLASS, TEXTAREA_CLASS } from '../utils/formStyles';
+import FormModal from '../components/FormModal';
 import { getAdminApplications, decideBooking, deleteBooking, type BookingRow } from '../services/booking';
 import { getUser } from '../services/auth.storage';
 import { getAvailableLabs, type LaboratorySummary } from '../services/manage.labs';
@@ -14,6 +16,7 @@ import LoadError from '../components/LoadError';
 import LoadingState from '../components/LoadingState';
 import { useErrorPopup } from '../hooks/useErrorPopup';
 import { useSuccessPopup } from '../hooks/useSuccessPopup';
+import DateRangeFilter from '../components/DateRangeFilter';
 
 const PAGE_SIZE = 10;
 
@@ -305,7 +308,7 @@ export default function BookingApplications() {
                         setPage(1);
                      }}
                      placeholder={t('booking.common.search_booking_placeholder')}
-                     className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
+                     className={FILTER_INPUT_CLASS}
                   />
                   <Search
                      size={16}
@@ -323,7 +326,7 @@ export default function BookingApplications() {
                            setPage(1);
                         }}
                         aria-label={t('booking.common.filter_by_booking_status')}
-                        className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                        className={FILTER_SELECT_CLASS}
                      >
                         <option value="ALL">{t('common.all_statuses', 'All Statuses')}</option>
                         <option value="PENDING">{t('common.status_pending', 'Pending')}</option>
@@ -350,7 +353,7 @@ export default function BookingApplications() {
                            setPage(1);
                         }}
                         aria-label={t('lab.filter_by_lab')}
-                        className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                        className={FILTER_SELECT_CLASS}
                      >
                         <option value="ALL">{t('lab.all_labs', 'All Labs')}</option>
                         {labs.map((lab) => (
@@ -366,42 +369,23 @@ export default function BookingApplications() {
                )}
 
                {/* Date Range Filter */}
-               <div className="relative flex items-center gap-2 rounded-xl border border-light-gray bg-white px-3 py-2 text-xs font-semibold text-secondary shadow-2xs">
-                  <input
-                     type="date"
-                     value={startDate}
-                     onChange={(e) => {
-                        setStartDate(e.target.value);
-                        setPage(1);
-                     }}
-                     aria-label={t('common.start_date')}
-                     className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110 text-xs font-semibold"
-                  />
-                  <span className="text-secondary font-bold">-</span>
-                  <input
-                     type="date"
-                     value={endDate}
-                     onChange={(e) => {
-                        setEndDate(e.target.value);
-                        setPage(1);
-                     }}
-                     aria-label={t('common.end_date')}
-                     className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110 text-xs font-semibold"
-                  />
-                  {(startDate || endDate) && (
-                     <button
-                        type="button"
-                        onClick={() => {
-                           setStartDate('');
-                           setEndDate('');
-                           setPage(1);
-                        }}
-                        className="ml-1 font-bold text-red hover:text-red-max cursor-pointer text-xs shrink-0"
-                     >
-                        {t('common.clear')}
-                     </button>
-                  )}
-               </div>
+               <DateRangeFilter
+                  fromDate={startDate}
+                  toDate={endDate}
+                  onFromChange={(value) => {
+                     setStartDate(value);
+                     setPage(1);
+                  }}
+                  onToChange={(value) => {
+                     setEndDate(value);
+                     setPage(1);
+                  }}
+                  onClear={() => {
+                     setStartDate('');
+                     setEndDate('');
+                     setPage(1);
+                  }}
+               />
 
                {/* Reset Filters Button */}
                {hasActiveFilters && (
@@ -557,62 +541,29 @@ export default function BookingApplications() {
          </div>
 
          {/* Rejection Remarks Modal */}
-         {rejectId && (
-            <div
-               className="fixed inset-0 z-[110] flex items-center justify-center bg-primary/40 backdrop-blur-xs p-4"
-               onClick={closeRejectModal}
-            >
-               <div
-                  className="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden border border-light-gray flex flex-col relative animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]"
-                  onClick={(e) => e.stopPropagation()}
-               >
-                  {/* Modal Header */}
-                  <div className="p-5 border-b border-light-gray bg-field shrink-0">
-                     <h3 className="text-2xl font-semibold text-primary">
-                        {t('booking.applications.reject_booking_title')}
-                     </h3>
-                  </div>
-
-                  {/* Modal Body & Footer */}
-                  <form onSubmit={handleRejectSubmit} className="flex flex-col flex-1 min-h-0">
-                     <div className="p-6 space-y-4 overflow-y-auto flex-1">
-                        <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">
-                              {t('booking.applications.rejection_reason_label')} <span className="text-red">*</span>
-                           </label>
-                           <textarea
-                              required
-                              rows={4}
-                              value={rejectionRemark}
-                              onChange={(e) => setRejectionRemark(e.target.value)}
-                              placeholder={t('booking.applications.specify_rejection_reason')}
-                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
-                           />
-                        </div>
-                     </div>
-
-                     {/* Modal Actions Footer */}
-                     <div className="flex justify-end items-center gap-3 p-5 border-t border-light-gray shrink-0 bg-field">
-                        <button
-                           type="button"
-                           onClick={closeRejectModal}
-                           disabled={actionLoading}
-                           className="px-4 py-2 bg-secondary text-white hover:bg-gray-500 text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
-                        >
-                           {t('common.cancel')}
-                        </button>
-                        <button
-                           type="submit"
-                           disabled={actionLoading}
-                           className="px-4 py-2 bg-red-max text-white hover:bg-red text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 shadow-xs disabled:opacity-50"
-                        >
-                           {t('common.reject')}{actionLoading && '...'}
-                        </button>
-                     </div>
-                  </form>
-               </div>
+         <FormModal
+            open={!!rejectId}
+            title={t('booking.applications.reject_booking_title')}
+            variant="danger"
+            submitLabel={t('common.reject')}
+            loading={actionLoading}
+            onSubmit={handleRejectSubmit}
+            onClose={closeRejectModal}
+         >
+            <div className="flex flex-col gap-2">
+               <label className={FIELD_LABEL_CLASS}>
+                  {t('booking.applications.rejection_reason_label')} <span className="text-red">*</span>
+               </label>
+               <textarea
+                  required
+                  rows={4}
+                  value={rejectionRemark}
+                  onChange={(e) => setRejectionRemark(e.target.value)}
+                  placeholder={t('booking.applications.specify_rejection_reason')}
+                  className={TEXTAREA_CLASS}
+               />
             </div>
-         )}
+         </FormModal>
 
          {/* Detail Modal */}
          <BookingDetailsModal
@@ -629,7 +580,7 @@ export default function BookingApplications() {
                         openRejectModal(id);
                      }}
                      disabled={actionLoading}
-                     className="px-4 py-2 bg-red-max text-white hover:bg-red text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
+                     className="px-4 py-2 bg-red text-white hover:bg-red-max text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
                   >
                      {t('common.reject')}
                   </button>
@@ -639,7 +590,7 @@ export default function BookingApplications() {
                         handleApprove(id);
                      }}
                      disabled={actionLoading}
-                     className="px-4 py-2 bg-green text-white hover:bg-[#256629] text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
+                     className="px-4 py-2 bg-green text-white hover:bg-green-max text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
                   >
                      {t('common.approve')}
                   </button>

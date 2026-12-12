@@ -18,7 +18,6 @@ import {
    Download,
    Calendar,
    DollarSign,
-   AlertTriangle,
    Hash,
    MapPin,
    Microscope,
@@ -27,7 +26,6 @@ import {
    ClipboardCheck,
    Paperclip,
    ExternalLink,
-   X,
 } from 'lucide-react';
 
 import { getUser } from '../services/auth.storage';
@@ -42,7 +40,6 @@ import { resolveAssetUrl } from '../services/auth.api';
 import { parseEvidenceFile } from '../services/star';
 import ConfirmModal from '../components/ConfirmModal';
 import BookingDetailsModal from '../components/BookingDetailsModal';
-import ImagePreviewModal from '../components/ImagePreviewModal';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
 import { formatDate, formatDatetime } from '../utils/dateUtils';
 import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
@@ -51,6 +48,11 @@ import LoadingState from '../components/LoadingState';
 import { useErrorPopup } from '../hooks/useErrorPopup';
 import { useSuccessPopup } from '../hooks/useSuccessPopup';
 import { DOCUMENT_ACCEPT } from '../utils/validationRules';
+import { FIELD_LABEL_CLASS, FILTER_INPUT_CLASS, FILTER_SELECT_CLASS, SELECT_CLASS, TEXTAREA_CLASS } from '../utils/formStyles';
+import DateRangeFilter from '../components/DateRangeFilter';
+import FileDropBox from '../components/FileDropBox';
+import FileRow from '../components/FileRow';
+import NoteBox from '../components/NoteBox';
 
 const PAGE_SIZE = 10;
 
@@ -138,22 +140,6 @@ export default function ResultManagement() {
    const [uploadFile, setUploadFile] = useState<File | null>(null);
    const [uploadRemark, setUploadRemark] = useState('');
    const [uploadLoading, setUploadLoading] = useState(false);
-   const [previewImage, setPreviewImage] = useState<{ src: string; title: string } | null>(null);
-
-   const handleOpenFile = (file: File) => {
-      if (file.type.startsWith('image/')) {
-         const url = URL.createObjectURL(file);
-         setPreviewImage({ src: url, title: file.name });
-      } else {
-         const url = URL.createObjectURL(file);
-         window.open(url, '_blank');
-      }
-   };
-
-   const handleOpenInNewTab = (file: File) => {
-      const url = URL.createObjectURL(file);
-      window.open(url, '_blank');
-   };
 
    const [detailBooking, setDetailBooking] = useState<any | null>(null);
 
@@ -443,7 +429,7 @@ export default function ResultManagement() {
                                     <Hash className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5">
-                                    <span className="block text-xs text-secondary font-semibold">{t('booking.common.booking_id')}</span>
+                                    <span className={`${FIELD_LABEL_CLASS} block`}>{t('booking.common.booking_id')}</span>
                                     <button
                                        type="button"
                                        onClick={() => setDetailBooking(activeBooking)}
@@ -461,7 +447,7 @@ export default function ResultManagement() {
                                     <User className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5">
-                                    <span className="block text-xs text-secondary font-semibold">{t('common.user')}</span>
+                                    <span className={`${FIELD_LABEL_CLASS} block`}>{t('common.user')}</span>
                                     <span className="text-sm font-bold text-primary block">
                                        {activeBooking.user?.full_name || 'N/A'}{' '}
                                        {activeBooking.user?.email && (
@@ -479,7 +465,7 @@ export default function ResultManagement() {
                                     <Microscope className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5">
-                                    <span className="block text-xs text-secondary font-semibold">{t('equipment.common.equipment')}</span>
+                                    <span className={`${FIELD_LABEL_CLASS} block`}>{t('equipment.common.equipment')}</span>
                                     <span className="text-sm font-bold text-primary block">{activeBooking.equipment?.equipment_name || 'N/A'}</span>
                                  </div>
                               </div>
@@ -490,7 +476,7 @@ export default function ResultManagement() {
                                     <MapPin className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5">
-                                    <span className="block text-xs text-secondary font-semibold">{t('booking.common.lab_and_location')}</span>
+                                    <span className={`${FIELD_LABEL_CLASS} block`}>{t('booking.common.lab_and_location')}</span>
                                     <span className="text-sm font-bold text-primary block">
                                        {activeBooking.equipment?.lab?.lab_name || 'N/A'}
                                        {activeBooking.equipment?.lab?.location ? ` @ ${activeBooking.equipment.lab.location}` : ''}
@@ -504,7 +490,7 @@ export default function ResultManagement() {
                                     <Calendar className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5">
-                                    <span className="block text-xs text-secondary font-semibold">{t('booking.common.session_date')}</span>
+                                    <span className={`${FIELD_LABEL_CLASS} block`}>{t('booking.common.session_date')}</span>
                                     <span className="text-sm font-bold text-primary block">{formatDate(activeBooking.date)}</span>
                                  </div>
                               </div>
@@ -515,7 +501,7 @@ export default function ResultManagement() {
                                     <Clock className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5">
-                                    <span className="block text-xs text-secondary font-semibold">{t('booking.common.session_time')}</span>
+                                    <span className={`${FIELD_LABEL_CLASS} block`}>{t('booking.common.session_time')}</span>
                                     <span className="text-sm font-bold text-primary block">
                                        {new Date(activeBooking.start_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })} -{' '}
                                        {new Date(activeBooking.end_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
@@ -530,7 +516,7 @@ export default function ResultManagement() {
                                        <TestTubeDiagonal className="h-5 w-5 text-secondary" />
                                     </div>
                                     <div className="space-y-0.5">
-                                       <span className="block text-xs text-secondary font-semibold">{t('booking.common.num_samples')}</span>
+                                       <span className={`${FIELD_LABEL_CLASS} block`}>{t('booking.common.num_samples')}</span>
                                        <span className="text-sm font-bold text-primary block">{activeBooking.num_samples}</span>
                                     </div>
                                  </div>
@@ -544,7 +530,7 @@ export default function ResultManagement() {
                                     <DollarSign className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5">
-                                    <span className="block text-xs text-secondary font-semibold">{t('booking.common.cost')}</span>
+                                    <span className={`${FIELD_LABEL_CLASS} block`}>{t('booking.common.cost')}</span>
                                     <span className="text-sm font-bold text-primary block">RM {activeBooking.cost}</span>
                                  </div>
                               </div>
@@ -566,7 +552,7 @@ export default function ResultManagement() {
 
                                     {/* Classification Selection */}
                                     <div className="space-y-2">
-                                       <label className="text-xs text-secondary font-semibold flex items-center gap-1">
+                                       <label className={`${FIELD_LABEL_CLASS} flex items-center gap-1`}>
                                           <span>{t('results.common.result_classification')}</span>
                                           <span className="text-red">*</span>
                                        </label>
@@ -578,7 +564,7 @@ export default function ResultManagement() {
                                                 setUploadClassification(e.target.value as any);
                                                 setUploadFile(null);
                                              }}
-                                             className="w-full rounded-lg border border-light-gray bg-white pl-4 pr-10 py-2.5 text-sm text-primary focus:border-primary focus:outline-none transition font-medium cursor-pointer appearance-none"
+                                             className={SELECT_CLASS}
                                           >
                                              <option value="NON_ISO">{t('results.common.non_iso')}</option>
                                              <option value="ISO">{t('results.common.iso')}</option>
@@ -593,75 +579,33 @@ export default function ResultManagement() {
                                     {/* File Input (Only for NON-ISO) */}
                                     {uploadClassification === 'NON_ISO' ? (
                                        <div className="space-y-2">
-                                          <label className="text-xs text-secondary font-semibold flex items-center gap-1">
+                                          <label className={`${FIELD_LABEL_CLASS} flex items-center gap-1`}>
                                              <span>{t('results.management.result_file')}</span>
                                              <span className="text-red">*</span>
                                           </label>
                                           {uploadFile ? (
-                                             <div className="flex items-center justify-between gap-2 rounded-xl border border-primary/20 bg-field/60 hover:bg-white hover:border-primary/40 px-3 py-2.5 text-xs text-primary transition shadow-2xs">
-                                                <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
-                                                   <Paperclip size={13} className="shrink-0 text-primary" />
-                                                   <button
-                                                      type="button"
-                                                      onClick={() => handleOpenFile(uploadFile)}
-                                                      className="font-medium truncate hover:underline hover:text-selected text-xs text-left block min-w-0 flex-1 cursor-pointer text-primary"
-                                                      title={uploadFile.name}
-                                                   >
-                                                      {uploadFile.name}
-                                                   </button>
-                                                </div>
-                                                <div className="flex items-center gap-1 shrink-0">
-                                                   <button
-                                                      type="button"
-                                                      onClick={() => handleOpenInNewTab(uploadFile)}
-                                                      className="text-secondary/70 hover:text-primary transition p-1 rounded hover:bg-light-gray/60 cursor-pointer"
-                                                      title={t('common.open_file_new_tab')}
-                                                   >
-                                                      <ExternalLink size={13} />
-                                                   </button>
-                                                   <button
-                                                      type="button"
-                                                      onClick={() => setUploadFile(null)}
-                                                      className="text-secondary/70 hover:text-red transition p-1 rounded hover:bg-light-red/30 cursor-pointer ml-1"
-                                                      title={t('common.remove_file')}
-                                                   >
-                                                      <X size={13} />
-                                                   </button>
-                                                </div>
-                                             </div>
+                                             <FileRow
+                                                name={uploadFile.name}
+                                                file={uploadFile}
+                                                onRemove={() => setUploadFile(null)}
+                                             />
                                           ) : (
-                                             <div className="border-2 border-dashed border-light-gray rounded-xl px-4 py-5 flex items-center justify-center gap-2.5 hover:border-primary transition relative bg-slate-50/50 cursor-pointer group">
-                                                <FileUp size={20} className="text-secondary group-hover:text-primary transition-colors shrink-0" />
-                                                <span className="text-sm font-semibold text-secondary group-hover:text-primary transition-colors truncate">
-                                                   {t('common.select_or_drop_file')}
-                                                </span>
-                                                <input
-                                                   type="file"
-                                                   accept={DOCUMENT_ACCEPT}
-                                                   required
-                                                   className="absolute inset-0 opacity-0 cursor-pointer"
-                                                   onChange={(e) => {
-                                                      if (e.target.files && e.target.files.length > 0) {
-                                                         setUploadFile(e.target.files[0]);
-                                                         e.target.value = '';
-                                                      }
-                                                   }}
-                                                />
-                                             </div>
+                                             <FileDropBox
+                                                accept={DOCUMENT_ACCEPT}
+                                                required
+                                                onFiles={(files) => setUploadFile(files[0])}
+                                             />
                                           )}
                                        </div>
                                     ) : (
-                                       <div className="flex items-start gap-2.5 p-3.5 bg-light-yellow/30 border border-yellow/30 rounded-xl text-xs leading-relaxed text-amber-900">
-                                          <AlertTriangle size={16} className="text-yellow shrink-0 mt-0.5" />
-                                          <p className="font-medium leading-relaxed text-xs text-amber-900">
-                                             {t('results.management.confidential_upload_notice')}
-                                          </p>
-                                       </div>
+                                       <NoteBox>
+                                          {t('results.management.confidential_upload_notice')}
+                                       </NoteBox>
                                     )}
 
                                     {/* Remark Textarea */}
                                     <div className="space-y-2">
-                                       <label className="text-xs text-secondary font-semibold flex items-center gap-1">
+                                       <label className={`${FIELD_LABEL_CLASS} flex items-center gap-1`}>
                                           <span>
                                              {uploadClassification === 'NON_ISO' ? t('results.management.remark_optional') : t('results.management.remark_result_description')}
                                           </span>
@@ -677,7 +621,7 @@ export default function ResultManagement() {
                                                 ? t('results.management.remark_placeholder_non_iso')
                                                 : t('results.management.remark_placeholder_confidential')
                                           }
-                                          className="w-full rounded-lg border border-light-gray bg-white px-4 py-2.5 text-sm text-primary focus:border-primary focus:outline-none transition font-medium resize-none thin-scrollbar overflow-y-auto placeholder:text-secondary/60"
+                                          className={`${TEXTAREA_CLASS} thin-scrollbar overflow-y-auto`}
                                        />
                                     </div>
                                  </div>
@@ -710,7 +654,7 @@ export default function ResultManagement() {
                                           <ShieldAlert className="h-5 w-5 text-secondary" />
                                        </div>
                                        <div className="space-y-2">
-                                          <span className="block text-xs text-secondary font-semibold">{t('results.common.result_classification')}</span>
+                                          <span className={`${FIELD_LABEL_CLASS} block`}>{t('results.common.result_classification')}</span>
                                           <span className={`inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${activeBooking.result.classification === 'NON_ISO'
                                              ? 'bg-light-teal text-teal border-teal/20'
                                              : activeBooking.result.classification === 'ISO'
@@ -730,7 +674,7 @@ export default function ResultManagement() {
                                           <NotebookPen className="h-5 w-5 text-secondary" />
                                        </div>
                                        <div className="space-y-2 flex-1 min-w-0">
-                                          <span className="block text-xs text-secondary font-semibold">
+                                          <span className={`${FIELD_LABEL_CLASS} block`}>
                                              {activeBooking.result.classification === 'NON_ISO' ? t('common.remark') : t('results.common.result_description')}
                                           </span>
                                           <div className="p-3.5 bg-field/60 border border-slate-200/80 rounded-xl shadow-2xs text-sm font-medium text-primary h-[110px] overflow-y-auto thin-scrollbar whitespace-pre-wrap break-words max-w-full">
@@ -745,7 +689,7 @@ export default function ResultManagement() {
                                           <User className="h-5 w-5 text-secondary" />
                                        </div>
                                        <div className="space-y-2">
-                                          <span className="block text-xs text-secondary font-semibold">{t('results.common.uploaded_by')}</span>
+                                          <span className={`${FIELD_LABEL_CLASS} block`}>{t('results.common.uploaded_by')}</span>
                                           <span className="text-sm font-bold text-primary block">
                                              {activeBooking.result.uploader?.full_name || 'Admin'}{' '}
                                              {activeBooking.result.uploader?.email && (
@@ -763,7 +707,7 @@ export default function ResultManagement() {
                                           <Clock className="h-5 w-5 text-secondary" />
                                        </div>
                                        <div className="space-y-2">
-                                          <span className="block text-xs text-secondary font-semibold">{t('results.common.uploaded_at')}</span>
+                                          <span className={`${FIELD_LABEL_CLASS} block`}>{t('results.common.uploaded_at')}</span>
                                           <span className="text-sm font-bold text-primary block">
                                              {formatDatetime(activeBooking.result.submitted_at)}
                                           </span>
@@ -780,7 +724,7 @@ export default function ResultManagement() {
                                                 <FileUp className="h-5 w-5 text-secondary" />
                                              </div>
                                              <div className="space-y-2 flex-1 min-w-0">
-                                                <span className="block text-xs text-secondary font-semibold">{t('results.common.uploaded_document')}</span>
+                                                <span className={`${FIELD_LABEL_CLASS} block`}>{t('results.common.uploaded_document')}</span>
                                                 <div className="group flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-field/60 hover:bg-white px-3 py-2 text-sm text-primary transition shadow-2xs w-full min-w-0">
                                                    <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
                                                       <Paperclip size={14} className="shrink-0 text-primary" />
@@ -838,7 +782,7 @@ export default function ResultManagement() {
                   </div>
                ) : activeBooking.survey_response ? (
                   /* 2nd Tab Content: Survey Response */
-                  <div className="bg-white rounded-2xl p-5 shadow-sm border border-light-gray space-y-4 animate-in fade-in duration-200">
+                  <div className="bg-white rounded-2xl p-5 shadow-sm border border-light-gray space-y-4">
                      {(() => {
                         const answersBySection = activeBooking.survey_response.answers?.reduce((acc: any, ans: any) => {
                            const sectionName = ans.question?.section || 'GENERAL';
@@ -947,7 +891,7 @@ export default function ResultManagement() {
                   </div>
                ) : (
                   /* EMPTY STATE FOR SURVEY */
-                  <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px] animate-in fade-in duration-200">
+                  <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                      <Inbox size={48} className="mb-2 opacity-40 text-primary" />
                      <p className="text-lg font-bold text-secondary">{t('results.common.no_survey_feedback')}</p>
                      <p className="text-sm font-medium text-secondary mt-1">
@@ -987,7 +931,7 @@ export default function ResultManagement() {
                         <CheckCircle size={20} />
                      </div>
                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-secondary leading-normal pb-0.5 truncate">{t('results.management.total_completed_bookings')}</p>
+                        <p className={`${FIELD_LABEL_CLASS} leading-normal pb-0.5 truncate`}>{t('results.management.total_completed_bookings')}</p>
                         <h3 className="text-2xl font-black text-primary leading-none mt-0.5">{totalCompleted}</h3>
                      </div>
                   </div>
@@ -998,7 +942,7 @@ export default function ResultManagement() {
                         <Clock size={20} />
                      </div>
                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-secondary leading-normal pb-0.5 truncate">{t('results.management.pending_upload')}</p>
+                        <p className={`${FIELD_LABEL_CLASS} leading-normal pb-0.5 truncate`}>{t('results.management.pending_upload')}</p>
                         <h3 className="text-2xl font-black text-primary leading-none mt-0.5">{pendingUpload}</h3>
                      </div>
                   </div>
@@ -1009,7 +953,7 @@ export default function ResultManagement() {
                         <FileUp size={20} />
                      </div>
                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-secondary leading-normal pb-0.5 truncate">{t('results.management.uploaded')}</p>
+                        <p className={`${FIELD_LABEL_CLASS} leading-normal pb-0.5 truncate`}>{t('results.management.uploaded')}</p>
                         <h3 className="text-2xl font-black text-primary leading-none mt-0.5">{uploadedCount}</h3>
                      </div>
                   </div>
@@ -1027,7 +971,7 @@ export default function ResultManagement() {
                            setPage(1);
                         }}
                         placeholder={t('results.management.search_admin_placeholder')}
-                        className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
+                        className={FILTER_INPUT_CLASS}
                      />
                      <Search
                         size={16}
@@ -1044,7 +988,7 @@ export default function ResultManagement() {
                            setPage(1);
                         }}
                         aria-label={t('results.management.filter_by_classification')}
-                        className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                        className={FILTER_SELECT_CLASS}
                      >
                         <option value="ALL">{t('results.management.all_classification')}</option>
                         <option value="NON_ISO">{t('results.common.non_iso')}</option>
@@ -1065,7 +1009,7 @@ export default function ResultManagement() {
                            setPage(1);
                         }}
                         aria-label={t('results.management.filter_by_result_status')}
-                        className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                        className={FILTER_SELECT_CLASS}
                      >
                         <option value="ALL">{t('results.management.all_result_status')}</option>
                         <option value="PENDING">{t('results.management.pending_upload')}</option>
@@ -1085,7 +1029,7 @@ export default function ResultManagement() {
                            setPage(1);
                         }}
                         aria-label={t('results.management.filter_by_survey_status')}
-                        className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                        className={FILTER_SELECT_CLASS}
                      >
                         <option value="ALL">{t('results.management.all_survey_status')}</option>
                         <option value="COMPLETED">{t('common.status_completed')}</option>
@@ -1106,7 +1050,7 @@ export default function ResultManagement() {
                               setPage(1);
                            }}
                            aria-label={t('lab.filter_by_lab')}
-                           className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                           className={FILTER_SELECT_CLASS}
                         >
                            <option value="ALL">{t('lab.all_labs')}</option>
                            {labs.map((lab) => (
@@ -1122,42 +1066,23 @@ export default function ResultManagement() {
                   )}
 
                   {/* Date Range Filter */}
-                  <div className="relative flex items-center gap-2 rounded-xl border border-light-gray bg-white px-3 py-2 text-xs font-semibold text-secondary shadow-2xs">
-                     <input
-                        type="date"
-                        value={startDate}
-                        onChange={(e) => {
-                           setStartDate(e.target.value);
-                           setPage(1);
-                        }}
-                        aria-label={t('common.start_date')}
-                        className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110 text-xs font-semibold"
-                     />
-                     <span className="text-secondary font-bold">-</span>
-                     <input
-                        type="date"
-                        value={endDate}
-                        onChange={(e) => {
-                           setEndDate(e.target.value);
-                           setPage(1);
-                        }}
-                        aria-label={t('common.end_date')}
-                        className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110 text-xs font-semibold"
-                     />
-                     {(startDate || endDate) && (
-                        <button
-                           type="button"
-                           onClick={() => {
-                              setStartDate('');
-                              setEndDate('');
-                              setPage(1);
-                           }}
-                           className="ml-1 font-bold text-red hover:text-red-max cursor-pointer text-xs shrink-0"
-                        >
-                           {t('common.clear')}
-                        </button>
-                     )}
-                  </div>
+                  <DateRangeFilter
+                     fromDate={startDate}
+                     toDate={endDate}
+                     onFromChange={(value) => {
+                        setStartDate(value);
+                        setPage(1);
+                     }}
+                     onToChange={(value) => {
+                        setEndDate(value);
+                        setPage(1);
+                     }}
+                     onClear={() => {
+                        setStartDate('');
+                        setEndDate('');
+                        setPage(1);
+                     }}
+                  />
 
                   {/* Reset Filters Button */}
                   {hasActiveFilters && (
@@ -1369,17 +1294,6 @@ export default function ResultManagement() {
          {/* Status Message Modal */}
          {errorPopup}
          {successPopup}
-
-         {/* Image Preview Modal */}
-         {previewImage && (
-            <ImagePreviewModal
-               open={!!previewImage}
-               src={previewImage.src}
-               alt={previewImage.title}
-               title={previewImage.title}
-               onClose={() => setPreviewImage(null)}
-            />
-         )}
       </div>
    );
 }

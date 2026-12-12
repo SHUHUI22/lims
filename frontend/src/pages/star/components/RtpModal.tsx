@@ -1,12 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { DATE_INPUT_CLASS, FIELD_LABEL_CLASS, TEXTAREA_CLASS } from '../../../utils/formStyles';
 import {
    AlertTriangle,
    CheckCircle2,
    ExternalLink,
    Loader2,
    Paperclip,
-   Search,
    ShieldCheck,
    Upload,
    X,
@@ -26,10 +26,12 @@ import {
 } from '../../../services/star';
 import { formatDate as formatLocalizedDate } from '../../../utils/dateUtils';
 import { useErrorPopup } from '../../../hooks/useErrorPopup';
-import InlineError from '../../../components/InlineError';
+import { useModalDismiss } from '../../../hooks/useModalDismiss';
 import { getApiErrorText, type ErrorText } from '../../../utils/apiMessage';
 import HiddenRequiredInput from '../../../components/HiddenRequiredInput';
 import { DOCUMENT_ACCEPT } from '../../../utils/validationRules';
+import PersonSearch from '../../../components/PersonSearch';
+import NoteBox from '../../../components/NoteBox';
 
 interface RtpModalProps {
    isOpen: boolean;
@@ -95,27 +97,15 @@ export default function RtpModal({
    const [requestingRevision, setRequestingRevision] = useState(false);
    const [rfacAction, setRfacAction] = useState<'verify' | 'revision' | null>(null);
    const [uploadingFix, setUploadingFix] = useState(false);
+   const busy = savingPlan || submittingFix || verifying || requestingRevision || uploadingFix;
+   const { layerProps, markDirty } = useModalDismiss({ open: isOpen, busy, onClose });
 
    const fixFileInputRef = useRef<HTMLInputElement | null>(null);
-   const picDropdownRef = useRef<HTMLDivElement | null>(null);
    const picInputRef = useRef<HTMLInputElement | null>(null);
 
    const [picSearchQuery, setPicSearchQuery] = useState('');
    const [isPicDropdownOpen, setIsPicDropdownOpen] = useState(false);
 
-   // Close PIC search dropdown when clicking outside
-   useEffect(() => {
-      const handleClickOutside = (event: MouseEvent) => {
-         if (
-            picDropdownRef.current &&
-            !picDropdownRef.current.contains(event.target as Node)
-         ) {
-            setIsPicDropdownOpen(false);
-         }
-      };
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
-   }, []);
 
    // Load staff list
    useEffect(() => {
@@ -314,19 +304,21 @@ export default function RtpModal({
 
    return (
       <div
+         {...layerProps}
          className="fixed inset-0 z-[100] flex items-center justify-center bg-primary/40 backdrop-blur-xs p-4"
-         onClick={onClose}
       >
          <div
-            className="bg-white rounded-2xl w-full max-w-2xl shadow-xl overflow-hidden border border-light-gray flex flex-col relative animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            onInput={markDirty}
+            className="bg-white rounded-2xl w-full max-w-2xl shadow-xl overflow-hidden border border-light-gray flex flex-col relative animate-modal-in max-h-[90vh]"
          >
             {/* Modal Header */}
             <div className="p-5 border-b border-light-gray bg-field shrink-0">
                <div className="flex items-center gap-3 flex-wrap">
-                  <h3 className="text-2xl font-semibold text-primary">
+                  <h2 className="text-xl font-bold text-primary">
                      {t('star.common.rtp_title', 'Corrective Action Plan (RTP)')}
-                  </h3>
+                  </h2>
                   {isVerified ? (
                      <span className="inline-flex items-center justify-center font-bold text-green bg-light-green px-3 py-1.5 leading-none rounded-full text-xs border border-green/20 whitespace-nowrap">
                         {t('star.common.status_verified', 'Verified')}
@@ -347,7 +339,7 @@ export default function RtpModal({
             </div>
 
             {/* Scrollable Body */}
-            <div className="p-6 space-y-6 overflow-y-auto flex-1 min-h-0 thin-scrollbar">
+            <div className="p-5 space-y-6 overflow-y-auto flex-1 min-h-0 thin-scrollbar">
                {errorPopup}
 
                {/* Auditor Revision Request Feedback Callout */}
@@ -416,7 +408,7 @@ export default function RtpModal({
 
                   {/* Issue Description */}
                   <div className="flex flex-col gap-2">
-                     <label className="text-sm font-semibold text-secondary flex items-center gap-1">
+                     <label className={`${FIELD_LABEL_CLASS} flex items-center gap-1`}>
                         <span>{t('common.issue', 'Issue')}</span>
                         {!isVerified && !isRfacReviewer && <span className="text-red">*</span>}
                      </label>
@@ -430,13 +422,13 @@ export default function RtpModal({
                            'star.rtp.issue_placeholder',
                            'Describe the root cause...'
                         )}
-                        className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none thin-scrollbar overflow-y-auto disabled:bg-field disabled:cursor-default disabled:opacity-100 disabled:text-primary"
+                        className={`${TEXTAREA_CLASS} thin-scrollbar overflow-y-auto disabled:opacity-100 disabled:text-primary`}
                      />
                   </div>
 
                   {/* Proposed Corrective Action */}
                   <div className="flex flex-col gap-2">
-                     <label className="text-sm font-semibold text-secondary flex items-center gap-1">
+                     <label className={`${FIELD_LABEL_CLASS} flex items-center gap-1`}>
                         <span>{t('star.rtp.corrective_action', 'Corrective Action')}</span>
                         {!isVerified && !isRfacReviewer && <span className="text-red">*</span>}
                      </label>
@@ -450,14 +442,14 @@ export default function RtpModal({
                            'star.rtp.action_placeholder',
                            'Describe how you will fix this...'
                         )}
-                        className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none thin-scrollbar overflow-y-auto disabled:bg-field disabled:cursor-default disabled:opacity-100 disabled:text-primary"
+                        className={`${TEXTAREA_CLASS} thin-scrollbar overflow-y-auto disabled:opacity-100 disabled:text-primary`}
                      />
                   </div>
 
                   {/* Responsible Person */}
                   <div className="flex flex-col gap-2">
                         <div className="flex items-center justify-between min-h-[20px]">
-                           <label className="text-sm font-semibold text-secondary flex items-center gap-1">
+                           <label className={`${FIELD_LABEL_CLASS} flex items-center gap-1`}>
                               <span>{t('common.assigned_pic', 'Assigned PIC')}</span>
                               {!isVerified && !isRfacReviewer && <span className="text-red">*</span>}
                            </label>
@@ -518,96 +510,42 @@ export default function RtpModal({
                               </button>
                            </div>
                         ) : (
-                           /* Search Input & Dropdown: exactly h-11 dimension, searchable by name/email */
-                           <div ref={picDropdownRef} className="relative">
-                              <div className="relative">
-                                 <Search
-                                    size={16}
-                                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none"
-                                 />
-                                 <input
-                                    ref={picInputRef}
-                                    type="text"
-                                    value={picSearchQuery}
-                                    onChange={(e) => {
-                                       setPicSearchQuery(e.target.value);
-                                       if (!isPicDropdownOpen) setIsPicDropdownOpen(true);
-                                    }}
-                                    onFocus={() => {
-                                       setIsPicDropdownOpen(true);
-                                    }}
-                                    placeholder={
-                                       loadingStaff
-                                          ? t('common.loading')
-                                          : t(
-                                               'star.rtp.search_pic_placeholder',
-                                               'Search PIC by name or email...'
-                                            )
-                                    }
-                                    className="w-full rounded-xl border border-light-gray bg-white pl-9.5 pr-8 h-11 text-primary text-sm focus:border-primary focus:outline-none transition font-medium"
-                                 />
-                                 {picSearchQuery && (
-                                    <button
-                                       type="button"
-                                       onClick={() => setPicSearchQuery('')}
-                                       className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-primary cursor-pointer p-0.5"
-                                    >
-                                       <X size={14} />
-                                    </button>
-                                 )}
-                                 <HiddenRequiredInput value={responsibleUserId} />
-                              </div>
-
-                              {staffError && (
-                                 <InlineError
-                                    message={staffError}
-                                    onRetry={() => setStaffReloadKey((k) => k + 1)}
-                                    className="mt-2"
-                                 />
-                              )}
-
-                              {/* Dropdown Results */}
-                              {isPicDropdownOpen && (
-                                 <div className="absolute z-30 mt-1.5 w-full bg-white rounded-xl border border-light-gray shadow-xl max-h-56 overflow-y-auto divide-y divide-light-gray thin-scrollbar animate-in fade-in duration-100">
-                                    {filteredStaffList.length > 0 ? (
-                                       filteredStaffList.map((staff) => (
-                                          <button
-                                             key={staff.user_id}
-                                             type="button"
-                                             onClick={() => {
-                                                setResponsibleUserId(staff.user_id);
-                                                setPicSearchQuery('');
-                                                setIsPicDropdownOpen(false);
-                                             }}
-                                             className="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 transition flex items-center justify-between gap-3 group cursor-pointer"
-                                          >
-                                             <div className="min-w-0 flex-1">
-                                                <div className="text-sm font-semibold text-primary group-hover:text-selected transition-colors truncate">
-                                                   {staff.full_name}
-                                                </div>
-                                                <div className="text-xs text-secondary truncate mt-0.5 font-medium font-mono">
-                                                   {staff.email}
-                                                </div>
-                                             </div>
-                                             <span className="text-xs font-semibold text-primary opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                                                {t('common.select', 'Select')} &rarr;
-                                             </span>
-                                          </button>
-                                       ))
-                                    ) : !loadingStaff && !staffError ? (
-                                       <div className="p-3.5 text-center text-xs text-secondary font-medium">
-                                          {t('star.rtp.no_staff_found', 'No matching lab admin found')}
-                                       </div>
-                                    ) : null}
-                                 </div>
-                              )}
-                           </div>
+                           /* Search Input & Dropdown: h-11 to line up with the fields beside it */
+                           <PersonSearch
+                              query={picSearchQuery}
+                              onQueryChange={setPicSearchQuery}
+                              open={isPicDropdownOpen}
+                              onOpenChange={setIsPicDropdownOpen}
+                              options={filteredStaffList.map((staff) => ({
+                                 key: staff.user_id,
+                                 name: staff.full_name,
+                                 email: staff.email,
+                                 data: staff,
+                              }))}
+                              onSelect={(staff) => {
+                                 setResponsibleUserId(staff.user_id);
+                                 setPicSearchQuery('');
+                              }}
+                              inputRef={picInputRef}
+                              inputClassName="h-11"
+                              placeholder={
+                                 loadingStaff
+                                    ? t('common.loading')
+                                    : t('star.rtp.search_pic_placeholder', 'Search PIC by name or email...')
+                              }
+                              emptyText={t('star.rtp.no_staff_found', 'No matching lab admin found')}
+                              loading={loadingStaff}
+                              error={staffError}
+                              onRetry={() => setStaffReloadKey((k) => k + 1)}
+                           >
+                              <HiddenRequiredInput value={responsibleUserId} />
+                           </PersonSearch>
                         )}
                      </div>
 
                      {/* Target Completion Date */}
                      <div className="flex flex-col gap-2">
-                        <label className="text-sm font-semibold text-secondary flex items-center gap-1 min-h-[20px]">
+                        <label className={`${FIELD_LABEL_CLASS} flex items-center gap-1 min-h-[20px]`}>
                            <span>{t('star.rtp.target_date', 'Target Completion Date')}</span>
                            {!isVerified && !isRfacReviewer && <span className="text-red">*</span>}
                         </label>
@@ -617,7 +555,7 @@ export default function RtpModal({
                            disabled={isVerified || isRfacReviewer}
                            value={targetDate}
                            onChange={(e) => setTargetDate(e.target.value)}
-                           className="w-full rounded-xl border border-light-gray bg-white px-4 h-11 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer disabled:bg-field disabled:cursor-default disabled:opacity-100 disabled:text-primary"
+                           className={`${DATE_INPUT_CLASS} h-11 disabled:opacity-100 disabled:text-primary`}
                         />
                      </div>
 
@@ -652,21 +590,18 @@ export default function RtpModal({
 
                   {/* Notice when Section 1 is not yet saved */}
                   {!isPlanSaved && !isVerified && !isRfacReviewer && (
-                     <div className="flex items-start gap-2.5 p-3.5 bg-light-yellow/30 border border-yellow/30 rounded-xl text-xs leading-relaxed text-amber-900">
-                        <AlertTriangle size={16} className="text-yellow shrink-0 mt-0.5" />
-                        <p className="font-medium leading-relaxed text-xs text-amber-900">
-                           {t(
-                              'star.rtp.complete_plan_first_hint',
-                              'Please complete and save Section 1 (Corrective Action Plan) before submitting execution details.'
-                           )}
-                        </p>
-                     </div>
+                     <NoteBox>
+                        {t(
+                           'star.rtp.complete_plan_first_hint',
+                           'Please complete and save Section 1 (Corrective Action Plan) before submitting execution details.'
+                        )}
+                     </NoteBox>
                   )}
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                      {/* Actual Completion Date */}
                      <div className="flex flex-col gap-2">
-                        <label className="text-sm font-semibold text-secondary flex items-center gap-1 min-h-[20px]">
+                        <label className={`${FIELD_LABEL_CLASS} flex items-center gap-1 min-h-[20px]`}>
                            <span>{t('star.rtp.actual_completion_date', 'Actual Completion Date')}</span>
                            {!isVerified && !isRfacReviewer && <span className="text-red">*</span>}
                         </label>
@@ -677,13 +612,13 @@ export default function RtpModal({
                            max={new Date().toLocaleDateString('en-CA')} // today (YYYY-MM-DD): a fix cannot be done in the future
                            value={completionDate}
                            onChange={(e) => setCompletionDate(e.target.value)}
-                           className="w-full rounded-xl border border-light-gray bg-white px-4 h-11 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer disabled:bg-field disabled:cursor-default disabled:opacity-100 disabled:text-primary"
+                           className={`${DATE_INPUT_CLASS} h-11 disabled:opacity-100 disabled:text-primary`}
                         />
                      </div>
 
                      {/* Fix Proof File Upload */}
                      <div className="flex flex-col gap-2">
-                        <label className="text-sm font-semibold text-secondary flex items-center gap-1 min-h-[20px]">
+                        <label className={`${FIELD_LABEL_CLASS} flex items-center gap-1 min-h-[20px]`}>
                            <span>{t('star.rtp.fix_evidence', 'Proof of Fix')}</span>
                            {!isVerified && !isRfacReviewer && <span className="text-red">*</span>}
                         </label>
@@ -787,7 +722,7 @@ export default function RtpModal({
 
                   {/* Completion Remarks */}
                   <div className="flex flex-col gap-2">
-                     <label className="text-sm font-semibold text-secondary">
+                     <label className={FIELD_LABEL_CLASS}>
                         {t('common.remark', 'Remark')}
                      </label>
                      <textarea
@@ -799,7 +734,7 @@ export default function RtpModal({
                            'star.rtp.completion_notes_placeholder',
                            'Details of the completed fix / Additional notes...'
                         )}
-                        className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none thin-scrollbar overflow-y-auto disabled:bg-field disabled:cursor-default disabled:opacity-100 disabled:text-primary"
+                        className={`${TEXTAREA_CLASS} thin-scrollbar overflow-y-auto disabled:opacity-100 disabled:text-primary`}
                      />
                   </div>
 
@@ -878,7 +813,7 @@ export default function RtpModal({
                         </h4>
                      </div>
                      <div className="flex flex-col gap-2">
-                        <label className="text-sm font-semibold text-secondary flex items-center gap-1">
+                        <label className={`${FIELD_LABEL_CLASS} flex items-center gap-1`}>
                            <span>{t('common.remark', 'Remark')}</span>
                            <span className="text-red">*</span>
                         </label>
@@ -891,7 +826,7 @@ export default function RtpModal({
                               'star.rtp.verification_remark_placeholder',
                               'Enter remarks, comments, or justification to support your decision.'
                            )}
-                           className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none thin-scrollbar overflow-y-auto"
+                           className={`${TEXTAREA_CLASS} thin-scrollbar overflow-y-auto`}
                         />
                      </div>
                      <div className="flex items-center justify-end gap-3 pt-1 flex-wrap">
@@ -910,7 +845,7 @@ export default function RtpModal({
                            onClick={() => setRfacAction('verify')}
                            disabled={verifying || requestingRevision || !isCompleted}
                            title={!isCompleted ? 'Fix must be marked as COMPLETED by lab before RFaC verification' : ''}
-                           className="rounded-xl bg-green hover:bg-[#256629] px-4 py-2.5 text-sm font-bold text-white transition active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2 shadow-2xs"
+                           className="rounded-xl bg-green hover:bg-green-max px-4 py-2.5 text-sm font-bold text-white transition active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2 shadow-2xs"
                         >
                            <span>{t('star.rtp.verify_btn')}{verifying && '...'}</span>
                         </button>
@@ -929,7 +864,8 @@ export default function RtpModal({
                <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 bg-secondary text-white hover:bg-gray-500 text-sm font-bold rounded-lg cursor-pointer transition active:scale-95"
+                  disabled={busy}
+                  className="px-4 py-2 bg-secondary text-white hover:bg-gray-500 text-sm font-bold rounded-lg cursor-pointer transition active:scale-95 disabled:opacity-50"
                >
                   {t('common.cancel')}
                </button>

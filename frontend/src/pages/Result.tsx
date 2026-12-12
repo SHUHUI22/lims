@@ -6,7 +6,6 @@ import {
    Inbox,
    Eye,
    ShieldAlert,
-   AlertTriangle,
    Search,
    ChevronDown,
    ChevronLeft,
@@ -41,6 +40,9 @@ import LoadingState from '../components/LoadingState';
 import { useErrorPopup } from '../hooks/useErrorPopup';
 import { useSuccessPopup } from '../hooks/useSuccessPopup';
 import HiddenRequiredInput from '../components/HiddenRequiredInput';
+import { FIELD_LABEL_CLASS, FILTER_INPUT_CLASS, FILTER_SELECT_CLASS, TEXTAREA_CLASS } from '../utils/formStyles';
+import DateRangeFilter from '../components/DateRangeFilter';
+import NoteBox from '../components/NoteBox';
 
 const PAGE_SIZE = 10;
 
@@ -408,7 +410,7 @@ export default function Result() {
                                  <Hash className="h-5 w-5 text-secondary" />
                               </div>
                               <div className="space-y-0.5">
-                                 <span className="block text-xs text-secondary font-semibold">{t('booking.common.booking_id')}</span>
+                                 <span className={`${FIELD_LABEL_CLASS} block`}>{t('booking.common.booking_id')}</span>
                                  <button
                                     type="button"
                                     onClick={() => setDetailBooking(activeBooking)}
@@ -426,7 +428,7 @@ export default function Result() {
                                  <Microscope className="h-5 w-5 text-secondary" />
                               </div>
                               <div className="space-y-0.5">
-                                 <span className="block text-xs text-secondary font-semibold">{t('equipment.common.equipment')}</span>
+                                 <span className={`${FIELD_LABEL_CLASS} block`}>{t('equipment.common.equipment')}</span>
                                  <span className="text-sm font-bold text-primary block">{activeBooking.equipment?.equipment_name || 'N/A'}</span>
                               </div>
                            </div>
@@ -437,7 +439,7 @@ export default function Result() {
                                  <MapPin className="h-5 w-5 text-secondary" />
                               </div>
                               <div className="space-y-0.5">
-                                 <span className="block text-xs text-secondary font-semibold">{t('booking.common.lab_and_location')}</span>
+                                 <span className={`${FIELD_LABEL_CLASS} block`}>{t('booking.common.lab_and_location')}</span>
                                  <span className="text-sm font-bold text-primary block">
                                     {activeBooking.equipment?.lab?.lab_name || 'N/A'}
                                     {activeBooking.equipment?.lab?.location ? ` @ ${activeBooking.equipment.lab.location}` : ''}
@@ -451,7 +453,7 @@ export default function Result() {
                                  <Calendar className="h-5 w-5 text-secondary" />
                               </div>
                               <div className="space-y-0.5">
-                                 <span className="block text-xs text-secondary font-semibold">{t('booking.common.session_date')}</span>
+                                 <span className={`${FIELD_LABEL_CLASS} block`}>{t('booking.common.session_date')}</span>
                                  <span className="text-sm font-bold text-primary block">{formatDate(activeBooking.date)}</span>
                               </div>
                            </div>
@@ -462,7 +464,7 @@ export default function Result() {
                                  <Clock className="h-5 w-5 text-secondary" />
                               </div>
                               <div className="space-y-0.5">
-                                 <span className="block text-xs text-secondary font-semibold">{t('booking.common.session_time')}</span>
+                                 <span className={`${FIELD_LABEL_CLASS} block`}>{t('booking.common.session_time')}</span>
                                  <span className="text-sm font-bold text-primary block">
                                     {new Date(activeBooking.start_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })} -{' '}
                                     {new Date(activeBooking.end_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
@@ -477,7 +479,7 @@ export default function Result() {
                                     <TestTubeDiagonal className="h-5 w-5 text-secondary" />
                                  </div>
                                  <div className="space-y-0.5">
-                                    <span className="block text-xs text-secondary font-semibold">{t('booking.common.num_samples')}</span>
+                                    <span className={`${FIELD_LABEL_CLASS} block`}>{t('booking.common.num_samples')}</span>
                                     <span className="text-sm font-bold text-primary block">{activeBooking.num_samples}</span>
                                  </div>
                               </div>
@@ -489,7 +491,7 @@ export default function Result() {
                                  <DollarSign className="h-5 w-5 text-secondary" />
                               </div>
                               <div className="space-y-0.5">
-                                 <span className="block text-xs text-secondary font-semibold">{t('booking.common.cost')}</span>
+                                 <span className={`${FIELD_LABEL_CLASS} block`}>{t('booking.common.cost')}</span>
                                  <span className="text-sm font-bold text-primary block">RM {activeBooking.cost}</span>
                               </div>
                            </div>
@@ -522,7 +524,7 @@ export default function Result() {
                                        <ShieldAlert className="h-5 w-5 text-secondary" />
                                     </div>
                                     <div className="space-y-2">
-                                       <span className="block text-xs text-secondary font-semibold">{t('results.common.result_classification')}</span>
+                                       <span className={`${FIELD_LABEL_CLASS} block`}>{t('results.common.result_classification')}</span>
                                        <span className={`inline-flex items-center justify-center font-bold px-3 py-1.5 leading-none rounded-full text-xs border whitespace-nowrap ${activeResultDetails.classification === 'NON_ISO'
                                           ? 'bg-light-teal text-teal border-teal/20'
                                           : activeResultDetails.classification === 'ISO'
@@ -542,7 +544,7 @@ export default function Result() {
                                        <NotebookPen className="h-5 w-5 text-secondary" />
                                     </div>
                                     <div className="space-y-2 flex-1 min-w-0">
-                                       <span className="block text-xs text-secondary font-semibold">
+                                       <span className={`${FIELD_LABEL_CLASS} block`}>
                                           {activeResultDetails.classification === 'NON_ISO' ? t('common.remark') : t('results.common.result_description')}
                                        </span>
                                        <div className="p-3.5 bg-field/60 border border-slate-200/80 rounded-xl shadow-2xs text-sm font-medium text-primary max-h-40 overflow-y-auto thin-scrollbar whitespace-pre-wrap break-words max-w-full">
@@ -553,14 +555,11 @@ export default function Result() {
 
                                  {/* Confidential Result Banner for ISO and Industrial */}
                                  {activeResultDetails.classification !== 'NON_ISO' && (
-                                    <div className="flex items-start gap-2.5 p-3.5 bg-light-yellow/30 border border-yellow/30 rounded-xl text-xs leading-relaxed text-amber-900">
-                                       <AlertTriangle size={16} className="text-yellow shrink-0 mt-0.5" />
-                                       <p className="font-medium leading-relaxed text-xs text-amber-900">
-                                          {t('results.result.confidential_result_survey_notice', {
-                                             type: activeResultDetails.classification === 'ISO' ? t('results.common.iso') : t('results.common.industrial'),
-                                          })}
-                                       </p>
-                                    </div>
+                                    <NoteBox>
+                                       {t('results.result.confidential_result_survey_notice', {
+                                          type: activeResultDetails.classification === 'ISO' ? t('results.common.iso') : t('results.common.industrial'),
+                                       })}
+                                    </NoteBox>
                                  )}
 
                                  {/* Uploaded By */}
@@ -569,7 +568,7 @@ export default function Result() {
                                        <User className="h-5 w-5 text-secondary" />
                                     </div>
                                     <div className="space-y-2">
-                                       <span className="block text-xs text-secondary font-semibold">{t('results.common.uploaded_by')}</span>
+                                       <span className={`${FIELD_LABEL_CLASS} block`}>{t('results.common.uploaded_by')}</span>
                                        <span className="text-sm font-bold text-primary block">
                                           {activeResultDetails.uploader?.full_name || 'Admin'}{' '}
                                           {activeResultDetails.uploader?.email && (
@@ -587,7 +586,7 @@ export default function Result() {
                                        <Clock className="h-5 w-5 text-secondary" />
                                     </div>
                                     <div className="space-y-2">
-                                       <span className="block text-xs text-secondary font-semibold">{t('results.common.uploaded_at')}</span>
+                                       <span className={`${FIELD_LABEL_CLASS} block`}>{t('results.common.uploaded_at')}</span>
                                        <span className="text-sm font-bold text-primary block">
                                           {formatDatetime(activeResultDetails.submitted_at)}
                                        </span>
@@ -604,7 +603,7 @@ export default function Result() {
                                              <FileUp className="h-5 w-5 text-secondary" />
                                           </div>
                                           <div className="space-y-2 flex-1 min-w-0">
-                                             <span className="block text-xs text-secondary font-semibold">{t('results.common.uploaded_document')}</span>
+                                             <span className={`${FIELD_LABEL_CLASS} block`}>{t('results.common.uploaded_document')}</span>
                                              <div className="group flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-field/60 hover:bg-white px-3 py-2 text-sm text-primary transition shadow-2xs w-full min-w-0">
                                                 <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
                                                    <Paperclip size={14} className="shrink-0 text-primary" />
@@ -650,7 +649,7 @@ export default function Result() {
                </div>
             ) : activeBooking.survey_response ? (
                /* Survey Response Tab */
-               <div className="bg-white rounded-2xl p-5 shadow-sm border border-light-gray space-y-4 animate-in fade-in duration-200">
+               <div className="bg-white rounded-2xl p-5 shadow-sm border border-light-gray space-y-4">
                   {(() => {
                      const answersBySection = activeBooking.survey_response.answers?.reduce((acc: any, ans: any) => {
                         const sectionName = ans.question?.section || 'GENERAL';
@@ -753,7 +752,7 @@ export default function Result() {
                </div>
             ) : (
                /* EMPTY STATE FOR SURVEY */
-               <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px] animate-in fade-in duration-200">
+               <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
                   <Inbox size={48} className="mb-2 opacity-40 text-primary" />
                   <p className="text-lg font-bold text-secondary">{t('results.common.no_survey_feedback')}</p>
                   <p className="text-sm font-medium text-secondary mt-1">
@@ -802,7 +801,7 @@ export default function Result() {
                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.2fr_0.9fr_1.6fr_1fr] gap-6 p-4 bg-slate-50 border border-light-gray rounded-xl">
                   {/* Booking ID */}
                   <div className="space-y-0.5 min-w-0">
-                     <span className="text-xs font-semibold text-secondary block whitespace-nowrap">
+                     <span className={`${FIELD_LABEL_CLASS} block whitespace-nowrap`}>
                         {t('booking.common.booking_id')}:
                      </span>
                      <button
@@ -817,7 +816,7 @@ export default function Result() {
 
                   {/* Date */}
                   <div className="space-y-0.5 min-w-0">
-                     <span className="text-xs font-semibold text-secondary block whitespace-nowrap">
+                     <span className={`${FIELD_LABEL_CLASS} block whitespace-nowrap`}>
                         {t('results.survey.booking_date_label')}:
                      </span>
                      <span className="text-sm font-bold text-primary block">
@@ -827,7 +826,7 @@ export default function Result() {
 
                   {/* Lab & Location */}
                   <div className="space-y-0.5 min-w-0">
-                     <span className="text-xs font-semibold text-secondary block whitespace-nowrap">
+                     <span className={`${FIELD_LABEL_CLASS} block whitespace-nowrap`}>
                         {t('booking.common.lab_and_location')}:
                      </span>
                      <span className="text-sm font-bold text-primary block break-words">
@@ -838,7 +837,7 @@ export default function Result() {
 
                   {/* Equipment */}
                   <div className="space-y-0.5 min-w-0">
-                     <span className="text-xs font-semibold text-secondary block whitespace-nowrap">
+                     <span className={`${FIELD_LABEL_CLASS} block whitespace-nowrap`}>
                         {t('equipment.common.equipment')}:
                      </span>
                      <span className="text-sm font-bold text-primary block break-words">
@@ -929,13 +928,13 @@ export default function Result() {
 
                         {/* Comments input */}
                         <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">{t('results.survey.comment_additional_input')}</label>
+                           <label className={FIELD_LABEL_CLASS}>{t('results.survey.comment_additional_input')}</label>
                            <textarea
                               rows={3}
                               value={surveyComment}
                               onChange={(e) => setSurveyComment(e.target.value)}
                               placeholder={t('results.survey.survey_comment_placeholder')}
-                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
+                              className={TEXTAREA_CLASS}
                            />
                         </div>
                      </div>
@@ -989,7 +988,7 @@ export default function Result() {
                         setSearchQuery(e.target.value);
                         setPage(1);
                      }}
-                     className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-light-gray bg-white placeholder:text-secondary/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
+                     className={FILTER_INPUT_CLASS}
                   />
                   <Search
                      size={16}
@@ -1006,7 +1005,7 @@ export default function Result() {
                         setPage(1);
                      }}
                      aria-label={t('common.filter_by_status')}
-                     className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                     className={FILTER_SELECT_CLASS}
                   >
                      <option value="ALL">{t('common.all_statuses')}</option>
                      <option value="PENDING">{t('results.result.pending_upload_by_pic')}</option>
@@ -1027,7 +1026,7 @@ export default function Result() {
                         setPage(1);
                      }}
                      aria-label={t('lab.filter_by_lab')}
-                     className="appearance-none pl-3 pr-8 py-2.5 text-xs font-semibold rounded-xl border border-light-gray bg-white text-primary focus:outline-none focus:border-primary shadow-2xs cursor-pointer"
+                     className={FILTER_SELECT_CLASS}
                   >
                      <option value="ALL">{t('lab.all_labs')}</option>
                      {labs.map((lab: any) => (
@@ -1042,42 +1041,23 @@ export default function Result() {
                </div>
 
                {/* Date Range Filter */}
-               <div className="relative flex items-center gap-2 rounded-xl border border-light-gray bg-white px-3 py-2 text-xs font-semibold text-secondary shadow-2xs">
-                  <input
-                     type="date"
-                     value={startDate}
-                     onChange={(e) => {
-                        setStartDate(e.target.value);
-                        setPage(1);
-                     }}
-                     aria-label={t('common.start_date')}
-                     className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110 text-xs font-semibold"
-                  />
-                  <span className="text-secondary font-bold">-</span>
-                  <input
-                     type="date"
-                     value={endDate}
-                     onChange={(e) => {
-                        setEndDate(e.target.value);
-                        setPage(1);
-                     }}
-                     aria-label={t('common.end_date')}
-                     className="bg-transparent outline-none text-primary focus:text-primary transition cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110 text-xs font-semibold"
-                  />
-                  {(startDate || endDate) && (
-                     <button
-                        type="button"
-                        onClick={() => {
-                           setStartDate('');
-                           setEndDate('');
-                           setPage(1);
-                        }}
-                        className="ml-1 font-bold text-red hover:text-red-max cursor-pointer text-xs shrink-0"
-                     >
-                        {t('common.clear')}
-                     </button>
-                  )}
-               </div>
+               <DateRangeFilter
+                  fromDate={startDate}
+                  toDate={endDate}
+                  onFromChange={(value) => {
+                     setStartDate(value);
+                     setPage(1);
+                  }}
+                  onToChange={(value) => {
+                     setEndDate(value);
+                     setPage(1);
+                  }}
+                  onClear={() => {
+                     setStartDate('');
+                     setEndDate('');
+                     setPage(1);
+                  }}
+               />
 
                {/* Reset Filters Button */}
                {hasActiveFilters && (

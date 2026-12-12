@@ -819,7 +819,7 @@ export default function SafetyComplianceReview() {
                               : t('star.sc.submit_sc', 'Submit Safety Compliance')
                         }
                         className={`inline-flex items-center gap-2 rounded-xl px-5 py-2 text-xs font-bold text-white shadow-md transition active:scale-95 cursor-pointer disabled:cursor-not-allowed ${canSubmit
-                           ? 'bg-green hover:bg-[#256629] shadow-green/25'
+                           ? 'bg-green hover:bg-green-max shadow-green/25'
                            : 'bg-secondary/40 opacity-70 cursor-not-allowed shadow-none'
                            }`}
                      >

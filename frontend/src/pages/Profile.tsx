@@ -4,6 +4,7 @@ import { getUser, setAuthUser, type AuthRole } from '../services/auth.storage';
 import { useTranslation } from 'react-i18next';
 import LoadingState from '../components/LoadingState';
 import { getApiKey } from '../utils/apiMessage';
+import { FIELD_LABEL_CLASS, INPUT_CLASS } from '../utils/formStyles';
 
 const Profile = () => {
    const { t } = useTranslation();
@@ -104,43 +105,43 @@ const Profile = () => {
 
                {/* Full name */}
                <div className="flex flex-col gap-2">
-                  <label className="text-sm font-semibold text-secondary">
+                  <label className={FIELD_LABEL_CLASS}>
                      {t('common.full_name')}
                   </label>
                   <input
                      value={profile?.full_name || ''}
                      disabled
-                     className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium disabled:bg-field disabled:cursor-not-allowed"
+                     className={INPUT_CLASS}
                   />
                </div>
 
                {/* Email */}
                <div className="flex flex-col gap-2">
-                  <label className="text-sm font-semibold text-secondary">
+                  <label className={FIELD_LABEL_CLASS}>
                      {t('common.email')}
                   </label>
                   <input
                      value={profile?.email || ''}
                      disabled
-                     className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium disabled:bg-field disabled:cursor-not-allowed"
+                     className={INPUT_CLASS}
                   />
                </div>
 
                {/* Role */}
                <div className="flex flex-col gap-2">
-                  <label className="text-sm font-semibold text-secondary">
+                  <label className={FIELD_LABEL_CLASS}>
                      {t('profile.role')}
                   </label>
                   <input
                      value={profile?.role ? t(`roles.${profile.role.toLowerCase()}`) : '-'}
                      disabled
-                     className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium disabled:bg-field disabled:cursor-not-allowed"
+                     className={INPUT_CLASS}
                   />
                </div>
 
                {/* Contact number (ONLY CHANGE HERE) */}
                <div className="flex flex-col gap-2">
-                  <label className="text-sm font-semibold text-secondary">
+                  <label className={FIELD_LABEL_CLASS}>
                      {t('common.contact_number')}
                   </label>
                   <input
@@ -151,7 +152,7 @@ const Profile = () => {
                      inputMode="numeric"
                      minLength={9}
                      maxLength={12}
-                     className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium disabled:bg-field disabled:cursor-not-allowed"
+                     className={INPUT_CLASS}
                   />
                </div>
 
@@ -196,22 +197,22 @@ const Profile = () => {
 
                <div className="space-y-3 text-primary">
                   <div>
-                     <div className="text-sm font-semibold text-secondary">{t('common.faculty')}</div>
+                     <div className={FIELD_LABEL_CLASS}>{t('common.faculty')}</div>
                      <div className="font-medium">{profile?.faculty || '-'}</div>
                   </div>
 
                   <div>
-                     <div className="text-sm font-semibold text-secondary">{t('common.department')}</div>
+                     <div className={FIELD_LABEL_CLASS}>{t('common.department')}</div>
                      <div className="font-medium">{profile?.department || '-'}</div>
                   </div>
 
                   <div>
-                     <div className="text-sm font-semibold text-secondary">{t('profile.staff_id')}</div>
+                     <div className={FIELD_LABEL_CLASS}>{t('profile.staff_id')}</div>
                      <div className="font-medium">{profile?.matric_or_staff_id || '-'}</div>
                   </div>
 
                   <div>
-                     <div className="text-sm font-semibold text-secondary">{t('profile.account_status')}</div>
+                     <div className={FIELD_LABEL_CLASS}>{t('profile.account_status')}</div>
                      <div className="font-medium">{profile?.is_active ? t('common.active') : t('common.inactive')}</div>
                   </div>
                </div>

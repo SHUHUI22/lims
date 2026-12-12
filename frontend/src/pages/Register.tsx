@@ -172,7 +172,7 @@ const Register = () => {
                      </button>
                   </div>
 
-                  {passwordError && <p className="text-red-500 text-sm mt-1">{t(passwordError)}</p>}
+                  {passwordError && <p className="text-red text-sm mt-1">{t(passwordError)}</p>}
                </div>
 
                {/* Confirm Password */}
@@ -201,7 +201,7 @@ const Register = () => {
                   </div>
 
                   {confirmPasswordError && (
-                     <p className="text-red-500 text-sm mt-1">{t(confirmPasswordError)}</p>
+                     <p className="text-red text-sm mt-1">{t(confirmPasswordError)}</p>
                   )}
                </div>
 

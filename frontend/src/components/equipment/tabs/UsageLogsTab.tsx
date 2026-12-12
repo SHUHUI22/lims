@@ -6,7 +6,7 @@ import { getBookingDetails, type BookingRow } from '../../../services/booking';
 import BookingDetailsModal from '../../BookingDetailsModal';
 import LoadingState from '../../LoadingState';
 import LoadError from '../../LoadError';
-import DateRangeFilter from './shared/DateRangeFilter';
+import DateRangeFilter from '../../DateRangeFilter';
 import TablePagination from './shared/TablePagination';
 import { getApiErrorMessage, getApiErrorText, type ErrorText } from '../../../utils/apiMessage';
 

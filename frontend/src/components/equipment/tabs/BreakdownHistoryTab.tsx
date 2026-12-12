@@ -1,5 +1,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { DATE_INPUT_CLASS, FIELD_LABEL_CLASS, SELECT_CLASS, TEXTAREA_CLASS } from '../../../utils/formStyles';
+import FormModal from '../../FormModal';
 import {
    getEquipmentBreakdownHistory,
    createEquipmentBreakdown,
@@ -11,8 +13,7 @@ import { formatDate, filterByDateRange } from '../../../utils/dateUtils';
 import { Plus, Trash2, Pencil, ChevronDown } from 'lucide-react';
 import LoadingState from '../../LoadingState';
 import LoadError from '../../LoadError';
-import DateRangeFilter from './shared/DateRangeFilter';
-import ModalFooter from './shared/ModalFooter';
+import DateRangeFilter from '../../DateRangeFilter';
 import TablePagination from './shared/TablePagination';
 import ConfirmModal from '../../ConfirmModal';
 import { getApiErrorText, type ErrorText } from '../../../utils/apiMessage';
@@ -40,6 +41,7 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
 
    // Modal states
    const [showModal, setShowModal] = useState(false);
+   const [saving, setSaving] = useState(false);
    const [editingRecord, setEditingRecord] = useState<BreakdownHistory | null>(null);
 
    // Form states
@@ -139,6 +141,7 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
             ? formResolvedDate || new Date().toISOString().split('T')[0]
             : null;
 
+      setSaving(true);
       try {
          const payload = {
             date_reported: formDateReported,
@@ -166,6 +169,8 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
          setShowModal(false);
       } catch (err) {
          showActionError(err, 'common.save_failed', 'equipment.breakdown.failed_save_breakdown_record');
+      } finally {
+         setSaving(false);
       }
    };
 
@@ -292,112 +297,92 @@ export default function BreakdownHistoryTab({ equipmentId }: BreakdownHistoryTab
          </div>
 
          {/* Add/Edit Modal */}
-         {showModal && (
-            <div
-               className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 backdrop-blur-xs p-4"
-               onClick={() => setShowModal(false)}
-            >
-               <div
-                  className="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden border border-light-gray flex flex-col relative animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]"
-                  onClick={(e) => e.stopPropagation()}
-               >
-                  {/* Modal Header */}
-                  <div className="p-5 border-b border-light-gray bg-field shrink-0">
-                     <h3 className="text-2xl font-semibold text-primary">
-                        {editingRecord ? t('equipment.breakdown.edit_breakdown_record', 'Edit Breakdown Record') : t('equipment.breakdown.add_breakdown_record', 'Add Breakdown Record')}
-                     </h3>
-                  </div>
+         <FormModal
+            open={showModal}
+            title={editingRecord ? t('equipment.breakdown.edit_breakdown_record', 'Edit Breakdown Record') : t('equipment.breakdown.add_breakdown_record', 'Add Breakdown Record')}
+            submitLabel={t(editingRecord ? 'common.save_changes' : 'common.save')}
+            loading={saving}
+            onSubmit={handleFormSubmit}
+            onClose={() => setShowModal(false)}
+         >
+            <div className="flex flex-col gap-2">
+               <label className={FIELD_LABEL_CLASS}>
+                  {t('equipment.breakdown.date_reported')} <span className="text-red">*</span>
+               </label>
+               <input
+                  type="date"
+                  required
+                  value={formDateReported}
+                  onChange={(e) => setFormDateReported(e.target.value)}
+                  className={DATE_INPUT_CLASS}
+               />
+            </div>
 
-                  {/* Modal Body & Footer */}
-                  <form onSubmit={handleFormSubmit} className="flex flex-col flex-1 min-h-0">
-                     <div className="p-6 space-y-4 overflow-y-auto flex-1">
-                        <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">
-                              {t('equipment.breakdown.date_reported')} <span className="text-red">*</span>
-                           </label>
-                           <input
-                              type="date"
-                              required
-                              value={formDateReported}
-                              onChange={(e) => setFormDateReported(e.target.value)}
-                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110"
-                           />
-                        </div>
-
-                        <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">
-                              {t('common.status')} <span className="text-red">*</span>
-                           </label>
-                           <div className="relative">
-                              <select
-                                 value={formStatus}
-                                 onChange={(e) => setFormStatus(e.target.value as any)}
-                                 className="w-full appearance-none rounded-xl border border-light-gray bg-white pl-4 pr-10 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer"
-                              >
-                                 <option value="PENDING">{t('common.status_pending', 'Pending')}</option>
-                                 <option value="RESOLVED">{t('equipment.breakdown.resolved', 'Resolved')}</option>
-                              </select>
-                              <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
-                                 <ChevronDown size={16} />
-                              </span>
-                           </div>
-                        </div>
-
-                        <div className="flex flex-col gap-2">
-                           <label className="text-sm font-semibold text-secondary">
-                              {t('common.issue_description')} <span className="text-red">*</span>
-                           </label>
-                           <textarea
-                              required
-                              rows={3}
-                              value={formIssue}
-                              onChange={(e) => setFormIssue(e.target.value)}
-                              placeholder={t('equipment.breakdown.issue_description_placeholder')}
-                              className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
-                           />
-                        </div>
-
-                        {formStatus === 'RESOLVED' && (
-                           <>
-                              <div className="flex flex-col gap-2">
-                                 <label className="text-sm font-semibold text-secondary">
-                                    {t('equipment.breakdown.action_taken')} <span className="text-red">*</span>
-                                 </label>
-                                 <textarea
-                                    required
-                                    rows={2}
-                                    value={formActionTaken}
-                                    onChange={(e) => setFormActionTaken(e.target.value)}
-                                    placeholder={t('equipment.breakdown.describe_actions_taken_placeholder')}
-                                    className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium resize-none"
-                                 />
-                              </div>
-
-                              <div className="flex flex-col gap-2">
-                                 <label className="text-sm font-semibold text-secondary">
-                                    {t('equipment.breakdown.resolved_date')} <span className="text-red">*</span>
-                                 </label>
-                                 <input
-                                    type="date"
-                                    required
-                                    min={formDateReported}
-                                    value={formResolvedDate}
-                                    onChange={(e) => setFormResolvedDate(e.target.value)}
-                                    className="w-full rounded-xl border border-light-gray bg-white px-4 py-3 text-primary text-sm focus:border-primary focus:outline-none transition font-medium cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:scale-110"
-                                 />
-                              </div>
-                           </>
-                        )}
-                     </div>
-
-                     <ModalFooter
-                        onCancel={() => setShowModal(false)}
-                        submitLabel={editingRecord ? 'common.save_changes' : 'common.save'}
-                     />
-                  </form>
+            <div className="flex flex-col gap-2">
+               <label className={FIELD_LABEL_CLASS}>
+                  {t('common.status')} <span className="text-red">*</span>
+               </label>
+               <div className="relative">
+                  <select
+                     value={formStatus}
+                     onChange={(e) => setFormStatus(e.target.value as any)}
+                     className={SELECT_CLASS}
+                  >
+                     <option value="PENDING">{t('common.status_pending', 'Pending')}</option>
+                     <option value="RESOLVED">{t('equipment.breakdown.resolved', 'Resolved')}</option>
+                  </select>
+                  <span className="absolute inset-y-0 right-4 flex items-center text-secondary pointer-events-none">
+                     <ChevronDown size={16} />
+                  </span>
                </div>
             </div>
-         )}
+
+            <div className="flex flex-col gap-2">
+               <label className={FIELD_LABEL_CLASS}>
+                  {t('common.issue_description')} <span className="text-red">*</span>
+               </label>
+               <textarea
+                  required
+                  rows={3}
+                  value={formIssue}
+                  onChange={(e) => setFormIssue(e.target.value)}
+                  placeholder={t('equipment.breakdown.issue_description_placeholder')}
+                  className={TEXTAREA_CLASS}
+               />
+            </div>
+
+            {formStatus === 'RESOLVED' && (
+               <>
+                  <div className="flex flex-col gap-2">
+                     <label className={FIELD_LABEL_CLASS}>
+                        {t('equipment.breakdown.action_taken')} <span className="text-red">*</span>
+                     </label>
+                     <textarea
+                        required
+                        rows={2}
+                        value={formActionTaken}
+                        onChange={(e) => setFormActionTaken(e.target.value)}
+                        placeholder={t('equipment.breakdown.describe_actions_taken_placeholder')}
+                        className={TEXTAREA_CLASS}
+                     />
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                     <label className={FIELD_LABEL_CLASS}>
+                        {t('equipment.breakdown.resolved_date')} <span className="text-red">*</span>
+                     </label>
+                     <input
+                        type="date"
+                        required
+                        min={formDateReported}
+                        value={formResolvedDate}
+                        onChange={(e) => setFormResolvedDate(e.target.value)}
+                        className={DATE_INPUT_CLASS}
+                     />
+                  </div>
+               </>
+            )}
+         </FormModal>
          {/* Confirm Delete Modal */}
          <ConfirmModal
             open={deleteTargetId !== null}

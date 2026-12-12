@@ -725,14 +725,14 @@ export const BookingReportView: React.FC<BookingReportViewProps> = ({
                                           <p className="font-bold text-primary border-b border-light-gray/60 pb-1">{label}</p>
                                           <div className="flex items-center justify-between gap-4 text-slate-600">
                                              <span className="flex items-center gap-1.5">
-                                                <span className="w-2 h-2 rounded-full bg-[#003366]" />
+                                                <span className="w-2 h-2 rounded-full bg-primary" />
                                                 <span>{t('common.credit')}:</span>
                                              </span>
                                              <span className="font-semibold text-primary">RM {credit.toFixed(2)}</span>
                                           </div>
                                           <div className="flex items-center justify-between gap-4 text-slate-600">
                                              <span className="flex items-center gap-1.5">
-                                                <span className="w-2 h-2 rounded-full bg-[#f57c00]" />
+                                                <span className="w-2 h-2 rounded-full bg-orange" />
                                                 <span>{t('booking.common.payment_proof')}:</span>
                                              </span>
                                              <span className="font-semibold text-primary">RM {paymentProof.toFixed(2)}</span>

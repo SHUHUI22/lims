@@ -24,8 +24,8 @@ export default function StatusModal({
    if (!open) return null;
 
    return createPortal(
-      <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
-         <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-2xl relative text-center flex flex-col items-center gap-4 animate-in fade-in zoom-in-95 duration-200">
+      <div data-modal-layer className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
+         <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-2xl relative text-center flex flex-col items-center gap-4 animate-modal-in">
             {type === 'success' ? (
                <div className="h-16 w-16 bg-light-green text-green rounded-full flex items-center justify-center">
                   <CheckCircle size={36} />
