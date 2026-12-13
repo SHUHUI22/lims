@@ -6,6 +6,7 @@ import ConfirmModal from '../components/ConfirmModal';
 import {
    deleteEquipment,
    getEquipmentList,
+   picNames,
    type EquipmentRow,
 } from '../services/equipment.management';
 import { getAvailableLabs, type LaboratorySummary } from '../services/manage.labs';
@@ -91,7 +92,7 @@ export default function EquipmentManagement() {
          const fields = [
             equipment.equipment_name,
             equipment.category,
-            equipment.pic_name || '',
+            picNames(equipment.pics),
             equipment.status,
             equipment.lab_name,
          ];
@@ -319,7 +320,7 @@ export default function EquipmentManagement() {
                                  </td>
                               )}
                               <td className="px-4 py-3.5 align-middle font-semibold text-xs text-primary">
-                                 {equipment.pic_name || '—'}
+                                 {picNames(equipment.pics) || '—'}
                               </td>
                               <td className="px-4 py-3.5 align-middle text-center whitespace-nowrap">
                                  <span

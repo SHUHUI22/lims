@@ -21,6 +21,7 @@ export default function AddEquipment() {
                end_time: s.end_time,
                max_sample_capacity: s.max_sample_capacity,
             })) || []),
+            pic_user_ids: values.pic_user_ids.join(','),
          };
          await createEquipment(payload as any);
          navigate('/equipment-management');

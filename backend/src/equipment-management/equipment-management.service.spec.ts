@@ -8,6 +8,9 @@ import { plainToInstance } from 'class-transformer';
 import { CreateEquipmentDto } from './dto/create-equipment.dto';
 import { createValidationPipe } from '../common/validation/validation.pipe';
 
+// Making a real QR image is slow and not what these tests check; StorageService is mocked anyway
+jest.mock('qrcode', () => ({ toBuffer: jest.fn().mockResolvedValue(Buffer.from('qr')) }));
+
 const validationPipe = createValidationPipe();
 
 describe('EquipmentManagementService - Module 5: Equipment Management Module (UT-05-001 - UT-05-006)', () => {
@@ -27,17 +30,18 @@ describe('EquipmentManagementService - Module 5: Equipment Management Module (UT
     lab_admins: [{ user_id: 'admin-user-01' }],
   };
 
+  const mockPic = {
+    user: { user_id: 'admin-user-01', full_name: 'LIMS Lab Admin 1', email: 'admin@um.edu.my' },
+  };
+
   beforeEach(async () => {
     mockPrisma = {
       laboratory: {
         findFirst: jest.fn().mockResolvedValue(mockLab),
       },
-      user: {
-        findFirst: jest.fn().mockResolvedValue({
-          user_id: 'pic-user-01',
-          full_name: 'LIMS Lab Admin',
-          email: 'admin@um.edu.my',
-        }),
+      labAdmin: {
+        // how many of the chosen PICs are admins of the lab
+        count: jest.fn().mockResolvedValue(1),
       },
       equipment: {
         create: jest.fn(),
@@ -89,8 +93,7 @@ describe('EquipmentManagementService - Module 5: Equipment Management Module (UT
       rate_per_hour_internal: new Prisma.Decimal(30),
       rate_per_hour_external: new Prisma.Decimal(50),
       description: 'It can measure DNA, RNA or protein concentrations in the UV/visible light range.',
-      pic_name: 'LIMS Lab Admin',
-      pic_email: 'admin@um.edu.my',
+      pics: [mockPic],
       image_url: '/uploads/equipment/nanodrop.jpg',
       qr_url: '/uploads/equipment/qrs/eq-nanodrop-01.png',
       lab: mockLab,
@@ -113,7 +116,7 @@ describe('EquipmentManagementService - Module 5: Equipment Management Module (UT
       max_hours_slot: '4',
       rate_hour_internal: '30',
       rate_hour_external: '50',
-      responsible_staff: 'LIMS Lab Admin',
+      pic_user_ids: 'admin-user-01',
       item_description: 'It can measure DNA, RNA or protein concentrations in the UV/visible light range.',
     };
 
@@ -126,7 +129,72 @@ describe('EquipmentManagementService - Module 5: Equipment Management Module (UT
     expect(result.equipment.tag_number).toBe('TAG-01');
     expect(result.equipment.charging_type).toBe(ChargingType.TIME);
     expect(result.equipment.qr_url).toBeDefined();
-    expect(mockPrisma.equipment.create).toHaveBeenCalled();
+    expect(result.equipment.pics).toEqual([mockPic.user]);
+    expect(mockPrisma.labAdmin.count).toHaveBeenCalledWith({
+      where: { lab_id: 'lab-infra-01', user_id: { in: ['admin-user-01'] } },
+    });
+    expect(mockPrisma.equipment.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ pics: { create: [{ user_id: 'admin-user-01' }] } }),
+      }),
+    );
+  });
+
+  it('UT-05-001c: Require at least one PIC', async () => {
+    // the validation pipe refuses an empty PIC list
+    await expect(
+      validationPipe.transform(
+        {
+          equipment_name: 'Nanodrop',
+          tag_number: 'TAG-01',
+          category: 'Spectroscopy',
+          lab_location: 'INFRA Microbiology',
+          charging_type: ChargingType.TIME,
+          max_hours_slot: '4',
+          rate_hour_internal: '30',
+          rate_hour_external: '50',
+          pic_user_ids: '  ',
+        },
+        { type: 'body', metatype: CreateEquipmentDto },
+      ),
+    ).rejects.toMatchObject({ response: { code: 'validation_failed', fields: ['pic_user_ids'] } });
+
+    // and the service refuses a list with only separators in it
+    await expect(
+      service.createEquipment(mockAdminUser, {
+        equipment_name: 'Nanodrop',
+        tag_number: 'TAG-01',
+        category: 'Spectroscopy',
+        lab_location: 'INFRA Microbiology',
+        charging_type: ChargingType.TIME,
+        pic_user_ids: ' , ',
+      }),
+    ).rejects.toMatchObject({ response: { code: 'validation_failed', fields: ['pic_user_ids'] } });
+    expect(mockPrisma.equipment.create).not.toHaveBeenCalled();
+  });
+
+  it('UT-05-001b: Refuse a PIC who is not an admin of the equipment\'s lab', async () => {
+    mockPrisma.labAdmin.count.mockResolvedValue(1); // only one of the two is an admin of the lab
+
+    const dto: CreateEquipmentDto = {
+      equipment_name: 'Nanodrop',
+      tag_number: 'TAG-01',
+      category: 'Spectroscopy',
+      lab_location: 'INFRA Microbiology',
+      charging_type: ChargingType.TIME,
+      max_hours_slot: '4',
+      rate_hour_internal: '30',
+      rate_hour_external: '50',
+      pic_user_ids: 'admin-user-01, someone-else, admin-user-01',
+    };
+
+    await expect(service.createEquipment(mockAdminUser, dto)).rejects.toMatchObject({
+      response: { code: 'invalid_pic' },
+    });
+    expect(mockPrisma.labAdmin.count).toHaveBeenCalledWith({
+      where: { lab_id: 'lab-infra-01', user_id: { in: ['admin-user-01', 'someone-else'] } },
+    });
+    expect(mockPrisma.equipment.create).not.toHaveBeenCalled();
   });
 
   // =========================================================================
@@ -153,8 +221,7 @@ describe('EquipmentManagementService - Module 5: Equipment Management Module (UT
       rate_per_sample_internal: new Prisma.Decimal(25),
       rate_per_sample_external: new Prisma.Decimal(45),
       description: 'High-resolution GC-MS system for qualitative and quantitative analysis of volatile organic compounds.',
-      pic_name: 'LIMS Lab Admin',
-      pic_email: 'admin@um.edu.my',
+      pics: [mockPic],
       image_url: '/uploads/equipment/gcms.jpg',
       qr_url: '/uploads/equipment/qrs/eq-gcms-02.png',
       lab: mockLab,
@@ -184,7 +251,7 @@ describe('EquipmentManagementService - Module 5: Equipment Management Module (UT
       rate_sample_internal: '25',
       rate_sample_external: '45',
       processing_slots: JSON.stringify(processingSlotsData),
-      responsible_staff: 'LIMS Lab Admin',
+      pic_user_ids: 'admin-user-01',
       item_description: 'High-resolution GC-MS system for qualitative and quantitative analysis of volatile organic compounds.',
     };
 
@@ -226,6 +293,7 @@ describe('EquipmentManagementService - Module 5: Equipment Management Module (UT
           tag_number: 'TAG-01',
           category: 'Spectroscopy',
           lab_location: '   ', // Blank lab location
+          pic_user_ids: 'admin-user-01',
           max_hours_slot: '4',
           rate_hour_internal: '30',
           rate_hour_external: '50',
@@ -243,6 +311,7 @@ describe('EquipmentManagementService - Module 5: Equipment Management Module (UT
       tag_number: 'TAG-01',
       category: 'Spectroscopy',
       lab_location: 'INFRA Microbiology',
+      pic_user_ids: 'admin-user-01',
     };
     const validateBody = (body: Record<string, unknown>) => validationPipe.transform(body, { type: 'body', metatype: CreateEquipmentDto });
 
@@ -333,7 +402,7 @@ describe('EquipmentManagementService - Module 5: Equipment Management Module (UT
       rate_per_hour_internal: new Prisma.Decimal(30),
       rate_per_hour_external: new Prisma.Decimal(50),
       description: 'It can measure DNA, RNA or protein concentrations in the UV/visible light range.',
-      pic_name: 'LIMS Lab Admin',
+      pics: [mockPic],
       image_url: '/uploads/equipment/nanodrop.jpg',
       qr_url: '/uploads/equipment/qrs/eq-nanodrop-01.png',
       lab: mockLab,
@@ -393,6 +462,7 @@ describe('EquipmentManagementService - Module 5: Equipment Management Module (UT
       max_hours_slot: '4',
       rate_hour_internal: '35',
       rate_hour_external: '60',
+      pic_user_ids: 'admin-user-01',
     };
 
     const result = await service.updateEquipment(mockAdminUser, 'eq-nanodrop-01', dto);
@@ -405,6 +475,8 @@ describe('EquipmentManagementService - Module 5: Equipment Management Module (UT
         where: { equipment_id: 'eq-nanodrop-01' },
         data: expect.objectContaining({
           status: EquipmentStatus.MAINTENANCE,
+          // the PIC list is replaced with the one from the form
+          pics: { deleteMany: {}, create: [{ user_id: 'admin-user-01' }] },
         }),
       }),
     );

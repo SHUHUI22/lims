@@ -1796,6 +1796,7 @@
       "invalid_file_type": "Jenis fail tidak dibenarkan. Muat naik fail PDF, imej, Word atau Excel.",
       "too_many_requests": "Terlalu banyak permintaan. Sila tunggu sebentar dan cuba lagi.",
       "validation_failed": "Sebahagian maklumat yang diperlukan tiada atau tidak sah. Sila semak dan cuba lagi.",
+      "invalid_pic": "Setiap pegawai bertanggungjawab mestilah pentadbir makmal bagi makmal yang dipilih.",
       "invalid_processing_slots": "Setiap slot pemprosesan memerlukan masa mula, masa tamat dan kapasiti sekurang-kurangnya 1.",
       "slot_capacity_exceeds_daily_max": "Jumlah kapasiti semua slot pemprosesan tidak boleh melebihi had Maksimum Sampel / Hari."
    },

@@ -1,5 +1,6 @@
 import { Injectable, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { handledBy } from '../equipment-management/equipment-pics';
 import { BookingStatus, EquipmentStatus } from '@prisma/client';
 
 @Injectable()
@@ -73,15 +74,6 @@ export class DashboardService {
       let pendingResultUploads = 0;
       let activeLabName = '';
       let activeLabLocation = '';
-      let userEmail = '';
-
-      if (isLabAdmin) {
-         const dbUser = await this.prisma.user.findUnique({
-            where: { user_id: user.user_id },
-            select: { email: true },
-         });
-         userEmail = dbUser?.email || '';
-      }
 
       if (user.role === 'SUPER_ADMIN' && !targetLabId) {
          // Global Super Admin View
@@ -106,7 +98,7 @@ export class DashboardService {
          if (isLabAdmin) {
             pendingWhere.equipment = {
                lab_id: { in: activeLabIds },
-               pic_email: { contains: userEmail, mode: 'insensitive' },
+               ...handledBy(user.user_id),
             };
          } else if (activeLabIds.length > 0) {
             pendingWhere.equipment = { lab_id: { in: activeLabIds } };
@@ -121,7 +113,7 @@ export class DashboardService {
          if (isLabAdmin) {
             pendingResultWhere.equipment = {
                lab_id: { in: activeLabIds },
-               pic_email: { contains: userEmail, mode: 'insensitive' },
+               ...handledBy(user.user_id),
             };
          } else if (activeLabIds.length > 0) {
             pendingResultWhere.equipment = { lab_id: { in: activeLabIds } };

@@ -14,6 +14,7 @@ import {
    parseSupportingDocItems,
    parsePaymentProof,
 } from '../services/booking';
+import type { EquipmentPic } from '../services/equipment.management';
 import { getAvailableLabs } from '../services/manage.labs';
 import { formatDate, formatWeekday } from '../utils/dateUtils';
 import { Search, MapPin, Calendar, Clock, ChevronLeft, ChevronRight, FileText, CircleAlert, ChevronDown, User, Microscope, DollarSign, TestTubeDiagonal, Timer, CreditCard, Receipt, CheckCircle2, Plus } from 'lucide-react';
@@ -1224,19 +1225,19 @@ export default function BookEquipment() {
                      </div>
                   )}
 
-                  {selectedEquipment.pic_name && (
+                  {selectedEquipment.pics?.length > 0 && (
                      <div className="mt-4 bg-field p-2.5 rounded-lg text-center">
                         <div className={FIELD_LABEL_CLASS}>
                            {t('booking.book.responsible_pic', 'Responsible PIC')}
                         </div>
                         <div className="font-bold text-primary text-xs mt-1 flex items-center justify-center gap-1.5 flex-wrap">
                            <User size={13} className="shrink-0 text-secondary" />
-                           <span>{selectedEquipment.pic_name}</span>
-                           {selectedEquipment.pic_email && (
-                              <span className="font-normal">
-                                 ({selectedEquipment.pic_email})
+                           {selectedEquipment.pics.map((pic: EquipmentPic, index: number) => (
+                              <span key={pic.user_id}>
+                                 {pic.full_name} <span className="font-normal">({pic.email})</span>
+                                 {index < selectedEquipment.pics.length - 1 ? ',' : ''}
                               </span>
-                           )}
+                           ))}
                         </div>
                      </div>
                   )}

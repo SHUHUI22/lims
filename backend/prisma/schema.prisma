@@ -30,6 +30,7 @@ model User {
   updated_at DateTime @updatedAt
 
   internal_user            InternalUser?
+  equipment_pics           EquipmentPic[]
   external_user            ExternalUser?
   bookings                 Booking[]
   uploaded_results         Result[]                       @relation("UploadedResults")
@@ -144,8 +145,6 @@ model Equipment {
   rate_per_hour_internal Decimal?        @db.Decimal(10, 2)
   rate_per_hour_external Decimal?        @db.Decimal(10, 2)
   max_hours_per_booking  Int?
-  pic_name               String?
-  pic_email              String?
 
   charging_type            ChargingType @default(TIME)
   max_samples_per_day      Int?
@@ -161,6 +160,21 @@ model Equipment {
   breakdown_records   BreakdownRecord[]
   blocked_schedules   BlockedSchedule[]
   bookings            Booking[]
+  pics                EquipmentPic[]
+}
+
+// The persons in charge (PIC) of an equipment: lab admins of the equipment's lab.
+// A machine can have several. Rows go when the equipment or the user is deleted, and
+// ManageLabsService removes them when the admin is taken off the lab.
+model EquipmentPic {
+  equipment_id String
+  user_id      String
+
+  equipment Equipment @relation(fields: [equipment_id], references: [equipment_id], onDelete: Cascade)
+  user      User      @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+
+  @@id([equipment_id, user_id])
+  @@index([user_id])
 }
 
 model EquipmentUsageLog {

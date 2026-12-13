@@ -31,6 +31,13 @@ describe('ManageLabsService', () => {
             user: {
               findMany: jest.fn().mockResolvedValue([]),
             },
+            labAdmin: {
+              delete: jest.fn().mockResolvedValue({ lab_id: 'lab-1', user_id: 'admin-1' }),
+            },
+            equipmentPic: {
+              deleteMany: jest.fn().mockResolvedValue({ count: 2 }),
+            },
+            $transaction: jest.fn((steps: Promise<unknown>[]) => Promise.all(steps)),
           },
         },
       ],
@@ -64,5 +71,18 @@ describe('ManageLabsService', () => {
       expect(args.where.OR).toBeUndefined();
       expect(args.take).toBe(50);
     });
+  });
+
+  it('taking an admin off a lab also takes them off as PIC of that lab\'s equipment', async () => {
+    const result = await service.unassignLabAdmin('lab-1', 'admin-1');
+
+    expect(prisma.equipmentPic.deleteMany).toHaveBeenCalledWith({
+      where: { user_id: 'admin-1', equipment: { lab_id: 'lab-1' } },
+    });
+    expect(prisma.labAdmin.delete).toHaveBeenCalledWith({
+      where: { lab_id_user_id: { lab_id: 'lab-1', user_id: 'admin-1' } },
+    });
+    expect(prisma.$transaction).toHaveBeenCalled();
+    expect(result).toEqual({ lab_id: 'lab-1', user_id: 'admin-1' });
   });
 });

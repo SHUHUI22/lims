@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { equipmentHandlerIds } from '../equipment-management/equipment-pics';
 import { NotificationService } from '../notification/notification.service';
 
 @Injectable()
@@ -123,7 +124,7 @@ export class SurveysService {
       const booking = await this.prisma.booking.findUnique({
          where: { booking_id: bookingId },
          include: {
-            equipment: true,
+            equipment: { include: { pics: true } },
             user: true,
             result: true,
          },
@@ -213,54 +214,9 @@ export class SurveysService {
             const emailContent = `Customer survey completed for Booking ID: ${shortBookingId} , please proceed to email the confidential laboratory result (${classificationLabel}) to ${customerName} (${customerEmail}).`;
             const footerText = 'You can log in to the LIMS portal to view more details and manage the results.';
 
-            // Resolve recipients (PIC + Lab Admins of the lab + Result uploader)
-            const picEmails = booking.equipment.pic_email
-               ? booking.equipment.pic_email
-                  .split(',')
-                  .map((e: string) => e.trim().toLowerCase())
-                  .filter(Boolean)
-               : [];
-
-            const labAdmins = await this.prisma.labAdmin.findMany({
-               where: { lab_id: booking.equipment.lab_id },
-               select: { user_id: true },
-            });
-            const labAdminUserIds = labAdmins.map((la: any) => la.user_id);
-
-            const adminUsers = await this.prisma.user.findMany({
-               where: { user_id: { in: labAdminUserIds } },
-               select: { user_id: true, email: true },
-            });
-
-            let recipientUserIds: string[] = [];
-            const notifiedEmails = new Set<string>();
-
-            if (picEmails.length > 0) {
-               const matchingAdmins = adminUsers.filter(
-                  (u: any) => u.email && picEmails.includes(u.email.toLowerCase())
-               );
-
-               if (matchingAdmins.length > 0) {
-                  recipientUserIds.push(...matchingAdmins.map((u: any) => u.user_id));
-               } else {
-                  const picUsers = await this.prisma.user.findMany({
-                     where: {
-                        email: { in: picEmails, mode: 'insensitive' },
-                     },
-                     select: { user_id: true, email: true },
-                  });
-                  if (picUsers.length > 0) {
-                     recipientUserIds.push(...picUsers.map((u: any) => u.user_id));
-                     picUsers.forEach((u: any) => {
-                        if (u.email) notifiedEmails.add(u.email.toLowerCase());
-                     });
-                  }
-               }
-            }
-
-            if (recipientUserIds.length === 0) {
-               recipientUserIds.push(...labAdminUserIds);
-            }
+            // Recipients: the equipment's PICs (every lab admin when it has no PIC),
+            // plus whoever uploaded the result
+            let recipientUserIds = await equipmentHandlerIds(this.prisma, booking.equipment);
 
             if (booking.result.uploaded_by) {
                recipientUserIds.push(booking.result.uploaded_by);
@@ -287,28 +243,8 @@ export class SurveysService {
                      emailSubject,
                      footerText
                   );
-                  const u = await this.prisma.user.findUnique({
-                     where: { user_id: adminUserId },
-                     select: { email: true },
-                  });
-                  if (u?.email) notifiedEmails.add(u.email.toLowerCase());
                } catch (notifErr) {
                   console.error('Failed to notify admin user:', adminUserId, notifErr);
-               }
-            }
-
-            // If any picEmails are not registered user accounts, dispatch direct email
-            for (const picEmail of picEmails) {
-               if (!notifiedEmails.has(picEmail)) {
-                  // sendDirectResultNotificationEmail logs its own send failure and does not throw
-                  await this.notificationService.sendDirectResultNotificationEmail(
-                     picEmail,
-                     booking.equipment.pic_name || 'Person-in-Charge',
-                     emailTitle,
-                     emailContent,
-                     emailSubject,
-                     footerText
-                  );
                }
             }
          }

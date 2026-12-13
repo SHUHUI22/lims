@@ -33,8 +33,8 @@ export type EquipmentFormValues = {
       end_time: string;
       max_sample_capacity: string;
    }[];
-   responsible_staff: string;
-   responsible_staff_id?: string | null;
+   // the persons in charge (PIC): user ids of admins of the selected lab
+   pic_user_ids: string[];
    item_description: string;
    image_file?: File | null;
    image_url?: string | null;
@@ -153,8 +153,7 @@ const defaultValues: EquipmentFormValues = {
    rate_sample_internal: '',
    rate_sample_external: '',
    processing_slots: [],
-   responsible_staff: '',
-   responsible_staff_id: null,
+   pic_user_ids: [],
    item_description: '',
    image_file: null,
    image_url: null,
@@ -363,11 +362,7 @@ export default function EquipmentForm({
 
          if (!selectedLab) {
             setLabAdmins([]);
-            setFormValues((current) => ({
-               ...current,
-               responsible_staff: '',
-               responsible_staff_id: null,
-            }));
+            setFormValues((current) => ({ ...current, pic_user_ids: [] }));
             return;
          }
 
@@ -390,24 +385,6 @@ export default function EquipmentForm({
       };
    }, [labs, formValues.lab_location]);
 
-   // when labAdmins are loaded, if we have an existing responsible_staff name, set the corresponding id
-   useEffect(() => {
-      if (!labAdmins.length) return;
-      if (formValues.responsible_staff && !formValues.responsible_staff_id) {
-         const names = formValues.responsible_staff.split(',').map((n) => n.trim()).filter(Boolean);
-         const matchedIds: string[] = [];
-         for (const name of names) {
-            const match = labAdmins.find((a) => a.full_name === name);
-            if (match) {
-               matchedIds.push(match.user_id);
-            }
-         }
-         if (matchedIds.length > 0) {
-            setFormValues((current) => ({ ...current, responsible_staff_id: matchedIds.join(',') }));
-         }
-      }
-   }, [labAdmins]);
-
    // when labs are loaded, convert any lab_name in formValues to lab_id for controlled select
    useEffect(() => {
       if (!labs.length) return;
@@ -424,79 +401,41 @@ export default function EquipmentForm({
       }
    }, [labs]);
 
+   // keep only PICs who are admins of the selected lab
    useEffect(() => {
-      if (!labAdmins.length || !formValues.responsible_staff) {
-         return;
-      }
-
-      const names = formValues.responsible_staff.split(',').map((n) => n.trim()).filter(Boolean);
-
-      const validNames: string[] = [];
-      const validIds: string[] = [];
-
-      names.forEach((name) => {
-         const admin = labAdmins.find((a) => a.full_name === name);
-         if (admin) {
-            validNames.push(name);
-            validIds.push(admin.user_id);
-         }
+      if (!labAdmins.length) return;
+      setFormValues((current) => {
+         const valid = current.pic_user_ids.filter((id) => labAdmins.some((a) => a.user_id === id));
+         return valid.length === current.pic_user_ids.length ? current : { ...current, pic_user_ids: valid };
       });
+   }, [labAdmins]);
 
-      if (validNames.length !== names.length) {
-         setFormValues((current) => ({
-            ...current,
-            responsible_staff: validNames.join(', '),
-            responsible_staff_id: validIds.length > 0 ? validIds.join(',') : null,
-         }));
-      }
-   }, [labAdmins, formValues.responsible_staff]);
+   // the chosen PICs' names, for the dropdown's closed state
+   const picDisplayValue = labAdmins
+      .filter((admin) => formValues.pic_user_ids.includes(admin.user_id))
+      .map((admin) => admin.full_name)
+      .join(', ');
 
    const resetPicSelection = () => {
-      setFormValues((current) => ({
-         ...current,
-         responsible_staff: '',
-         responsible_staff_id: null,
-      }));
+      setFormValues((current) => ({ ...current, pic_user_ids: [] }));
    };
 
    const selectLab = (labId: string) => {
       setFormValues((current) => ({
          ...current,
          lab_location: labId,
-         responsible_staff: '',
-         responsible_staff_id: null,
+         pic_user_ids: [],
       }));
       setLabDropdownOpen(false);
    };
 
-   const selectPic = (admin: LabAdminOption | null) => {
-      if (!admin) {
-         resetPicSelection();
-         return;
-      }
-      const currentNames = formValues.responsible_staff
-         ? formValues.responsible_staff.split(',').map((n) => n.trim()).filter(Boolean)
-         : [];
-      const currentIds = formValues.responsible_staff_id
-         ? formValues.responsible_staff_id.split(',').map((id) => id.trim()).filter(Boolean)
-         : [];
-
-      const nameIdx = currentNames.indexOf(admin.full_name);
-      if (nameIdx > -1) {
-         currentNames.splice(nameIdx, 1);
-         const idIdx = currentIds.indexOf(admin.user_id);
-         if (idIdx > -1) {
-            currentIds.splice(idIdx, 1);
-         }
-      } else {
-         currentNames.push(admin.full_name);
-         currentIds.push(admin.user_id);
-      }
-
+   // clicking an admin adds them as PIC, or takes them off if already chosen
+   const togglePic = (admin: LabAdminOption) => {
       setFormValues((current) => ({
          ...current,
-         responsible_staff: currentNames.join(', '),
-         responsible_staff_id: currentIds.length > 0 ? currentIds.join(',') : null,
+         pic_user_ids: current.pic_user_ids.includes(admin.user_id)
+            ? current.pic_user_ids.filter((id) => id !== admin.user_id)
+            : [...current.pic_user_ids, admin.user_id],
       }));
    };
 
@@ -726,12 +665,14 @@ export default function EquipmentForm({
                                           {t('common.searching')}
                                        </div>
                                     ) : labAdmins.length === 0 ? (
-                                       <div className="text-sm text-secondary">
+                                       // a PIC is required, so a lab without admins cannot be saved
+                                       <div className="relative text-sm text-secondary">
                                           {t('lab.no_lab_admins_assigned')}
+                                          <HiddenRequiredInput value="" disabled={isReadOnly} />
                                        </div>
                                     ) : (
                                        <DropdownField
-                                          displayValue={formValues.responsible_staff}
+                                          displayValue={picDisplayValue}
                                           placeholder={t('equipment.form.select_pic')}
                                           required
                                           isOpen={picDropdownOpen}
@@ -745,9 +686,7 @@ export default function EquipmentForm({
                                                 onSelect: () => resetPicSelection(),
                                              },
                                              ...labAdmins.map((admin) => {
-                                                const isSelected = formValues.responsible_staff
-                                                   ? formValues.responsible_staff.split(',').map((n) => n.trim()).includes(admin.full_name)
-                                                   : false;
+                                                const isSelected = formValues.pic_user_ids.includes(admin.user_id);
                                                 return {
                                                    key: admin.user_id,
                                                    label: (
@@ -761,7 +700,7 @@ export default function EquipmentForm({
                                                          )}
                                                       </div>
                                                    ),
-                                                   onSelect: () => selectPic(admin),
+                                                   onSelect: () => togglePic(admin),
                                                 };
                                              }),
                                           ]}

@@ -64,6 +64,7 @@ describe('ResultsService - Module 7: Result Management Module', () => {
   // =========================================================================
   it('UT-07-001: Upload a non-confidential lab result (Non-ISO)', async () => {
     const uploaderId = 'admin-01';
+    const uploader = { user_id: uploaderId, role: 'SUPER_ADMIN' };
     const bookingId = 'completed-booking-001';
     const fileUrl = JSON.stringify({
       file_url: '/uploads/results/nanodrop_absorbance_report.pdf',
@@ -92,7 +93,7 @@ describe('ResultsService - Module 7: Result Management Module', () => {
     mockPrisma.result.upsert.mockResolvedValue(mockSavedResult);
 
     const result = await service.uploadResult(
-      uploaderId,
+      uploader,
       bookingId,
       ResultClassification.NON_ISO,
       fileUrl,
@@ -132,6 +133,7 @@ describe('ResultsService - Module 7: Result Management Module', () => {
   // =========================================================================
   it('UT-07-002: Upload a non-confidential lab result (Non-ISO) without attaching a file', async () => {
     const uploaderId = 'admin-01';
+    const uploader = { user_id: uploaderId, role: 'SUPER_ADMIN' };
     const bookingId = 'completed-booking-001';
     const remark = 'Completed UV-Vis absorbance analysis.';
 
@@ -146,7 +148,7 @@ describe('ResultsService - Module 7: Result Management Module', () => {
 
     await expect(
       service.uploadResult(
-        uploaderId,
+        uploader,
         bookingId,
         ResultClassification.NON_ISO,
         null,
@@ -156,7 +158,7 @@ describe('ResultsService - Module 7: Result Management Module', () => {
 
     await expect(
       service.uploadResult(
-        uploaderId,
+        uploader,
         bookingId,
         ResultClassification.NON_ISO,
         null,
@@ -172,6 +174,7 @@ describe('ResultsService - Module 7: Result Management Module', () => {
   // =========================================================================
   it('UT-07-003: Record confidential laboratory result details (ISO / Industrial)', async () => {
     const uploaderId = 'admin-01';
+    const uploader = { user_id: uploaderId, role: 'SUPER_ADMIN' };
     const bookingId = 'completed-booking-002';
     const remark = 'Tested under ISO 17025 standard. Formal certificate dispatched via confidential email.';
 
@@ -196,7 +199,7 @@ describe('ResultsService - Module 7: Result Management Module', () => {
     mockPrisma.result.upsert.mockResolvedValue(mockSavedResult);
 
     const result = await service.uploadResult(
-      uploaderId,
+      uploader,
       bookingId,
       ResultClassification.ISO,
       null,
@@ -436,5 +439,51 @@ describe('ResultsService - Module 7: Result Management Module', () => {
     expect(response.result?.classification).toBe(ResultClassification.NON_ISO);
     expect(response.result?.file_url).toContain('nanodrop_absorbance_report.pdf');
     expect(response.result?.remark).toBe('Completed UV-Vis absorbance analysis.');
+  });
+
+  // =========================================================================
+  // Only the Super Admin, or an admin of the lab who handles the equipment, may upload
+  // =========================================================================
+  describe('who may upload a result', () => {
+    const completedBooking = (pics: { user_id: string }[]) => ({
+      booking_id: 'b-1',
+      status: 'COMPLETED',
+      user_id: 'student-ali',
+      equipment: { equipment_name: 'Nanodrop', lab_id: 'lab-01', pics },
+    });
+    const upload = (user: { user_id: string; role: string }) =>
+      service.uploadResult(user, 'b-1', ResultClassification.NON_ISO, '{"file_url":"/r.pdf"}', null);
+
+    it('refuses a lab admin of another lab', async () => {
+      mockPrisma.booking.findUnique.mockResolvedValue(completedBooking([]));
+      mockPrisma.labAdmin.findFirst.mockResolvedValue(null);
+
+      await expect(upload({ user_id: 'admin-other', role: 'LAB_ADMIN' })).rejects.toMatchObject({
+        response: { code: 'forbidden' },
+      });
+      expect(mockPrisma.result.upsert).not.toHaveBeenCalled();
+    });
+
+    it('refuses an admin of the lab who is not the equipment\'s PIC', async () => {
+      mockPrisma.booking.findUnique.mockResolvedValue(completedBooking([{ user_id: 'pic-1' }]));
+      mockPrisma.labAdmin.findFirst.mockResolvedValue({ lab_id: 'lab-01', user_id: 'admin-2' });
+
+      await expect(upload({ user_id: 'admin-2', role: 'LAB_ADMIN' })).rejects.toMatchObject({
+        response: { code: 'forbidden' },
+      });
+    });
+
+    it('lets the equipment\'s PIC upload', async () => {
+      mockPrisma.booking.findUnique.mockResolvedValue(completedBooking([{ user_id: 'pic-1' }]));
+      mockPrisma.labAdmin.findFirst.mockResolvedValue({ lab_id: 'lab-01', user_id: 'pic-1' });
+      mockPrisma.result.upsert.mockResolvedValue({ result_id: 'r-1' });
+
+      await upload({ user_id: 'pic-1', role: 'LAB_ADMIN' });
+
+      expect(mockPrisma.labAdmin.findFirst).toHaveBeenCalledWith({
+        where: { user_id: 'pic-1', lab_id: 'lab-01' },
+      });
+      expect(mockPrisma.result.upsert).toHaveBeenCalled();
+    });
   });
 });

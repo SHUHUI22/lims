@@ -273,10 +273,18 @@ export class ManageLabsService {
       }
    }
 
+   // Taking an admin off a lab also takes them off as PIC of that lab's equipment,
+   // so they stop getting its booking and result emails
    async unassignLabAdmin(labId: string, userId: string) {
-      return this.prisma.labAdmin.delete({
-         where: { lab_id_user_id: { lab_id: labId, user_id: userId } },
-      });
+      const [, removed] = await this.prisma.$transaction([
+         this.prisma.equipmentPic.deleteMany({
+            where: { user_id: userId, equipment: { lab_id: labId } },
+         }),
+         this.prisma.labAdmin.delete({
+            where: { lab_id_user_id: { lab_id: labId, user_id: userId } },
+         }),
+      ]);
+      return removed;
    }
 
    async listLabAdmins(labId: string) {

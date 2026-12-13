@@ -50,7 +50,7 @@ export class ResultsController {
            })
          : null;
       return this.resultsService.uploadResult(
-         req.user.user_id,
+         req.user,
          body.booking_id,
          body.classification,
          fileUrl,

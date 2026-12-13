@@ -102,10 +102,11 @@ export class CreateEquipmentDto {
    @Matches(POSITIVE_DECIMAL)
    rate_sample_external?: string;
 
+   // the PICs' user ids, comma separated ("id1,id2"): at least one, each a lab admin of the lab
    @Trim()
    @IsString()
-   @IsOptional()
-   responsible_staff?: string;
+   @IsNotEmpty()
+   pic_user_ids!: string;
 
    @Trim()
    @IsString()
