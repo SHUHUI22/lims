@@ -81,8 +81,8 @@ export const resetPassword = (data: any) => {
    return api.post('/auth/reset-password', data);
 };
 
-// Dev login & personas
-export interface DevPersona {
+// Test user (persona) login
+export interface Persona {
    persona_id: string;
    category: 'APPLICANT' | 'APPROVER' | 'ADMIN';
    test_group: string;
@@ -97,11 +97,11 @@ export interface DevPersona {
    position?: string | null;
 }
 
-export const getDevPersonas = () => {
-   return api.get<DevPersona[]>('/auth/dev-personas');
+export const getPersonas = () => {
+   return api.get<Persona[]>('/auth/personas');
 };
 
-export const devLogin = (persona_id: string) => {
+export const personaLogin = (persona_id: string) => {
    return api.post<{
       access_token: string;
       user: {
@@ -112,7 +112,7 @@ export const devLogin = (persona_id: string) => {
          faculty_id?: string;
          department_id?: string;
       };
-   }>('/auth/dev-login', { persona_id });
+   }>('/auth/persona-login', { persona_id });
 };
 
 // Whether the server runs in UAT mode (stakeholders log in as mock personas)

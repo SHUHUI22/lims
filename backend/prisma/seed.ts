@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import * as bcrypt from 'bcrypt';
-import { getAdminSeedConfig } from '../src/auth/admin-sso.config';
+import { getAdminEmailConfig } from '../src/auth/admin-emails.config';
 
 const connectionString = process.env.DATABASE_URL;
 
@@ -272,7 +272,7 @@ async function main() {
       },
    });
 
-   const adminSeedConfig = getAdminSeedConfig();
+   const adminEmails = getAdminEmailConfig();
 
    // ======================
    // Seed LAB ADMIN 1
@@ -280,7 +280,7 @@ async function main() {
 
    await prisma.user.upsert({
       where: {
-         email: adminSeedConfig.labAdminEmail,
+         email: adminEmails.labAdminEmail,
       },
 
       update: {
@@ -294,7 +294,7 @@ async function main() {
 
       create: {
          full_name: 'LIMS Lab Admin 1',
-         email: adminSeedConfig.labAdminEmail,
+         email: adminEmails.labAdminEmail,
 
          role_id: labAdminRole.role_id,
 
@@ -316,7 +316,7 @@ async function main() {
 
    await prisma.user.upsert({
       where: {
-         email: adminSeedConfig.labAdmin2Email,
+         email: adminEmails.labAdmin2Email,
       },
 
       update: {
@@ -333,7 +333,7 @@ async function main() {
 
       create: {
          full_name: 'LIMS Lab Admin 2',
-         email: adminSeedConfig.labAdmin2Email,
+         email: adminEmails.labAdmin2Email,
 
          role_id: labAdminRole.role_id,
 
@@ -355,7 +355,7 @@ async function main() {
 
    await prisma.user.upsert({
       where: {
-         email: adminSeedConfig.superAdminEmail,
+         email: adminEmails.superAdminEmail,
       },
 
       update: {
@@ -368,7 +368,7 @@ async function main() {
 
       create: {
          full_name: 'LIMS Super Admin',
-         email: adminSeedConfig.superAdminEmail,
+         email: adminEmails.superAdminEmail,
 
          role_id: superAdminRole.role_id,
 

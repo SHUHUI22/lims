@@ -19,7 +19,7 @@ import { formatDate, formatWeekday } from '../utils/dateUtils';
 import { Search, MapPin, Calendar, Clock, ChevronLeft, ChevronRight, FileText, CircleAlert, ChevronDown, User, Microscope, DollarSign, TestTubeDiagonal, Timer, CreditCard, Receipt, CheckCircle2, Plus } from 'lucide-react';
 import ImagePreviewModal from '../components/ImagePreviewModal';
 import { resolveAssetUrl } from '../services/auth.api';
-import { getMockUmStaffList, type MockUmStaff } from '../services/mockUm';
+import { getUmStaffList, type UmStaff } from '../services/umDirectory';
 import { getProfile, type ProfileResponse } from '../services/profile.api';
 import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
@@ -114,10 +114,10 @@ export default function BookEquipment() {
    const [showImagePreview, setShowImagePreview] = useState(false);
    const [projectTitle, setProjectTitle] = useState('');
    const [supervisor, setSupervisor] = useState('');
-   const [allStaffList, setAllStaffList] = useState<MockUmStaff[]>([]);
+   const [allStaffList, setAllStaffList] = useState<UmStaff[]>([]);
    const [staffError, setStaffError] = useState<ErrorText | null>(null);
    const [staffReloadKey, setStaffReloadKey] = useState(0);
-   const [selectedSupervisor, setSelectedSupervisor] = useState<MockUmStaff | null>(null);
+   const [selectedSupervisor, setSelectedSupervisor] = useState<UmStaff | null>(null);
    const [supervisorSearchQuery, setSupervisorSearchQuery] = useState('');
    const [isSupervisorDropdownOpen, setIsSupervisorDropdownOpen] = useState(false);
    const [profile, setProfile] = useState<ProfileResponse | null>(null);
@@ -254,7 +254,7 @@ export default function BookEquipment() {
    useEffect(() => {
       if (!isInternal) return;
       let isMounted = true;
-      getMockUmStaffList()
+      getUmStaffList()
          .then((res) => {
             if (isMounted) {
                setAllStaffList(res.data);
@@ -281,7 +281,7 @@ export default function BookEquipment() {
          });
    }, [isInternal]);
 
-   const getStaffPriority = (staff: MockUmStaff, userFaculty?: string, userDepartment?: string) => {
+   const getStaffPriority = (staff: UmStaff, userFaculty?: string, userDepartment?: string) => {
       const uFac = (userFaculty || '').trim().toLowerCase();
       const uDept = (userDepartment || '').trim().toLowerCase();
       const sFac = (staff.faculty_name || '').trim().toLowerCase();
@@ -297,7 +297,7 @@ export default function BookEquipment() {
    };
 
    const sortAndFilterStaff = (
-      rawList: MockUmStaff[],
+      rawList: UmStaff[],
       query: string,
       userFaculty?: string,
       userDepartment?: string
@@ -352,7 +352,7 @@ export default function BookEquipment() {
       }
    }, [supervisor, allStaffList, selectedSupervisor]);
 
-   const handleSelectSupervisor = (staff: MockUmStaff) => {
+   const handleSelectSupervisor = (staff: UmStaff) => {
       setSelectedSupervisor(staff);
       const formattedSupervisor = staff.email ? `${staff.full_name} (${staff.email})` : staff.full_name;
       setSupervisor(formattedSupervisor);

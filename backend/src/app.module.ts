@@ -6,7 +6,6 @@ import { EquipmentManagementModule } from './equipment-management/equipment-mana
 import { PrismaModule } from './prisma/prisma.module';
 import { ProfileModule } from './profile/profile.module';
 import { ManageLabsModule } from './manage-labs/manage-labs.module';
-import { PeopleDirectoryModule } from './people-directory/people-directory.module';
 import { EquipmentHistoryModule } from './equipment-history/equipment-history.module';
 import { BookingModule } from './booking/booking.module';
 import { DashboardModule } from './dashboard/dashboard.module';
@@ -15,7 +14,6 @@ import { CreditConfigModule } from './credit-config/credit-config.module';
 import { StorageModule } from './storage/storage.module';
 import { ResultsModule } from './results/results.module';
 import { SurveysModule } from './surveys/surveys.module';
-import { MockUmModule } from './mock-um/mock-um.module';
 import { StarModule } from './star/star.module';
 import { ApprovalWorkflowModule } from './approval-workflow/approval-workflow.module';
 import { FacultyModule } from './faculty/faculty.module';
@@ -30,7 +28,6 @@ import { ReportsModule } from './reports/reports.module';
       FacultyModule,
       ManageLabsModule,
       EquipmentManagementModule,
-      PeopleDirectoryModule,
       EquipmentHistoryModule,
       BookingModule,
       DashboardModule,
@@ -39,7 +36,6 @@ import { ReportsModule } from './reports/reports.module';
       StorageModule,
       ResultsModule,
       SurveysModule,
-      MockUmModule,
       StarModule,
       ApprovalWorkflowModule,
       CreditApplicationModule,

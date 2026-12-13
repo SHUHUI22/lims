@@ -1,4 +1,4 @@
-import { getAdminSeedConfig } from '../../auth/admin-sso.config';
+import { getAdminEmailConfig } from '../../auth/admin-emails.config';
 
 export type UmPositionCode =
    | 'DEAN'
@@ -29,11 +29,6 @@ export interface MockUmUser {
    is_active: boolean;
 }
 
-export type MockUmStaff = MockUmUser & {
-   position_code?: UmPositionCode;
-   position?: string;
-};
-
 export type PersonaCategory = 'APPLICANT' | 'APPROVER' | 'ADMIN';
 
 /**
@@ -53,7 +48,7 @@ export interface MockUmPersona extends MockUmUser {
 // Persona emails are aliases of the project Gmail (plus addressing), so every notification email reaches one inbox.
 const baseEmail = process.env.MOCK_USER_EMAIL_BASE || 'fyplims123';
 const alias = (name: string) => `${baseEmail}+${name}@gmail.com`;
-const adminConfig = getAdminSeedConfig();
+const adminConfig = getAdminEmailConfig();
 
 const SCIENCE = 'Faculty of Science';
 const PHYSICS = 'Department Of Physics';
@@ -335,8 +330,3 @@ if (process.env.DEV_INCLUDE_OWN_ACCOUNT?.trim().toLowerCase() === 'true' && proc
 export const MOCK_UM_USER_LIST: MockUmUser[] = MOCK_UM_PERSONAS.map(
    ({ persona_id: _personaId, category: _category, test_group: _testGroup, test_role: _testRole, ...user }) => user,
 );
-
-// Preserves backward compatibility for modules querying staff
-export const MOCK_UM_STAFF_LIST: MockUmStaff[] = MOCK_UM_USER_LIST.filter(
-   (u) => u.user_category === 'STAFF',
-) as MockUmStaff[];

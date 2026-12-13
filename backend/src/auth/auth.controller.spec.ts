@@ -15,7 +15,7 @@ describe('AuthController', () => {
           useValue: {
             register: jest.fn(),
             login: jest.fn(),
-            devLogin: jest.fn(),
+            personaLogin: jest.fn(),
           },
         },
       ],

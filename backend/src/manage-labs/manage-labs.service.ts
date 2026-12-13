@@ -4,6 +4,7 @@ import {
    Injectable,
    NotFoundException,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -407,5 +408,41 @@ export class ManageLabsService {
             email: admin.user.user.email,
          })),
       }));
+   }
+
+   // Users with the LAB_ADMIN role, optionally without the ones already assigned to labId
+   async searchAdminCandidates(q?: string, take = 20, skip = 0, labId?: string) {
+      const trimmedQuery = q?.trim();
+      const where: Prisma.UserWhereInput = {
+         role: { role_name: 'LAB_ADMIN' },
+         internal_user: {
+            is: labId ? { lab_admins: { none: { lab_id: labId } } } : {},
+         },
+      };
+
+      if (trimmedQuery) {
+         where.OR = [
+            { full_name: { contains: trimmedQuery, mode: 'insensitive' } },
+            { email: { contains: trimmedQuery, mode: 'insensitive' } },
+            {
+               internal_user: {
+                  is: { matric_or_staff_id: { contains: trimmedQuery, mode: 'insensitive' } },
+               },
+            },
+         ];
+      }
+
+      return this.prisma.user.findMany({
+         where,
+         select: {
+            user_id: true,
+            full_name: true,
+            email: true,
+            internal_user: { select: { matric_or_staff_id: true } },
+         },
+         take: Math.min(take, 50),
+         skip,
+         orderBy: { full_name: 'asc' },
+      });
    }
 }

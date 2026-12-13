@@ -1,10 +1,10 @@
-import { getDevPersonas } from './dev-personas.mock';
+import { getPersonas } from './personas.mock';
 import { MOCK_UM_USER_LIST } from '../mock-um/data/um-users.mock';
-import { getAdminSeedConfig } from './admin-sso.config';
-import { resolveUmRole } from './um-role';
+import { getAdminEmailConfig } from './admin-emails.config';
+import { resolveUmRole } from './um-identity';
 
 describe('Test personas (Switch User list)', () => {
-   const personas = getDevPersonas();
+   const personas = getPersonas();
    const byId = (id: string) => personas.find((p) => p.persona_id === id)!;
 
    it('has every UM directory user as a persona, 15 in total', () => {
@@ -43,7 +43,7 @@ describe('Test personas (Switch User list)', () => {
    });
 
    it('gives the configured admin emails their admin roles', () => {
-      const admins = getAdminSeedConfig();
+      const admins = getAdminEmailConfig();
       expect(byId('super-admin')).toMatchObject({ role: 'SUPER_ADMIN', email: admins.superAdminEmail });
       expect(byId('lab-admin')).toMatchObject({ role: 'LAB_ADMIN', email: admins.labAdminEmail });
       expect(byId('lab-admin-2')).toMatchObject({ role: 'LAB_ADMIN', email: admins.labAdmin2Email });
@@ -82,10 +82,10 @@ describe('Test personas (Switch User list)', () => {
       });
 
       const loadPersonas = () => {
-         let list: ReturnType<typeof getDevPersonas> = [];
+         let list: ReturnType<typeof getPersonas> = [];
          jest.isolateModules(() => {
             // eslint-disable-next-line @typescript-eslint/no-require-imports
-            list = (require('./dev-personas.mock') as typeof import('./dev-personas.mock')).getDevPersonas();
+            list = (require('./personas.mock') as typeof import('./personas.mock')).getPersonas();
          });
          return list;
       };

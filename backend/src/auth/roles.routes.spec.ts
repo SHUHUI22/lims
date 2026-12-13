@@ -8,7 +8,6 @@ import { CreditApplicationController } from '../credit-application/credit-applic
 import { CreditConfigController } from '../credit-config/credit-config.controller';
 import { EquipmentManagementController } from '../equipment-management/equipment-management.controller';
 import { ManageLabsController } from '../manage-labs/manage-labs.controller';
-import { PeopleDirectoryController } from '../people-directory/people-directory.controller';
 import { ResultsController } from '../results/results.controller';
 import { StarController } from '../star/star.controller';
 import { SurveysController } from '../surveys/surveys.controller';
@@ -42,7 +41,7 @@ const cases: [Controller, string, string[]][] = [
    [ManageLabsController, 'deleteLab', SA],
    [ManageLabsController, 'assignAdmin', SA],
    [ManageLabsController, 'unassignAdmin', SA],
-   [PeopleDirectoryController, 'search', SA],
+   [ManageLabsController, 'searchAdminCandidates', SA],
    [SurveysController, 'getAllQuestionsForAdmin', SA],
    [SurveysController, 'createQuestion', SA],
    [SurveysController, 'updateQuestion', SA],

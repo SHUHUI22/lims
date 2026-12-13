@@ -38,11 +38,11 @@ import {
    type ApprovalWorkflow,
 } from '../services/approvalWorkflow';
 import {
-   getMockUmStaffList,
-   getMockUmPositions,
-   type MockUmStaff,
+   getUmStaffList,
+   getUmPositions,
+   type UmStaff,
    type PositionOption,
-} from '../services/mockUm';
+} from '../services/umDirectory';
 import {
    getFaculties,
    type FacultyWithDepartments,
@@ -97,8 +97,8 @@ export default function CreditConfiguration() {
    const [selectedDepartmentName, setSelectedDepartmentName] = useState<string>('');
    const [isSearchingStaff, setIsSearchingStaff] = useState(false);
    const [hasSearched, setHasSearched] = useState(false);
-   const [searchResults, setSearchResults] = useState<MockUmStaff[]>([]);
-   const [selectedStaff, setSelectedStaff] = useState<MockUmStaff | null>(null);
+   const [searchResults, setSearchResults] = useState<UmStaff[]>([]);
+   const [selectedStaff, setSelectedStaff] = useState<UmStaff | null>(null);
    const [isSavingApprover, setIsSavingApprover] = useState(false);
    const [savingRule, setSavingRule] = useState(false);
    const [savingPeriod, setSavingPeriod] = useState(false);
@@ -198,7 +198,7 @@ export default function CreditConfiguration() {
    const fetchPositions = async () => {
       try {
          setPositionsError(null);
-         const res = await getMockUmPositions();
+         const res = await getUmPositions();
          setPositions(res.data);
       } catch (err) {
          console.error('Failed to load positions', err);
@@ -481,7 +481,7 @@ export default function CreditConfiguration() {
       setHasSearched(false);
       setSelectedStaff(null);
       try {
-         const res = await getMockUmStaffList({
+         const res = await getUmStaffList({
             faculty_name: selectedFacultyName,
             position_code: selectedPositionCode,
             department_name: selectedPositionCode === 'HOD' ? selectedDepartmentName : undefined,
@@ -637,7 +637,7 @@ export default function CreditConfiguration() {
       setSelectedPositionCode(row.approver_position_code);
       setSelectedDepartmentName(row.department_name || '');
 
-      const initialStaff: MockUmStaff = {
+      const initialStaff: UmStaff = {
          full_name: row.approver_user.full_name,
          email: row.approver_user.email,
          faculty_name: row.faculty_name,

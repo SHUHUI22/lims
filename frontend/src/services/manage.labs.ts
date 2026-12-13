@@ -74,3 +74,17 @@ export const assignLabAdmin = (labId: string, userId: string) => {
 export const unassignLabAdmin = (labId: string, userId: string) => {
    return api.delete(`/manage-labs/${labId}/admins/${userId}`);
 };
+
+export type LabAdminCandidate = {
+   user_id: string;
+   full_name: string;
+   email: string;
+   internal_user?: { matric_or_staff_id?: string };
+};
+
+// Lab admins that can be added to a lab (leaves out the ones already in labId)
+export const searchLabAdminCandidates = (q = '', limit = 20, offset = 0, labId?: string) => {
+   return api.get<LabAdminCandidate[]>('/manage-labs/admin-candidates', {
+      params: { q: q || undefined, limit, offset, lab_id: labId || undefined },
+   });
+};

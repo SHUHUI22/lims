@@ -1,5 +1,5 @@
 import AppRoutes from './routes/AppRoutes';
-import DevPersonaSwitcher from './components/DevPersonaSwitcher';
+import PersonaSwitcher from './components/PersonaSwitcher';
 import ErrorBoundary from './components/ErrorBoundary';
 import useUatMode from './hooks/useUatMode';
 
@@ -12,7 +12,7 @@ function App() {
       <ErrorBoundary fullScreen>
          <AppRoutes />
          {/* in UAT mode (deployed server) stakeholders use the same switcher to log in as a persona */}
-         {(showDevSwitcher || uatMode) && <DevPersonaSwitcher uatMode={uatMode} />}
+         {(showDevSwitcher || uatMode) && <PersonaSwitcher uatMode={uatMode} />}
       </ErrorBoundary>
    );
 }

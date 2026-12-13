@@ -34,7 +34,7 @@ import {
 import { formatDate, formatDatetime, formatTime } from '../utils/dateUtils';
 import { getCredits, getBookingDetails, type BookingRow } from '../services/booking';
 import BookingDetailsModal from '../components/BookingDetailsModal';
-import { getMockUmStaffList, type MockUmStaff } from '../services/mockUm';
+import { getUmStaffList, type UmStaff } from '../services/umDirectory';
 import { getApiErrorMessage, getApiErrorText, isServerUnavailable, type ErrorText } from '../utils/apiMessage';
 import LoadError from '../components/LoadError';
 import LoadingState from '../components/LoadingState';
@@ -116,7 +116,7 @@ export default function CreditOverview() {
    const [projectTitle, setProjectTitle] = useState('');
    const [supervisorName, setSupervisorName] = useState('');
    const [supervisorEmail, setSupervisorEmail] = useState('');
-   const [selectedSupervisor, setSelectedSupervisor] = useState<MockUmStaff | null>(null);
+   const [selectedSupervisor, setSelectedSupervisor] = useState<UmStaff | null>(null);
    const [supervisorSearchQuery, setSupervisorSearchQuery] = useState('');
    const [isSupervisorDropdownOpen, setIsSupervisorDropdownOpen] = useState(false);
    const [requestedAmount, setRequestedAmount] = useState('');
@@ -224,12 +224,12 @@ export default function CreditOverview() {
    }, [rules, currentUser?.role]);
 
    // Preload staff list when apply page opens
-   const [allStaffList, setAllStaffList] = useState<MockUmStaff[]>([]);
+   const [allStaffList, setAllStaffList] = useState<UmStaff[]>([]);
    const [staffError, setStaffError] = useState<ErrorText | null>(null);
    const [staffReloadKey, setStaffReloadKey] = useState(0);
    const [filterOwnFacultyOnly, setFilterOwnFacultyOnly] = useState<boolean>(true);
 
-   const getStaffPriority = (staff: MockUmStaff, userFaculty?: string, userDepartment?: string) => {
+   const getStaffPriority = (staff: UmStaff, userFaculty?: string, userDepartment?: string) => {
       const uFac = (userFaculty || '').trim().toLowerCase();
       const uDept = (userDepartment || '').trim().toLowerCase();
       const sFac = (staff.faculty_name || '').trim().toLowerCase();
@@ -245,7 +245,7 @@ export default function CreditOverview() {
    };
 
    const sortAndFilterStaff = (
-      rawList: MockUmStaff[],
+      rawList: UmStaff[],
       query: string,
       filterOwnFac: boolean,
       userFaculty?: string,
@@ -283,7 +283,7 @@ export default function CreditOverview() {
    useEffect(() => {
       if (!isApplyPage) return;
       let isMounted = true;
-      getMockUmStaffList()
+      getUmStaffList()
          .then((res) => {
             if (isMounted) {
                const staff = res.data;
@@ -311,7 +311,7 @@ export default function CreditOverview() {
       : [];
 
 
-   const handleSelectSupervisor = (staff: MockUmStaff) => {
+   const handleSelectSupervisor = (staff: UmStaff) => {
       setSelectedSupervisor(staff);
       setSupervisorName(staff.full_name);
       setSupervisorEmail(staff.email);
