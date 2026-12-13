@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { getToken } from '../services/auth.storage';
 import { backendOrigin } from '../services/auth.api';
 import { apiCodeKey } from '../utils/apiMessage';
+import { takePostLoginPath } from '../utils/postLoginRedirect';
 
 const Login = () => {
    const { t } = useTranslation();
@@ -17,22 +18,13 @@ const Login = () => {
 
    useEffect(() => {
       if (getToken()) {
-         const pendingCheckIn = localStorage.getItem('pending_check_in_equipment_id');
-         if (pendingCheckIn) {
-            localStorage.removeItem('pending_check_in_equipment_id');
-            navigate(`/scan-check-in/${pendingCheckIn}`, { replace: true });
-         } else {
-            navigate('/dashboard', { replace: true });
-         }
+         navigate(takePostLoginPath(), { replace: true });
       }
    }, [navigate]);
 
    const handleSSOLogin = () => {
-      const pendingCheckIn = localStorage.getItem('pending_check_in_equipment_id');
-      const ssoUrl = pendingCheckIn
-         ? `${backendOrigin}/auth/google?state=${pendingCheckIn}`
-         : `${backendOrigin}/auth/google`;
-      window.location.href = ssoUrl;
+      // a waiting check-in stays in the browser (localStorage) through the Google redirect
+      window.location.href = `${backendOrigin}/auth/google`;
    };
 
    return (

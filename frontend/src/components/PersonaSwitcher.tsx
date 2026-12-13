@@ -10,19 +10,20 @@ import {
    ChevronRight,
    Sparkles,
 } from 'lucide-react';
-import { getDevPersonas, devLogin, type DevPersona } from '../services/auth.api';
+import { getPersonas, personaLogin, type Persona } from '../services/auth.api';
 import { getUser, setAuthSession } from '../services/auth.storage';
+import { takePostLoginPath } from '../utils/postLoginRedirect';
 
 type CategoryTab = 'ALL' | 'APPLICANT' | 'APPROVER' | 'ADMIN';
 
-type DevPersonaSwitcherProps = {
+type PersonaSwitcherProps = {
    /** The server runs in UAT mode: the switcher is how stakeholders log in, so it is labelled as UAT. */
    uatMode?: boolean;
 };
 
-export default function DevPersonaSwitcher({ uatMode = false }: DevPersonaSwitcherProps) {
+export default function PersonaSwitcher({ uatMode = false }: PersonaSwitcherProps) {
    const [isOpen, setIsOpen] = useState(false);
-   const [personas, setPersonas] = useState<DevPersona[]>([]);
+   const [personas, setPersonas] = useState<Persona[]>([]);
    const [activeTab, setActiveTab] = useState<CategoryTab>('ALL');
    const [searchQuery, setSearchQuery] = useState('');
    const [isSwitching, setIsSwitching] = useState<string | null>(null);
@@ -30,18 +31,18 @@ export default function DevPersonaSwitcher({ uatMode = false }: DevPersonaSwitch
    const currentUser = getUser();
 
    useEffect(() => {
-      getDevPersonas()
+      getPersonas()
          .then((res) => setPersonas(res.data))
-         .catch((err) => console.error('Failed to load dev personas', err));
+         .catch((err) => console.error('Failed to load test users', err));
    }, []);
 
-   const handleSwitch = async (persona: DevPersona) => {
+   const handleSwitch = async (persona: Persona) => {
       try {
          setIsSwitching(persona.persona_id);
-         const res = await devLogin(persona.persona_id);
+         const res = await personaLogin(persona.persona_id);
          setAuthSession(res.data.access_token, res.data.user);
          setIsOpen(false);
-         window.location.href = '/dashboard';
+         window.location.href = takePostLoginPath();
       } catch (err) {
          console.error('Failed to switch persona', err);
          alert(uatMode ? 'Failed to switch user. Please try again.' : 'Failed to switch persona. Check backend dev server logs.');
@@ -66,7 +67,7 @@ export default function DevPersonaSwitcher({ uatMode = false }: DevPersonaSwitch
    });
 
    // Group the personas by test group, keeping the order they come in from the server
-   const groupedPersonas = filteredPersonas.reduce<{ group: string; personas: DevPersona[] }[]>((groups, persona) => {
+   const groupedPersonas = filteredPersonas.reduce<{ group: string; personas: Persona[] }[]>((groups, persona) => {
       const existing = groups.find((g) => g.group === persona.test_group);
       if (existing) existing.personas.push(persona);
       else groups.push({ group: persona.test_group, personas: [persona] });

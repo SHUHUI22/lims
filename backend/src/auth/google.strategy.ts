@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy, Profile } from 'passport-google-oauth20';
 import { Injectable } from '@nestjs/common';
-import { getAllowedSsoEmails } from './admin-sso.config';
+import { isAllowedUmLoginEmail } from './um-identity';
 
 @Injectable()
 export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
@@ -19,13 +19,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
    // This function extracts user data from Google profile
    async validate(accessToken: string, refreshToken: string, profile: Profile) {
       const email = profile.emails?.[0]?.value;
-      const allowedSsoEmails = getAllowedSsoEmails();
-
-      const isAllowedLogin =
-         !!email &&
-         (email.endsWith('@siswa.um.edu.my') ||
-            email.endsWith('@um.edu.my') ||
-            allowedSsoEmails.has(email.toLowerCase()));
+      const isAllowedLogin = !!email && isAllowedUmLoginEmail(email);
 
       return {
          email,

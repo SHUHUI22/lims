@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { loginExternalUser } from '../services/auth.api';
 import { getToken, setAuthSession } from '../services/auth.storage';
 import { getApiKey } from '../utils/apiMessage';
+import { takePostLoginPath } from '../utils/postLoginRedirect';
 
 const LoginExternal = () => {
    const { t } = useTranslation();
@@ -18,13 +19,7 @@ const LoginExternal = () => {
 
    useEffect(() => {
       if (getToken()) {
-         const pendingCheckIn = localStorage.getItem('pending_check_in_equipment_id');
-         if (pendingCheckIn) {
-            localStorage.removeItem('pending_check_in_equipment_id');
-            navigate(`/scan-check-in/${pendingCheckIn}`, { replace: true });
-         } else {
-            navigate('/dashboard', { replace: true });
-         }
+         navigate(takePostLoginPath(), { replace: true });
       }
    }, [navigate]);
 
@@ -42,13 +37,7 @@ const LoginExternal = () => {
 
          setAuthSession(res.data.access_token, res.data.user);
 
-         const pendingCheckIn = localStorage.getItem('pending_check_in_equipment_id');
-         if (pendingCheckIn) {
-            localStorage.removeItem('pending_check_in_equipment_id');
-            navigate(`/scan-check-in/${pendingCheckIn}`);
-         } else {
-            navigate('/dashboard');
-         }
+         navigate(takePostLoginPath());
       } catch (err: any) {
          setErrorMessage(getApiKey(err, 'auth.login_failed'));
       } finally {

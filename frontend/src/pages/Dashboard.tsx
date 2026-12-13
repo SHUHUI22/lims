@@ -94,16 +94,6 @@ const Dashboard = () => {
    const isExternalUser = user?.role === 'EXTERNAL_USER';
    const showCredits = !isExternalUser;
 
-   useEffect(() => {
-      const pendingCheckIn = localStorage.getItem('pending_check_in_equipment_id');
-      console.log('[Dashboard] pendingCheckIn on mount:', pendingCheckIn);
-      if (pendingCheckIn) {
-         console.log('[Dashboard] redirecting back to check-in page:', pendingCheckIn);
-         localStorage.removeItem('pending_check_in_equipment_id');
-         navigate(`/scan-check-in/${pendingCheckIn}`, { replace: true });
-      }
-   }, [navigate]);
-
    const [bookings, setBookings] = useState<BookingRow[]>([]);
    const [equipments, setEquipments] = useState<any[]>([]);
    const [credits, setCredits] = useState<CreditDetails | null>(null);

@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
-import { MockUmController } from './mock-um.controller';
+import { UmDirectoryController } from './um-directory.controller';
 import { MockUmService } from './mock-um.service';
 import { PrismaModule } from '../prisma/prisma.module';
 
 @Module({
    imports: [PrismaModule],
-   controllers: [MockUmController],
+   controllers: [UmDirectoryController],
    providers: [MockUmService],
    exports: [MockUmService],
 })

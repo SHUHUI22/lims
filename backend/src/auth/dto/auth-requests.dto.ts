@@ -30,7 +30,7 @@ export class ResetPasswordDto {
    newPassword!: string;
 }
 
-export class DevLoginDto {
+export class PersonaLoginDto {
    @IsString()
    @IsNotEmpty()
    persona_id!: string;

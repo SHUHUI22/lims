@@ -6,7 +6,7 @@ import { AuthService } from './auth.service';
 import { PrismaModule } from '../prisma/prisma.module';
 import { GoogleStrategy } from './google.strategy';
 import { JwtStrategy } from './jwt.strategy';
-import { PassportModule } from '@nestjs/passport/dist/passport.module';
+import { PassportModule } from '@nestjs/passport';
 import { MockUmModule } from '../mock-um/mock-um.module';
 
 @Module({
@@ -38,6 +38,5 @@ import { MockUmModule } from '../mock-um/mock-um.module';
    ],
    controllers: [AuthController],
    providers: [AuthService, GoogleStrategy, JwtStrategy],
-   exports: [JwtStrategy],
 })
 export class AuthModule {}

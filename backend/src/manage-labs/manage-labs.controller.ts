@@ -12,6 +12,7 @@ import {
    DefaultValuePipe,
    ParseIntPipe,
    ParseUUIDPipe,
+   BadRequestException,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { Roles } from '../auth/roles.decorator';
@@ -54,6 +55,25 @@ export class ManageLabsController {
    @Roles('SUPER_ADMIN')
    getDepartments(@Query('faculty_id') facultyId?: string) {
       return this.manageLabsService.getDepartments(facultyId);
+   }
+
+   // Lab admins the Super Admin can add to a lab: search by name, email or staff ID.
+   // With lab_id, admins already in that lab are left out.
+   @Get('admin-candidates')
+   @UseGuards(AuthGuard('jwt'), RolesGuard)
+   @Roles('SUPER_ADMIN')
+   searchAdminCandidates(
+      @Query('q') q?: string,
+      @Query('lab_id', new ParseUUIDPipe({ optional: true })) labId?: string,
+      @Query('limit', new DefaultValuePipe(20), ParseIntPipe) limit = 20,
+      @Query('offset', new DefaultValuePipe(0), ParseIntPipe) offset = 0
+   ) {
+      // paging numbers: a negative offset or a limit below 1 is a 400 instead of a database error
+      const failed = [...(offset < 0 ? ['offset'] : []), ...(limit < 1 ? ['limit'] : [])];
+      if (failed.length) {
+         throw new BadRequestException({ code: 'validation_failed', fields: failed });
+      }
+      return this.manageLabsService.searchAdminCandidates(q, limit, offset, labId);
    }
 
    @Post()

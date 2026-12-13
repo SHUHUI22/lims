@@ -4,6 +4,7 @@ import AuthLayout from '../components/layouts/AuthLayout';
 import LoadingState from '../components/LoadingState';
 import { decodeJwtPayload, setAuthSession, setAuthUser } from '../services/auth.storage';
 import { getProfile } from '../services/profile.api';
+import { takePostLoginPath } from '../utils/postLoginRedirect';
 
 const SsoSuccess = () => {
    const [searchParams] = useSearchParams();
@@ -12,8 +13,6 @@ const SsoSuccess = () => {
 
    useEffect(() => {
       const token = searchParams.get('token');
-      const pendingCheckInParam = searchParams.get('pending_check_in_equipment_id');
-      console.log('[SsoSuccess] token exists:', !!token, 'pendingCheckInParam:', pendingCheckInParam);
 
       // no token means the SSO hand-off failed: show the normal login error instead of waiting forever
       if (!token) {
@@ -42,16 +41,7 @@ const SsoSuccess = () => {
             if (decoded) setAuthUser(decoded);
          }
 
-         // Use pendingCheckInParam directly from URL (most reliable source)
-         // Also clear any stale localStorage entry
-         localStorage.removeItem('pending_check_in_equipment_id');
-
-         if (pendingCheckInParam) {
-            console.log('[SsoSuccess] navigating to check-in page:', pendingCheckInParam);
-            navigate(`/scan-check-in/${pendingCheckInParam}`, { replace: true });
-         } else {
-            navigate('/dashboard', { replace: true });
-         }
+         navigate(takePostLoginPath(), { replace: true });
       };
 
       finishLogin();

@@ -16,8 +16,13 @@ import {
    type DepartmentOption,
    type LaboratorySummary,
 } from '../services/manage.labs';
-import { listLabAdmins, assignLabAdmin, unassignLabAdmin } from '../services/manage.labs';
-import { searchInternalUsers, type InternalUserSearchItem } from '../services/people-directory';
+import {
+   listLabAdmins,
+   assignLabAdmin,
+   unassignLabAdmin,
+   searchLabAdminCandidates,
+   type LabAdminCandidate,
+} from '../services/manage.labs';
 import ConfirmModal from '../components/ConfirmModal';
 import { useErrorPopup } from '../hooks/useErrorPopup';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
@@ -58,10 +63,10 @@ function ManageLabs() {
    const [admins, setAdmins] = useState<LabAdminListItem[]>([]);
    const [initialAdmins, setInitialAdmins] = useState<LabAdminListItem[]>([]);
    const [createModalSelectedAdmins, setCreateModalSelectedAdmins] = useState<
-      InternalUserSearchItem[]
+      LabAdminCandidate[]
    >([]);
    const [searchUsersQuery, setSearchUsersQuery] = useState('');
-   const [searchResults, setSearchResults] = useState<InternalUserSearchItem[]>([]);
+   const [searchResults, setSearchResults] = useState<LabAdminCandidate[]>([]);
    const [searchLoading, setSearchLoading] = useState(false);
    const [searchError, setSearchError] = useState<ErrorText | null>(null);
    const [isAdminDropdownOpen, setIsAdminDropdownOpen] = useState(false);
@@ -197,10 +202,10 @@ function ManageLabs() {
 
       setSearchLoading(true);
       try {
-         const resp = await searchInternalUsers(trimmedQuery, 20, 0, editingId ?? undefined);
+         const resp = await searchLabAdminCandidates(trimmedQuery, 20, 0, editingId ?? undefined);
          setSearchResults(resp.data);
       } catch (err) {
-         console.error('people-directory search error', err);
+         console.error('lab admin search error', err);
          setSearchResults([]);
          setSearchError(getApiErrorText(err, 'lab.search_users_failed'));
       } finally {
@@ -209,7 +214,7 @@ function ManageLabs() {
    };
 
 
-   const toLabAdminListItem = (user: InternalUserSearchItem): LabAdminListItem => ({
+   const toLabAdminListItem = (user: LabAdminCandidate): LabAdminListItem => ({
       user_id: user.user_id,
       user: {
          user: {
@@ -229,7 +234,7 @@ function ManageLabs() {
    }, [searchUsersQuery, editingId]);
 
 
-   const handleAddAdmin = (user: InternalUserSearchItem) => {
+   const handleAddAdmin = (user: LabAdminCandidate) => {
       if (editingId) {
          setAdmins((current) => {
             if (current.find((item) => item.user_id === user.user_id)) return current;

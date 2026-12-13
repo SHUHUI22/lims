@@ -7,6 +7,7 @@ import { getCheckInStatus, checkInEquipment } from '../services/booking';
 import { QrCode, CheckCircle, XCircle, ArrowRight, AlertCircle, LogIn } from 'lucide-react';
 import AuthLayout from '../components/layouts/AuthLayout';
 import { getApiErrorMessage, getApiCode } from '../utils/apiMessage';
+import { clearPendingCheckIn, savePendingCheckIn } from '../utils/postLoginRedirect';
 
 type CheckInState =
    | 'LOADING'
@@ -51,7 +52,7 @@ export default function ScanCheckIn() {
       if (!token) {
          setCheckInState('NOT_AUTHENTICATED');
          if (equipmentId) {
-            localStorage.setItem('pending_check_in_equipment_id', equipmentId);
+            savePendingCheckIn(equipmentId);
             if (urlToken) {
                localStorage.setItem('pending_check_in_token', urlToken);
             }
@@ -124,7 +125,7 @@ export default function ScanCheckIn() {
    };
 
    const handleCancel = () => {
-      localStorage.removeItem('pending_check_in_equipment_id');
+      clearPendingCheckIn();
       localStorage.removeItem('pending_check_in_token');
       navigate('/dashboard');
    };
