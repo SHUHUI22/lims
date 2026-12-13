@@ -264,10 +264,18 @@ async function main() {
       },
    });
 
+   // Lab Admin 2 belongs to Science – Physics, the faculty of the lab they manage in testing,
+   // so the STAR cross-faculty auditor rule treats them as Science staff
+   const physicsDept = await prisma.department.findUniqueOrThrow({
+      where: {
+         department_name: 'Department Of Physics',
+      },
+   });
+
    const adminSeedConfig = getAdminSeedConfig();
 
    // ======================
-   // Seed LAB ADMIN
+   // Seed LAB ADMIN 1
    // ======================
 
    await prisma.user.upsert({
@@ -276,6 +284,7 @@ async function main() {
       },
 
       update: {
+         full_name: 'LIMS Lab Admin 1',
          internal_user: {
             update: {
                position: null,
@@ -284,7 +293,7 @@ async function main() {
       },
 
       create: {
-         full_name: 'LIMS Lab Admin',
+         full_name: 'LIMS Lab Admin 1',
          email: adminSeedConfig.labAdminEmail,
 
          role_id: labAdminRole.role_id,
@@ -316,6 +325,8 @@ async function main() {
             update: {
                matric_or_staff_id: 'LAB002',
                position: null,
+               department_id: physicsDept.department_id,
+               faculty_id: physicsDept.faculty_id,
             },
          },
       },
@@ -331,8 +342,8 @@ async function main() {
                matric_or_staff_id: 'LAB002',
                position: null,
 
-               department_id: researchDevelopmentDept.department_id,
-               faculty_id: researchDevelopmentDept.faculty_id,
+               department_id: physicsDept.department_id,
+               faculty_id: physicsDept.faculty_id,
             },
          },
       },

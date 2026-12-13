@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import useUatMode from '../hooks/useUatMode';
 import AuthLayout from '../components/layouts/AuthLayout';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useEffect } from 'react';
@@ -8,6 +9,7 @@ import { apiCodeKey } from '../utils/apiMessage';
 
 const Login = () => {
    const { t } = useTranslation();
+   const uatMode = useUatMode();
    const navigate = useNavigate();
    const [searchParams] = useSearchParams();
    const ssoError = searchParams.get('error');
@@ -37,6 +39,12 @@ const Login = () => {
       <AuthLayout>
          <div className="p-8">
             <h1 className="text-2xl font-bold text-center text-secondary mb-6">{t('auth.login')}</h1>
+
+            {uatMode && (
+               <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                  {t('auth.uat_login_hint')}
+               </div>
+            )}
 
             {errorMessage && (
                <div className="mb-4 rounded-lg bg-red-100 p-3 text-sm text-red-700">

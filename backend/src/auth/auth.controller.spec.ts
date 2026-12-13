@@ -27,4 +27,13 @@ describe('AuthController', () => {
   it('should be defined', () => {
     expect(controller).toBeDefined();
   });
+
+  it('reports UAT mode from the UAT_MODE setting', () => {
+    const original = process.env.UAT_MODE;
+    process.env.UAT_MODE = 'true';
+    expect(controller.getUatStatus()).toEqual({ uat_mode: true });
+    delete process.env.UAT_MODE;
+    expect(controller.getUatStatus()).toEqual({ uat_mode: false });
+    if (original !== undefined) process.env.UAT_MODE = original;
+  });
 });

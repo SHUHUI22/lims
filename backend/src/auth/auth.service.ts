@@ -6,6 +6,8 @@ import { JwtService } from '@nestjs/jwt';
 import { MailerService } from '@nestjs-modules/mailer';
 import { getAdminSeedConfig } from './admin-sso.config';
 import { getDevPersonas } from './dev-personas.mock';
+import { isPersonaLoginEnabled } from './uat-mode';
+import { resolveUmRole } from './um-role';
 import { MockUmService } from '../mock-um/mock-um.service';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -298,27 +300,22 @@ export class AuthService {
 
       // 2. first login → create internal user
       if (!user) {
-         let roleName = 'STAFF';
+         const roleName = resolveUmRole(email, umUser);
          let matricOrStaffId = email;
          let positionTitle: string | null = null;
          let targetFacultyName = '';
          let targetDeptName: string | undefined = undefined;
 
          if (isSuperAdminEmail) {
-            roleName = 'SUPER_ADMIN';
             matricOrStaffId = 'SUPER001';
             positionTitle = null;
          } else if (isLabAdmin1Email) {
-            roleName = 'LAB_ADMIN';
             matricOrStaffId = 'LAB001';
             positionTitle = null;
          } else if (isLabAdmin2Email) {
-            roleName = 'LAB_ADMIN';
             matricOrStaffId = 'LAB002';
             positionTitle = null;
          } else if (umUser) {
-            const isPtjAdminPosition = !!umUser.position_code && umUser.position_code !== 'STAFF';
-            roleName = isPtjAdminPosition ? 'PTJ_ADMIN' : umUser.user_category;
             matricOrStaffId = umUser.matric_or_staff_id;
             positionTitle = umUser.position || (roleName.includes('STUDENT') ? null : 'Staff');
          }
@@ -450,10 +447,10 @@ export class AuthService {
       return res.redirect(redirectUrl);
    }
 
-   // Dev login endpoint for rapid local multi-persona testing
+   // Persona login: for rapid local multi-persona testing, and for stakeholders during UAT (UAT_MODE=true)
    async devLogin(personaId: string) {
-      if (process.env.NODE_ENV === 'production') {
-         throw new ForbiddenException({ code: 'dev_mode_only', message: 'Dev login is only available in development mode' });
+      if (!isPersonaLoginEnabled()) {
+         throw new ForbiddenException({ code: 'dev_mode_only', message: 'Persona login is only available in development or UAT mode' });
       }
 
       const personas = getDevPersonas();
@@ -572,8 +569,8 @@ export class AuthService {
    }
 
    getDevPersonas() {
-      if (process.env.NODE_ENV === 'production') {
-         throw new ForbiddenException({ code: 'dev_mode_only', message: 'Dev personas are only available in development mode' });
+      if (!isPersonaLoginEnabled()) {
+         throw new ForbiddenException({ code: 'dev_mode_only', message: 'Personas are only available in development or UAT mode' });
       }
       return getDevPersonas();
    }

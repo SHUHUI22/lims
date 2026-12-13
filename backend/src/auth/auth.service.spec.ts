@@ -508,4 +508,71 @@ describe('AuthService - Module 1: Authentication Module', () => {
       );
     });
   });
+
+  // =========================================================================
+  // Persona login: development and UAT mode
+  // =========================================================================
+  describe('Persona login (development / UAT mode)', () => {
+    const originalNodeEnv = process.env.NODE_ENV;
+    const originalUatMode = process.env.UAT_MODE;
+
+    afterEach(() => {
+      process.env.NODE_ENV = originalNodeEnv;
+      if (originalUatMode === undefined) delete process.env.UAT_MODE;
+      else process.env.UAT_MODE = originalUatMode;
+    });
+
+    const mockPersonaUser = () => {
+      prisma.role.findUnique.mockResolvedValue({ role_id: 1, role_name: 'UG_STUDENT' });
+      prisma.user.findUnique.mockResolvedValue(null);
+      prisma.user.create.mockResolvedValue({
+        user_id: 'u-1',
+        full_name: 'Ali',
+        email: 'ali@example.com',
+        role: { role_name: 'UG_STUDENT' },
+        internal_user: {},
+      });
+    };
+
+    it('blocks persona login and the persona list in production without UAT mode', async () => {
+      process.env.NODE_ENV = 'production';
+      delete process.env.UAT_MODE;
+
+      await expect(service.devLogin('sci-ug-student')).rejects.toMatchObject({
+        response: { code: 'dev_mode_only' },
+      });
+      expect(() => service.getDevPersonas()).toThrow();
+      expect(prisma.user.create).not.toHaveBeenCalled();
+    });
+
+    it('allows persona login and the persona list in production when UAT_MODE=true', async () => {
+      process.env.NODE_ENV = 'production';
+      process.env.UAT_MODE = 'true';
+      mockPersonaUser();
+
+      const result = await service.devLogin('sci-ug-student');
+
+      expect(result.access_token).toBe('mocked-jwt-token');
+      expect(service.getDevPersonas().length).toBeGreaterThan(0);
+    });
+
+    it('keeps persona login blocked in production when UAT_MODE is anything but true', async () => {
+      process.env.NODE_ENV = 'production';
+      process.env.UAT_MODE = 'false';
+
+      await expect(service.devLogin('sci-ug-student')).rejects.toMatchObject({
+        response: { code: 'dev_mode_only' },
+      });
+    });
+
+    it('allows persona login in development without UAT mode', async () => {
+      process.env.NODE_ENV = 'development';
+      delete process.env.UAT_MODE;
+      mockPersonaUser();
+
+      const result = await service.devLogin('sci-ug-student');
+
+      expect(result.access_token).toBe('mocked-jwt-token');
+    });
+  });
 });

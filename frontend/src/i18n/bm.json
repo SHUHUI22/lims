@@ -143,6 +143,7 @@
       "public_user": "Pengguna Awam",
       "no_account": "Tiada akaun?",
       "register_here": "Daftar sekarang",
+      "uat_login_hint": "Ujian UAT: gunakan butang \"Switch User\" di bahagian atas halaman untuk log masuk sebagai pengguna ujian.",
       "login_failed": "Tidak dapat log masuk. Sila cuba lagi.",
       "password": "Kata Laluan",
       "forgot_password": "Lupa Kata Laluan?",
