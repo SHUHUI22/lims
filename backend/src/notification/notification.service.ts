@@ -134,10 +134,7 @@ export class NotificationService {
       console.log(`   Subject: LIMS Notification: ${message.length > 40 ? message.substring(0, 40) + '...' : message}`);
       console.log(`   Message: ${message}\n`);
 
-      const mailUser = process.env.MAIL_USER || 'fyplims@gmail.com';
-
       await this.mailerService.sendMail({
-         from: `"fyplims" <${mailUser}>`,
          to: user.email,
          subject: `LIMS Notification: ${message.length > 40 ? message.substring(0, 40) + '...' : message}`,
          html: `
@@ -192,10 +189,7 @@ export class NotificationService {
       console.log(`   Header: ${emailTitle}`);
       console.log(`   Content: ${emailContent}\n`);
 
-      const mailUser = process.env.MAIL_USER || 'fyplims@gmail.com';
-
       await this.mailerService.sendMail({
-         from: `"fyplims" <${mailUser}>`,
          to: user.email,
          subject,
          html: `
@@ -244,10 +238,7 @@ export class NotificationService {
       console.log(`   Header: ${emailTitle}`);
       console.log(`   Content: ${emailContent}\n`);
 
-      const mailUser = process.env.MAIL_USER || 'fyplims@gmail.com';
-
       await this.mailerService.sendMail({
-         from: `"fyplims" <${mailUser}>`,
          to: toEmail,
          subject,
          html: `
@@ -300,10 +291,8 @@ export class NotificationService {
       console.log(`   Content: ${emailContent}\n`);
 
       const emailHeading = emailSubject.replace(/^LIMS Notification:\s*/i, '');
-      const mailUser = process.env.MAIL_USER || 'fyplims@gmail.com';
 
       await this.mailerService.sendMail({
-         from: `"fyplims" <${mailUser}>`,
          to: user.email,
          subject: emailSubject,
          html: `
@@ -355,11 +344,9 @@ export class NotificationService {
       console.log(`   Header: ${emailHeaderTitle}`);
       console.log(`   Content: ${emailContent}\n`);
 
-      const mailUser = process.env.MAIL_USER || 'fyplims@gmail.com';
       const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:5173').split(',')[0].trim();
 
       await this.mailerService.sendMail({
-         from: `"fyplims" <${mailUser}>`,
          to: user.email,
          subject: emailSubject,
          html: `

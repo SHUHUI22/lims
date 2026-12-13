@@ -1,7 +1,7 @@
 export const DEFAULT_ADMIN_TEST_EMAILS = [
-   'm-220930@moe-dl.edu.my',
-   'gohshuhui22@gmail.com',
-   'huishuigoh@gmail.com',
+   'fyplims123+labadmin1@gmail.com',
+   'fyplims123+labadmin2@gmail.com',
+   'fyplims123@gmail.com',
 ];
 
 export type AdminSeedConfig = {

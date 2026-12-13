@@ -85,6 +85,8 @@ export const resetPassword = (data: any) => {
 export interface DevPersona {
    persona_id: string;
    category: 'APPLICANT' | 'APPROVER' | 'ADMIN';
+   test_group: string;
+   test_role: string;
    full_name: string;
    email: string;
    role: string;
@@ -111,6 +113,11 @@ export const devLogin = (persona_id: string) => {
          department_id?: string;
       };
    }>('/auth/dev-login', { persona_id });
+};
+
+// Whether the server runs in UAT mode (stakeholders log in as mock personas)
+export const getUatStatus = () => {
+   return api.get<{ uat_mode: boolean }>('/auth/uat-status');
 };
 
 export default api;

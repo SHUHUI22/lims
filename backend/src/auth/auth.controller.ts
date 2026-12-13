@@ -10,6 +10,7 @@ import {
    ExecutionContext,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
+import { isUatMode } from './uat-mode';
 import { RegisterDto } from './dto/register.dto';
 import { AuthGuard } from '@nestjs/passport';
 import {
@@ -86,5 +87,11 @@ export class AuthController {
    @Get('dev-personas')
    getDevPersonas() {
       return this.authService.getDevPersonas();
+   }
+
+   // Public: tells the frontend whether to show the UAT persona login
+   @Get('uat-status')
+   getUatStatus() {
+      return { uat_mode: isUatMode() };
    }
 }

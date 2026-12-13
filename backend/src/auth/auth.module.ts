@@ -30,8 +30,9 @@ import { MockUmModule } from '../mock-um/mock-um.module';
                pass: process.env.MAIL_PASS,
             },
          },
+         // Every email (password reset and all notifications) is sent from MAIL_USER in .env
          defaults: {
-            from: `"fyplims" <${process.env.MAIL_USER || 'fyplims@gmail.com'}>`,
+            from: `"fyplims" <${process.env.MAIL_USER ?? ''}>`,
          },
       }),
    ],

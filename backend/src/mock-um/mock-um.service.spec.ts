@@ -80,13 +80,20 @@ describe('MockUmService', () => {
       expect(lookup?.email).toBe(firstUser.email);
    });
 
-   it('should find student SHU HUI GOH by email and matric ID', () => {
-      const student = service.getUserByEmail('23004975@siswa.um.edu.my');
+   it('should find a student by matric ID and then by email', () => {
+      const student = service.getUserByMatricOrStaffId('22010001');
       expect(student).toBeDefined();
-      expect(student?.full_name).toBe('SHU HUI GOH');
-      expect(student?.matric_or_staff_id).toBe('23004975');
+      expect(student?.full_name).toBe('Aiman Hakimi bin Rosli');
       expect(student?.user_category).toBe('UG_STUDENT');
       expect(student?.is_active).toBe(true);
+      expect(service.getUserByEmail(student!.email)?.matric_or_staff_id).toBe('22010001');
+   });
+
+   it('should not expose the persona testing fields as UM data', () => {
+      const user = service.getAllUsers()[0] as unknown as Record<string, unknown>;
+      expect(user).not.toHaveProperty('persona_id');
+      expect(user).not.toHaveProperty('test_group');
+      expect(user).not.toHaveProperty('test_role');
    });
 
    it('should filter all users by user_category and search query', () => {
@@ -94,18 +101,18 @@ describe('MockUmService', () => {
       expect(ugStudents.length).toBeGreaterThan(0);
       expect(ugStudents.every((u) => u.user_category === 'UG_STUDENT')).toBe(true);
 
-      const searched = service.getAllUsers({ search: 'SHU HUI' });
+      const searched = service.getAllUsers({ search: 'Aiman Hakimi' });
       expect(searched.length).toBe(1);
-      expect(searched[0].matric_or_staff_id).toBe('23004975');
+      expect(searched[0].matric_or_staff_id).toBe('22010001');
    });
 
    it('should exclude users who have SUPER_ADMIN or LAB_ADMIN role in LIMS database', async () => {
       const mockPrisma = {
          user: {
             findMany: jest.fn().mockResolvedValue([
-               { email: 'huishuigoh@gmail.com' },
-               { email: 'm-220930@moe-dl.edu.my' },
-               { email: 'gohshuhui22@gmail.com' },
+               { email: 'fyplims123@gmail.com' },
+               { email: 'fyplims123+labadmin1@gmail.com' },
+               { email: 'fyplims123+labadmin2@gmail.com' },
             ]),
          },
       };
@@ -113,9 +120,9 @@ describe('MockUmService', () => {
       const customService = new MockUmService(mockPrisma as any);
       const staff = await customService.getStaffList();
 
-      expect(staff.some((s) => s.email === 'huishuigoh@gmail.com')).toBe(false);
-      expect(staff.some((s) => s.email === 'm-220930@moe-dl.edu.my')).toBe(false);
-      expect(staff.some((s) => s.email === 'gohshuhui22@gmail.com')).toBe(false);
+      expect(staff.some((s) => s.email === 'fyplims123@gmail.com')).toBe(false);
+      expect(staff.some((s) => s.email === 'fyplims123+labadmin1@gmail.com')).toBe(false);
+      expect(staff.some((s) => s.email === 'fyplims123+labadmin2@gmail.com')).toBe(false);
    });
 
    it('should exclude configured admin SSO emails even if database has no records', async () => {
@@ -128,9 +135,9 @@ describe('MockUmService', () => {
       const customService = new MockUmService(mockPrisma as any);
       const staff = await customService.getStaffList();
 
-      expect(staff.some((s) => s.email === 'huishuigoh@gmail.com')).toBe(false);
-      expect(staff.some((s) => s.email === 'm-220930@moe-dl.edu.my')).toBe(false);
-      expect(staff.some((s) => s.email === 'gohshuhui22@gmail.com')).toBe(false);
+      expect(staff.some((s) => s.email === 'fyplims123@gmail.com')).toBe(false);
+      expect(staff.some((s) => s.email === 'fyplims123+labadmin1@gmail.com')).toBe(false);
+      expect(staff.some((s) => s.email === 'fyplims123+labadmin2@gmail.com')).toBe(false);
    });
 });
 

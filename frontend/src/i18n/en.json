@@ -143,6 +143,7 @@
       "public_user": "Public User",
       "no_account": "Don't have an account?",
       "register_here": "Register here",
+      "uat_login_hint": "UAT testing: use the \"Switch User\" button at the top of the page to log in as a test user.",
       "login_failed": "Unable to log in. Please try again.",
       "password": "Password",
       "forgot_password": "Forgot Password?",
