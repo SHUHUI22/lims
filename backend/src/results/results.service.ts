@@ -1,5 +1,10 @@
 import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import {
+   assertHandlesEquipment,
+   handledBy,
+   handlesEquipment,
+} from '../equipment-management/equipment-pics';
 import { ResultClassification } from '@prisma/client';
 import { NotificationService } from '../notification/notification.service';
 
@@ -17,16 +22,6 @@ export class ResultsService {
       };
 
       if (user.role === 'LAB_ADMIN') {
-         const dbUser = await this.prisma.user.findUnique({
-            where: { user_id: user.user_id },
-            select: { email: true },
-         });
-         const userEmail = dbUser?.email;
-
-         if (!userEmail) {
-            return []; // No email, no access
-         }
-
          const labAdmins = await this.prisma.labAdmin.findMany({
             where: { user_id: user.user_id },
             select: { lab_id: true },
@@ -39,7 +34,7 @@ export class ResultsService {
 
          whereClause.equipment = {
             lab_id: { in: managedLabIds },
-            pic_email: { contains: userEmail, mode: 'insensitive' },
+            ...handledBy(user.user_id),
          };
       }
 
@@ -96,7 +91,7 @@ export class ResultsService {
 
    // 2. Upload / submit result for booking
    async uploadResult(
-      uploaderId: string,
+      uploader: { user_id: string; role: string },
       bookingId: string,
       classification: ResultClassification,
       fileUrl: string | null,
@@ -105,12 +100,16 @@ export class ResultsService {
       // Find booking
       const booking = await this.prisma.booking.findUnique({
          where: { booking_id: bookingId },
-         include: { equipment: true },
+         include: { equipment: { include: { pics: true } } },
       });
 
       if (!booking) {
          throw new NotFoundException({ code: 'booking_not_found' });
       }
+
+      // Super Admin, or an admin of the lab who handles this equipment
+      await assertHandlesEquipment(this.prisma, uploader, booking.equipment);
+      const uploaderId = uploader.user_id;
 
       if (booking.status !== 'COMPLETED') {
          throw new BadRequestException({ code: 'booking_not_completed' });
@@ -247,7 +246,7 @@ export class ResultsService {
          include: {
             booking: {
                include: {
-                  equipment: true,
+                  equipment: { include: { pics: true } },
                },
             },
          },
@@ -257,20 +256,8 @@ export class ResultsService {
          throw new NotFoundException({ code: 'result_not_found' });
       }
 
-      // Authorization check
-      if (user.role !== 'SUPER_ADMIN') {
-         // Check if this Lab Admin manages the lab of this equipment
-         const labAdmin = await this.prisma.labAdmin.findFirst({
-            where: {
-               user_id: user.user_id,
-               lab_id: result.booking.equipment.lab_id,
-            },
-         });
-
-         if (!labAdmin) {
-            throw new ForbiddenException({ code: 'forbidden' });
-         }
-      }
+      // Super Admin, or an admin of the lab who handles this equipment
+      await assertHandlesEquipment(this.prisma, user, result.booking.equipment);
 
       await this.prisma.result.delete({
          where: { result_id: resultId },
@@ -294,7 +281,7 @@ export class ResultsService {
                   },
                },
             },
-            equipment: true,
+            equipment: { include: { pics: true } },
             survey_response: {
                include: {
                   answers: {
@@ -320,27 +307,15 @@ export class ResultsService {
          throw new NotFoundException({ code: 'result_not_uploaded' });
       }
 
-      // Authorization check: Super Admin, Lab Admin of the lab, or Booking Owner
+      // The booking's owner, the Super Admin, or an admin of the lab who handles the equipment
       const isOwner = booking.user_id === user.user_id;
-      const isAdmin = user.role === 'SUPER_ADMIN';
-      let isLabAdmin = false;
-
-      if (user.role === 'LAB_ADMIN') {
-         const labAdmin = await this.prisma.labAdmin.findFirst({
-            where: {
-               user_id: user.user_id,
-               lab_id: booking.equipment.lab_id,
-            },
-         });
-         isLabAdmin = !!labAdmin;
-      }
-
-      if (!isOwner && !isAdmin && !isLabAdmin) {
+      const isHandler = await handlesEquipment(this.prisma, user, booking.equipment);
+      if (!isOwner && !isHandler) {
          throw new ForbiddenException({ code: 'forbidden' });
       }
 
       // Check survey requirement: Only external/student users (owners) are required to complete survey
-      if (isOwner && !isAdmin && !isLabAdmin) {
+      if (isOwner && !isHandler) {
          const survey = await this.prisma.surveyResponse.findUnique({
             where: { booking_id: bookingId },
          });

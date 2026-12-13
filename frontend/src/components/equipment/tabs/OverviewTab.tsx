@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { picNames, type EquipmentPic } from '../../../services/equipment.management';
 import { formatDate } from '../../../utils/dateUtils';
 import {
    Tag,
@@ -18,7 +19,7 @@ export type OverviewTabProps = {
       equipment_name: string;
       tag_number: string | null;
       category: string;
-      pic_name: string | null;
+      pics: EquipmentPic[];
       status: string;
       purchase_date: string | null;
       purchase_value: string | null;
@@ -126,7 +127,7 @@ export default function OverviewTab({ equipment }: OverviewTabProps) {
    details.push(
       {
          label: t('equipment.fields.responsible_staff'),
-         value: equipment.pic_name || '-',
+         value: picNames(equipment.pics) || '-',
          icon: <User className="h-5 w-5 text-secondary" />,
       },
       {

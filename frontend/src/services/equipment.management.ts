@@ -1,5 +1,16 @@
 import api from './auth.api';
 
+/** A person in charge (PIC) of an equipment. */
+export type EquipmentPic = {
+   user_id: string;
+   full_name: string;
+   email: string;
+};
+
+/** The PICs' names as one line, for tables and details: "Ali, Siti". */
+export const picNames = (pics?: EquipmentPic[] | null) =>
+   (pics ?? []).map((pic) => pic.full_name).join(', ');
+
 export type EquipmentProcessingSlot = {
    slot_id?: string;
    start_time: string;
@@ -11,7 +22,7 @@ export type EquipmentRow = {
    equipment_id: string;
    equipment_name: string;
    category: string;
-   pic_name: string | null;
+   pics: EquipmentPic[];
    status: string;
    lab_id: string;
    lab_name: string;
@@ -29,7 +40,7 @@ export type EquipmentQrResponse = {
       equipment_id: string;
       equipment_name: string;
       category: string;
-      pic_name: string | null;
+      pics: EquipmentPic[];
       status: string;
       purchase_date: string | null;
       purchase_value: string | null;
@@ -48,7 +59,7 @@ export type EquipmentDetailResponse = {
       equipment_name: string;
       tag_number: string | null;
       category: string;
-      pic_name: string | null;
+      pics: EquipmentPic[];
       status: string;
       purchase_date: string | null;
       purchase_value: string | null;
@@ -88,7 +99,8 @@ export type CreateEquipmentPayload = {
    avg_duration_per_sample?: string;
    rate_sample_internal?: string;
    rate_sample_external?: string;
-   responsible_staff?: string;
+   // the PICs' user ids, comma separated
+   pic_user_ids?: string;
    item_description?: string;
    image_file?: File | null;
    remove_image?: 'true';

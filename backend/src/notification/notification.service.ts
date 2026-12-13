@@ -219,57 +219,6 @@ export class NotificationService {
       });
    }
 
-   async sendDirectResultNotificationEmail(
-      toEmail: string,
-      recipientName: string,
-      emailTitle: string,
-      emailContent: string,
-      emailSubject?: string,
-      footerText?: string
-   ) {
-      if (!toEmail) return;
-
-      const subject = emailSubject || `LIMS Notification: ${emailTitle}`;
-      const footer = footerText || 'You can log in to the LIMS portal to view more details and manage the results.';
-
-      console.log(`\n📬 [DEV DIRECT RESULT EMAIL DISPATCHED]`);
-      console.log(`   To: ${toEmail} (${recipientName})`);
-      console.log(`   Subject: ${subject}`);
-      console.log(`   Header: ${emailTitle}`);
-      console.log(`   Content: ${emailContent}\n`);
-
-      await this.mailerService.sendMail({
-         to: toEmail,
-         subject,
-         html: `
-            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
-               <div style="background-color: #0d47a1; padding: 24px; text-align: center;">
-                  <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 700; letter-spacing: 0.5px;">${emailTitle}</h1>
-                  <p style="color: #ffca28; margin: 5px 0 0 0; font-size: 14px; font-weight: 600;">Research Facility Centre</p>
-               </div>
-               <div style="padding: 30px; background-color: #ffffff; color: #333333; line-height: 1.6;">
-                  <p style="font-size: 16px; margin-top: 0;">Hello <strong>${recipientName}</strong>,</p>
-                  <p style="font-size: 15px; background-color: #f5f7fa; border-left: 4px solid #0d47a1; padding: 15px; border-radius: 0 4px 4px 0; margin: 20px 0;">
-                     ${emailContent}
-                  </p>
-                  <p style="font-size: 14px; margin-bottom: 0;">${footer}</p>
-                  <div style="margin-top: 25px; text-align: center;">
-                     <a href="${(process.env.FRONTEND_URL || 'http://localhost:5173').split(',')[0].trim()}" target="_blank" style="background-color: #0d47a1; color: #ffffff; text-decoration: none; padding: 12px 24px; font-weight: bold; border-radius: 6px; display: inline-block; transition: background-color 0.2s;">
-                        Go to LIMS Portal
-                     </a>
-                  </div>
-               </div>
-               <div style="background-color: #f5f5f5; padding: 15px; text-align: center; border-top: 1px solid #e0e0e0; font-size: 12px; color: #777777;">
-                  <p style="margin: 0;">This is an automated notification from the Laboratory Information Management System (LIMS).</p>
-                  <p style="margin: 5px 0 0 0;">Please do not reply directly to this email.</p>
-               </div>
-            </div>
-         `,
-      }).catch((err) => {
-         console.error('Failed to send direct result notification email:', err);
-      });
-   }
-
    private async sendCreditNotificationEmail(
       userId: string,
       emailSubject: string,

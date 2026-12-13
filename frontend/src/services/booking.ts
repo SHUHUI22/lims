@@ -39,7 +39,6 @@ export type BookingRow = {
       item_description: string | null;
       image_url: string | null;
       lab_location: string | null;
-      pic_email?: string | null;
       processing_slots?: Array<{
          slot_id: string;
          start_time: string;

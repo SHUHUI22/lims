@@ -1,5 +1,13 @@
 import { Injectable, NotFoundException, BadRequestException, ForbiddenException, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import {
+   assertHandlesEquipment,
+   canViewEquipmentBookings,
+   equipmentHandlerIds,
+   handledBy,
+   mapPics,
+   PIC_INCLUDE,
+} from '../equipment-management/equipment-pics';
 import { CreateBookingDto } from './dto/create-booking.dto';
 import { BookingStatus, BookingMethod, CreditApplicationStatus, CreditTransactionType, Equipment, Prisma } from '@prisma/client';
 
@@ -39,8 +47,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
          equipment_name: equipment.equipment_name,
          tag_number: equipment.tag_number,
          category: equipment.category,
-         pic_name: equipment.pic_name,
-         pic_email: equipment.pic_email,
+         pics: mapPics(equipment.pics),
          status: equipment.status,
          max_hours_slot: equipment.max_hours_per_booking,
          rate_hour_internal: equipment.rate_per_hour_internal,
@@ -77,6 +84,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
                },
             },
             processing_slots: true,
+            pics: PIC_INCLUDE,
          },
          orderBy: {
             equipment_name: 'asc',
@@ -277,50 +285,8 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
          const emailFooter = 'You can log in to the LIMS portal to view more details and manage the results.';
          const inAppMessage = `The booking session for ${equipmentName} (Booking ID: ${shortBookingId}…) has been completed and is pending laboratory results upload.`;
 
-         const picEmails = booking.equipment?.pic_email
-            ? booking.equipment.pic_email
-               .split(',')
-               .map((e: string) => e.trim().toLowerCase())
-               .filter(Boolean)
-            : [];
-
-         const labAdmins = await this.prisma.labAdmin.findMany({
-            where: { lab_id: booking.equipment.lab_id },
-            select: { user_id: true },
-         });
-         const labAdminUserIds = labAdmins.map((la: any) => la.user_id);
-
-         const adminUsers = await this.prisma.user.findMany({
-            where: { user_id: { in: labAdminUserIds } },
-            select: { user_id: true, email: true },
-         });
-
-         let recipientUserIds: string[] = [];
-         if (picEmails.length > 0) {
-            const matchingAdmins = adminUsers.filter(
-               (u: any) => u.email && picEmails.includes(u.email.toLowerCase())
-            );
-
-            if (matchingAdmins.length > 0) {
-               recipientUserIds = matchingAdmins.map((u: any) => u.user_id);
-            } else {
-               const picUsers = await this.prisma.user.findMany({
-                  where: {
-                     email: { in: picEmails, mode: 'insensitive' },
-                  },
-                  select: { user_id: true },
-               });
-               if (picUsers.length > 0) {
-                  recipientUserIds = picUsers.map((u: any) => u.user_id);
-               }
-            }
-         }
-
-         if (recipientUserIds.length === 0) {
-            recipientUserIds = labAdminUserIds;
-         }
-
-         recipientUserIds = Array.from(new Set(recipientUserIds));
+         // The equipment's PICs get the reminder (every lab admin when it has no PIC)
+         const recipientUserIds = await equipmentHandlerIds(this.prisma, booking.equipment);
 
          for (const adminUserId of recipientUserIds) {
             await this.notificationService.createResultNotification(
@@ -349,7 +315,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
             end_time: { lt: now },
          },
          include: {
-            equipment: true,
+            equipment: { include: { pics: true } },
             user: true,
          },
       });
@@ -513,7 +479,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
    ) {
       const equipment = await this.prisma.equipment.findUnique({
          where: { equipment_id: body.equipment_id },
-         include: { lab: true },
+         include: { lab: true, pics: true },
       });
 
       if (!equipment) {
@@ -573,19 +539,16 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       });
       const userName = bookingUser?.full_name || 'A user';
 
-      // Find lab admins managing this lab
-      const labAdmins = await this.prisma.labAdmin.findMany({
-         where: { lab_id: equipment.lab_id },
-         select: { user_id: true },
-      });
+      // The equipment's PICs review it (every lab admin when it has no PIC)
+      const reviewerIds = await equipmentHandlerIds(this.prisma, equipment);
 
       const shortBookingId = booking.booking_id.substring(0, 8).toUpperCase();
       const picEmailContent = `A booking application for ${equipment.equipment_name} (Booking ID: ${shortBookingId}…) in ${equipment.lab.lab_name} submitted by ${userName} is awaiting your review.`;
       const picInAppMessage = `Booking application for ${equipment.equipment_name} (Booking ID: ${shortBookingId}…) in ${equipment.lab.lab_name} is awaiting your review.`;
 
-      for (const admin of labAdmins) {
+      for (const reviewerId of reviewerIds) {
          await this.notificationService.createBookingNotification(
-            admin.user_id,
+            reviewerId,
             {
                text: picInAppMessage,
                code: 'booking_awaiting_review',
@@ -858,22 +821,20 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
 
       const targetEquipment = await this.prisma.equipment.findUnique({
          where: { equipment_id: updated.equipment_id },
-         include: { lab: true },
+         include: { lab: true, pics: true },
       });
 
       if (targetEquipment) {
-         const labAdmins = await this.prisma.labAdmin.findMany({
-            where: { lab_id: targetEquipment.lab_id },
-            select: { user_id: true },
-         });
+         // The equipment's PICs review it again (every lab admin when it has no PIC)
+         const reviewerIds = await equipmentHandlerIds(this.prisma, targetEquipment);
 
          const shortBookingId = updated.booking_id.substring(0, 8).toUpperCase();
          const picEmailContent = `A booking application for ${targetEquipment.equipment_name} (Booking ID: ${shortBookingId}…) in ${targetEquipment.lab.lab_name} submitted by ${userName} is awaiting your review.`;
          const picInAppMessage = `Booking application for ${targetEquipment.equipment_name} (Booking ID: ${shortBookingId}…) in ${targetEquipment.lab.lab_name} is awaiting your review.`;
 
-         for (const admin of labAdmins) {
+         for (const reviewerId of reviewerIds) {
             await this.notificationService.createBookingNotification(
-               admin.user_id,
+               reviewerId,
                {
                   text: picInAppMessage,
                   code: 'booking_awaiting_review',
@@ -953,21 +914,18 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
          where: { booking_id: bookingId },
          include: {
             equipment: {
-               include: { lab: true },
+               include: { lab: true, pics: true },
             },
          },
       });
 
       if (bookingWithDetails) {
-         // Find lab admins managing this lab
-         const labAdmins = await this.prisma.labAdmin.findMany({
-            where: { lab_id: bookingWithDetails.equipment.lab_id },
-            select: { user_id: true },
-         });
+         // Tell the equipment's PICs (every lab admin when it has no PIC)
+         const handlerIds = await equipmentHandlerIds(this.prisma, bookingWithDetails.equipment);
 
-         for (const admin of labAdmins) {
+         for (const handlerId of handlerIds) {
             await this.notificationService.createNotification(
-               admin.user_id,
+               handlerId,
                {
                   text: `${userName} has cancelled their booking for ${bookingWithDetails.equipment.equipment_name} in ${bookingWithDetails.equipment.lab.lab_name}`,
                   code: 'booking_cancelled_by_user',
@@ -1009,6 +967,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
             equipment: {
                include: {
                   lab: true,
+                  pics: PIC_INCLUDE,
                },
             },
             result: true,
@@ -1027,7 +986,10 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
          },
       });
 
-      return bookings;
+      return bookings.map((b) => ({
+         ...b,
+         equipment: { ...b.equipment, pics: mapPics(b.equipment.pics) },
+      }));
    }
 
    // 8. Admin: view booking applications
@@ -1037,16 +999,6 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       const whereClause: any = {};
 
       if (user.role === 'LAB_ADMIN') {
-         const dbUser = await this.prisma.user.findUnique({
-            where: { user_id: user.user_id },
-            select: { email: true },
-         });
-         const userEmail = dbUser?.email;
-
-         if (!userEmail) {
-            return []; // Safe return if user has no email
-         }
-
          // Get all labs where this user is an active Lab Admin
          const labAdmins = await this.prisma.labAdmin.findMany({
             where: { user_id: user.user_id },
@@ -1058,10 +1010,10 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
             return []; // If they don't manage any lab, they see nothing
          }
 
-         // Must be assigned as a PIC on the equipment, AND the equipment must belong to a lab they manage
+         // Equipment in a lab they manage that they handle: they are a PIC, or it has no PIC
          whereClause.equipment = {
             lab_id: { in: managedLabIds },
-            pic_email: { contains: userEmail, mode: 'insensitive' },
+            ...handledBy(user.user_id),
          };
       }
 
@@ -1106,7 +1058,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       const booking = await this.prisma.booking.findUnique({
          where: { booking_id: bookingId },
          include: {
-            equipment: true,
+            equipment: { include: { pics: true } },
          },
       });
 
@@ -1114,38 +1066,8 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
          throw new NotFoundException({ code: 'booking_not_found' });
       }
 
-      if (user.role === 'LAB_ADMIN') {
-         const dbUser = await this.prisma.user.findUnique({
-            where: { user_id: user.user_id },
-            select: { email: true },
-         });
-         const userEmail = dbUser?.email;
-
-         if (!userEmail) {
-            throw new ForbiddenException({ code: 'forbidden' });
-         }
-
-         // 1. Double check if this Lab Admin is assigned to the equipment's lab
-         const isLabAdminOfLab = await this.prisma.labAdmin.findFirst({
-            where: {
-               user_id: user.user_id,
-               lab_id: booking.equipment.lab_id,
-            },
-         });
-
-         if (!isLabAdminOfLab) {
-            throw new ForbiddenException({ code: 'forbidden' });
-         }
-
-         // 2. Check if their email is in the assigned PIC list for this equipment
-         const emails = booking.equipment.pic_email
-            ? booking.equipment.pic_email.split(',').map((e) => e.trim().toLowerCase())
-            : [];
-
-         if (!emails.includes(userEmail.toLowerCase())) {
-            throw new ForbiddenException({ code: 'forbidden' });
-         }
-      }
+      // Super Admin, or an admin of the lab who handles this equipment
+      await assertHandlesEquipment(this.prisma, user, booking.equipment);
 
       if (booking.status !== BookingStatus.PENDING) {
          throw new BadRequestException({ code: 'booking_already_processed' });
@@ -1267,7 +1189,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       const booking = await this.prisma.booking.findUnique({
          where: { booking_id: bookingId },
          include: {
-            equipment: true,
+            equipment: { include: { pics: true } },
          },
       });
 
@@ -1275,38 +1197,8 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
          throw new NotFoundException({ code: 'booking_not_found' });
       }
 
-      if (user.role === 'LAB_ADMIN') {
-         const dbUser = await this.prisma.user.findUnique({
-            where: { user_id: user.user_id },
-            select: { email: true },
-         });
-         const userEmail = dbUser?.email;
-
-         if (!userEmail) {
-            throw new ForbiddenException({ code: 'forbidden' });
-         }
-
-         // 1. Double check if this Lab Admin is assigned to the equipment's lab
-         const isLabAdminOfLab = await this.prisma.labAdmin.findFirst({
-            where: {
-               user_id: user.user_id,
-               lab_id: booking.equipment.lab_id,
-            },
-         });
-
-         if (!isLabAdminOfLab) {
-            throw new ForbiddenException({ code: 'forbidden' });
-         }
-
-         // 2. Check if their email is in the assigned PIC list for this equipment
-         const emails = booking.equipment.pic_email
-            ? booking.equipment.pic_email.split(',').map((e) => e.trim().toLowerCase())
-            : [];
-
-         if (!emails.includes(userEmail.toLowerCase())) {
-            throw new ForbiddenException({ code: 'forbidden' });
-         }
-      }
+      // Super Admin, or an admin of the lab who handles this equipment
+      await assertHandlesEquipment(this.prisma, user, booking.equipment);
 
       // Clean up files if they exist
       this.storageService.deleteFiles(booking.payment_proof_url);
@@ -1527,10 +1419,10 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
          });
       }
 
+      // Viewing: the booking's owner, the Super Admin, or any admin of the equipment's lab
+      // (the Usage Logs tab opens bookings for every admin of the lab)
       const isOwner = booking.user_id === user.user_id;
-      const isAdmin = ['LAB_ADMIN', 'PTJ_ADMIN', 'SUPER_ADMIN'].includes(user.role);
-
-      if (!isOwner && !isAdmin) {
+      if (!isOwner && !(await canViewEquipmentBookings(this.prisma, user, booking.equipment))) {
          throw new ForbiddenException({
             code: 'forbidden',
             message: 'You are not authorized to view this booking.',

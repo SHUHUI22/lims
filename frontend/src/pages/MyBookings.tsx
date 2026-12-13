@@ -10,6 +10,7 @@ import {
 } from '../services/booking';
 import { getAvailableLabs, type LaboratorySummary } from '../services/manage.labs';
 import { formatDate } from '../utils/dateUtils';
+import { picNames } from '../services/equipment.management';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
 import {
    Eye,
@@ -146,10 +147,13 @@ export default function MyBookings() {
    };
 
    const handleContactPic = () => {
-      if (!selectedBooking?.equipment?.pic_email) return;
+      const pics = selectedBooking?.equipment?.pics ?? [];
+      if (!selectedBooking || pics.length === 0) return;
       const subject = encodeURIComponent(`Inquiry regarding booking for ${selectedBooking.equipment.equipment_name}`);
-      const body = encodeURIComponent(`Hi ${selectedBooking.equipment.pic_name || 'PIC'},\n\nI have an inquiry regarding my booking (ID: ${selectedBooking.booking_id}) scheduled on ${formatDate(selectedBooking.start_time)}.\n\nThank you.`);
-      window.location.href = `mailto:${selectedBooking.equipment.pic_email}?subject=${subject}&body=${body}`;
+      const body = encodeURIComponent(`Hi ${picNames(pics) || 'PIC'},\n\nI have an inquiry regarding my booking (ID: ${selectedBooking.booking_id}) scheduled on ${formatDate(selectedBooking.start_time)}.\n\nThank you.`);
+      // one email to every PIC of the equipment
+      const to = pics.map((pic) => pic.email).join(',');
+      window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
    };
 
    const handleModalCancel = async () => {
@@ -465,7 +469,7 @@ export default function MyBookings() {
             isOpen={!!selectedBooking}
             onClose={() => setSelectedBooking(null)}
          >
-            {selectedBooking?.equipment?.pic_email && (
+            {(selectedBooking?.equipment?.pics?.length ?? 0) > 0 && (
                <button
                   type="button"
                   onClick={handleContactPic}

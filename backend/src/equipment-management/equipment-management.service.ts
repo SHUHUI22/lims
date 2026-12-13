@@ -10,6 +10,7 @@ import { randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateEquipmentDto } from './dto/create-equipment.dto';
 import { StorageService } from '../storage/storage.service';
+import { mapPics, parsePicUserIds, PIC_INCLUDE } from './equipment-pics';
 
 type EquipmentListUser = {
    user_id: string;
@@ -31,7 +32,7 @@ export class EquipmentManagementService {
          equipment_name: equipment.equipment_name,
          tag_number: equipment.tag_number,
          category: equipment.category,
-         pic_name: equipment.pic_name,
+         pics: mapPics(equipment.pics),
          status: equipment.status,
          purchase_date: equipment.purchase_date,
          purchase_value: equipment.purchase_value,
@@ -117,6 +118,21 @@ export class EquipmentManagementService {
       return slots;
    }
 
+   // At least one PIC, and every PIC chosen on the form must be a lab admin of the equipment's lab
+   private async checkPicUserIds(labId: string, raw?: string) {
+      const ids = parsePicUserIds(raw);
+      if (ids.length === 0) {
+         throw new BadRequestException({ code: 'validation_failed', fields: ['pic_user_ids'] });
+      }
+      const admins = await this.prisma.labAdmin.count({
+         where: { lab_id: labId, user_id: { in: ids } },
+      });
+      if (admins !== ids.length) {
+         throw new BadRequestException({ code: 'invalid_pic' });
+      }
+      return ids;
+   }
+
    private async resolveLaboratory(user: EquipmentListUser, labLocation: string) {
       // CreateEquipmentDto has already trimmed lab_location and rejected an empty one
       const normalized = labLocation;
@@ -180,6 +196,7 @@ export class EquipmentManagementService {
                },
             },
             processing_slots: true,
+            pics: PIC_INCLUDE,
          },
          orderBy: {
             equipment_name: 'asc',
@@ -203,6 +220,7 @@ export class EquipmentManagementService {
                },
             },
             processing_slots: true,
+            pics: PIC_INCLUDE,
          },
       });
 
@@ -229,23 +247,7 @@ export class EquipmentManagementService {
 
       const imageUrl = image ? `/uploads/equipment/${image.filename}` : null;
 
-      let picEmail: string | null = null;
-      const picName = body.responsible_staff;
-      if (picName) {
-         const names = picName.split(',').map((n) => n.trim()).filter(Boolean);
-         const picEmails: string[] = [];
-         for (const name of names) {
-            const picUser = await this.prisma.user.findFirst({
-               where: { full_name: { equals: name, mode: 'insensitive' } },
-            });
-            if (picUser) {
-               picEmails.push(picUser.email);
-            }
-         }
-         if (picEmails.length > 0) {
-            picEmail = picEmails.join(', ');
-         }
-      }
+      const picUserIds = await this.checkPicUserIds(lab.lab_id, body.pic_user_ids);
 
       const equipment = await this.prisma.equipment.create({
          data: {
@@ -280,8 +282,7 @@ export class EquipmentManagementService {
             rate_per_sample_external: (body.charging_type === 'SAMPLE' && body.rate_sample_external)
                ? new Prisma.Decimal(body.rate_sample_external)
                : null,
-            pic_name: picName || null,
-            pic_email: picEmail,
+            pics: { create: picUserIds.map((user_id) => ({ user_id })) },
             image_url: imageUrl,
             qr_url: null,
             processing_slots: processingSlots ? { create: processingSlots } : undefined,
@@ -295,6 +296,7 @@ export class EquipmentManagementService {
                },
             },
             processing_slots: true,
+            pics: PIC_INCLUDE,
          },
       });
 
@@ -318,6 +320,7 @@ export class EquipmentManagementService {
                },
             },
             processing_slots: true,
+            pics: PIC_INCLUDE,
          },
       });
 
@@ -366,23 +369,7 @@ export class EquipmentManagementService {
            ? null
            : existingEquipment.image_url;
 
-      let picEmail: string | null = null;
-      const picName = body.responsible_staff;
-      if (picName) {
-         const names = picName.split(',').map((n) => n.trim()).filter(Boolean);
-         const picEmails: string[] = [];
-         for (const name of names) {
-            const picUser = await this.prisma.user.findFirst({
-               where: { full_name: { equals: name, mode: 'insensitive' } },
-            });
-            if (picUser) {
-               picEmails.push(picUser.email);
-            }
-         }
-         if (picEmails.length > 0) {
-            picEmail = picEmails.join(', ');
-         }
-      }
+      const picUserIds = await this.checkPicUserIds(lab.lab_id, body.pic_user_ids);
 
       // Delete existing processing slots first
       await this.prisma.equipmentProcessingSlot.deleteMany({
@@ -423,8 +410,7 @@ export class EquipmentManagementService {
             rate_per_sample_external: (body.charging_type === 'SAMPLE' && body.rate_sample_external)
                ? new Prisma.Decimal(body.rate_sample_external)
                : null,
-            pic_name: picName || null,
-            pic_email: picEmail,
+            pics: { deleteMany: {}, create: picUserIds.map((user_id) => ({ user_id })) },
             image_url: nextImageUrl,
             processing_slots: processingSlots ? { create: processingSlots } : undefined,
          },
@@ -437,6 +423,7 @@ export class EquipmentManagementService {
                },
             },
             processing_slots: true,
+            pics: PIC_INCLUDE,
          },
       });
 
@@ -497,6 +484,7 @@ export class EquipmentManagementService {
                },
             },
             processing_slots: true,
+            pics: PIC_INCLUDE,
          },
       });
 

@@ -1796,6 +1796,7 @@
       "invalid_file_type": "The file type is not allowed. Upload a PDF, image, Word or Excel file.",
       "too_many_requests": "Too many requests. Please wait a moment and try again.",
       "validation_failed": "Some required information is missing or invalid. Please check and try again.",
+      "invalid_pic": "Each person in charge must be a lab admin of the selected lab.",
       "invalid_processing_slots": "Each processing slot needs a start time, an end time and a capacity of at least 1.",
       "slot_capacity_exceeds_daily_max": "Total capacity of all processing slots cannot exceed the Max Samples / Day limit."
    },
