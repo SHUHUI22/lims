@@ -77,6 +77,8 @@
          "selection_label": "Pemilihan:",
          "new_selection_label": "Pemilihan Baharu:",
          "unavailable": "Tidak Tersedia",
+         "full": "Penuh",
+         "slot_samples_tooltip": "{{booked}} / {{capacity}} sampel ditempah ({{start}} – {{end}})",
          "select_slot_prompt": "Sila pilih slot daripada jadual kalendar",
          "today": "Hari Ini",
          "jump_to_current_week": "Lompat ke minggu semasa"

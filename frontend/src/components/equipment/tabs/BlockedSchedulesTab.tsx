@@ -26,7 +26,8 @@ import InlineError from '../../InlineError';
 import TablePagination from './shared/TablePagination';
 import ConfirmModal from '../../ConfirmModal';
 import { useModalDismiss } from '../../../hooks/useModalDismiss';
-import { getEquipmentAvailability } from '../../../services/booking';
+import { getEquipmentAvailability, type AvailabilityResponse } from '../../../services/booking';
+import { bookedSamplesInSlot, findProcessingSlot } from '../../../utils/sampleSlots';
 import { getApiErrorText, type ErrorText } from '../../../utils/apiMessage';
 import { useErrorPopup } from '../../../hooks/useErrorPopup';
 
@@ -114,7 +115,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
    const [editingRecord, setEditingRecord] = useState<BlockedSchedule | null>(null);
 
    const [calendarWeekStart, setCalendarWeekStart] = useState<Date>(getMondayOf(new Date()));
-   const [calendarAvailability, setCalendarAvailability] = useState<any>(null);
+   const [calendarAvailability, setCalendarAvailability] = useState<AvailabilityResponse | null>(null);
 
    const [selectedCalSlot, setSelectedCalSlot] = useState<{
       date: Date;
@@ -222,9 +223,41 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
          return 'EDITING';
       }
 
+      // Charged by sample: users book only inside processing slots, up to each slot's sample capacity
+      if (calendarAvailability.charging_type === 'SAMPLE') {
+         const slot = findProcessingSlot(calendarAvailability.slots, day, slotStart, slotEnd);
+         if (!slot) return 'UNAVAILABLE';
+         if (
+            bookedSamplesInSlot(calendarAvailability.bookings, day, slot.slot_id) >=
+            slot.max_sample_capacity
+         ) {
+            return 'FULL';
+         }
+      }
+
       if (slotEnd < new Date()) return 'PAST';
 
       return 'AVAILABLE';
+   };
+
+   // Hover text for a cell inside a processing slot: how many of its samples are booked
+   const getSampleTooltip = (day: Date, slotIdx: number): string | undefined => {
+      if (calendarAvailability?.charging_type !== 'SAMPLE' || !TIME_SLOTS[slotIdx + 1]) return undefined;
+      const cellStart = new Date(day);
+      const [sh, sm] = TIME_SLOTS[slotIdx].split(':');
+      cellStart.setHours(Number(sh), Number(sm), 0, 0);
+      const cellEnd = new Date(day);
+      const [eh, em] = TIME_SLOTS[slotIdx + 1].split(':');
+      cellEnd.setHours(Number(eh), Number(em), 0, 0);
+
+      const slot = findProcessingSlot(calendarAvailability.slots, day, cellStart, cellEnd);
+      if (!slot) return undefined;
+      return t('common.calendar.slot_samples_tooltip', {
+         booked: bookedSamplesInSlot(calendarAvailability.bookings, day, slot.slot_id),
+         capacity: slot.max_sample_capacity,
+         start: formatTimeWithAmPm(slot.start_time),
+         end: formatTimeWithAmPm(slot.end_time),
+      });
    };
 
    // Slot click handler
@@ -686,7 +719,6 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                                     </div>
 
                                     {calendarWeekDays.map((day, dIdx) => {
-                                       const isToday = new Date().toDateString() === day.toDateString();
                                        const status = getSlotStatus(day, slotIdx);
                                        const isSelected =
                                           selectedCalSlot &&
@@ -695,9 +727,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                                           slotIdx >= selectedCalSlot.startIndex &&
                                           slotIdx < selectedCalSlot.endIndex;
 
-                                       let cellBg = isToday
-                                          ? 'bg-primary/[0.03] hover:bg-field cursor-pointer'
-                                          : 'bg-white hover:bg-field cursor-pointer';
+                                       let cellBg = 'bg-white hover:bg-field cursor-pointer';
                                        let label = '';
 
                                        if (isSelected) {
@@ -716,6 +746,14 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                                           cellBg =
                                              'bg-light-orange/60 text-orange font-bold text-[11px] cursor-not-allowed border border-orange/20';
                                           label = t('common.calendar.booked', 'Booked');
+                                       } else if (status === 'FULL') {
+                                          cellBg =
+                                             'bg-light-orange/60 text-orange font-bold text-[11px] cursor-not-allowed border border-orange/20';
+                                          label = t('common.calendar.full');
+                                       } else if (status === 'UNAVAILABLE') {
+                                          cellBg =
+                                             'bg-slate-50 bg-[repeating-linear-gradient(45deg,_transparent,_transparent_5px,_rgba(148,163,184,0.14)_5px,_rgba(148,163,184,0.14)_10px)] text-slate-400 text-[11px] font-medium cursor-not-allowed';
+                                          label = t('common.calendar.unavailable');
                                        } else if (status === 'PAST') {
                                           cellBg = 'bg-slate-50 cursor-not-allowed';
                                        }
@@ -733,6 +771,7 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                                              onClick={() =>
                                                 handleCalendarSlotClick(day, slotIdx)
                                              }
+                                             title={getSampleTooltip(day, slotIdx)}
                                              className={`py-1.5 px-1 border-r border-light-gray last:border-0 h-full w-full flex items-center justify-center transition-all ${cellBg}`}
                                           >
                                              {label}
@@ -760,6 +799,12 @@ export default function BlockedSchedulesTab({ equipmentId }: BlockedSchedulesTab
                               : []),
                            { bg: 'border border-slate-200 bg-slate-50 bg-[repeating-linear-gradient(45deg,_transparent,_transparent_3px,_rgba(148,163,184,0.18)_3px,_rgba(148,163,184,0.18)_6px)]', key: 'blocked' },
                            { bg: 'border border-orange/30 bg-light-orange/60', key: 'booked' },
+                           ...(calendarAvailability?.charging_type === 'SAMPLE'
+                              ? [
+                                 { bg: 'border border-orange/30 bg-light-orange/60', key: 'full' },
+                                 { bg: 'border border-slate-200 bg-slate-50 bg-[repeating-linear-gradient(45deg,_transparent,_transparent_3px,_rgba(148,163,184,0.18)_3px,_rgba(148,163,184,0.18)_6px)]', key: 'unavailable' },
+                              ]
+                              : []),
                         ].map(({ bg, key }) => (
                            <div key={key} className="flex items-center gap-1">
                               <span className={`w-6 h-4 rounded ${bg} inline-block shrink-0`} />

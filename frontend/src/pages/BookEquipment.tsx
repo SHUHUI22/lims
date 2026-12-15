@@ -19,6 +19,7 @@ import { getAvailableLabs } from '../services/manage.labs';
 import { formatDate, formatWeekday } from '../utils/dateUtils';
 import { Search, MapPin, Calendar, Clock, ChevronLeft, ChevronRight, FileText, CircleAlert, ChevronDown, User, Microscope, DollarSign, TestTubeDiagonal, Timer, CreditCard, Receipt, CheckCircle2, Plus, Inbox } from 'lucide-react';
 import ImagePreviewModal from '../components/ImagePreviewModal';
+import { bookedSamplesInSlot, findProcessingSlot } from '../utils/sampleSlots';
 import { resolveAssetUrl } from '../services/auth.api';
 import { getUmStaffList, type UmStaff } from '../services/umDirectory';
 import { getProfile, type ProfileResponse } from '../services/profile.api';
@@ -445,17 +446,7 @@ export default function BookEquipment() {
       const [eh, em] = TIME_SLOTS[slotIdx + 1].split(':');
       slotEnd.setHours(Number(eh), Number(em), 0, 0);
 
-      return availability.slots.find((s: any) => {
-         const sStart = new Date(day);
-         const [ssh, ssm] = s.start_time.split(':');
-         sStart.setHours(Number(ssh), Number(ssm), 0, 0);
-
-         const sEnd = new Date(day);
-         const [seh, sem] = s.end_time.split(':');
-         sEnd.setHours(Number(seh), Number(sem), 0, 0);
-
-         return slotStart >= sStart && slotEnd <= sEnd;
-      });
+      return findProcessingSlot(availability.slots, day, slotStart, slotEnd);
    };
 
    const isOriginalBookingSlot = (day: Date, slotIdx: number) => {
@@ -511,15 +502,8 @@ export default function BookEquipment() {
             return 'UNAVAILABLE';
          }
 
-         const slotBookings = bookings.filter((b) => {
-            const pad = (n: number) => n.toString().padStart(2, '0');
-            const dayStr = `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
-            return b.date === dayStr && b.processing_slot_id === slot.slot_id;
-         });
-         const totalBooked = slotBookings.reduce((sum, b) => sum + (b.num_samples ?? 0), 0);
-         const remaining = slot.max_sample_capacity - totalBooked;
-
-         if (remaining <= 0) return 'BOOKED';
+         // the slot's sample capacity is used up, even where its time is still free
+         if (bookedSamplesInSlot(bookings, day, slot.slot_id) >= slot.max_sample_capacity) return 'FULL';
       } else {
          const bStart = bookings.find((b) => {
             const btStart = new Date(b.start_time);
@@ -1351,7 +1335,6 @@ export default function BookEquipment() {
                                        {formatTimeWithAmPm(slotLabel)}
                                     </div>
                                     {weekDays.map((day, dIdx) => {
-                                       const isToday = new Date().toDateString() === day.toDateString();
                                        const status = getSlotStatus(day, slotIdx);
                                        const isSelected = selectedSlot &&
                                           selectedSlot.date.toDateString() === day.toDateString() &&
@@ -1359,7 +1342,7 @@ export default function BookEquipment() {
                                           slotIdx < selectedSlot.endIndex;
                                        const isPrevSelected = isOriginalBookingSlot(day, slotIdx);
 
-                                       let cellBg = isToday ? 'bg-primary/[0.03] hover:bg-field cursor-pointer' : 'bg-white hover:bg-field cursor-pointer';
+                                       let cellBg = 'bg-white hover:bg-field cursor-pointer';
                                        let label = '';
                                        let showWarning = false;
 
@@ -1375,7 +1358,8 @@ export default function BookEquipment() {
                                              cellBg = 'bg-light-indigo text-indigo font-bold cursor-pointer hover:bg-light-indigo/80';
                                              label = t('common.calendar.previous_selected');
                                           }
-                                       } else if (status === 'UNAVAILABLE' || status === 'BOOKED' || status === 'PENDING' || status === 'BLOCKED') {
+                                       } else if (status === 'UNAVAILABLE' || status === 'BOOKED' || status === 'PENDING' || status === 'BLOCKED' || status === 'FULL') {
+                                          // users only need to know they cannot book here; the reason is shown to admins
                                           cellBg = 'bg-slate-50 bg-[repeating-linear-gradient(45deg,_transparent,_transparent_5px,_rgba(148,163,184,0.14)_5px,_rgba(148,163,184,0.14)_10px)] text-slate-400 text-[11px] font-medium cursor-not-allowed';
                                           label = t('common.calendar.unavailable');
                                        } else if (status === 'PAST') {

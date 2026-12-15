@@ -77,6 +77,8 @@
          "selection_label": "Selection:",
          "new_selection_label": "New Selection:",
          "unavailable": "Unavailable",
+         "full": "Full",
+         "slot_samples_tooltip": "{{booked}} / {{capacity}} samples booked ({{start}} – {{end}})",
          "select_slot_prompt": "Please select slot from calendar grid",
          "today": "Today",
          "jump_to_current_week": "Jump to current week"
