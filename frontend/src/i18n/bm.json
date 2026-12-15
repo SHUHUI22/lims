@@ -1797,6 +1797,7 @@
       "too_many_requests": "Terlalu banyak permintaan. Sila tunggu sebentar dan cuba lagi.",
       "validation_failed": "Sebahagian maklumat yang diperlukan tiada atau tidak sah. Sila semak dan cuba lagi.",
       "invalid_pic": "Setiap pegawai bertanggungjawab mestilah pentadbir makmal bagi makmal yang dipilih.",
+      "sso_not_configured": "Log masuk UM belum disediakan pada pelayan ini. Sila gunakan cara log masuk lain.",
       "invalid_processing_slots": "Setiap slot pemprosesan memerlukan masa mula, masa tamat dan kapasiti sekurang-kurangnya 1.",
       "slot_capacity_exceeds_daily_max": "Jumlah kapasiti semua slot pemprosesan tidak boleh melebihi had Maksimum Sampel / Hari."
    },

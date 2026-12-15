@@ -4,6 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { join } from 'path';
 import { AppModule } from './app.module';
+import { getFrontendUrls } from './common/config/app-urls';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { createValidationPipe } from './common/validation/validation.pipe';
 
@@ -24,12 +25,8 @@ async function bootstrap() {
       },
    });
 
-   const frontendUrls = process.env.FRONTEND_URL
-      ? process.env.FRONTEND_URL.split(',').map(url => url.trim())
-      : 'http://localhost:5173';
-
    app.enableCors({
-      origin: frontendUrls,
+      origin: getFrontendUrls(),
       credentials: true,
    });
 

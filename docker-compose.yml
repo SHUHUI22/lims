@@ -1,0 +1,49 @@
+# LIMS: database + backend + frontend. Settings come from .env next to this file (see .env.example).
+#   start / apply .env changes:  docker compose up -d
+#   after a code update:         docker compose up -d --build
+# Never use "docker compose down -v": -v deletes the database and uploaded files.
+name: lims
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-lims}
+      POSTGRES_USER: ${POSTGRES_USER:-lims}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      # PostgreSQL 18 keeps its data under /var/lib/postgresql
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lims}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-lims}
+      NODE_ENV: production
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      # uploaded results, images, QR codes and proofs survive rebuilds
+      - uploads:/app/uploads
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      # the only port users reach; the backend and database stay inside Docker
+      - '${APP_PORT:-80}:80'
+
+volumes:
+  db-data:
+  uploads:

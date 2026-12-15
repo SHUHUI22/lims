@@ -1,4 +1,16 @@
-import { Body, Controller, Get, Post, Req, Res, UseGuards, Injectable } from '@nestjs/common';
+import {
+   Body,
+   Controller,
+   Get,
+   Post,
+   Req,
+   Res,
+   UseGuards,
+   Injectable,
+   ExecutionContext,
+} from '@nestjs/common';
+import type { Response } from 'express';
+import { getFrontendUrl, isGoogleLoginConfigured } from '../common/config/app-urls';
 import { AuthService } from './auth.service';
 import { isUatMode } from './uat-mode';
 import { RegisterDto } from './dto/register.dto';
@@ -12,6 +24,16 @@ import {
 
 @Injectable()
 export class GoogleAuthGuard extends AuthGuard('google') {
+   // UM login is not set up on this server: back to the login page with a message
+   canActivate(context: ExecutionContext) {
+      if (!isGoogleLoginConfigured()) {
+         const res = context.switchToHttp().getResponse<Response>();
+         res.redirect(`${getFrontendUrl()}/login?error=sso_not_configured`);
+         return false;
+      }
+      return super.canActivate(context);
+   }
+
    getAuthenticateOptions() {
       // always show Google's account picker, so a shared computer does not log in the last user
       return { prompt: 'select_account' };
