@@ -8,6 +8,7 @@ import {
 import * as QRCode from 'qrcode';
 import { randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
+import { getFrontendUrl } from '../common/config/app-urls';
 import { CreateEquipmentDto } from './dto/create-equipment.dto';
 import { StorageService } from '../storage/storage.service';
 import { mapPics, parsePicUserIds, PIC_INCLUDE } from './equipment-pics';
@@ -63,9 +64,7 @@ export class EquipmentManagementService {
    // Helper method to create QR code file for an equipment
    private async createQrCodeFile(equipmentId: string, qrToken: string) {
       const fileName = `${equipmentId}.png`;
-      const rawUrls = process.env.FRONTEND_URL || 'http://localhost:5173';
-      const frontendUrl = rawUrls.split(',')[0].trim();
-      const qrContent = `${frontendUrl}/scan-check-in/${equipmentId}?token=${qrToken}`;
+      const qrContent = `${getFrontendUrl()}/scan-check-in/${equipmentId}?token=${qrToken}`;
       const buffer = await QRCode.toBuffer(qrContent, {
          width: 320,
          margin: 1,

@@ -5,6 +5,7 @@ import {
    ForbiddenException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { getFrontendUrl } from '../common/config/app-urls';
 import { RegisterDto } from './dto/register.dto';
 import * as bcrypt from 'bcrypt';
 import { createHash } from 'crypto';
@@ -184,10 +185,7 @@ export class AuthService {
          }
       );
 
-      const defaultFrontendUrl = (process.env.FRONTEND_URL || 'http://localhost:5173')
-         .split(',')[0]
-         .trim();
-      const resetUrl = `${defaultFrontendUrl}/reset-password/${resetToken}`;
+      const resetUrl = `${getFrontendUrl()}/reset-password/${resetToken}`;
 
       // 4. Send email
       await this.mailerService.sendMail({
@@ -304,29 +302,8 @@ export class AuthService {
 
    // SSO login for UM user
    async googleLogin(req: any, res: any) {
-      const rawUrls = process.env.FRONTEND_URL || 'http://localhost:5173';
-      const allowedOrigins = rawUrls.split(',').map((url) => url.trim());
-      const host = req.headers?.host || '';
-      let frontendUrl = allowedOrigins[0];
-
-      if (host) {
-         const hostname = host.split(':')[0];
-         const isIP = /^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$/.test(hostname);
-         if (hostname === 'localhost' || hostname === '127.0.0.1') {
-            frontendUrl = 'http://localhost:5173';
-         } else if (isIP) {
-            frontendUrl = `http://${hostname}:5173`;
-         } else {
-            const matched = allowedOrigins.find((o) => {
-               try {
-                  return new URL(o).hostname.includes(hostname);
-               } catch {
-                  return false;
-               }
-            });
-            if (matched) frontendUrl = matched;
-         }
-      }
+      // Back to the frontend's own address (FRONTEND_URL), never one taken from the request
+      const frontendUrl = getFrontendUrl();
 
       if (!req.user) {
          return res.redirect(`${frontendUrl}/login?error=sso_login_failed`);
