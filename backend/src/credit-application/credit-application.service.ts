@@ -4,7 +4,7 @@ import {
    NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { NotificationService } from '../notification/notification.service';
+import { NotificationService, type InAppMessage } from '../notification/notification.service';
 import { MockUmService } from '../mock-um/mock-um.service';
 import { CreateCreditApplicationDto } from './dto/create-credit-application.dto';
 import { ReviewCreditApplicationDto, ReviewDecision } from './dto/review-credit-application.dto';
@@ -17,6 +17,28 @@ export class CreditApplicationService {
       private readonly notificationService: NotificationService,
       private readonly mockUmService: MockUmService,
    ) {}
+
+   // In-app notification and email to every active Super Admin, e.g. when a setup gap blocks a submission.
+   // Sending runs in the background: a failed email must not change the applicant's answer.
+   private async notifySuperAdmins(
+      inAppMessage: InAppMessage,
+      emailSubject: string,
+      emailContent: string,
+      footerText: string,
+   ) {
+      const superAdmins = await this.prisma.user.findMany({
+         where: { role: { role_name: 'SUPER_ADMIN' }, is_active: true },
+         select: { user_id: true },
+      });
+
+      for (const admin of superAdmins) {
+         this.notificationService
+            .createCreditNotification(admin.user_id, inAppMessage, emailSubject, emailContent, footerText)
+            .catch((err) => {
+               console.error(`Failed to notify Super Admin ${admin.user_id} (${inAppMessage.code}):`, err);
+            });
+      }
+   }
 
    async apply(userId: string, dto: CreateCreditApplicationDto) {
       // 1. Fetch applicant user with role and internal_user info
@@ -80,22 +102,39 @@ export class CreditApplicationService {
          });
       }
 
-      // 4. Validate application limit for validity period
-      if (activePeriod) {
-         const existingCount = await this.prisma.creditApplication.count({
-            where: {
-               user_id: userId,
-               academic_period_id: activePeriod.period_id,
-               status: { not: 'REJECTED' },
+      // No active period: the application limit and the credit's expiry both depend on one,
+      // so block the submission and tell the Super Admin to set one up
+      if (!activePeriod) {
+         await this.notifySuperAdmins(
+            {
+               text: 'No active academic period is set. A credit application was blocked.',
+               code: 'credit_no_active_period_blocked',
             },
+            'LIMS Notification: No Active Academic Period',
+            'No active academic period is set. A credit application was blocked. Please set up and activate an academic period in Credit Configuration.',
+            'You can log in to the LIMS portal to manage academic periods.',
+         );
+         throw new BadRequestException({
+            code: 'no_active_academic_period',
+            message:
+               'Your application cannot be submitted because no active academic period is set. Please contact the administrator or try again later.',
          });
+      }
 
-         if (existingCount >= creditRule.max_application) {
-            throw new BadRequestException({
-               code: 'max_applications_reached',
-               message: `You have reached the maximum allowed applications (${creditRule.max_application}) for the active period.`,
-            });
-         }
+      // 4. Validate application limit for validity period
+      const existingCount = await this.prisma.creditApplication.count({
+         where: {
+            user_id: userId,
+            academic_period_id: activePeriod.period_id,
+            status: { not: 'REJECTED' },
+         },
+      });
+
+      if (existingCount >= creditRule.max_application) {
+         throw new BadRequestException({
+            code: 'max_applications_reached',
+            message: `You have reached the maximum allowed applications (${creditRule.max_application}) for the active period.`,
+         });
       }
 
       // 4a. Check if applicant already has a pending application
@@ -285,32 +324,16 @@ export class CreditApplicationService {
          const emailContent = `${facultyDisplay} is missing a required approver for the ${workflowLabel} workflow. A submission attempt was blocked. Please review and complete the approver configuration for the affected stage(s).`;
          const footerText = 'You can log in to the LIMS portal to view more details and manage approval configuration.';
 
-         // Find Super Admin users to notify
-         const superAdmins = await this.prisma.user.findMany({
-            where: {
-               role: { role_name: 'SUPER_ADMIN' },
-               is_active: true,
+         await this.notifySuperAdmins(
+            {
+               text: inAppMessage,
+               code: 'credit_missing_approver_blocked',
+               params: { faculty: facultyDisplay, workflow: workflowCode.toLowerCase() },
             },
-            select: { user_id: true, email: true, full_name: true },
-         });
-
-         for (const admin of superAdmins) {
-            this.notificationService
-               .createCreditNotification(
-                  admin.user_id,
-                  {
-                     text: inAppMessage,
-                     code: 'credit_missing_approver_blocked',
-                     params: { faculty: facultyDisplay, workflow: workflowCode.toLowerCase() },
-                  },
-                  emailSubject,
-                  emailContent,
-                  footerText
-               )
-               .catch((err) => {
-                  console.error(`Failed to notify Super Admin ${admin.user_id} of missing approver:`, err);
-               });
-         }
+            emailSubject,
+            emailContent,
+            footerText,
+         );
 
          throw new BadRequestException({
             code: 'missing_approver_configuration',
@@ -325,7 +348,7 @@ export class CreditApplicationService {
             data: {
                user_id: userId,
                credit_rule_id: creditRule.config_id,
-               academic_period_id: activePeriod?.period_id || null,
+               academic_period_id: activePeriod.period_id,
                project_title: dto.project_title,
                requested_amount: new Prisma.Decimal(dto.requested_amount),
                rule_limit_at_submission: creditRule.max_credit_limit,

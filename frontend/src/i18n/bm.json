@@ -1707,6 +1707,7 @@
       "max_samples_exceeded": "Sampel melebihi had maksimum kapasiti slot.",
       "max_samples_per_day_exceeded": "Maksimum sampel setiap hari telah melebihi had bagi peralatan ini.",
       "missing_approver_configuration": "Permohonan anda tidak dapat dihantar kerana satu atau lebih pelulus yang diperlukan untuk fakulti anda belum dikonfigurasikan. Sila hubungi pentadbir atau cuba lagi kemudian.",
+      "no_active_academic_period": "Permohonan anda tidak dapat dihantar kerana tiada tempoh akademik aktif ditetapkan. Sila hubungi pentadbir atau cuba lagi kemudian.",
       "no_active_booking": "Anda tidak mempunyai tempahan yang diluluskan untuk peralatan ini dalam slot masa ini.",
       "no_credit_rule": "Tiada peraturan polisi kredit dikonfigurasikan untuk kategori pengguna anda.",
       "no_equipment_found": "Tiada peralatan ditemui.",
@@ -1860,6 +1861,7 @@
       "credit_stage_approved": "Permohonan kredit anda (ID: {{appId}}) telah diluluskan di Peringkat {{stage}} oleh {{approver}} dan dimajukan ke Peringkat {{nextStage}}.",
       "credit_fully_approved": "Tahniah! Permohonan kredit anda (ID: {{appId}}) telah diluluskan sepenuhnya sebanyak RM {{amount}}. Baki akaun anda telah ditambah nilai.",
       "credit_missing_approver_pending": "{{faculty}} tidak mempunyai pelulus yang diperlukan dalam {{workflow}} untuk meneruskan permohonan kredit yang belum selesai.",
-      "credit_missing_approver_blocked": "{{faculty}} tidak mempunyai pelulus yang diperlukan dalam {{workflow}}. Satu cubaan penghantaran telah disekat."
+      "credit_missing_approver_blocked": "{{faculty}} tidak mempunyai pelulus yang diperlukan dalam {{workflow}}. Satu cubaan penghantaran telah disekat.",
+      "credit_no_active_period_blocked": "Tiada tempoh akademik aktif ditetapkan. Satu permohonan kredit telah disekat."
    }
 }

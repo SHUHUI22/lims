@@ -441,14 +441,10 @@ export default function CreditOverview() {
       }
    };
 
-   // Calculate Last Updated from approved applications
-   const latestUpdatedDate = applications.reduce<string | null>((latest, app) => {
-      const dateVal = app.finalized_at || app.dateTime || app.submitted_at;
-      if (!dateVal) return latest;
-      if (!latest || new Date(dateVal) > new Date(latest)) {
-         return dateVal;
-      }
-      return latest;
+   // Last Updated: the latest change to the credit itself (top-up, usage, expiry), not a submitted application
+   const latestUpdatedDate = transactions.reduce<string | null>((latest, tx) => {
+      if (!tx.dateTime) return latest;
+      return !latest || new Date(tx.dateTime) > new Date(latest) ? tx.dateTime : latest;
    }, null);
 
    // Donut geometry helper
