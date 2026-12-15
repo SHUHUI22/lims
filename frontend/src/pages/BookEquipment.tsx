@@ -17,7 +17,7 @@ import {
 import type { EquipmentPic } from '../services/equipment.management';
 import { getAvailableLabs } from '../services/manage.labs';
 import { formatDate, formatWeekday } from '../utils/dateUtils';
-import { Search, MapPin, Calendar, Clock, ChevronLeft, ChevronRight, FileText, CircleAlert, ChevronDown, User, Microscope, DollarSign, TestTubeDiagonal, Timer, CreditCard, Receipt, CheckCircle2, Plus } from 'lucide-react';
+import { Search, MapPin, Calendar, Clock, ChevronLeft, ChevronRight, FileText, CircleAlert, ChevronDown, User, Microscope, DollarSign, TestTubeDiagonal, Timer, CreditCard, Receipt, CheckCircle2, Plus, Inbox } from 'lucide-react';
 import ImagePreviewModal from '../components/ImagePreviewModal';
 import { resolveAssetUrl } from '../services/auth.api';
 import { getUmStaffList, type UmStaff } from '../services/umDirectory';
@@ -887,8 +887,19 @@ export default function BookEquipment() {
             {loadError ? (
                <LoadError message={loadError} onRetry={loadEquipmentsAndCredits} />
             ) : filteredEquipments.length === 0 ? (
-               <div className="flex h-64 flex-col items-center justify-center rounded-2xl bg-white shadow-sm text-secondary border border-light-gray">
-                  <p className="text-lg">{t('equipment.common.no_equipment_found')}</p>
+               <div className="rounded-2xl bg-white border border-light-gray shadow-sm flex flex-col items-center justify-center text-secondary p-8 text-center min-h-[360px]">
+                  <Inbox size={48} className="mb-2 opacity-40 text-primary" />
+                  {/* no equipment at all, or none left after search / lab filter */}
+                  <p className="text-lg font-bold text-secondary">
+                     {equipments.length === 0
+                        ? t('booking.book.no_equipment_title')
+                        : t('booking.book.no_equipment_match')}
+                  </p>
+                  <p className="text-sm font-medium text-secondary mt-1">
+                     {equipments.length === 0
+                        ? t('booking.book.no_equipment_desc')
+                        : t('common.try_clearing_filters')}
+                  </p>
                </div>
             ) : (
                <div className="thin-scrollbar flex-1 overflow-y-auto min-h-0 pr-1 py-1">
