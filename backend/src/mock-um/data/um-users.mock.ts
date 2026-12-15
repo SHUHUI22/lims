@@ -59,7 +59,7 @@ const RESEARCH_DEVELOPMENT = 'Department of Research Development';
 
 const GROUP_SCIENCE = 'Science – Physics';
 const GROUP_PHARMACY = 'Pharmacy – Pharmaceutical Chemistry';
-const GROUP_ADMIN = 'System Administrators';
+const GROUP_ADMIN = 'Administrators';
 
 /**
  * The test users: just enough people to walk every approval workflow once.
@@ -73,7 +73,7 @@ const GROUP_ADMIN = 'System Administrators';
  * Groups:
  *   Science – Physics     the full chain for all three workflows
  *   Pharmacy – Pharm Chem a second faculty, to check one faculty's approvers cannot see another's applications
- *   System Administrators the Super Admin (RFAC) and two Lab Admins, one per lab
+ *   Administrators        the Super Admin (RFAC) and two Lab Admins, one per lab
  *
  * Each Lab Admin must manage a lab in their own profile faculty, or the STAR rule that an auditor
  * comes from outside the lab's faculty stops working: Lab Admin 1 (DVC Research) runs a lab created
@@ -260,13 +260,13 @@ export const MOCK_UM_PERSONAS: MockUmPersona[] = [
    },
 
    // ========================================================
-   // 3. SYSTEM ADMINISTRATORS (emails come from ADMIN_*_EMAIL in .env; profiles match prisma/seed.ts)
+   // 3. ADMINISTRATORS (emails come from ADMIN_*_EMAIL in .env; profiles match prisma/seed.ts)
    // ========================================================
    {
       persona_id: 'super-admin',
       category: 'ADMIN',
       test_group: GROUP_ADMIN,
-      test_role: 'Super Admin (RFAC) · stage 3, system setup',
+      test_role: 'Super Admin',
       matric_or_staff_id: 'SUPER001',
       full_name: 'LIMS Super Admin',
       email: adminConfig.superAdminEmail,
@@ -279,7 +279,7 @@ export const MOCK_UM_PERSONAS: MockUmPersona[] = [
       persona_id: 'lab-admin',
       category: 'ADMIN',
       test_group: GROUP_ADMIN,
-      test_role: 'Lab Admin 1 · manages a central (DVC) lab',
+      test_role: 'Lab Admin',
       matric_or_staff_id: 'LAB001',
       full_name: 'LIMS Lab Admin 1',
       email: adminConfig.labAdminEmail,
@@ -292,7 +292,7 @@ export const MOCK_UM_PERSONAS: MockUmPersona[] = [
       persona_id: 'lab-admin-2',
       category: 'ADMIN',
       test_group: GROUP_ADMIN,
-      test_role: 'Lab Admin 2 · manages a Science lab',
+      test_role: 'Lab Admin',
       matric_or_staff_id: 'LAB002',
       full_name: 'LIMS Lab Admin 2',
       email: adminConfig.labAdmin2Email,
