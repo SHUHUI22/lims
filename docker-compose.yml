@@ -28,6 +28,9 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-lims}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-lims}
       NODE_ENV: production
+      # Malaysia time: processing slots, booking dates and end-of-day expiry are local clock times.
+      # Servers usually run on UTC, which would read a 10:00 booking as 02:00.
+      TZ: Asia/Kuala_Lumpur
     depends_on:
       db:
         condition: service_healthy
