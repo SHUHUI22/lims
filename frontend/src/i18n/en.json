@@ -1707,6 +1707,7 @@
       "max_samples_exceeded": "Samples exceeds slot maximum capacity.",
       "max_samples_per_day_exceeded": "Maximum samples per day exceeded for this equipment.",
       "missing_approver_configuration": "Your application cannot be submitted because one or more required approvers for your faculty are not configured. Please contact the administrator or try again later.",
+      "no_active_academic_period": "Your application cannot be submitted because no active academic period is set. Please contact the administrator or try again later.",
       "no_active_booking": "You do not have an approved booking for this equipment during this time slot.",
       "no_credit_rule": "No credit policy rule is configured for your user category.",
       "no_equipment_found": "No equipment found.",
@@ -1860,6 +1861,7 @@
       "credit_stage_approved": "Your credit application (ID: {{appId}}) has been approved at Stage {{stage}} by {{approver}} and advanced to Stage {{nextStage}}.",
       "credit_fully_approved": "Congratulations! Your credit application (ID: {{appId}}) has been fully approved for RM {{amount}}. Your account balance has been topped up.",
       "credit_missing_approver_pending": "{{faculty}} is missing a required approver for the {{workflow}} to proceed with pending credit applications.",
-      "credit_missing_approver_blocked": "{{faculty}} is missing a required approver for the {{workflow}}. A submission attempt was blocked."
+      "credit_missing_approver_blocked": "{{faculty}} is missing a required approver for the {{workflow}}. A submission attempt was blocked.",
+      "credit_no_active_period_blocked": "No active academic period is set. A credit application was blocked."
    }
 }

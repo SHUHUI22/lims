@@ -396,6 +396,42 @@ describe('CreditApplicationService - Automatic Credit Control Module (UT-04-011 
     expect(mPrisma.creditApplication.create).not.toHaveBeenCalled();
   });
 
+  it('UT-04-015b: Block a credit application and notify the Super Admin when no academic period is active', async () => {
+    mPrisma.user.findUnique.mockResolvedValue({
+      user_id: 'student-no-period',
+      role: { role_name: 'UG_STUDENT' },
+      internal_user: { faculty: { faculty_name: 'Faculty of Science' } },
+    });
+    mPrisma.creditRule.findFirst.mockResolvedValue({
+      config_id: 'rule-ug',
+      max_credit_limit: new Prisma.Decimal(1000),
+      validity_type: CreditValidityType.SEMESTER,
+      max_application: 2,
+    });
+    mPrisma.academicPeriod.findFirst.mockResolvedValue(null);
+    mPrisma.user.findMany.mockResolvedValue([{ user_id: 'super-admin-1' }]);
+
+    await expect(
+      creditApplicationService.apply('student-no-period', {
+        project_title: 'Spectroscopy Study',
+        supervisor_name: 'Prof. Dr. Tan',
+        supervisor_email: 'tan@um.edu.my',
+        requested_amount: 500,
+        justification: 'No period configured yet',
+      }),
+    ).rejects.toMatchObject({
+      response: { code: 'no_active_academic_period' },
+    });
+    expect(mPrisma.creditApplication.create).not.toHaveBeenCalled();
+    expect(mNotification.createCreditNotification).toHaveBeenCalledWith(
+      'super-admin-1',
+      expect.objectContaining({ code: 'credit_no_active_period_blocked' }),
+      expect.any(String),
+      expect.any(String),
+      expect.any(String),
+    );
+  });
+
   // =========================================================================
   // UT-04-016: Move a credit application to the next approval stage after approval
   // =========================================================================
