@@ -30,6 +30,7 @@ import {
 } from '../services/credit-application.api';
 import TablePagination from '../components/equipment/tabs/shared/TablePagination';
 import { getApiErrorText, type ErrorText } from '../utils/apiMessage';
+import { positionTitle } from '../utils/positionTitle';
 import LoadError from '../components/LoadError';
 import LoadingState from '../components/LoadingState';
 import { useErrorPopup } from '../hooks/useErrorPopup';
@@ -336,7 +337,8 @@ export default function CreditApplicationsManagement() {
       stageOrder: number,
       rawName?: string | null,
       appContext?: any,
-      stageStatus?: string
+      stageStatus?: string,
+      positionCode?: string | null
    ): string => {
       if (stageStatus === 'SKIPPED') {
          return rawName || '-';
@@ -356,64 +358,20 @@ export default function CreditApplicationsManagement() {
             appContext?.user?.role ||
             appContext?.credit_rule?.user_category ||
             '';
-         const isStaff = String(applicantRole).toUpperCase() === 'STAFF';
+         const isStudent = String(applicantRole).toUpperCase().includes('STUDENT');
+         const name = rawName.replace(/\s*\(SV\s*-[^)]+\)/i, '').trim();
 
-         const name = rawName;
-         const cleaned = name.replace(/\s*\(SV\s*-[^)]+\)/i, '').trim();
-         const lower = cleaned.toLowerCase();
-
-         if (
-            lower.includes('(supervisor)') ||
-            lower.includes('(head of department)') ||
-            lower.includes('(dean)') ||
-            lower.includes('(deputy dean)')
-         ) {
-            return cleaned;
-         }
-
-         if (lower.includes('hod') || lower.includes('head of department')) {
-            return `${cleaned} (Head of Department)`;
-         }
-
-         if (isStaff) {
-            return `${cleaned} (Head of Department)`;
-         }
-
-         return `${cleaned} (Supervisor)`;
+         // A student's Stage 1 is always their supervisor; anyone else's is the configured approver
+         if (isStudent) return `${name} (${t('common.supervisor', 'Supervisor')})`;
+         return positionCode ? `${name} (${positionTitle(t, positionCode)})` : name;
       }
 
       if (stageOrder === 2) {
          if (!rawName || rawName === 'Not assigned') {
             return t('credit.overview.not_assigned');
          }
-         const name = rawName;
-         const lower = name.toLowerCase();
-         if (
-            lower.includes('(deputy dean)') ||
-            lower.includes('(dean)') ||
-            lower.includes('(director)') ||
-            lower.includes('(head of department)') ||
-            lower.includes('(executive director)')
-         ) {
-            return name;
-         }
-
-         if (lower.includes('deputy dean')) {
-            return `${name} (Deputy Dean)`;
-         }
-         if (lower.includes('executive director')) {
-            return `${name} (Executive Director)`;
-         }
-         if (lower.includes('director')) {
-            return `${name} (Director)`;
-         }
-         if (lower.includes('dean')) {
-            return `${name} (Dean)`;
-         }
-         if (lower.includes('hod') || lower.includes('head of department')) {
-            return `${name} (Head of Department)`;
-         }
-         return `${name} (Dean)`;
+         // The position the approver is configured with in Credit Configuration
+         return positionCode ? `${rawName} (${positionTitle(t, positionCode)})` : rawName;
       }
 
       return rawName || 'Not assigned';
@@ -900,7 +858,8 @@ export default function CreditApplicationsManagement() {
                               stage.stage_order,
                               stage.approver_name || stage.assigned_approver?.full_name,
                               currentActiveApp,
-                              stage.status
+                              stage.status,
+                              stage.approver_position_code
                            );
 
                            return (

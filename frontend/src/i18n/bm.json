@@ -201,6 +201,16 @@
          "credit_application_id": "ID Permohonan Kredit",
          "requested_amount_rm": "Jumlah Dimohon (RM)"
       },
+      "positions": {
+         "dean": "Dekan",
+         "deputy_dean_ug": "Timbalan Dekan (Prasiswazah)",
+         "deputy_dean_pg": "Timbalan Dekan (Pascasiswazah)",
+         "deputy_dean_research": "Timbalan Dekan (Penyelidikan & Pembangunan)",
+         "hod": "Ketua Jabatan",
+         "director": "Pengarah",
+         "executive_director": "Pengarah Eksekutif",
+         "staff": "Staf"
+      },
       "overview": {
          "all_types": "Semua Jenis",
          "amount": "Jumlah",
@@ -223,14 +233,9 @@
          "credit_eligibility_note": "Nota: Pihak universiti berhak mengehadkan atau menolak permohonan kredit anda.",
          "credit_transactions": "Transaksi Kredit",
          "criteria_not_met": "Kriteria permohonan tidak dipenuhi.",
-         "dean": "Dekan",
          "deduction": "Penolakan",
-         "deputy_dean": "Timbalan Dekan",
-         "director": "Pengarah",
-         "executive_director": "Pengarah Eksekutif",
          "filter_by_type": "Tapis mengikut jenis",
          "filter_my_faculty": "Tapis ke fakulti saya sahaja",
-         "head_of_department": "Ketua Jabatan",
          "justification_placeholder": "Sila berikan butiran dan tujuan permohonan kredit ini...",
          "last_updated": "Kemaskini Terakhir",
          "lifetime_grants_wording": "{{limit}} sepanjang tempoh pengajian anda",

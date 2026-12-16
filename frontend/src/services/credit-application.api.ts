@@ -16,6 +16,8 @@ export interface StageReview {
       email: string;
    } | null;
    approver_name?: string | null;
+   /** The assigned approver's configured position, e.g. DEPUTY_DEAN_UG */
+   approver_position_code?: string | null;
 }
 
 export interface CreditApplication {

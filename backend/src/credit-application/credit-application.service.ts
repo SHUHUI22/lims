@@ -625,6 +625,7 @@ export class CreditApplicationService {
                         user_id: true,
                         full_name: true,
                         email: true,
+                        stage_approvers: { select: { stage_id: true, approver_position_code: true } },
                      },
                   },
                },
@@ -699,6 +700,7 @@ export class CreditApplicationService {
                               user_id: true,
                               full_name: true,
                               email: true,
+                              stage_approvers: { select: { stage_id: true, approver_position_code: true } },
                            },
                         },
                      },
@@ -763,6 +765,7 @@ export class CreditApplicationService {
                               user_id: true,
                               full_name: true,
                               email: true,
+                              stage_approvers: { select: { stage_id: true, approver_position_code: true } },
                            },
                         },
                      },
@@ -1414,6 +1417,7 @@ export class CreditApplicationService {
                         user_id: true,
                         full_name: true,
                         email: true,
+                        stage_approvers: { select: { stage_id: true, approver_position_code: true } },
                      },
                   },
                },
@@ -1446,20 +1450,37 @@ export class CreditApplicationService {
          academic_period_id: app.academic_period_id,
          academic_period: app.academic_period,
          credit_rule: app.credit_rule,
-         stageReviews: (app.stage_reviews || []).map((r: any) => ({
-            review_id: r.review_id,
-            stage_order: r.stage_order,
-            status: r.status,
-            remarks: r.remarks,
-            decided_at: r.decided_at,
-            decidedAt: r.decided_at,
-            assigned_approver: r.assigned_approver,
-            approver_name:
-               r.stage_order === 3
-                  ? 'Research Facility Centre (RFaC)'
-                  : r.assigned_approver?.full_name || null,
-         })),
+         stageReviews: (app.stage_reviews || []).map((r: any) => {
+            const { stage_approvers, ...assignedApprover } = r.assigned_approver ?? {};
+            return {
+               review_id: r.review_id,
+               stage_order: r.stage_order,
+               status: r.status,
+               remarks: r.remarks,
+               decided_at: r.decided_at,
+               decidedAt: r.decided_at,
+               assigned_approver: r.assigned_approver ? assignedApprover : null,
+               approver_name:
+                  r.stage_order === 3
+                     ? 'Research Facility Centre (RFaC)'
+                     : r.assigned_approver?.full_name || null,
+               approver_position_code: this.stageApproverPositionCode(r.stage_id, stage_approvers),
+            };
+         }),
       };
+   }
+
+   /**
+    * The position (e.g. DEPUTY_DEAN_UG) the assigned approver is configured with: for this stage first,
+    * else any stage, since an escalated approver (Deputy Dean) can come from another stage's configuration.
+    */
+   private stageApproverPositionCode(
+      stageId: string | null,
+      stageApprovers?: { stage_id: string; approver_position_code: string }[]
+   ): string | null {
+      if (!stageApprovers?.length) return null;
+      const forThisStage = stageApprovers.find((a) => a.stage_id === stageId);
+      return (forThisStage ?? stageApprovers[0]).approver_position_code;
    }
 
    async getMyTransactions(userId: string) {

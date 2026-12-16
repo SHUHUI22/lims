@@ -201,6 +201,16 @@
          "credit_application_id": "Credit Application ID",
          "requested_amount_rm": "Requested Amount (RM)"
       },
+      "positions": {
+         "dean": "Dean",
+         "deputy_dean_ug": "Deputy Dean (Undergraduate)",
+         "deputy_dean_pg": "Deputy Dean (Postgraduate)",
+         "deputy_dean_research": "Deputy Dean (Research & Development)",
+         "hod": "Head of Department",
+         "director": "Director",
+         "executive_director": "Executive Director",
+         "staff": "Staff"
+      },
       "overview": {
          "all_types": "All Types",
          "amount": "Amount",
@@ -223,14 +233,9 @@
          "credit_eligibility_note": "Note: The university reserves the right to limit or reject your credit applications.",
          "credit_transactions": "Credit Transactions",
          "criteria_not_met": "Application criteria not met.",
-         "dean": "Dean",
          "deduction": "Deduction",
-         "deputy_dean": "Deputy Dean",
-         "director": "Director",
-         "executive_director": "Executive Director",
          "filter_by_type": "Filter by type",
          "filter_my_faculty": "Filter to my faculty only",
-         "head_of_department": "Head of Department",
          "justification_placeholder": "Please provide the details and purpose of this credit application...",
          "last_updated": "Last Updated",
          "lifetime_grants_wording": "{{limit}} throughout your study period",

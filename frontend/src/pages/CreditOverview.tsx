@@ -32,6 +32,7 @@ import {
    type CreditTransactionItem,
 } from '../services/credit-application.api';
 import { formatDate, formatDatetime, formatTime } from '../utils/dateUtils';
+import { positionTitle } from '../utils/positionTitle';
 import { getCredits, getBookingDetails, type BookingRow } from '../services/booking';
 import BookingDetailsModal from '../components/BookingDetailsModal';
 import { getUmStaffList, type UmStaff } from '../services/umDirectory';
@@ -554,7 +555,8 @@ export default function CreditOverview() {
       stageOrder: number,
       rawName?: string | null,
       appContext?: any,
-      stageStatus?: string
+      stageStatus?: string,
+      positionCode?: string | null
    ): string => {
       if (stageStatus === 'SKIPPED') {
          return rawName || '-';
@@ -574,65 +576,20 @@ export default function CreditOverview() {
             appContext?.user?.role ||
             appContext?.credit_rule?.user_category ||
             '';
-         const isStaff = String(applicantRole).toUpperCase() === 'STAFF';
+         const isStudent = String(applicantRole).toUpperCase().includes('STUDENT');
+         const name = rawName.replace(/\s*\(SV\s*-[^)]+\)/i, '').trim();
 
-         const name = rawName;
-
-         const cleaned = name.replace(/\s*\(SV\s*-[^)]+\)/i, '').trim();
-         const lower = cleaned.toLowerCase();
-
-         if (
-            lower.includes('(supervisor)') ||
-            lower.includes('(head of department)') ||
-            lower.includes('(dean)') ||
-            lower.includes('(deputy dean)')
-         ) {
-            return cleaned;
-         }
-
-         if (lower.includes('hod') || lower.includes('head of department')) {
-            return `${cleaned} (${t('credit.overview.head_of_department', 'Head of Department')})`;
-         }
-
-         if (isStaff) {
-            return `${cleaned} (${t('credit.overview.head_of_department', 'Head of Department')})`;
-         }
-
-         return `${cleaned} (${t('common.supervisor', 'Supervisor')})`;
+         // A student's Stage 1 is always their supervisor; anyone else's is the configured approver
+         if (isStudent) return `${name} (${t('common.supervisor', 'Supervisor')})`;
+         return positionCode ? `${name} (${positionTitle(t, positionCode)})` : name;
       }
 
       if (stageOrder === 2) {
          if (!rawName || rawName === 'Not assigned') {
             return t('credit.overview.not_assigned', 'Not assigned');
          }
-         const name = rawName;
-         const lower = name.toLowerCase();
-         if (
-            lower.includes('(deputy dean)') ||
-            lower.includes('(dean)') ||
-            lower.includes('(director)') ||
-            lower.includes('(head of department)') ||
-            lower.includes('(executive director)')
-         ) {
-            return name;
-         }
-
-         if (lower.includes('deputy dean')) {
-            return `${name} (${t('credit.overview.deputy_dean', 'Deputy Dean')})`;
-         }
-         if (lower.includes('executive director')) {
-            return `${name} (${t('credit.overview.executive_director', 'Executive Director')})`;
-         }
-         if (lower.includes('director')) {
-            return `${name} (${t('credit.overview.director', 'Director')})`;
-         }
-         if (lower.includes('dean')) {
-            return `${name} (${t('credit.overview.dean', 'Dean')})`;
-         }
-         if (lower.includes('hod') || lower.includes('head of department')) {
-            return `${name} (${t('credit.overview.head_of_department', 'Head of Department')})`;
-         }
-         return `${name} (${t('credit.overview.dean', 'Dean')})`;
+         // The position the approver is configured with in Credit Configuration
+         return positionCode ? `${rawName} (${positionTitle(t, positionCode)})` : rawName;
       }
 
       return rawName || t('credit.overview.not_assigned', 'Not assigned');
@@ -652,7 +609,7 @@ export default function CreditOverview() {
 
 
 
-               const formattedApprover = formatApproverDisplay(order, approverName, app, r.status);
+               const formattedApprover = formatApproverDisplay(order, approverName, app, r.status, r.approver_position_code);
                return {
                   order,
                   approverName: formattedApprover,
