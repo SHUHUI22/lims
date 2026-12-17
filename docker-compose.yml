@@ -24,7 +24,13 @@ services:
   backend:
     build: ./backend
     restart: unless-stopped
-    env_file: .env
+    # .env on a laptop; stack.env when deployed as a Portainer stack (Portainer writes its
+    # Environment variables to stack.env). Whichever exists is used.
+    env_file:
+      - path: .env
+        required: false
+      - path: stack.env
+        required: false
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-lims}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-lims}
       NODE_ENV: production
